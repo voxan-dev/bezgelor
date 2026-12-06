@@ -46,9 +46,11 @@ defmodule BezgelorData.CustomSpawnsTest do
     assert CustomSpawns.read() == {:ok, CustomSpawns.empty()}
   end
 
-  test "the committed file is a valid empty document" do
+  test "the server's file is a valid document (entries the editor wrote included)" do
     path = Path.join([:code.priv_dir(:bezgelor_data), "custom", "spawns.json"])
-    assert {:ok, %{"spawns" => [], "moves" => []}} = path |> File.read!() |> Jason.decode()
+    assert {:ok, %{"spawns" => spawns, "moves" => moves} = doc} = path |> File.read!() |> Jason.decode()
+    assert is_list(spawns) and is_list(moves)
+    assert CustomSpawns.problems(doc) == []
   end
 
   test "write then read gives the same entries, in the project's layout" do
