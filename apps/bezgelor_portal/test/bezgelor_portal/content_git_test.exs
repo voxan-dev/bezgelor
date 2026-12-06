@@ -17,10 +17,10 @@ defmodule BezgelorPortal.ContentGitTest do
     git.(["add", "other.txt"])
     git.(["commit", "--quiet", "-m", "start"])
     on_exit(fn -> File.rm_rf(root) end)
-    %{root: root, file: Path.join(dir, "spawns.json")}
+    %{root: root, spawns_file: Path.join(dir, "spawns.json")}
   end
 
-  test "a new file is untracked, its diff is all of it, a commit takes it alone", %{root: root, file: file} do
+  test "a new file is untracked, its diff is all of it, a commit takes it alone", %{root: root, spawns_file: file} do
     assert {:ok, :clean} = ContentGit.status(file)
     File.write!(file, ~s({"spawns": []}\n))
     File.write!(Path.join(root, "other.txt"), "changed\n")
@@ -41,7 +41,7 @@ defmodule BezgelorPortal.ContentGitTest do
     assert {:ok, %{branch: _, head: ^head}} = ContentGit.info(file)
   end
 
-  test "a change to a committed file is modified and shows in the diff", %{file: file} do
+  test "a change to a committed file is modified and shows in the diff", %{spawns_file: file} do
     File.write!(file, "a\n")
     {:ok, _} = ContentGit.commit(file, "first")
     File.write!(file, "b\n")

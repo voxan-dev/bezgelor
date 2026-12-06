@@ -141,10 +141,10 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
     socket =
       cond do
         e = Enum.find(doc["spawns"], &(&1["id"] == id)) ->
-          assign(socket, form: spawn_form(e), form_kind: :spawn, tab: :spawns, creature_results: [])
+          assign(socket, form: spawn_form_params(e), form_kind: :spawn, tab: :spawns, creature_results: [])
 
         e = Enum.find(doc["moves"], &(&1["id"] == id)) ->
-          assign(socket, form: move_form(e), form_kind: :move, tab: :moves)
+          assign(socket, form: move_form_params(e), form_kind: :move, tab: :moves)
 
         true ->
           put_flash(socket, :error, "Entry #{id} not found")
@@ -376,7 +376,7 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
 
   # -- form <-> entry --------------------------------------------------------------------
 
-  defp spawn_form(e) do
+  defp spawn_form_params(e) do
     [x, y, z] = e["position"] || ["", "", ""]
     [yaw | _] = e["rotation"] || [0.0]
 
@@ -415,7 +415,7 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
     }
   end
 
-  defp move_form(e) do
+  defp move_form_params(e) do
     [fx, fy, fz] = e["from"] || ["", "", ""]
     [tx, ty, tz] = e["to"] || ["", "", ""]
 
