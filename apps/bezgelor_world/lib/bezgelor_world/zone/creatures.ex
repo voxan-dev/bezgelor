@@ -136,6 +136,7 @@ defmodule BezgelorWorld.Zone.Creatures do
       {:ok, zone_data} ->
         designed =
           BezgelorWorld.DesignedSpawns.for_world(world_id) ++
+            BezgelorWorld.DesignedSpawns.custom_for_world(world_id) ++
             BezgelorWorld.PropBindings.designed_spawns(world_id) ++
             BezgelorWorld.Zone.Lifts.spawn_defs(world_id)
 
@@ -316,6 +317,37 @@ defmodule BezgelorWorld.Zone.Creatures do
       {:error, reason} ->
         {{:error, reason}, cs}
     end
+  end
+
+  @doc """
+  Bring the server's own spawns (`BezgelorWorld.DesignedSpawns.custom_for_world/1`, the portal's
+  content editor) in this zone in line with `defs`, while it runs: a unit whose entry is gone or
+  changed (its `custom_rev`) is removed, an entry with no unit is spawned as the zone's static
+  spawns are. Units of kept entries are left alone, alive or dead. Returns
+  `{%{added: n, removed: n, failed: n}, cs}`.
+  """
+  @spec sync_custom(t(), [map()]) :: {%{added: non_neg_integer(), removed: non_neg_integer(), failed: non_neg_integer()}, t()}
+  def sync_custom(%__MODULE__{} = cs, defs) do
+    wanted = Map.new(defs, &{&1.custom_id, &1})
+
+    present =
+      for {guid, c} <- cs.creatures,
+          id = get_in(c, [:spawn_def, :custom_id]),
+          id != nil,
+          do: {guid, id, c.spawn_def[:custom_rev]}
+
+    {cs, kept, removed} =
+      Enum.reduce(present, {cs, MapSet.new(), 0}, fn {guid, id, rev}, {cs, kept, removed} ->
+        case Map.fetch(wanted, id) do
+          {:ok, %{custom_rev: ^rev}} -> {cs, MapSet.put(kept, id), removed}
+          _ -> {remove(cs, guid), kept, removed + 1}
+        end
+      end)
+
+    missing = Enum.reject(defs, &MapSet.member?(kept, &1.custom_id))
+    {added, cs} = spawn_from_definitions(cs, missing)
+
+    {%{added: added, removed: removed, failed: length(missing) - added}, cs}
   end
 
   @doc """

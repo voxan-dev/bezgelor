@@ -158,6 +158,10 @@ defmodule BezgelorDb.Authorization.Registry do
     {"world.death_rules", "world", "world",
      "Switch the whole server between the gentle and the retail death values"},
     {"tradeskills.view", "world", "read", "Browse schematics and gathering node spawns"},
+    {"content.view", "world", "read",
+     "Open the content editor: the server's own spawns and moves and their uncommitted changes"},
+    {"content.edit", "world", "world",
+     "Add, change and delete the server's own spawns and moves, apply them to the running zones, commit and push them (where the editor is switched on)"},
 
     # -- housing ---------------------------------------------------------------
     {"housing.view", "housing", "read", "View residences, their decor, plugs and neighbours"},

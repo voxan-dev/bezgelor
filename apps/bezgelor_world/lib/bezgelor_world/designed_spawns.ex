@@ -37,6 +37,86 @@ defmodule BezgelorWorld.DesignedSpawns do
     end
   end
 
+  @doc """
+  Spawn definitions of the server's own spawns in `world_id` (`BezgelorData.CustomSpawns`, the
+  portal's content editor), flagged `designed: true` and `custom_id:` (the entry's id), with
+  `custom_rev:` (a hash of the entry) so a running zone can tell a changed entry from a kept one
+  (`BezgelorWorld.Zone.Creatures.sync_custom/2`). An entry without a level gets the creature's own.
+  """
+  @spec custom_for_world(non_neg_integer()) :: [map()]
+  def custom_for_world(world_id), do: Map.get(custom(), world_id, [])
+
+  @doc "Every world's own spawns: `%{world_id => [spawn_def]}`."
+  @spec custom() :: %{non_neg_integer() => [map()]}
+  def custom do
+    case :persistent_term.get({__MODULE__, :custom}, nil) do
+      nil ->
+        {spawns, moves} = load_custom()
+        :persistent_term.put({__MODULE__, :custom}, spawns)
+        :persistent_term.put({__MODULE__, :custom_moves}, moves)
+        spawns
+
+      spawns ->
+        spawns
+    end
+  end
+
+  defp custom_moves do
+    case :persistent_term.get({__MODULE__, :custom_moves}, nil) do
+      nil ->
+        custom()
+        :persistent_term.get({__MODULE__, :custom_moves}, %{})
+
+      moves ->
+        moves
+    end
+  end
+
+  @doc """
+  Forget the cached spawns and moves, so the next read takes the files as they are now (the
+  content editor calls it after a save). Zones already running keep their units until
+  `BezgelorWorld.Portal.apply_custom_spawns/1` brings them in line.
+  """
+  @spec reload() :: :ok
+  def reload do
+    for key <- [:all, :moves, :custom, :custom_moves], do: :persistent_term.erase({__MODULE__, key})
+    :ok
+  end
+
+  @doc false
+  def parse_custom(%{"spawns" => spawns, "moves" => moves}) do
+    spawns =
+      spawns
+      |> Enum.map(fn e ->
+        e
+        |> Map.put_new("entity_type", BezgelorData.CustomSpawns.default_entity_type())
+        |> spawn_def()
+        |> Map.merge(%{
+          custom_id: e["id"],
+          custom_rev: :erlang.phash2(e),
+          stand_in: false,
+          stat_overrides: if(is_integer(e["level"]), do: [%{stat_id: 10, value: e["level"] * 1.0}], else: [])
+        })
+      end)
+      |> Enum.group_by(& &1.world_id)
+
+    {spawns, parse_moves(%{"moves" => moves})}
+  end
+
+  defp load_custom do
+    case BezgelorData.CustomSpawns.read() do
+      {:ok, doc} ->
+        {spawns, moves} = parse_custom(doc)
+        n = Enum.sum(for {_, l} <- spawns, do: length(l))
+        if n > 0, do: Logger.info("[Spawns] #{n} own spawns (#{BezgelorData.CustomSpawns.path()})")
+        {spawns, moves}
+
+      {:error, error} ->
+        Logger.warning("[Spawns] Own spawns not read (#{BezgelorData.CustomSpawns.path()}): #{inspect(error)}")
+        {%{}, %{}}
+    end
+  end
+
   @doc "The creature ids of a world's designed spawns."
   @spec creature_ids(non_neg_integer()) :: MapSet.t(non_neg_integer())
   def creature_ids(world_id), do: for(s <- for_world(world_id), into: MapSet.new(), do: s.creature_id)
@@ -142,12 +222,15 @@ defmodule BezgelorWorld.DesignedSpawns do
     :math.sqrt(d) <= @move_near
   end
 
-  @doc "Every world's designed moves: `%{world_id => [%{creature_id, from, to}]}`."
+  @doc """
+  Every world's designed moves: `%{world_id => [%{creature_id, from, to}]}`, the project's
+  (`designed_spawn_moves.json`) and the server's own (`BezgelorData.CustomSpawns`).
+  """
   @spec moves() :: %{non_neg_integer() => [map()]}
   def moves do
     case :persistent_term.get({__MODULE__, :moves}, nil) do
       nil ->
-        moves = load_moves()
+        moves = Map.merge(load_moves(), custom_moves(), fn _world, a, b -> a ++ b end)
         :persistent_term.put({__MODULE__, :moves}, moves)
         moves
 

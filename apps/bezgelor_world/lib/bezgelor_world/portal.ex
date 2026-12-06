@@ -1323,6 +1323,94 @@ defmodule BezgelorWorld.Portal do
   end
 
   # ============================================================================
+  # Content editor (the server's own spawns and moves, BezgelorData.CustomSpawns)
+  # ============================================================================
+
+  @doc """
+  Where an online character stands: `{:ok, %{world_id, position: {x, y, z}, yaw}}` (yaw in
+  radians), or `{:error, :offline | :not_in_world | :timeout}`. The content editor places a spawn
+  where the GM stands.
+  """
+  @spec character_location(integer()) :: {:ok, map()} | {:error, atom()}
+  def character_location(character_id) do
+    if Services.online?(character_id) do
+      Services.run(character_id, fn state ->
+        session = state.session_data
+
+        case session[:entity] do
+          %{position: {_, _, _} = position} = entity ->
+            {yaw, _, _} = Map.get(entity, :rotation) || {0.0, 0.0, 0.0}
+            {{:ok, %{world_id: session[:world_id], position: position, yaw: yaw}}, [], state}
+
+          _ ->
+            {{:error, :not_in_world}, [], state}
+        end
+      end)
+    else
+      {:error, :offline}
+    end
+  end
+
+  @doc """
+  Take the server's own spawns and moves from the file again and bring the running open-world
+  zones of `world_id` (`:all`: every world) in line with them, without a restart: removed or
+  changed spawns leave, new ones appear (`Zone.Creatures.sync_custom/2`). Moves of captured units
+  take effect when the zone next starts. Returns one result per zone instance it reached:
+  `%{zone_id, instance_id, added, removed, failed}`.
+  """
+  @spec apply_custom_spawns(non_neg_integer() | :all) :: [map()]
+  def apply_custom_spawns(world_id \\ :all) do
+    BezgelorWorld.DesignedSpawns.reload()
+
+    results =
+      for {zone_id, instance_id, _pid} <- InstanceSupervisor.list_instances(),
+          world_id == :all or zone_id == world_id,
+          result = sync_custom(zone_id, instance_id),
+          is_map(result),
+          do: Map.merge(result, %{zone_id: zone_id, instance_id: instance_id})
+
+    Logger.info("[Portal] Applied own spawns (world #{inspect(world_id)}): #{inspect(results)}")
+    :telemetry.execute([:bezgelor, :portal, :apply_custom_spawns], %{count: length(results)}, %{})
+    results
+  end
+
+  defp sync_custom(zone_id, instance_id) do
+    BezgelorWorld.Zone.Instance.sync_custom_spawns(
+      {zone_id, instance_id},
+      BezgelorWorld.DesignedSpawns.custom_for_world(zone_id)
+    )
+  catch
+    :exit, _ -> nil
+  end
+
+  @doc """
+  The spawns of the open world `world_id` within `radius` metres of `{x, y, z}`, nearest first,
+  as the zone spawns them (captured, designed and own): `%{creature_id, position, designed,
+  custom_id, distance}`. The content editor picks a captured unit to move or retire from these.
+  """
+  @spec spawns_near(non_neg_integer(), {number(), number(), number()}, number()) :: [map()]
+  def spawns_near(world_id, {x, y, z}, radius) do
+    case BezgelorWorld.Zone.Creatures.world_spawn_defs(world_id) do
+      {:ok, defs, _designed} ->
+        for %{position: [sx, sy, sz]} = d <- defs,
+            distance = :math.sqrt((sx - x) ** 2 + (sy - y) ** 2 + (sz - z) ** 2),
+            distance <= radius do
+          %{
+            creature_id: d.creature_id,
+            position: [sx, sy, sz],
+            designed: Map.get(d, :designed, false),
+            custom_id: Map.get(d, :custom_id),
+            distance: distance
+          }
+        end
+        |> Enum.sort_by(& &1.distance)
+
+      :error ->
+        []
+    end
+  end
+
+  # ============================================================================
   # Server status
   # ============================================================================
 

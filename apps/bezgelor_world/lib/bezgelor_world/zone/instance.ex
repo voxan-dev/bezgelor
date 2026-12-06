@@ -1239,6 +1239,16 @@ defmodule BezgelorWorld.Zone.Instance do
     )
   end
 
+  @doc """
+  Bring the server's own spawns in this instance in line with `defs`
+  (`BezgelorWorld.Zone.Creatures.sync_custom/2`). Only an open world spawns them: an instanced
+  map answers `:skipped`.
+  """
+  @spec sync_custom_spawns({non_neg_integer(), instance_id()}, [map()]) :: map() | :skipped
+  def sync_custom_spawns({zone_id, instance_id}, defs) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:sync_custom_spawns, defs}, @call_timeout)
+  end
+
   @doc "Creatures within range of a position (`include_dead`: corpses too)."
   @spec creatures_in_range({non_neg_integer(), instance_id()}, tuple(), float(), boolean()) ::
           [map()]
@@ -2605,6 +2615,15 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_call({:spawn_creature, template_id, position}, _from, state) do
     {result, zone_creatures} = Creatures.spawn(state.zone_creatures, template_id, position)
     {:reply, result, %{state | zone_creatures: zone_creatures}}
+  end
+
+  def handle_call({:sync_custom_spawns, defs}, _from, state) do
+    if BezgelorWorld.Zone.InstanceHooks.instance(state) == nil do
+      {result, zone_creatures} = Creatures.sync_custom(state.zone_creatures, defs)
+      {:reply, result, %{state | zone_creatures: zone_creatures}}
+    else
+      {:reply, :skipped, state}
+    end
   end
 
   def handle_call({:creatures_in_range, position, range, include_dead}, _from, state) do

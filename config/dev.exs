@@ -62,6 +62,10 @@ config :bezgelor_portal, BezgelorPortalWeb.Endpoint,
 # Enable dev routes for dashboard and mailbox
 config :bezgelor_portal, dev_routes: true
 
+# The admin portal's content editor (/admin/content/spawns) writes the server's own spawns to
+# apps/bezgelor_data/priv/custom and commits them to this checkout (BezgelorPortal.ContentGit).
+config :bezgelor_portal, content_editor: true
+
 # Development logging configuration
 #
 # Console: info+ only (keeps output clean)
