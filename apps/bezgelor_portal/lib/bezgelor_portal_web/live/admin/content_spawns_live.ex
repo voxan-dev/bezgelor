@@ -7,8 +7,9 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
       position from a character of yours that is in the game, say why it is there (provenance and
       basis). Saving writes the file and brings the running zones in line at once
       (`BezgelorWorld.Portal.apply_custom_spawns/1`): no restart.
-    * **Moves**: captured units moved somewhere else or taken out. Pick the unit from the ones near
-      your character. A move takes effect when its zone next starts.
+    * **Existing NPCs**: edits of units the world already has: pick one near your character, then
+      move it, turn it, give it another level, faction, respawn or look, or take it out. Saved
+      edits reach the running zones at once, as the spawns do.
     * **Changes**: the file's uncommitted diff, a commit of that file alone into the server's git
       checkout (author from the checkout's git configuration), and a push.
 
@@ -245,7 +246,7 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
         loc.world_id
         |> Portal.spawns_near(loc.position, @near_radius)
         |> Enum.reject(& &1.custom_id)
-        |> Enum.take(25)
+        |> Enum.take(30)
 
       {:noreply, assign(socket, nearby: nearby, nearby_location: loc)}
     else
@@ -254,16 +255,20 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
     end
   end
 
-  def handle_event("move_nearby", %{"index" => index, "retire" => retire}, socket) do
+  def handle_event("move_nearby", %{"index" => index, "how" => how}, socket) do
     %{nearby: nearby, nearby_location: loc} = socket.assigns
 
     case Enum.at(nearby, String.to_integer(index)) do
       nil ->
         {:noreply, socket}
 
+      %{custom_edit: id} when is_binary(id) ->
+        handle_event("edit", %{"id" => id}, socket)
+
       unit ->
         [fx, fy, fz] = CustomSpawns.round_vector(unit.position)
         [tx, ty, tz] = CustomSpawns.round_vector(loc.position)
+        here = how == "here"
 
         form =
           Map.merge(blank_move("#{loc.world_id}"), %{
@@ -271,10 +276,11 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
             "from_x" => "#{fx}",
             "from_y" => "#{fy}",
             "from_z" => "#{fz}",
-            "to_x" => if(retire == "true", do: "", else: "#{tx}"),
-            "to_y" => if(retire == "true", do: "", else: "#{ty}"),
-            "to_z" => if(retire == "true", do: "", else: "#{tz}"),
-            "retire" => retire
+            "to_x" => if(here, do: "#{tx}", else: ""),
+            "to_y" => if(here, do: "#{ty}", else: ""),
+            "to_z" => if(here, do: "#{tz}", else: ""),
+            "retire" => to_string(how == "remove"),
+            "current" => current_values(unit)
           })
 
         {:noreply, assign(socket, form: form, form_kind: :move)}
@@ -362,7 +368,20 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
     do: "Saved #{e["id"]}: #{ContentLookup.creature_name(e["creature_id"])} is in the world now"
 
   defp saved_text("moves", e),
-    do: "Saved #{e["id"]}: takes effect when world #{e["world_id"]} next starts"
+    do: "Saved #{e["id"]}: #{ContentLookup.creature_name(e["creature_id"])} is changed in the world now"
+
+  # What the picked unit has now, shown beside the edit's fields.
+  defp current_values(unit) do
+    yaw =
+      case unit[:rotation] do
+        [y, _, _] when is_number(y) -> "#{Float.round(y * 180 / :math.pi(), 1)}°"
+        _ -> "0°"
+      end
+
+    "facing #{yaw}, level #{unit[:level] || "own"}, faction #{unit[:faction1] || "own"}, " <>
+      "respawn #{if unit[:respawn_time_ms], do: "#{div(unit[:respawn_time_ms], 1000)} s", else: "own"}, " <>
+      "look #{if unit[:display_info] in [nil, 0], do: "own", else: unit[:display_info]}"
+  end
 
   defp apply_live(socket), do: assign(socket, last_apply: Portal.apply_custom_spawns(:all))
 
@@ -424,6 +443,12 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
       "to_y" => "",
       "to_z" => "",
       "retire" => "false",
+      "yaw" => "",
+      "level" => "",
+      "faction" => "",
+      "respawn_s" => "",
+      "display_info" => "",
+      "current" => nil,
       "provenance" => "guess",
       "basis" => ""
     }
@@ -444,6 +469,16 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
       "to_y" => str(ty),
       "to_z" => str(tz),
       "retire" => to_string(e["retire"] == true),
+      "yaw" =>
+        case e["rotation"] do
+          [y | _] -> str(Float.round(y * 180 / :math.pi(), 1))
+          _ -> ""
+        end,
+      "level" => str(e["level"]),
+      "faction" => str(e["faction1"]),
+      "respawn_s" => if(e["respawn_time_ms"], do: str(div(e["respawn_time_ms"], 1000)), else: ""),
+      "display_info" => str(e["display_info"]),
+      "current" => nil,
       "provenance" => e["provenance"] || "guess",
       "basis" => e["basis"] || ""
     }
@@ -481,6 +516,12 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
       "from" => vector([f["from_x"], f["from_y"], f["from_z"]]),
       "to" => if(retire, do: nil, else: vector([f["to_x"], f["to_y"], f["to_z"]])),
       "retire" => if(retire, do: true, else: nil),
+      "rotation" => if(not retire and num(f["yaw"]), do: [Float.round(num(f["yaw"]) * :math.pi() / 180, 6), 0.0, 0.0]),
+      "level" => if(not retire, do: int(f["level"])),
+      "faction1" => if(not retire, do: int(f["faction"])),
+      "faction2" => if(not retire, do: int(f["faction"])),
+      "respawn_time_ms" => if(not retire and int(f["respawn_s"]), do: int(f["respawn_s"]) * 1000),
+      "display_info" => if(not retire, do: int(f["display_info"])),
       "provenance" => f["provenance"],
       "basis" => String.trim(f["basis"] || "")
     }
@@ -551,7 +592,7 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
 
   defp apply_summary(results) do
     Enum.map_join(results, ", ", fn r ->
-      "world #{r.zone_id}/#{r.instance_id}: +#{r.added} -#{r.removed}" <>
+      "world #{r.zone_id}/#{r.instance_id}: +#{r.added} -#{r.removed} ~#{Map.get(r, :changed, 0)}" <>
         if(r.failed > 0, do: " (#{r.failed} failed)", else: "")
     end)
   end
@@ -596,7 +637,7 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
           phx-click="tab"
           phx-value-tab={t}
         >
-          {t |> Atom.to_string() |> String.capitalize()}
+          {tab_label(t)}
           <span :if={t == :spawns} class="badge badge-sm ml-1">{length(@doc["spawns"])}</span>
           <span :if={t == :moves} class="badge badge-sm ml-1">{length(@doc["moves"])}</span>
         </a>
@@ -625,7 +666,7 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
             class="btn btn-sm btn-primary"
             phx-click="new_move"
           >
-            New move
+            Change an NPC
           </button>
           <span class="text-sm text-base-content/60">
             In the game: <span :if={@characters == []}>none of your characters</span>
@@ -656,8 +697,8 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
           <div class="card-body space-y-2">
             <h2 class="card-title text-base">Units near your character</h2>
             <p class="text-sm text-base-content/70">
-              Lists the units within {near_radius()} m of where your character stands. Moving
-              one takes it to where you stand.
+              Lists the units within {near_radius()} m of where your character stands. Pick one to
+              change it, move it to where you stand, or remove it.
             </p>
             <div class="flex gap-2">
               <button
@@ -684,23 +725,29 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
                     {ContentLookup.creature_name(u.creature_id)}
                     <span class="text-xs text-base-content/50">{u.creature_id}</span>
                     <span :if={u.designed} class="badge badge-xs">designed</span>
+                    <span :if={u.custom_edit} class="badge badge-xs badge-info">edited</span>
                   </td>
                   <td>{at(u.position)}</td>
                   <td>{Float.round(u.distance, 1)} m</td>
                   <td class="space-x-1">
+                    <button class="btn btn-xs" phx-click="move_nearby" phx-value-index={i} phx-value-how="edit">
+                      Change
+                    </button>
                     <button
+                      :if={is_nil(u.custom_edit)}
                       class="btn btn-xs"
                       phx-click="move_nearby"
                       phx-value-index={i}
-                      phx-value-retire="false"
+                      phx-value-how="here"
                     >
                       Move here
                     </button>
                     <button
+                      :if={is_nil(u.custom_edit)}
                       class="btn btn-xs"
                       phx-click="move_nearby"
                       phx-value-index={i}
-                      phx-value-retire="true"
+                      phx-value-how="remove"
                     >
                       Remove
                     </button>
@@ -776,8 +823,8 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
                 <tr>
                   <th>Creature</th>
                   <th>World</th>
-                  <th>From</th>
-                  <th>To</th>
+                  <th>At</th>
+                  <th>Change</th>
                   <th>Basis</th>
                   <th></th>
                 </tr>
@@ -790,7 +837,7 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
                   </td>
                   <td>{e["world_id"]}</td>
                   <td>{at(e["from"])}</td>
-                  <td>{if e["retire"] == true, do: "removed", else: at(e["to"])}</td>
+                  <td>{edit_summary(e)}</td>
                   <td class="max-w-xs">
                     <span class={["badge badge-sm", e["provenance"] == "guess" && "badge-warning"]}>
                       {e["provenance"]}
@@ -818,7 +865,7 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
               :if={@tab == :moves and shown(@doc["moves"], @world_filter) == []}
               class="text-base-content/50"
             >
-              No moves of your own yet.
+              No edits of existing NPCs yet.
             </p>
           </div>
         </div>
@@ -854,6 +901,25 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
   end
 
   defp near_radius, do: round(@near_radius)
+
+  defp tab_label(:spawns), do: "Spawns"
+  defp tab_label(:moves), do: "Existing NPCs"
+  defp tab_label(:changes), do: "Changes"
+
+  defp edit_summary(%{"retire" => true}), do: "removed"
+
+  defp edit_summary(e) do
+    [
+      e["to"] && "to #{at(e["to"])}",
+      e["rotation"] && "facing #{Float.round(hd(e["rotation"]) * 180 / :math.pi(), 1)}°",
+      e["level"] && "level #{e["level"]}",
+      e["faction1"] && "faction #{e["faction1"]}",
+      e["respawn_time_ms"] && "respawn #{div(e["respawn_time_ms"], 1000)} s",
+      e["display_info"] && "look #{e["display_info"]}"
+    ]
+    |> Enum.reject(&(&1 in [nil, false]))
+    |> Enum.join(", ")
+  end
 
   defp diff_class("+" <> _), do: "text-success"
   defp diff_class("-" <> _), do: "text-error"
@@ -1009,7 +1075,7 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
     <div class="card bg-base-100 shadow">
       <form class="card-body space-y-3" phx-change="form_change" phx-submit="save">
         <h2 class="card-title text-base">
-          {if @form["id"] in [nil, ""], do: "New move", else: "Move #{@form["id"]}"}
+          {if @form["id"] in [nil, ""], do: "Change an NPC", else: "Edit #{@form["id"]}"}
           <span
             :if={@form["creature_id"] not in [nil, ""]}
             class="text-sm font-normal text-base-content/60"
@@ -1056,10 +1122,19 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
             checked={@form["retire"] == "true"}
             class="checkbox checkbox-sm"
           />
-          <span class="label-text">Remove the unit instead of moving it</span>
+          <span class="label-text">Remove the unit</span>
         </label>
+        <p :if={@form["current"] && @form["retire"] != "true"} class="text-sm text-base-content/60">
+          Now: {@form["current"]}. Leave a field empty to keep it.
+        </p>
         <div :if={@form["retire"] != "true"} class="flex flex-wrap items-end gap-3">
-          <span class="label-text w-12">To</span>
+          <label :for={{k, label} <- [{"yaw", "Facing (°)"}, {"level", "Level"}, {"faction", "Faction"}, {"respawn_s", "Respawn (s)"}, {"display_info", "Look (display info)"}]} class="form-control w-32">
+            <span class="label-text">{label}</span>
+            <input type="text" name={"entry[#{k}]"} value={@form[k]} class="input input-bordered input-sm" />
+          </label>
+        </div>
+        <div :if={@form["retire"] != "true"} class="flex flex-wrap items-end gap-3">
+          <span class="label-text w-24">New position</span>
           <input
             :for={k <- ~w(to_x to_y to_z)}
             type="text"

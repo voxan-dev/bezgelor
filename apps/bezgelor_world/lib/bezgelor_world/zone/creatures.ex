@@ -351,6 +351,65 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   @doc """
+  Bring the zone's captured and designed units in line with the server's own edits of them
+  (`BezgelorWorld.DesignedSpawns.custom_edits/1`: moved, turned, another level, faction, respawn
+  or look, or taken out), while it runs. A unit whose edit is gone or changed, and a unit a new
+  edit names (by creature and the position it stands at), is removed and spawned again from the
+  world's spawn definitions as they are now (`world_spawn_defs/1`), so it comes back edited,
+  unedited, or not at all when the edit retires it. Returns `{%{changed: n}, cs}`.
+  """
+  @spec sync_edits(t(), [map()]) :: {%{changed: non_neg_integer()}, t()}
+  def sync_edits(%__MODULE__{world_id: world_id} = cs, edits) do
+    current = MapSet.new(edits, &{&1.custom_id, &1.custom_rev})
+
+    stale =
+      for {guid, c} <- cs.creatures,
+          id = get_in(c, [:spawn_def, :custom_edit]),
+          id != nil,
+          not MapSet.member?(current, {id, c.spawn_def[:custom_edit_rev]}),
+          do: {guid, c}
+
+    edited = MapSet.new(for {_g, c} <- cs.creatures, id = get_in(c, [:spawn_def, :custom_edit]), id != nil, do: {id, c.spawn_def[:custom_edit_rev]})
+
+    targets =
+      for e <- edits,
+          not MapSet.member?(edited, {e.custom_id, e.custom_rev}),
+          {guid, c} <- cs.creatures,
+          sd = c[:spawn_def] || %{},
+          sd[:custom_edit] == nil,
+          sd[:creature_id] == e.creature_id,
+          match?([_, _, _], sd[:position]),
+          BezgelorWorld.DesignedSpawns.near?(sd.position, e.from),
+          do: {guid, c}
+
+    redo = Enum.uniq_by(stale ++ targets, &elem(&1, 0))
+
+    case {redo, world_spawn_defs(world_id)} do
+      {[], _} ->
+        {%{changed: 0}, cs}
+
+      {_, {:ok, defs, _designed}} ->
+        cs = Enum.reduce(redo, cs, fn {guid, _c}, cs -> remove(cs, guid) end)
+
+        again =
+          for {_guid, c} <- redo,
+              sd = c.spawn_def,
+              from = sd[:custom_from] || sd.position,
+              d <- defs,
+              d.creature_id == sd.creature_id,
+              BezgelorWorld.DesignedSpawns.near?(d[:custom_from] || d.position, from),
+              uniq: true,
+              do: d
+
+        {_count, cs} = spawn_from_definitions(cs, again)
+        {%{changed: length(redo)}, cs}
+
+      {_, :error} ->
+        {%{changed: 0}, cs}
+    end
+  end
+
+  @doc """
   Remove a creature for good (a script despawn, a dismissed pet): its viewers are sent
   ServerEntityDestroy and forget it, its respawn timer is cancelled.
   """

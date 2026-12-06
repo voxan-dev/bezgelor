@@ -1354,9 +1354,9 @@ defmodule BezgelorWorld.Portal do
   @doc """
   Take the server's own spawns and moves from the file again and bring the running open-world
   zones of `world_id` (`:all`: every world) in line with them, without a restart: removed or
-  changed spawns leave, new ones appear (`Zone.Creatures.sync_custom/2`). Moves of captured units
-  take effect when the zone next starts. Returns one result per zone instance it reached:
-  `%{zone_id, instance_id, added, removed, failed}`.
+  changed spawns leave, new ones appear (`Zone.Creatures.sync_custom/2`), and edited units come
+  back edited, unedited or not at all (`Zone.Creatures.sync_edits/2`). Returns one result per
+  zone instance it reached: `%{zone_id, instance_id, added, removed, failed, changed}`.
   """
   @spec apply_custom_spawns(non_neg_integer() | :all) :: [map()]
   def apply_custom_spawns(world_id \\ :all) do
@@ -1386,7 +1386,8 @@ defmodule BezgelorWorld.Portal do
   @doc """
   The spawns of the open world `world_id` within `radius` metres of `{x, y, z}`, nearest first,
   as the zone spawns them (captured, designed and own): `%{creature_id, position, designed,
-  custom_id, distance}`. The content editor picks a captured unit to move or retire from these.
+  custom_id, custom_edit, rotation, level, faction1, respawn_time_ms, display_info, distance}`
+  (`custom_edit`: the id of the server's own edit that changed it). The content editor picks a captured unit to move or retire from these.
   """
   @spec spawns_near(non_neg_integer(), {number(), number(), number()}, number()) :: [map()]
   def spawns_near(world_id, {x, y, z}, radius) do
@@ -1400,6 +1401,15 @@ defmodule BezgelorWorld.Portal do
             position: [sx, sy, sz],
             designed: Map.get(d, :designed, false),
             custom_id: Map.get(d, :custom_id),
+            custom_edit: Map.get(d, :custom_edit),
+            rotation: Map.get(d, :rotation),
+            level: Enum.find_value(Map.get(d, :stat_overrides) || [], fn
+              %{stat_id: 10, value: v} -> trunc(v)
+              _ -> nil
+            end),
+            faction1: Map.get(d, :faction1),
+            respawn_time_ms: Map.get(d, :respawn_time_ms),
+            display_info: Map.get(d, :display_info),
             distance: distance
           }
         end

@@ -14,8 +14,11 @@ defmodule BezgelorData.CustomSpawns do
       (`world_id`, `creature_id`, `entity_type`, `position`, `rotation`, `level`, `faction1`,
       `faction2`, `respawn_time_ms`, `provenance`, `basis`). `BezgelorWorld.DesignedSpawns` spawns
       them with the designed spawns.
-    * `moves`: captured units moved or taken out, in the entry shape of `designed_spawn_moves.json`
-      plus an `id` (`world_id`, `creature_id`, `from`, `to`, `retire`, `provenance`, `basis`).
+    * `moves`: edits of units the world already has (captured or designed), in the entry shape of
+      `designed_spawn_moves.json` plus an `id`: the unit is named by `world_id`, `creature_id` and
+      `from` (where it stands), and the edit sets any of `to` (a new position), `rotation`,
+      `level`, `faction1`, `faction2`, `respawn_time_ms` and `display_info`, or `retire` (take it
+      out), with `provenance` and `basis`.
 
   Every entry says how sure it is (`provenance`: reference, derived or guess) and why (`basis`),
   as the project's own data does (docs/design/provenance.md). `write/1` refuses a document with an
@@ -28,7 +31,8 @@ defmodule BezgelorData.CustomSpawns do
   @default_entity_type 10
 
   @spawn_fields ~w(id world_id creature_id entity_type position rotation level faction1 faction2 respawn_time_ms provenance basis)
-  @move_fields ~w(id world_id creature_id from to retire provenance basis)
+  @move_fields ~w(id world_id creature_id from to retire rotation level faction1 faction2 respawn_time_ms display_info provenance basis)
+  @edit_fields ~w(to retire rotation level faction1 faction2 respawn_time_ms display_info)
 
   @type entry :: %{String.t() => term()}
   @type doc :: %{String.t() => [entry()]}
@@ -173,7 +177,13 @@ defmodule BezgelorData.CustomSpawns do
       vector(e, "from"),
       optional(e, "to", &vector?/1, "three numbers"),
       optional(e, "retire", &is_boolean/1, "true or false"),
-      if(e["retire"] != true and is_nil(e["to"]), do: "needs a target position (to) or retire")
+      optional(e, "rotation", &vector?/1, "three numbers"),
+      optional(e, "level", &(is_integer(&1) and &1 in 1..60), "a level from 1 to 60"),
+      optional(e, "faction1", &non_neg_int?/1, "a faction id"),
+      optional(e, "faction2", &non_neg_int?/1, "a faction id"),
+      optional(e, "respawn_time_ms", &non_neg_int?/1, "milliseconds (0: never)"),
+      optional(e, "display_info", &non_neg_int?/1, "a Creature2DisplayInfo id"),
+      if(Enum.all?(@edit_fields, &(e[&1] in [nil, false])), do: "changes nothing (set a new position, a value, or retire)")
       | provenance_problems(e)
     ]
     |> Enum.reject(&is_nil/1)

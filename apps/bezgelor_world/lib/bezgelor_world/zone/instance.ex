@@ -1241,8 +1241,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @doc """
   Bring the server's own spawns in this instance in line with `defs`
-  (`BezgelorWorld.Zone.Creatures.sync_custom/2`). Only an open world spawns them: an instanced
-  map answers `:skipped`.
+  (`BezgelorWorld.Zone.Creatures.sync_custom/2`) and its units with the server's own edits
+  (`sync_edits/2`). Only an open world has them: an instanced map answers `:skipped`.
   """
   @spec sync_custom_spawns({non_neg_integer(), instance_id()}, [map()]) :: map() | :skipped
   def sync_custom_spawns({zone_id, instance_id}, defs) do
@@ -2620,7 +2620,11 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_call({:sync_custom_spawns, defs}, _from, state) do
     if BezgelorWorld.Zone.InstanceHooks.instance(state) == nil do
       {result, zone_creatures} = Creatures.sync_custom(state.zone_creatures, defs)
-      {:reply, result, %{state | zone_creatures: zone_creatures}}
+
+      {edited, zone_creatures} =
+        Creatures.sync_edits(zone_creatures, BezgelorWorld.DesignedSpawns.custom_edits(state.zone_id))
+
+      {:reply, Map.merge(result, edited), %{state | zone_creatures: zone_creatures}}
     else
       {:reply, :skipped, state}
     end

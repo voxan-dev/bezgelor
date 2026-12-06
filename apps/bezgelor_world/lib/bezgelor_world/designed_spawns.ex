@@ -208,16 +208,26 @@ defmodule BezgelorWorld.DesignedSpawns do
   end
 
   defp move(%{creature_id: id, position: [_, _, _] = position} = spawn_def, moves) do
-    case Enum.find(moves, &(&1.creature_id == id and near?(&1.from, position))) do
+    case Enum.find(moves, &(&1.creature_id == id and near_enough?(&1.from, position))) do
       nil -> spawn_def
       %{retire: true} -> :retired
-      m -> %{spawn_def | position: m.to}
+      m -> spawn_def |> Map.put(:position, m.to) |> apply_overrides(m.overrides) |> mark_edit(m, position)
     end
   end
 
   defp move(spawn_def, _moves), do: spawn_def
 
-  defp near?(a, b) do
+  # A unit an edit of the server's own changed remembers which edit (and its revision) and where
+  # the unit stood before, so a running zone can undo or redo the edit (`Zone.Creatures.sync_edits/2`).
+  defp mark_edit(spawn_def, %{custom_id: nil}, _from), do: spawn_def
+
+  defp mark_edit(spawn_def, m, from),
+    do: Map.merge(spawn_def, %{custom_edit: m.custom_id, custom_edit_rev: m.custom_rev, custom_from: from})
+
+  @doc false
+  def near?(a, b), do: near_enough?(a, b)
+
+  defp near_enough?(a, b) do
     d = a |> Enum.zip(b) |> Enum.map(fn {x, y} -> (x - y) * (x - y) end) |> Enum.sum()
     :math.sqrt(d) <= @move_near
   end
@@ -248,13 +258,52 @@ defmodule BezgelorWorld.DesignedSpawns do
         creature_id: m["creature_id"],
         from: Enum.map(m["from"], &(&1 * 1.0)),
         to: Enum.map(m["to"] || m["from"], &(&1 * 1.0)),
-        retire: m["retire"] == true
+        retire: m["retire"] == true,
+        overrides: overrides(m),
+        custom_id: m["id"],
+        custom_rev: :erlang.phash2(m)
       }
     end)
     |> Enum.group_by(& &1.world_id)
   end
 
   def parse_moves(_), do: %{}
+
+  # What an edit of the server's own (`BezgelorData.CustomSpawns`) changes besides the position.
+  defp overrides(m) do
+    level = m["level"]
+
+    [
+      rotation: m["rotation"] && Enum.map(m["rotation"], &(&1 * 1.0)),
+      faction1: m["faction1"],
+      faction2: m["faction2"],
+      respawn_time_ms: m["respawn_time_ms"],
+      display_info: m["display_info"],
+      stat_overrides: is_integer(level) && level
+    ]
+    |> Enum.reject(fn {_k, v} -> v in [nil, false] end)
+    |> Map.new()
+  end
+
+  defp apply_overrides(spawn_def, overrides) do
+    Enum.reduce(overrides, spawn_def, fn
+      {:stat_overrides, level}, d ->
+        stats = Enum.reject(d[:stat_overrides] || [], &match?(%{stat_id: 10}, &1))
+        Map.put(d, :stat_overrides, [%{stat_id: 10, value: level * 1.0} | stats])
+
+      {key, value}, d ->
+        Map.put(d, key, value)
+    end)
+  end
+
+  @doc """
+  The server's own edits of `world_id`'s units (moves with an id, `BezgelorData.CustomSpawns`):
+  `[%{custom_id, custom_rev, creature_id, from, retire}]`. A running zone brings its units in line
+  with them (`BezgelorWorld.Zone.Creatures.sync_edits/2`).
+  """
+  @spec custom_edits(non_neg_integer()) :: [map()]
+  def custom_edits(world_id),
+    do: for(m <- Map.get(custom_moves(), world_id, []), m.custom_id != nil, do: m)
 
   defp load_moves do
     path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> @moves_file)
