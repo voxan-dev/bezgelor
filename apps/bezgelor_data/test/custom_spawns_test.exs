@@ -32,7 +32,10 @@ defmodule BezgelorData.CustomSpawnsTest do
     Application.put_env(:bezgelor_data, :custom_dir, dir)
 
     on_exit(fn ->
-      if previous, do: Application.put_env(:bezgelor_data, :custom_dir, previous), else: Application.delete_env(:bezgelor_data, :custom_dir)
+      if previous,
+        do: Application.put_env(:bezgelor_data, :custom_dir, previous),
+        else: Application.delete_env(:bezgelor_data, :custom_dir)
+
       File.rm_rf(dir)
     end)
 
@@ -59,11 +62,18 @@ defmodule BezgelorData.CustomSpawnsTest do
     # Fields in a fixed order: the id first, provenance and basis last.
     [spawn_text | _] = String.split(text, ~s("moves"))
     assert :binary.match(spawn_text, ~s("id")) < :binary.match(spawn_text, ~s("creature_id"))
-    assert :binary.match(spawn_text, ~s("respawn_time_ms")) < :binary.match(spawn_text, ~s("basis"))
+
+    assert :binary.match(spawn_text, ~s("respawn_time_ms")) <
+             :binary.match(spawn_text, ~s("basis"))
   end
 
   test "an entry without a basis, a provenance or a position is refused, and nothing is written" do
-    bad = @spawn |> Map.delete("basis") |> Map.put("provenance", "sure") |> Map.put("position", [1, 2])
+    bad =
+      @spawn
+      |> Map.delete("basis")
+      |> Map.put("provenance", "sure")
+      |> Map.put("position", [1, 2])
+
     assert {:error, problems} = CustomSpawns.write(%{"spawns" => [bad], "moves" => []})
     assert Enum.any?(problems, &(&1 =~ "basis"))
     assert Enum.any?(problems, &(&1 =~ "provenance"))
@@ -73,8 +83,16 @@ defmodule BezgelorData.CustomSpawnsTest do
 
   test "a move needs a target or retire; ids are unique" do
     assert [_ | _] = CustomSpawns.move_problems(Map.delete(@move, "retire"))
-    assert [] = CustomSpawns.move_problems(@move |> Map.delete("retire") |> Map.put("to", [1.0, 2.0, 3.0]))
-    assert ["id \"s-1\" is used 2 times"] = CustomSpawns.problems(%{"spawns" => [@spawn, @spawn], "moves" => []})
+
+    assert [] =
+             CustomSpawns.move_problems(
+               @move
+               |> Map.delete("retire")
+               |> Map.put("to", [1.0, 2.0, 3.0])
+             )
+
+    assert ["id \"s-1\" is used 2 times"] =
+             CustomSpawns.problems(%{"spawns" => [@spawn, @spawn], "moves" => []})
   end
 
   test "put replaces an entry by id or adds it; delete takes it out" do

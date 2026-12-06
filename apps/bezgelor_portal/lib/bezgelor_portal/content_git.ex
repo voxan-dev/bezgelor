@@ -46,7 +46,11 @@ defmodule BezgelorPortal.ContentGit do
     case status(file) do
       {:ok, :untracked} ->
         # --no-index exits 1 when the files differ, which they do.
-        case git(file, ["diff", "--no-color", "--no-index", "--", "/dev/null", Path.basename(file)], [0, 1]) do
+        case git(
+               file,
+               ["diff", "--no-color", "--no-index", "--", "/dev/null", Path.basename(file)],
+               [0, 1]
+             ) do
           {:ok, out} -> {:ok, out}
           error -> error
         end
@@ -101,7 +105,10 @@ defmodule BezgelorPortal.ContentGit do
         {:error, :git_missing}
 
       true ->
-        case System.cmd("git", ["-C", dir | args], stderr_to_stdout: true, env: [{"GIT_TERMINAL_PROMPT", "0"}]) do
+        case System.cmd("git", ["-C", dir | args],
+               stderr_to_stdout: true,
+               env: [{"GIT_TERMINAL_PROMPT", "0"}]
+             ) do
           {out, code} ->
             cond do
               code in ok_codes -> {:ok, out}

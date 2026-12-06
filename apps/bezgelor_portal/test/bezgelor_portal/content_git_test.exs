@@ -20,7 +20,10 @@ defmodule BezgelorPortal.ContentGitTest do
     %{root: root, spawns_file: Path.join(dir, "spawns.json")}
   end
 
-  test "a new file is untracked, its diff is all of it, a commit takes it alone", %{root: root, spawns_file: file} do
+  test "a new file is untracked, its diff is all of it, a commit takes it alone", %{
+    root: root,
+    spawns_file: file
+  } do
     assert {:ok, :clean} = ContentGit.status(file)
     File.write!(file, ~s({"spawns": []}\n))
     File.write!(Path.join(root, "other.txt"), "changed\n")

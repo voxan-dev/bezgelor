@@ -25,10 +25,14 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLiveTest do
   defp restore(app, key, nil), do: Application.delete_env(app, key)
   defp restore(app, key, value), do: Application.put_env(app, key, value)
 
-  defp audited?(admin, action), do: action in Enum.map(Authorization.list_audit_log(admin_id: admin.id), & &1.action)
+  defp audited?(admin, action),
+    do: action in Enum.map(Authorization.list_audit_log(admin_id: admin.id), & &1.action)
 
   @tag permissions: ["content.view", "content.edit"]
-  test "a new spawn is saved to the file with its basis, listed, and deleted again", %{conn: conn, admin: admin} do
+  test "a new spawn is saved to the file with its basis, listed, and deleted again", %{
+    conn: conn,
+    admin: admin
+  } do
     {:ok, view, html} = live(conn, ~p"/admin/content/spawns")
     assert html =~ "No spawns of your own yet"
 
@@ -51,7 +55,14 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLiveTest do
     |> render_submit()
 
     assert {:ok, %{"spawns" => [spawn]}} = CustomSpawns.read()
-    assert %{"world_id" => 870, "creature_id" => 24_491, "respawn_time_ms" => 60_000, "basis" => "A vendor for the test server"} = spawn
+
+    assert %{
+             "world_id" => 870,
+             "creature_id" => 24_491,
+             "respawn_time_ms" => 60_000,
+             "basis" => "A vendor for the test server"
+           } = spawn
+
     assert [_, _, _] = spawn["position"]
     assert_in_delta hd(spawn["rotation"]), :math.pi() / 2, 0.001
     assert audited?(admin, "content.save")
@@ -69,7 +80,16 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLiveTest do
 
     html =
       view
-      |> form("form[phx-submit=save]", entry: %{"creature_id" => "24491", "world_id" => "870", "x" => "1", "y" => "2", "z" => "3", "basis" => ""})
+      |> form("form[phx-submit=save]",
+        entry: %{
+          "creature_id" => "24491",
+          "world_id" => "870",
+          "x" => "1",
+          "y" => "2",
+          "z" => "3",
+          "basis" => ""
+        }
+      )
       |> render_submit()
 
     assert html =~ "needs a basis"
@@ -84,7 +104,9 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLiveTest do
 
   @tag permissions: ["characters.view"]
   test "needs content.view", %{conn: conn} do
-    assert {:error, {:redirect, %{to: "/admin", flash: %{"error" => message}}}} = live(conn, ~p"/admin/content/spawns")
+    assert {:error, {:redirect, %{to: "/admin", flash: %{"error" => message}}}} =
+             live(conn, ~p"/admin/content/spawns")
+
     assert message =~ "content.view"
   end
 end

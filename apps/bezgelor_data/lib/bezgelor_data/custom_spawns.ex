@@ -61,9 +61,14 @@ defmodule BezgelorData.CustomSpawns do
     case File.read(path()) do
       {:ok, body} ->
         case Jason.decode(body) do
-          {:ok, %{} = json} -> {:ok, %{"spawns" => list(json["spawns"]), "moves" => list(json["moves"])}}
-          {:ok, _} -> {:error, :not_an_object}
-          {:error, error} -> {:error, error}
+          {:ok, %{} = json} ->
+            {:ok, %{"spawns" => list(json["spawns"]), "moves" => list(json["moves"])}}
+
+          {:ok, _} ->
+            {:error, :not_an_object}
+
+          {:error, error} ->
+            {:error, error}
         end
 
       {:error, :enoent} ->
@@ -196,8 +201,14 @@ defmodule BezgelorData.CustomSpawns do
 
   defp provenance_problems(e) do
     [
-      if(e["provenance"] in @classes, do: nil, else: "provenance must be one of #{Enum.join(@classes, ", ")}"),
-      if(is_binary(e["basis"]) and String.trim(e["basis"]) != "", do: nil, else: "needs a basis (why it is here)")
+      if(e["provenance"] in @classes,
+        do: nil,
+        else: "provenance must be one of #{Enum.join(@classes, ", ")}"
+      ),
+      if(is_binary(e["basis"]) and String.trim(e["basis"]) != "",
+        do: nil,
+        else: "needs a basis (why it is here)"
+      )
     ]
   end
 

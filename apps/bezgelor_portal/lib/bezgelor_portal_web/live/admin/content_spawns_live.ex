@@ -141,7 +141,12 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
     socket =
       cond do
         e = Enum.find(doc["spawns"], &(&1["id"] == id)) ->
-          assign(socket, form: spawn_form_params(e), form_kind: :spawn, tab: :spawns, creature_results: [])
+          assign(socket,
+            form: spawn_form_params(e),
+            form_kind: :spawn,
+            tab: :spawns,
+            creature_results: []
+          )
 
         e = Enum.find(doc["moves"], &(&1["id"] == id)) ->
           assign(socket, form: move_form_params(e), form_kind: :move, tab: :moves)
@@ -157,9 +162,10 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
     form = Map.merge(socket.assigns.form || %{}, params)
 
     results =
-      if socket.assigns.form_kind == :spawn and params["creature_query"] != (socket.assigns.form || %{})["creature_query"],
-        do: ContentLookup.find_creatures(params["creature_query"]),
-        else: socket.assigns.creature_results
+      if socket.assigns.form_kind == :spawn and
+           params["creature_query"] != (socket.assigns.form || %{})["creature_query"],
+         do: ContentLookup.find_creatures(params["creature_query"]),
+         else: socket.assigns.creature_results
 
     {:noreply, assign(socket, form: form, creature_results: results)}
   end
@@ -311,7 +317,10 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
     if socket.assigns.can_edit do
       case ContentGit.push(socket.assigns.file) do
         {:ok, _} ->
-          audit(socket, "content.push", %{branch: socket.assigns.git_info && socket.assigns.git_info.branch})
+          audit(socket, "content.push", %{
+            branch: socket.assigns.git_info && socket.assigns.git_info.branch
+          })
+
           {:noreply, put_flash(socket, :info, "Pushed")}
 
         {:error, reason} ->
@@ -349,8 +358,11 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
     end
   end
 
-  defp saved_text("spawns", e), do: "Saved #{e["id"]}: #{ContentLookup.creature_name(e["creature_id"])} is in the world now"
-  defp saved_text("moves", e), do: "Saved #{e["id"]}: takes effect when world #{e["world_id"]} next starts"
+  defp saved_text("spawns", e),
+    do: "Saved #{e["id"]}: #{ContentLookup.creature_name(e["creature_id"])} is in the world now"
+
+  defp saved_text("moves", e),
+    do: "Saved #{e["id"]}: takes effect when world #{e["world_id"]} next starts"
 
   defp apply_live(socket), do: assign(socket, last_apply: Portal.apply_custom_spawns(:all))
 
@@ -364,7 +376,9 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
   defp audit(socket, action, details),
     do: Authorization.log_action(socket.assigns.current_account, action, "content", nil, details)
 
-  defp problem_text(problems) when is_list(problems), do: "Not saved: " <> Enum.join(problems, "; ")
+  defp problem_text(problems) when is_list(problems),
+    do: "Not saved: " <> Enum.join(problems, "; ")
+
   defp problem_text(other), do: "Not saved: #{inspect(other)}"
 
   defp git_error(:nothing_to_commit), do: "nothing to commit"
@@ -474,13 +488,18 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
     checked(entry, CustomSpawns.move_problems(entry))
   end
 
-  defp checked(entry, []), do: {:ok, entry |> Enum.reject(fn {_k, v} -> is_nil(v) end) |> Map.new()}
+  defp checked(entry, []),
+    do: {:ok, entry |> Enum.reject(fn {_k, v} -> is_nil(v) end) |> Map.new()}
+
   defp checked(_entry, problems), do: {:error, problems}
 
   defp vector(parts) do
     case Enum.map(parts, &num/1) do
-      [x, y, z] when is_float(x) and is_float(y) and is_float(z) -> CustomSpawns.round_vector([x, y, z])
-      _ -> nil
+      [x, y, z] when is_float(x) and is_float(y) and is_float(z) ->
+        CustomSpawns.round_vector([x, y, z])
+
+      _ ->
+        nil
     end
   end
 
@@ -517,7 +536,9 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
   defp at([x, y, z]), do: "#{round(x)} #{round(y)} #{round(z)}"
   defp at(_), do: ""
 
-  defp goto([x, y, z], world), do: "/c teleport coordinates #{round(x)} #{round(y + 1)} #{round(z)} #{world}"
+  defp goto([x, y, z], world),
+    do: "/c teleport coordinates #{round(x)} #{round(y + 1)} #{round(z)} #{world}"
+
   defp goto(_, _), do: ""
 
   defp status_badge(:clean), do: {"badge-success", "committed"}
@@ -530,7 +551,8 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
 
   defp apply_summary(results) do
     Enum.map_join(results, ", ", fn r ->
-      "world #{r.zone_id}/#{r.instance_id}: +#{r.added} -#{r.removed}" <> if(r.failed > 0, do: " (#{r.failed} failed)", else: "")
+      "world #{r.zone_id}/#{r.instance_id}: +#{r.added} -#{r.removed}" <>
+        if(r.failed > 0, do: " (#{r.failed} failed)", else: "")
     end)
   end
 
@@ -546,7 +568,9 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
           </p>
         </div>
         <div class="flex items-center gap-2">
-          <span class={["badge", elem(status_badge(@git_status), 0)]}>{elem(status_badge(@git_status), 1)}</span>
+          <span class={["badge", elem(status_badge(@git_status), 0)]}>
+            {elem(status_badge(@git_status), 1)}
+          </span>
           <span :if={@git_info} class="text-sm text-base-content/60">
             {@git_info.branch} · {@git_info.head}
           </span>
@@ -556,10 +580,13 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
 
       <div :if={not @enabled} class="alert alert-info">
         The editor is read-only here. It writes files and commits only where the server runs from a
-        git checkout with <code>config :bezgelor_portal, content_editor: true</code> (set in config/dev.exs).
+        git checkout with <code>config :bezgelor_portal, content_editor: true</code>
+        (set in config/dev.exs).
       </div>
       <div :if={@read_error} class="alert alert-error">The file could not be read: {@read_error}</div>
-      <div :if={@last_apply} class="text-sm text-base-content/70">Last apply: {apply_summary(@last_apply)}</div>
+      <div :if={@last_apply} class="text-sm text-base-content/70">
+        Last apply: {apply_summary(@last_apply)}
+      </div>
 
       <div role="tablist" class="tabs tabs-bordered">
         <a
@@ -586,16 +613,25 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
               class="input input-bordered input-sm w-32"
             />
           </form>
-          <button :if={@can_edit and @tab == :spawns} class="btn btn-sm btn-primary" phx-click="new_spawn">
+          <button
+            :if={@can_edit and @tab == :spawns}
+            class="btn btn-sm btn-primary"
+            phx-click="new_spawn"
+          >
             New spawn
           </button>
-          <button :if={@can_edit and @tab == :moves} class="btn btn-sm btn-primary" phx-click="new_move">
+          <button
+            :if={@can_edit and @tab == :moves}
+            class="btn btn-sm btn-primary"
+            phx-click="new_move"
+          >
             New move
           </button>
           <span class="text-sm text-base-content/60">
-            In the game:
-            <span :if={@characters == []}>none of your characters</span>
-            <span :for={c <- @characters} class="badge badge-sm">{c.character_name} (world {c.zone_id})</span>
+            In the game: <span :if={@characters == []}>none of your characters</span>
+            <span :for={c <- @characters} class="badge badge-sm">
+              {c.character_name} (world {c.zone_id})
+            </span>
             <button class="btn btn-xs btn-ghost" phx-click="refresh_characters">
               <.icon name="hero-arrow-path" class="size-3" />
             </button>
@@ -609,7 +645,12 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
           creature_results={@creature_results}
           can_edit={@can_edit}
         />
-        <.move_form :if={@form_kind == :move} form={@form} characters={@characters} can_edit={@can_edit} />
+        <.move_form
+          :if={@form_kind == :move}
+          form={@form}
+          characters={@characters}
+          can_edit={@can_edit}
+        />
 
         <div :if={@tab == :moves and @can_edit and @form_kind == nil} class="card bg-base-100 shadow">
           <div class="card-body space-y-2">
@@ -619,13 +660,23 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
               one takes it to where you stand.
             </p>
             <div class="flex gap-2">
-              <button :for={c <- @characters} class="btn btn-sm" phx-click="nearby" phx-value-character_id={c.character_id}>
+              <button
+                :for={c <- @characters}
+                class="btn btn-sm"
+                phx-click="nearby"
+                phx-value-character_id={c.character_id}
+              >
                 Near {c.character_name}
               </button>
             </div>
             <table :if={@nearby != []} class="table table-sm">
               <thead>
-                <tr><th>Creature</th><th>At</th><th>Distance</th><th></th></tr>
+                <tr>
+                  <th>Creature</th>
+                  <th>At</th>
+                  <th>Distance</th>
+                  <th></th>
+                </tr>
               </thead>
               <tbody>
                 <tr :for={{u, i} <- Enum.with_index(@nearby)}>
@@ -637,10 +688,20 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
                   <td>{at(u.position)}</td>
                   <td>{Float.round(u.distance, 1)} m</td>
                   <td class="space-x-1">
-                    <button class="btn btn-xs" phx-click="move_nearby" phx-value-index={i} phx-value-retire="false">
+                    <button
+                      class="btn btn-xs"
+                      phx-click="move_nearby"
+                      phx-value-index={i}
+                      phx-value-retire="false"
+                    >
                       Move here
                     </button>
-                    <button class="btn btn-xs" phx-click="move_nearby" phx-value-index={i} phx-value-retire="true">
+                    <button
+                      class="btn btn-xs"
+                      phx-click="move_nearby"
+                      phx-value-index={i}
+                      phx-value-retire="true"
+                    >
                       Remove
                     </button>
                   </td>
@@ -674,14 +735,22 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
                   <td>{e["world_id"]}</td>
                   <td>{at(e["position"])}</td>
                   <td>{e["level"] || "own"}</td>
-                  <td>{if (e["respawn_time_ms"] || 0) > 0, do: "#{div(e["respawn_time_ms"], 1000)} s", else: "never"}</td>
+                  <td>
+                    {if (e["respawn_time_ms"] || 0) > 0,
+                      do: "#{div(e["respawn_time_ms"], 1000)} s",
+                      else: "never"}
+                  </td>
                   <td class="max-w-xs">
-                    <span class={["badge badge-sm", e["provenance"] == "guess" && "badge-warning"]}>{e["provenance"]}</span>
+                    <span class={["badge badge-sm", e["provenance"] == "guess" && "badge-warning"]}>
+                      {e["provenance"]}
+                    </span>
                     <span class="text-xs">{e["basis"]}</span>
                   </td>
                   <td><code class="text-xs">{goto(e["position"], e["world_id"])}</code></td>
                   <td class="space-x-1 whitespace-nowrap">
-                    <button :if={@can_edit} class="btn btn-xs" phx-click="edit" phx-value-id={e["id"]}>Edit</button>
+                    <button :if={@can_edit} class="btn btn-xs" phx-click="edit" phx-value-id={e["id"]}>
+                      Edit
+                    </button>
                     <button
                       :if={@can_edit}
                       class="btn btn-xs btn-error btn-outline"
@@ -695,7 +764,10 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
                 </tr>
               </tbody>
             </table>
-            <p :if={@tab == :spawns and shown(@doc["spawns"], @world_filter) == []} class="text-base-content/50">
+            <p
+              :if={@tab == :spawns and shown(@doc["spawns"], @world_filter) == []}
+              class="text-base-content/50"
+            >
               No spawns of your own yet.
             </p>
 
@@ -720,11 +792,15 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
                   <td>{at(e["from"])}</td>
                   <td>{if e["retire"] == true, do: "removed", else: at(e["to"])}</td>
                   <td class="max-w-xs">
-                    <span class={["badge badge-sm", e["provenance"] == "guess" && "badge-warning"]}>{e["provenance"]}</span>
+                    <span class={["badge badge-sm", e["provenance"] == "guess" && "badge-warning"]}>
+                      {e["provenance"]}
+                    </span>
                     <span class="text-xs">{e["basis"]}</span>
                   </td>
                   <td class="space-x-1 whitespace-nowrap">
-                    <button :if={@can_edit} class="btn btn-xs" phx-click="edit" phx-value-id={e["id"]}>Edit</button>
+                    <button :if={@can_edit} class="btn btn-xs" phx-click="edit" phx-value-id={e["id"]}>
+                      Edit
+                    </button>
                     <button
                       :if={@can_edit}
                       class="btn btn-xs btn-error btn-outline"
@@ -738,7 +814,10 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
                 </tr>
               </tbody>
             </table>
-            <p :if={@tab == :moves and shown(@doc["moves"], @world_filter) == []} class="text-base-content/50">
+            <p
+              :if={@tab == :moves and shown(@doc["moves"], @world_filter) == []}
+              class="text-base-content/50"
+            >
               No moves of your own yet.
             </p>
           </div>
@@ -751,7 +830,12 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
             <h2 class="card-title text-base">Uncommitted changes</h2>
             <pre class="bg-base-200 rounded p-3 text-xs overflow-x-auto max-h-[32rem]"><div :for={line <- String.split(@diff || "", "\n")} class={diff_class(line)}>{line}</div></pre>
             <p :if={@diff in [nil, ""]} class="text-base-content/50">Nothing to commit.</p>
-            <form :if={@can_edit} phx-submit="commit" phx-change="commit_change" class="flex flex-wrap gap-2">
+            <form
+              :if={@can_edit}
+              phx-submit="commit"
+              phx-change="commit_change"
+              class="flex flex-wrap gap-2"
+            >
               <input
                 type="text"
                 name="message"
@@ -792,16 +876,33 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
         <div class="grid gap-3 md:grid-cols-2">
           <label class="form-control">
             <span class="label-text">Creature: search by name or id</span>
-            <input type="text" name="entry[creature_query]" value={@form["creature_query"]} class="input input-bordered input-sm" phx-debounce="300" autocomplete="off" />
-            <ul :if={@creature_results != []} class="menu menu-sm bg-base-200 rounded mt-1 max-h-60 overflow-y-auto">
+            <input
+              type="text"
+              name="entry[creature_query]"
+              value={@form["creature_query"]}
+              class="input input-bordered input-sm"
+              phx-debounce="300"
+              autocomplete="off"
+            />
+            <ul
+              :if={@creature_results != []}
+              class="menu menu-sm bg-base-200 rounded mt-1 max-h-60 overflow-y-auto"
+            >
               <li :for={c <- @creature_results}>
-                <a phx-click="pick_creature" phx-value-id={c.id}>{c.name} <span class="text-xs opacity-60">{c.id}</span></a>
+                <a phx-click="pick_creature" phx-value-id={c.id}>
+                  {c.name} <span class="text-xs opacity-60">{c.id}</span>
+                </a>
               </li>
             </ul>
           </label>
           <label class="form-control">
             <span class="label-text">Creature id</span>
-            <input type="text" name="entry[creature_id]" value={@form["creature_id"]} class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name="entry[creature_id]"
+              value={@form["creature_id"]}
+              class="input input-bordered input-sm"
+            />
             <span :if={@form["creature_id"] not in [nil, ""]} class="text-xs text-base-content/60">
               {ContentLookup.creature_name(int_or_nil(@form["creature_id"]))}
             </span>
@@ -811,15 +912,30 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
         <div class="flex flex-wrap items-end gap-3">
           <label class="form-control w-28">
             <span class="label-text">World</span>
-            <input type="text" name="entry[world_id]" value={@form["world_id"]} class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name="entry[world_id]"
+              value={@form["world_id"]}
+              class="input input-bordered input-sm"
+            />
           </label>
           <label :for={k <- ~w(x y z)} class="form-control w-32">
             <span class="label-text">{String.upcase(k)}</span>
-            <input type="text" name={"entry[#{k}]"} value={@form[k]} class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name={"entry[#{k}]"}
+              value={@form[k]}
+              class="input input-bordered input-sm"
+            />
           </label>
           <label class="form-control w-28">
             <span class="label-text">Facing (°)</span>
-            <input type="text" name="entry[yaw]" value={@form["yaw"]} class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name="entry[yaw]"
+              value={@form["yaw"]}
+              class="input input-bordered input-sm"
+            />
           </label>
           <button
             :for={c <- @characters}
@@ -835,19 +951,41 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
         <div class="flex flex-wrap items-end gap-3">
           <label class="form-control w-28">
             <span class="label-text">Level</span>
-            <input type="text" name="entry[level]" value={@form["level"]} placeholder="own" class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name="entry[level]"
+              value={@form["level"]}
+              placeholder="own"
+              class="input input-bordered input-sm"
+            />
           </label>
           <label class="form-control w-28">
             <span class="label-text">Faction</span>
-            <input type="text" name="entry[faction]" value={@form["faction"]} placeholder="own" class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name="entry[faction]"
+              value={@form["faction"]}
+              placeholder="own"
+              class="input input-bordered input-sm"
+            />
           </label>
           <label class="form-control w-32">
             <span class="label-text">Respawn (s, 0 never)</span>
-            <input type="text" name="entry[respawn_s]" value={@form["respawn_s"]} class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name="entry[respawn_s]"
+              value={@form["respawn_s"]}
+              class="input input-bordered input-sm"
+            />
           </label>
           <label class="form-control w-28">
             <span class="label-text">Entity type</span>
-            <input type="text" name="entry[entity_type]" value={@form["entity_type"]} class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name="entry[entity_type]"
+              value={@form["entity_type"]}
+              class="input input-bordered input-sm"
+            />
           </label>
         </div>
 
@@ -872,32 +1010,63 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
       <form class="card-body space-y-3" phx-change="form_change" phx-submit="save">
         <h2 class="card-title text-base">
           {if @form["id"] in [nil, ""], do: "New move", else: "Move #{@form["id"]}"}
-          <span :if={@form["creature_id"] not in [nil, ""]} class="text-sm font-normal text-base-content/60">
+          <span
+            :if={@form["creature_id"] not in [nil, ""]}
+            class="text-sm font-normal text-base-content/60"
+          >
             {ContentLookup.creature_name(int_or_nil(@form["creature_id"]))}
           </span>
         </h2>
         <div class="flex flex-wrap items-end gap-3">
           <label class="form-control w-28">
             <span class="label-text">World</span>
-            <input type="text" name="entry[world_id]" value={@form["world_id"]} class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name="entry[world_id]"
+              value={@form["world_id"]}
+              class="input input-bordered input-sm"
+            />
           </label>
           <label class="form-control w-32">
             <span class="label-text">Creature id</span>
-            <input type="text" name="entry[creature_id]" value={@form["creature_id"]} class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name="entry[creature_id]"
+              value={@form["creature_id"]}
+              class="input input-bordered input-sm"
+            />
           </label>
         </div>
         <div class="flex flex-wrap items-end gap-3">
           <span class="label-text w-12">From</span>
-          <input :for={k <- ~w(from_x from_y from_z)} type="text" name={"entry[#{k}]"} value={@form[k]} class="input input-bordered input-sm w-32" />
+          <input
+            :for={k <- ~w(from_x from_y from_z)}
+            type="text"
+            name={"entry[#{k}]"}
+            value={@form[k]}
+            class="input input-bordered input-sm w-32"
+          />
         </div>
         <label class="label cursor-pointer justify-start gap-2">
           <input type="hidden" name="entry[retire]" value="false" />
-          <input type="checkbox" name="entry[retire]" value="true" checked={@form["retire"] == "true"} class="checkbox checkbox-sm" />
+          <input
+            type="checkbox"
+            name="entry[retire]"
+            value="true"
+            checked={@form["retire"] == "true"}
+            class="checkbox checkbox-sm"
+          />
           <span class="label-text">Remove the unit instead of moving it</span>
         </label>
         <div :if={@form["retire"] != "true"} class="flex flex-wrap items-end gap-3">
           <span class="label-text w-12">To</span>
-          <input :for={k <- ~w(to_x to_y to_z)} type="text" name={"entry[#{k}]"} value={@form[k]} class="input input-bordered input-sm w-32" />
+          <input
+            :for={k <- ~w(to_x to_y to_z)}
+            type="text"
+            name={"entry[#{k}]"}
+            value={@form[k]}
+            class="input input-bordered input-sm w-32"
+          />
           <button
             :for={c <- @characters}
             type="button"
@@ -928,12 +1097,19 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
       <label class="form-control">
         <span class="label-text">Provenance</span>
         <select name="entry[provenance]" class="select select-bordered select-sm">
-          <option :for={c <- CustomSpawns.classes()} value={c} selected={@form["provenance"] == c}>{c}</option>
+          <option :for={c <- CustomSpawns.classes()} value={c} selected={@form["provenance"] == c}>
+            {c}
+          </option>
         </select>
       </label>
       <label class="form-control">
         <span class="label-text">Basis: why it is here (a source, a screenshot, your reason)</span>
-        <input type="text" name="entry[basis]" value={@form["basis"]} class="input input-bordered input-sm" />
+        <input
+          type="text"
+          name="entry[basis]"
+          value={@form["basis"]}
+          class="input input-bordered input-sm"
+        />
       </label>
     </div>
     """
