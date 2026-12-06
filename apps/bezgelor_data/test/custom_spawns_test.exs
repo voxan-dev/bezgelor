@@ -48,7 +48,9 @@ defmodule BezgelorData.CustomSpawnsTest do
 
   test "the server's file is a valid document (entries the editor wrote included)" do
     path = Path.join([:code.priv_dir(:bezgelor_data), "custom", "spawns.json"])
-    assert {:ok, %{"spawns" => spawns, "moves" => moves} = doc} = path |> File.read!() |> Jason.decode()
+    assert {:ok, %{"spawns" => spawns, "moves" => moves} = doc} =
+             path |> File.read!() |> Jason.decode()
+
     assert is_list(spawns) and is_list(moves)
     assert CustomSpawns.problems(doc) == []
   end
