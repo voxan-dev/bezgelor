@@ -368,7 +368,8 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
     do: "Saved #{e["id"]}: #{ContentLookup.creature_name(e["creature_id"])} is in the world now"
 
   defp saved_text("moves", e),
-    do: "Saved #{e["id"]}: #{ContentLookup.creature_name(e["creature_id"])} is changed in the world now"
+    do:
+      "Saved #{e["id"]}: #{ContentLookup.creature_name(e["creature_id"])} is changed in the world now"
 
   # What the picked unit has now, shown beside the edit's fields.
   defp current_values(unit) do
@@ -516,7 +517,10 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
       "from" => vector([f["from_x"], f["from_y"], f["from_z"]]),
       "to" => if(retire, do: nil, else: vector([f["to_x"], f["to_y"], f["to_z"]])),
       "retire" => if(retire, do: true, else: nil),
-      "rotation" => if(not retire and num(f["yaw"]), do: [Float.round(num(f["yaw"]) * :math.pi() / 180, 6), 0.0, 0.0]),
+      "rotation" =>
+        if(not retire and num(f["yaw"]),
+          do: [Float.round(num(f["yaw"]) * :math.pi() / 180, 6), 0.0, 0.0]
+        ),
       "level" => if(not retire, do: int(f["level"])),
       "faction1" => if(not retire, do: int(f["faction"])),
       "faction2" => if(not retire, do: int(f["faction"])),
@@ -730,7 +734,12 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
                   <td>{at(u.position)}</td>
                   <td>{Float.round(u.distance, 1)} m</td>
                   <td class="space-x-1">
-                    <button class="btn btn-xs" phx-click="move_nearby" phx-value-index={i} phx-value-how="edit">
+                    <button
+                      class="btn btn-xs"
+                      phx-click="move_nearby"
+                      phx-value-index={i}
+                      phx-value-how="edit"
+                    >
                       Change
                     </button>
                     <button
@@ -1128,9 +1137,25 @@ defmodule BezgelorPortalWeb.Admin.ContentSpawnsLive do
           Now: {@form["current"]}. Leave a field empty to keep it.
         </p>
         <div :if={@form["retire"] != "true"} class="flex flex-wrap items-end gap-3">
-          <label :for={{k, label} <- [{"yaw", "Facing (°)"}, {"level", "Level"}, {"faction", "Faction"}, {"respawn_s", "Respawn (s)"}, {"display_info", "Look (display info)"}]} class="form-control w-32">
+          <label
+            :for={
+              {k, label} <- [
+                {"yaw", "Facing (°)"},
+                {"level", "Level"},
+                {"faction", "Faction"},
+                {"respawn_s", "Respawn (s)"},
+                {"display_info", "Look (display info)"}
+              ]
+            }
+            class="form-control w-32"
+          >
             <span class="label-text">{label}</span>
-            <input type="text" name={"entry[#{k}]"} value={@form[k]} class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name={"entry[#{k}]"}
+              value={@form[k]}
+              class="input input-bordered input-sm"
+            />
           </label>
         </div>
         <div :if={@form["retire"] != "true"} class="flex flex-wrap items-end gap-3">

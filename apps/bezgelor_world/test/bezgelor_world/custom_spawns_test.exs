@@ -77,21 +77,51 @@ defmodule BezgelorWorld.CustomSpawnsTest do
       DesignedSpawns.parse_custom(%{
         "spawns" => [],
         "moves" => [
-          %{"id" => "m-a", "world_id" => 870, "creature_id" => 5, "from" => [1, 1, 1], "to" => [2, 2, 2],
-            "rotation" => [1.5, 0, 0], "level" => 30, "faction1" => 166, "provenance" => "guess", "basis" => "test"},
-          %{"id" => "m-b", "world_id" => 870, "creature_id" => 6, "from" => [3, 3, 3], "retire" => true,
-            "provenance" => "guess", "basis" => "test"}
+          %{
+            "id" => "m-a",
+            "world_id" => 870,
+            "creature_id" => 5,
+            "from" => [1, 1, 1],
+            "to" => [2, 2, 2],
+            "rotation" => [1.5, 0, 0],
+            "level" => 30,
+            "faction1" => 166,
+            "provenance" => "guess",
+            "basis" => "test"
+          },
+          %{
+            "id" => "m-b",
+            "world_id" => 870,
+            "creature_id" => 6,
+            "from" => [3, 3, 3],
+            "retire" => true,
+            "provenance" => "guess",
+            "basis" => "test"
+          }
         ]
       })
 
     defs = [
-      %{creature_id: 5, position: [1.0, 1.0, 1.0], rotation: [0.0, 0.0, 0.0], stat_overrides: [%{stat_id: 10, value: 3.0}]},
+      %{
+        creature_id: 5,
+        position: [1.0, 1.0, 1.0],
+        rotation: [0.0, 0.0, 0.0],
+        stat_overrides: [%{stat_id: 10, value: 3.0}]
+      },
       %{creature_id: 6, position: [3.0, 3.0, 3.0]},
       %{creature_id: 7, position: [1.0, 1.0, 1.0]}
     ]
 
     assert [edited, %{creature_id: 7}] = DesignedSpawns.apply_moves(defs, 870, moves)
-    assert %{position: [2.0, 2.0, 2.0], rotation: [1.5, 0.0, 0.0], faction1: 166, custom_edit: "m-a", custom_from: [1.0, 1.0, 1.0]} = edited
+
+    assert %{
+             position: [2.0, 2.0, 2.0],
+             rotation: [1.5, +0.0, +0.0],
+             faction1: 166,
+             custom_edit: "m-a",
+             custom_from: [1.0, 1.0, 1.0]
+           } = edited
+
     assert [%{stat_id: 10, value: 30.0}] = edited.stat_overrides
     assert is_integer(edited.custom_edit_rev)
   end

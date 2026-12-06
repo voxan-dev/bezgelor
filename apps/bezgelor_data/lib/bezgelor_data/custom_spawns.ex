@@ -183,7 +183,9 @@ defmodule BezgelorData.CustomSpawns do
       optional(e, "faction2", &non_neg_int?/1, "a faction id"),
       optional(e, "respawn_time_ms", &non_neg_int?/1, "milliseconds (0: never)"),
       optional(e, "display_info", &non_neg_int?/1, "a Creature2DisplayInfo id"),
-      if(Enum.all?(@edit_fields, &(e[&1] in [nil, false])), do: "changes nothing (set a new position, a value, or retire)")
+      if(Enum.all?(@edit_fields, &(e[&1] in [nil, false])),
+        do: "changes nothing (set a new position, a value, or retire)"
+      )
       | provenance_problems(e)
     ]
     |> Enum.reject(&is_nil/1)
