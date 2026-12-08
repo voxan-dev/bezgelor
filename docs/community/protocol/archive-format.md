@@ -128,6 +128,14 @@ streaming. Check afterwards that exactly the uncompressed size came out.
 Memory is then the index (about 100 MB of Python objects for `ClientData`) plus the hash table; file
 bytes are streamed in chunks.
 
+## Changing a file
+
+[`tools/client_patch`](../../../tools/client_patch/README.md) replaces a file without rewriting the
+archive: it appends the new bytes, a new hash table and a new block table, then updates the info
+block and the header in place, and overwrites the file's entry in the index. No other block moves.
+The 64-bit word at 0x230 is zero in every file we saw and NexusForever's reader requires it; the
+patcher stops if it is not.
+
 ## What we verified
 
 Against a retail client (build 16042):

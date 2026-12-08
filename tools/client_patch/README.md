@@ -1,0 +1,117 @@
+# Patching your WildStar client
+
+`client_patch.py` changes texts and game tables inside your own client's archives: rename a quest,
+add a player title. It is Python 3, standard library only. The archive format is described in
+[archive-format.md](../../docs/community/protocol/archive-format.md); reading is done by
+[`tools/archive/unpack.py`](../archive/README.md).
+
+The client then shows the change to whoever plays with the patched files. The server does not send
+these texts, so every player who should see a change needs the same patched files.
+
+Status: In testing. The writers are tested against files built from the format description; the
+tests marked "real client" run against your own install when `WILDSTAR_CLIENT_DIR` is set.
+
+## Steps
+
+Close the game first. `<Patch>` is the `Patch` folder of your install (next to `Client64`). On
+Windows with the server in WSL2, a folder on drive D: is `/mnt/d/...` in WSL.
+
+1. Check that your files are as the patcher expects. This changes nothing:
+
+   ```bash
+   python3 -I tools/client_patch/client_patch.py inspect --client-dir <Patch>
+   ```
+
+   Every "rewrite unchanged gives identical bytes" line must say `True`.
+
+2. Rename a quest. `find-quest` lists quests whose title contains a word, `show-quest` prints one
+   quest's title in every language:
+
+   ```bash
+   python3 -I tools/client_patch/client_patch.py find-quest  --client-dir <Patch> --search "word"
+   python3 -I tools/client_patch/client_patch.py show-quest  --client-dir <Patch> --quest 1234
+   python3 -I tools/client_patch/client_patch.py quest-title --client-dir <Patch> --quest 1234 \
+       --text "New title" --text-de "Neuer Titel"
+   ```
+
+   `--text` is used for every installed language unless `--text-de`, `--text-en` or `--text-fr`
+   gives one of its own.
+
+3. Add a player title. Copy an existing title (`--like`) so that category, flags and the
+   placeholder for the character's name are right; `show-title` prints a title and its texts:
+
+   ```bash
+   python3 -I tools/client_patch/client_patch.py show-title --client-dir <Patch> --title 1
+   python3 -I tools/client_patch/client_patch.py add-title  --client-dir <Patch> --like 1 \
+       --name "Pioneer" --title "<same pattern as the template, new words>" \
+       --name-de "Pionier" --title-de "..."
+   ```
+
+   The new title gets the highest id plus one (or `--id`), and two new text ids. Other fields of
+   the new row can be set with `--set field=value` (for example `--set lifeTimeSeconds=0`).
+
+4. Give the server the same title, then restart it:
+
+   ```bash
+   python3 -I tools/client_patch/client_patch.py server-data --client-dir <Patch> --out <BEZGELOR_DATA_DIR>
+   ```
+
+   This writes `CharacterTitle.json` and `texts.json` from the patched files. In game, a character
+   with the `collections.grant_titles` permission grants it with `/c title add <id>` and wears it
+   with `/c title set <id>`.
+
+5. Undo everything:
+
+   ```bash
+   python3 -I tools/client_patch/client_patch.py restore --client-dir <Patch>
+   ```
+
+Every writing command takes `--dry-run` (write the changed files to `--out`, leave the archives
+alone) and `--backup-dir`.
+
+## The backup
+
+Before the first change to an archive pair, the patcher saves what it will overwrite in
+`bezgelor-patch-backup` next to the `Patch` folder: a copy of the `.index` (a few megabytes), and for
+the `.archive` its length, its header and its 16-byte info block. That is all a patch overwrites,
+so `restore` can return the 13 GB `ClientData.archive` to its exact former bytes without a full
+copy. Later patches keep the first backup; `restore` returns to the state before the first patch.
+`patches.json` in the same folder lists what was applied.
+
+A full copy of the four files you patch is still the safest backup when you have the space.
+
+## How it works
+
+* **Archive.** The new file is appended to the `.archive`, followed by a new copy of the hash table
+  (with the new SHA-1, in the same order as the old table) and a new block table. Then the info
+  block and the header are updated to point at them. No old block moves, so all other files read as
+  before. In the `.index`, the file's 56-byte entry is overwritten in place with the new size,
+  flags, write time and SHA-1. Patched files are stored uncompressed (flag 1), which the client
+  already uses for about 9,000 files. After writing, the file is read back through `unpack.py`
+  with its hash check. Each patch adds the size of the changed file to the archive; `restore` removes
+  it again.
+* **Language files** (`textbin.py`). A changed or new text is appended to the string store and its
+  entry repointed; new entries are inserted in id order. The layout is checked first (names in front
+  of the entries, the padding before the store follows an alignment).
+* **Tables** (`tblpatch.py`). A new row is a copy of an existing one with its id and the given
+  fields changed, inserted in id order. The strings behind the records move by one record, so
+  every string offset is raised by the record size, and the id lookup is rebuilt. Before any
+  change, the file's own lookup is compared with one rebuilt from its records; afterwards every
+  old row is read back and compared. Either mismatch stops the patch.
+
+## Limits
+
+* Player title ids travel in 14 bits, so a new title id must be below 16384.
+* String fields of tables cannot be set yet (titles and quest titles do not need it).
+* Not checked: whether the client accepts every kind of change. A changed text and a new
+  CharacterTitle row are the cases these tools were written for.
+
+## Tests
+
+```bash
+python3 -I -m unittest discover -s tools/client_patch
+WILDSTAR_CLIENT_DIR=<Patch> python3 -I -m unittest discover -s tools/client_patch   # also uses your client
+```
+
+The real-client tests change nothing in the install: they copy `ClientDataEN` to a temporary folder
+and patch the copy, and change tables only in memory.

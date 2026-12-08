@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""Change texts and tables inside your own WildStar client.
+
+    client_patch.py inspect     --client-dir <install>/Patch
+    client_patch.py show-quest  --client-dir DIR --quest ID
+    client_patch.py find-quest  --client-dir DIR --search "word"
+    client_patch.py show-title  --client-dir DIR --title ID
+    client_patch.py quest-title --client-dir DIR --quest ID --text "New title" [--text-de ...]
+    client_patch.py set-text    --client-dir DIR --text-id ID --text "..." [--text-de ...]
+    client_patch.py add-title   --client-dir DIR --like ID --name "..." --title "..." [--id N]
+    client_patch.py server-data --client-dir DIR [--out <BEZGELOR_DATA_DIR>]
+    client_patch.py restore     --client-dir DIR
+
+Every command that writes takes --dry-run (write the changed files to --out
+instead of the archives) and --backup-dir (default: a folder
+"bezgelor-patch-backup" next to the Patch folder). Before the first change to an
+archive pair the patcher saves what it overwrites there; `restore` undoes every
+change since. See README.md in this folder. Python 3 standard library only.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import pack_patch  # noqa: E402
+import tblpatch  # noqa: E402
+import textbin  # noqa: E402
+
+LANGUAGES = {"EN": "en-US.bin", "DE": "de-DE.bin", "FR": "fr-FR.bin"}
+DATA = "ClientData"
+TABLE_PATH = "DB/%s.tbl"
+LOG = "patches.json"
+
+
+class Client:
+    def __init__(self, args):
+        self.dir = args.client_dir
+        if not os.path.exists(os.path.join(self.dir, DATA + ".index")):
+            raise SystemExit("error: %s has no %s.index (give the Patch folder of your install)"
+                             % (self.dir, DATA))
+        self.backup = args.backup_dir or os.path.join(os.path.dirname(os.path.abspath(self.dir)),
+                                                      "bezgelor-patch-backup")
+        self.dry = getattr(args, "dry_run", False)
+        self.out = getattr(args, "out", None) or os.path.join(self.backup, "dry-run")
+        if self.dry:  # start from the archives, not from an earlier dry run
+            for pair in [DATA] + [DATA + code for code in LANGUAGES]:
+                shutil.rmtree(os.path.join(self.out, pair), ignore_errors=True)
+        self.langs = [code for code in LANGUAGES
+                      if os.path.exists(self.index(DATA + code))
+                      and os.path.exists(self.archive(DATA + code))]
+
+    def index(self, pair):
+        return os.path.join(self.dir, pair + ".index")
+
+    def archive(self, pair):
+        return os.path.join(self.dir, pair + ".archive")
+
+    def read(self, pair, inner):
+        if self.dry:  # a dry run reads back its own earlier output, so changes add up
+            done = os.path.join(self.out, pair, inner)
+            if os.path.exists(done):
+                return open(done, "rb").read()
+        return pack_patch.read_file(self.index(pair), inner)
+
+    def write(self, pair, inner, content):
+        if self.dry:
+            dest = os.path.join(self.out, pair, inner)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with open(dest, "wb") as fh:
+                fh.write(content)
+            print("  dry run: wrote %s" % dest)
+            return
+        report = pack_patch.replace_file(self.index(pair), inner, content, self.backup)
+        print("  %s/%s: %d bytes written, read back and verified" % (pair, inner, report["bytes"]))
+
+    def table(self, name):
+        return tblpatch.Tbl(self.read(DATA, TABLE_PATH % name))
+
+    def texts(self):
+        return {code: textbin.TextBin(self.read(DATA + code, LANGUAGES[code])) for code in self.langs}
+
+    def log(self, entry):
+        if self.dry:
+            return
+        os.makedirs(self.backup, exist_ok=True)
+        path = os.path.join(self.backup, LOG)
+        done = json.load(open(path)) if os.path.exists(path) else []
+        entry["time"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        done.append(entry)
+        with open(path, "w") as fh:
+            json.dump(done, fh, indent=2, ensure_ascii=False)
+
+
+def texts_for(args, langs):
+    """The text for each installed language: --text-de etc., else --text."""
+    out = {}
+    for code in langs:
+        out[code] = getattr(args, "text_" + code.lower(), None) or args.text
+    if not any(out.values()):
+        raise SystemExit("error: give --text (and optionally --text-de, --text-en, --text-fr)")
+    return out
+
+
+def show_texts(texts, text_id, label):
+    for code, tb in texts.items():
+        print("  %-6s %s: %r" % (label, code, tb.get(text_id)))
+
+
+def cmd_inspect(args):
+    c = Client(args)
+    print("Patch folder: %s" % c.dir)
+    print("Language archives: %s" % (", ".join(c.langs) or "none"))
+    print("Backup folder: %s%s" % (c.backup, " (journals present)" if os.path.isdir(c.backup) else ""))
+    for pair in [DATA] + [DATA + code for code in c.langs]:
+        facts = pack_patch.inspect_archive(c.archive(pair))
+        print("\n%s.archive" % pair)
+        for k, v in facts.items():
+            print("  %-32s %s" % (k, v))
+    for code, tb in c.texts().items():
+        print("\n%s: tag %r, %d texts, max id %d, store padding %d, entry offset 0x%x"
+              % (LANGUAGES[code], tb.language_tag, len(tb.entries), tb.max_id(), tb.align, tb.entry_off))
+        # re-serialising unchanged must give the same bytes
+        same = tb.to_bytes() == tb.data
+        print("  rewrite unchanged gives identical bytes: %s" % same)
+    for name in ("CharacterTitle", "Quest2"):
+        t = c.table(name)
+        print("\n%s.tbl: %d rows, record size %d, max id %d, fields: %s"
+              % (name, len(t.records), t.record_size, t.max_id, ", ".join(f[0] for f in t.fields)))
+        print("  rewrite unchanged gives identical bytes: %s" % (t.to_bytes() == t.data))
+    return 0
+
+
+def cmd_show_quest(args):
+    c = Client(args)
+    row = c.table("Quest2").row_by_id(args.quest)
+    if row is None:
+        raise SystemExit("error: no quest %d" % args.quest)
+    texts = c.texts()
+    print("Quest %d: title text id %d" % (args.quest, row["localizedTextIdTitle"]))
+    show_texts(texts, row["localizedTextIdTitle"], "title")
+    return 0
+
+
+def cmd_find_quest(args):
+    c = Client(args)
+    texts = c.texts()
+    needle = args.search.lower()
+    quests = c.table("Quest2")
+    hits = 0
+    for i in range(len(quests.records)):
+        row = quests.row(i)
+        names = {code: tb.get(row["localizedTextIdTitle"]) or "" for code, tb in texts.items()}
+        if any(needle in n.lower() for n in names.values()):
+            print("%6d  %s" % (row["ID"], "  |  ".join("%s: %s" % kv for kv in names.items())))
+            hits += 1
+            if hits >= 50:
+                print("... (first 50 shown)")
+                break
+    return 0 if hits else 1
+
+
+def cmd_show_title(args):
+    c = Client(args)
+    row = c.table("CharacterTitle").row_by_id(args.title)
+    if row is None:
+        raise SystemExit("error: no title %d" % args.title)
+    print("CharacterTitle %d: %s" % (args.title, json.dumps(row)))
+    texts = c.texts()
+    show_texts(texts, row["localizedTextIdName"], "name")
+    show_texts(texts, row["localizedTextIdTitle"], "title")
+    return 0
+
+
+def set_texts(c, text_id, values):
+    """values: {lang code: text}. Writes each language file once."""
+    for code, tb in c.texts().items():
+        text = values.get(code)
+        if text is None:
+            continue
+        old = tb.get(text_id)
+        result = tb.set(text_id, text)
+        print("  %s text %d %s: %r -> %r" % (code, text_id, result, old, text))
+        new_bytes = tb.to_bytes()
+        again = textbin.TextBin(new_bytes)
+        if again.get(text_id) != text:
+            raise SystemExit("error: %s does not read back the new text" % LANGUAGES[code])
+        c.write(DATA + code, LANGUAGES[code], new_bytes)
+
+
+def cmd_set_text(args):
+    c = Client(args)
+    values = texts_for(args, c.langs)
+    set_texts(c, args.text_id, values)
+    c.log({"command": "set-text", "text_id": args.text_id, "texts": values})
+    return 0
+
+
+def cmd_quest_title(args):
+    c = Client(args)
+    row = c.table("Quest2").row_by_id(args.quest)
+    if row is None:
+        raise SystemExit("error: no quest %d" % args.quest)
+    text_id = row["localizedTextIdTitle"]
+    print("Quest %d, title text id %d" % (args.quest, text_id))
+    values = texts_for(args, c.langs)
+    set_texts(c, text_id, values)
+    c.log({"command": "quest-title", "quest": args.quest, "text_id": text_id, "texts": values})
+    return 0
+
+
+def cmd_add_title(args):
+    c = Client(args)
+    table = c.table("CharacterTitle")
+    template = table.row_by_id(args.like)
+    if template is None:
+        raise SystemExit("error: no CharacterTitle %d to copy" % args.like)
+    texts = c.texts()
+    print("Template %d: %s" % (args.like, json.dumps(template)))
+    show_texts(texts, template["localizedTextIdName"], "name")
+    show_texts(texts, template["localizedTextIdTitle"], "title")
+
+    new_id = args.id or max(table.ids()) + 1
+    if new_id >= 1 << 14:  # title ids travel in 14 bits (ServerTitles, ServerTitleSet, ServerTitleUpdate)
+        raise SystemExit("error: title id %d does not fit the 14 bits the packets carry" % new_id)
+    first_text = args.text_id or max(tb.max_id() for tb in texts.values()) + 1
+    name_id, title_id = first_text, first_text + 1
+    for tb in texts.values():
+        for tid in (name_id, title_id):
+            if tb.get(tid) is not None:
+                raise SystemExit("error: text id %d is already used" % tid)
+
+    values = {"localizedTextIdName": name_id, "localizedTextIdTitle": title_id}
+    for item in args.set or []:
+        key, _, val = item.partition("=")
+        values[key] = val
+    pos = table.add_row(new_id, args.like, values)
+    print("New CharacterTitle %d (row %d): name text %d, title text %d" % (new_id, pos, name_id, title_id))
+    new_table = table.to_bytes()
+    check = tblpatch.Tbl(new_table).row_by_id(new_id)
+    print("  reads back as: %s" % json.dumps(check))
+
+    names = {code: getattr(args, "name_" + code.lower(), None) or args.name for code in c.langs}
+    titles = {code: getattr(args, "title_" + code.lower(), None) or args.title for code in c.langs}
+    set_texts(c, name_id, names)
+    set_texts(c, title_id, titles)
+    c.write(DATA, TABLE_PATH % "CharacterTitle", new_table)
+    c.log({"command": "add-title", "title_id": new_id, "like": args.like, "name_text_id": name_id,
+           "title_text_id": title_id, "names": names, "titles": titles})
+    print("\nOn the server: extract CharacterTitle.tbl and texts again, restart, then in game:")
+    print("  /c title add %d" % new_id)
+    return 0
+
+
+def default_data_dir():
+    """Where the server reads extracted tables (BezgelorData.DataDir)."""
+    xdg = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
+    return os.environ.get("BEZGELOR_DATA_DIR") or os.path.join(xdg, "bezgelor", "data")
+
+
+def cmd_server_data(args):
+    """Refresh the server's copies of the patched tables and the English texts."""
+    c = Client(args)
+    out = args.out or default_data_dir()
+    if not os.path.isdir(out):
+        raise SystemExit("error: %s does not exist (pass --out <your BEZGELOR_DATA_DIR>)" % out)
+    tools = os.path.join(HERE, "..", "tbl_extractor")
+    with tempfile.TemporaryDirectory() as tmp:
+        tables = [t if t.endswith(".tbl") else t + ".tbl" for t in args.tables]
+        for t in tables:
+            with open(os.path.join(tmp, t), "wb") as fh:
+                fh.write(c.read(DATA, TABLE_PATH % t[:-4]))
+        subprocess.run([sys.executable, "-I", os.path.join(tools, "extract_game_data.py"), tmp, out,
+                        "--only"] + tables, check=True)
+        if "EN" in c.langs:
+            lang = os.path.join(tmp, "en-US.bin")
+            with open(lang, "wb") as fh:
+                fh.write(c.read(DATA + "EN", LANGUAGES["EN"]))
+            subprocess.run([sys.executable, "-I", os.path.join(tools, "language_extractor.py"), lang,
+                            os.path.join(out, "texts.json")], check=True)
+    print("Restart the server so that it loads the new data.")
+    return 0
+
+
+def cmd_restore(args):
+    c = Client(args)
+    pairs = [DATA] + [DATA + code for code in LANGUAGES]
+    done = 0
+    for pair in pairs:
+        jdir = pack_patch.journal_dir(c.backup, c.index(pair))
+        if os.path.exists(os.path.join(jdir, pack_patch.JOURNAL)):
+            pack_patch.restore(c.backup, c.index(pair))
+            print("restored %s.index and %s.archive" % (pair, pair))
+            done += 1
+    log = os.path.join(c.backup, LOG)
+    if done and os.path.exists(log):
+        os.replace(log, log + ".restored-" + time.strftime("%Y%m%d-%H%M%S"))
+    print("%d archive pair(s) restored" % done if done else "nothing to restore")
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def command(name, fn, writes=False, help=None):
+        p = sub.add_parser(name, help=help)
+        p.add_argument("--client-dir", required=True, help="the Patch folder of your install")
+        p.add_argument("--backup-dir", help="default: bezgelor-patch-backup next to the Patch folder")
+        if writes:
+            p.add_argument("--dry-run", action="store_true", help="write changed files to --out instead")
+            p.add_argument("--out", help="output folder for --dry-run")
+        p.set_defaults(fn=fn)
+        return p
+
+    def lang_texts(p, name, required=True):
+        p.add_argument("--" + name, required=required, help="text for every language")
+        for code in LANGUAGES:
+            p.add_argument("--%s-%s" % (name, code.lower()), help="text for %s only" % LANGUAGES[code])
+
+    command("inspect", cmd_inspect, help="read-only: check that the files are as the patcher expects")
+    p = command("show-quest", cmd_show_quest, help="print a quest's title in every language")
+    p.add_argument("--quest", type=int, required=True)
+    p = command("find-quest", cmd_find_quest, help="list quests whose title contains a word")
+    p.add_argument("--search", required=True)
+    p = command("show-title", cmd_show_title, help="print a CharacterTitle row and its texts")
+    p.add_argument("--title", type=int, required=True)
+    p = command("quest-title", cmd_quest_title, writes=True, help="change the title of a quest")
+    p.add_argument("--quest", type=int, required=True)
+    lang_texts(p, "text", required=False)
+    p = command("set-text", cmd_set_text, writes=True, help="change or add one text by id")
+    p.add_argument("--text-id", type=int, required=True)
+    lang_texts(p, "text", required=False)
+    p = command("add-title", cmd_add_title, writes=True, help="add a new player title")
+    p.add_argument("--like", type=int, required=True, help="existing CharacterTitle id to copy")
+    p.add_argument("--id", type=int, help="new title id (default: highest + 1)")
+    p.add_argument("--text-id", type=int, help="first new text id (default: highest + 1)")
+    p.add_argument("--set", action="append", metavar="FIELD=VALUE", help="other fields of the new row")
+    lang_texts(p, "name")
+    lang_texts(p, "title")
+    p = command("server-data", cmd_server_data, help="write the patched tables and texts for the server")
+    p.add_argument("--out", help="the server's data folder (default: BEZGELOR_DATA_DIR or "
+                                 "~/.local/share/bezgelor/data)")
+    p.add_argument("--tables", nargs="+", default=["CharacterTitle"], help="tables to refresh")
+    command("restore", cmd_restore, help="undo every patch (needs the backup folder)")
+
+    args = ap.parse_args(argv)
+    try:
+        return args.fn(args)
+    except (pack_patch.PatchError, tblpatch.TblError, textbin.TextBinError, OSError) as err:
+        print("error: %s" % err, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
