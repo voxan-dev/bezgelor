@@ -21,9 +21,14 @@ Format Details (reverse-engineered):
         0x00: "XETL" magic signature (4 bytes, little-endian)
         0x0C: Locale ID (uint32) - e.g., 1033 for en-US
         0x40: Entry count (uint64) - number of text entries
-        0xA0: Index table starts
+        0x48: Entry offset (uint64), counted from the end of the 0x60-byte header
+        0x50: String store length (uint64, UTF-16 units)
+        0x58: String store offset (uint64), counted from the end of the header
 
-    Index Table (starts at 0xA0):
+    The entry offset differs between languages: 0x40 in en-US (index at 0xA0),
+    0x30 in de-DE (index at 0x90). Reading it from the header works for both.
+
+    Index Table:
         Array of (text_id: uint32, char_offset: uint32) pairs
         Sorted by text_id for binary search
         char_offset * 2 = byte offset from string section start
@@ -47,13 +52,14 @@ class LanguageExtractor:
     """Extracts text strings from WildStar language files."""
 
     MAGIC = b'XETL'
-    HEADER_SIZE = 0xA0  # Index starts at offset 0xA0
+    HEADER_SIZE = 0x60  # offsets in the header count from here
 
     def __init__(self, filepath: str):
         self.filepath = filepath
         self._data: bytes = b''
         self._entry_count: int = 0
         self._string_section_start: int = 0
+        self._index_start: int = 0
         self._text_ids: List[int] = []
         self._char_offsets: List[int] = []
 
@@ -77,16 +83,11 @@ class LanguageExtractor:
                 f"Invalid magic: {magic!r} (expected {self.MAGIC!r})"
             )
 
-        # Entry count at offset 0x40
-        self._entry_count = struct.unpack_from('<Q', self._data, 0x40)[0]
-
-        # Calculate string section start (after index table)
-        # Index entries are 8 bytes each (text_id: u32, char_offset: u32)
-        self._string_section_start = self.HEADER_SIZE + (self._entry_count * 8)
-
-        # Align to 16-byte boundary if needed
-        if self._string_section_start % 16 != 0:
-            self._string_section_start = (self._string_section_start + 15) & ~15
+        # Entry count, entry offset, store length, store offset at 0x40
+        self._entry_count, entry_offset, _store_len, store_offset = struct.unpack_from(
+            '<4Q', self._data, 0x40)
+        self._index_start = self.HEADER_SIZE + entry_offset
+        self._string_section_start = self.HEADER_SIZE + store_offset
 
     def _read_index(self):
         """Read the text_id -> char_offset index table."""
@@ -94,7 +95,7 @@ class LanguageExtractor:
         self._char_offsets = []
 
         for i in range(self._entry_count):
-            offset = self.HEADER_SIZE + (i * 8)
+            offset = self._index_start + (i * 8)
             text_id, char_offset = struct.unpack_from('<II', self._data, offset)
             self._text_ids.append(text_id)
             self._char_offsets.append(char_offset)
