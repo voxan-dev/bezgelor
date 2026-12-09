@@ -371,7 +371,10 @@ def replace_file(index_path, inner_path, content, backup_dir, compress=False, ar
 
 
 def update_patch_index(folder, index_path, journal):
-    """Keep Patch.index's entry for this .index (size, SHA-1 of the whole file) true."""
+    """Keep Patch.index's entry for this .index true: size and SHA-1 of the whole file.
+
+    The entry's write time stays; the .index file's own modification time is set
+    to it instead (see sync_index_time)."""
     patch_index = os.path.join(folder, PATCH_INDEX)
     if not os.path.exists(patch_index):
         return False
@@ -382,6 +385,25 @@ def update_patch_index(folder, index_path, journal):
     with open(patch_index, "r+b") as fh:
         journal.overwrite(fh, patch_index, at, unpack.FILE_ENTRY.pack(
             n_off, flags, write_time, size, size, sha1_of_file(index_path), unknown))
+    sync_index_time(folder, index_path)
+    return True
+
+
+def sync_index_time(folder, index_path):
+    """Set the .index file's modification time to its write time in Patch.index.
+
+    Before it starts the game, WildStar64.exe compares every .index in Patch with
+    its entry in Patch.index: the size must be equal and the file's last-write
+    time within 2 seconds of the entry's (docs/community/linux-client.md, "Why the
+    file times in Patch matter"). Otherwise it starts the old patcher instead of
+    the game. Any write to an .index changes its time, so it is set back here."""
+    patch_index = os.path.join(folder, PATCH_INDEX)
+    if not os.path.exists(patch_index):
+        return False
+    fields, _at = find_index_entry(patch_index, os.path.basename(index_path))
+    write_time = fields[2]
+    ns = (write_time - FILETIME_EPOCH) * 100
+    os.utime(index_path, ns=(ns, ns))
     return True
 
 
@@ -389,7 +411,11 @@ def restore(backup_dir, folder):
     """Undo every patch recorded in the backup directory for the files in `folder`."""
     if not os.path.exists(os.path.join(backup_dir, JOURNAL)):
         return []
-    return Journal(backup_dir).restore(folder)
+    done = Journal(backup_dir).restore(folder)
+    for name in done:  # writing them back changed their times
+        if name.lower().endswith(".index") and name != PATCH_INDEX:
+            sync_index_time(folder, os.path.join(folder, name))
+    return done
 
 # ---------------------------------------------------------------- diagnosis
 

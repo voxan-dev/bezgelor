@@ -287,6 +287,16 @@ class ClientFolder(unittest.TestCase):
             with open(os.path.join(self.patch, name), "rb") as fh:
                 self.assertEqual(fh.read(), data, name)
 
+    def test_fix_times(self):
+        os.utime(os.path.join(self.patch, "ClientDataEN.index"))  # now: newer than Patch.index says
+        code, out, err = run("fix-times", "--client-dir", self.patch)
+        self.assertEqual(code, 0, err)
+        self.assertIn("ClientDataEN.index     time set", out)
+        entry = next(e for e in unpack.Index(os.path.join(self.patch, "Patch.index")).entries
+                     if e.path == "ClientDataEN.index")
+        ft = os.stat(os.path.join(self.patch, "ClientDataEN.index")).st_mtime_ns // 100 + pack_patch.FILETIME_EPOCH
+        self.assertLess(abs(ft - entry.write_time), 2 * 10_000_000)
+
     def test_find_quest(self):
         code, out, err = run("find-quest", "--client-dir", self.patch, "--search", "wildnis")
         self.assertEqual(code, 0, err)
@@ -481,6 +491,17 @@ class ArchiveTests(unittest.TestCase):
                      if e.path == "Test.index")
         self.assertEqual(entry.sha1, pack_patch.sha1_of_file(self.index))
         self.assertEqual(entry.size, os.path.getsize(self.index))
+
+    def test_index_time_matches_patch_index(self):
+        # the client starts the old patcher when an .index's time differs from Patch.index
+        pack_patch.replace_file(self.index, "a.bin", b"A", os.path.join(self.tmp, "bk"))
+        entry = next(e for e in unpack.Index(os.path.join(self.tmp, "Patch.index")).entries
+                     if e.path == "Test.index")
+        mtime_ft = os.stat(self.index).st_mtime_ns // 100 + pack_patch.FILETIME_EPOCH
+        self.assertLess(abs(mtime_ft - entry.write_time), 2 * 10_000_000)
+        pack_patch.restore(os.path.join(self.tmp, "bk"), self.tmp)
+        mtime_ft = os.stat(self.index).st_mtime_ns // 100 + pack_patch.FILETIME_EPOCH
+        self.assertLess(abs(mtime_ft - entry.write_time), 2 * 10_000_000)
 
     def test_restore_after_several_patches(self):
         backup = os.path.join(self.tmp, "bk")

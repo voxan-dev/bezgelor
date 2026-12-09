@@ -13,6 +13,7 @@
 
 Every installed language (ClientDataEN/DE/FR) needs its own text.
     client_patch.py server-data --client-dir DIR [--out <BEZGELOR_DATA_DIR>]
+    client_patch.py fix-times   --client-dir DIR
     client_patch.py restore     --client-dir DIR
 
 Every command that writes takes --dry-run (write the changed files to --out
@@ -318,6 +319,21 @@ def cmd_server_data(args):
     return 0
 
 
+def cmd_fix_times(args):
+    """Set every .index's time to its Patch.index entry, where size and SHA-1 match."""
+    c = Client(args)
+    for e in pack_patch.unpack.Index(os.path.join(c.dir, pack_patch.PATCH_INDEX)).entries:
+        path = os.path.join(c.dir, e.path)
+        if not os.path.exists(path):
+            continue
+        if os.path.getsize(path) != e.size or pack_patch.sha1_of_file(path) != e.sha1:
+            print("  %-22s size or SHA-1 differ from Patch.index: left alone" % e.path)
+            continue
+        pack_patch.sync_index_time(c.dir, path)
+        print("  %-22s time set to its Patch.index entry" % e.path)
+    return 0
+
+
 def cmd_restore(args):
     c = Client(args)
     done = pack_patch.restore(c.backup, c.dir)
@@ -373,6 +389,7 @@ def main(argv=None):
     p.add_argument("--out", help="the server's data folder (default: BEZGELOR_DATA_DIR or "
                                  "~/.local/share/bezgelor/data)")
     p.add_argument("--tables", nargs="+", default=["CharacterTitle"], help="tables to refresh")
+    command("fix-times", cmd_fix_times, help="set each .index's time to its entry in Patch.index")
     command("restore", cmd_restore, help="undo every patch (needs the backup folder)")
 
     args = ap.parse_args(argv)

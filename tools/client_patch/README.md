@@ -91,6 +91,10 @@ safest backup when you have the space.
   order), then the counts in the info block and the header. No chunk moves. In the `.index`, the
   file's 56-byte entry is overwritten in place with the new size, flags, write time and SHA-1, and
   `Patch.index`, which lists every `.index` with its SHA-1, gets the new hash of that index.
+  `WildStar64.exe` starts the old patcher instead of the game ("Failed to start WildStar.exe") when an
+  `.index` differs from its `Patch.index` entry in size or by more than 2 seconds in last-write time,
+  so after every write the `.index` file's time is set to its entry's time. `fix-times` does the same
+  for every `.index` whose size and SHA-1 match the list.
   Patched files are stored uncompressed (flag 1), which the client already uses for about 9,000
   files. After writing, the file is read back through `unpack.py` with its hash check.
 * **Language files** (`textbin.py`). A changed or new text is appended to the string store and its
