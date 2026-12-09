@@ -30,9 +30,10 @@ defmodule BezgelorWorld.BuilderTest do
     end
 
     test "turns change yaw, pitch or roll and stay within -pi..pi" do
-      {_, [yaw, 0.0, 0.0]} = Builder.moved([0.0, 0.0, 0.0], [3.0, 0.0, 0.0], "yaw_left", 0.0, 90.0, 0.0)
+      {_, [yaw, _, _]} = Builder.moved([0.0, 0.0, 0.0], [3.0, 0.0, 0.0], "yaw_left", 0.0, 90.0, 0.0)
       assert yaw < 0 and yaw > -:math.pi()
-      {_, [0.0, pitch, 0.0]} = Builder.moved([0.0, 0.0, 0.0], [0.0, 0.0, 0.0], "pitch_up", 0.0, 15.0, 0.0)
+      {_, [y2, pitch, _]} = Builder.moved([0.0, 0.0, 0.0], [0.0, 0.0, 0.0], "pitch_up", 0.0, 15.0, 0.0)
+      assert y2 == 0.0
       assert_in_delta pitch, 15 * :math.pi() / 180, 1.0e-9
     end
   end
