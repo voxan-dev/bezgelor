@@ -81,9 +81,17 @@ defmodule BezgelorWorld.Builder.Commands do
     end
   end
 
-  defp command(["move", how | rest], world_id, _position, yaw, state) when how in ~w(forward back left right up down) do
+  defp command(["move", how | rest], world_id, _position, yaw, state)
+       when how in ~w(forward back left right up down) do
     selected(state, fn ref ->
-      Builder.nudge(world_id, ref, how, min(number(rest, @default_step), Builder.limits().step), 0, yaw)
+      Builder.nudge(
+        world_id,
+        ref,
+        how,
+        min(number(rest, @default_step), Builder.limits().step),
+        0,
+        yaw
+      )
     end)
     |> done(world_id, state)
   end
@@ -93,7 +101,14 @@ defmodule BezgelorWorld.Builder.Commands do
     how = if how in ["left", "right"], do: "yaw_" <> how, else: how
 
     selected(state, fn ref ->
-      Builder.nudge(world_id, ref, how, 0, min(number(rest, @default_angle), Builder.limits().angle), yaw)
+      Builder.nudge(
+        world_id,
+        ref,
+        how,
+        0,
+        min(number(rest, @default_angle), Builder.limits().angle),
+        yaw
+      )
     end)
     |> done(world_id, state)
   end
@@ -122,7 +137,10 @@ defmodule BezgelorWorld.Builder.Commands do
   end
 
   defp command(_args, _world_id, _position, _yaw, state),
-    do: {["Usage: /c build scan|select|search|place|move|turn|face|remove|undo (see /c help build)."], state}
+    do:
+      {[
+         "Usage: /c build scan|select|search|place|move|turn|face|remove|undo (see /c help build)."
+       ], state}
 
   defp selected(state, fun) do
     case get(state, :selected) do
@@ -133,7 +151,9 @@ defmodule BezgelorWorld.Builder.Commands do
 
   defp done({:ok, u, before}, world_id, state) do
     state = state |> push_undo(world_id, before) |> put(:selected, u && u.ref)
-    {["#{(u && label(u)) || "Done"}" <> if(u, do: " at #{Enum.join(u.position, " ")}", else: "")], state}
+
+    {["#{(u && label(u)) || "Done"}" <> if(u, do: " at #{Enum.join(u.position, " ")}", else: "")],
+     state}
   end
 
   defp done({:error, reason}, _world_id, state), do: {[refusal(reason)], state}
@@ -172,14 +192,18 @@ defmodule BezgelorWorld.Builder.Commands do
   @doc "A line for a reason a change was refused."
   @spec refusal(term()) :: String.t()
   def refusal(:not_found), do: "That unit is not in the world (any more): scan again."
-  def refusal(:nothing_selected), do: "Select a unit first (/c build scan, then /c build select <n>)."
+
+  def refusal(:nothing_selected),
+    do: "Select a unit first (/c build scan, then /c build select <n>)."
+
   def refusal(:unknown_creature), do: "No creature has that id."
   def refusal(problems) when is_list(problems), do: "Not saved: " <> Enum.join(problems, "; ")
   def refusal(other), do: "That did not work: #{inspect(other)}"
 
   @doc "A unit's name, id and state for a chat line."
   @spec label(map()) :: String.t()
-  def label(u), do: "#{u.name} (#{u.creature_id}#{if u.state != "", do: ", " <> u.state, else: ""})"
+  def label(u),
+    do: "#{u.name} (#{u.creature_id}#{if u.state != "", do: ", " <> u.state, else: ""})"
 
   defp get(state, key), do: get_in(state.session_data, [:builder, key])
 

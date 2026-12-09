@@ -51,7 +51,9 @@ defmodule BezgelorWorld.Builder do
   `%{ref, creature_id, name, entity_type, position, rotation, distance, state}` (`state`: "own",
   "moved", "changed" or "").
   """
-  @spec scan(non_neg_integer(), {number(), number(), number()}, number(), pos_integer()) :: [unit()]
+  @spec scan(non_neg_integer(), {number(), number(), number()}, number(), pos_integer()) :: [
+          unit()
+        ]
   def scan(world_id, {x, y, z}, radius, limit \\ 60) do
     radius = min(radius * 1.0, @max_radius)
 
@@ -152,12 +154,18 @@ defmodule BezgelorWorld.Builder do
         _ -> true
       end
     end)
-    |> Enum.sort_by(&{String.downcase(&1.name) != String.downcase(query), String.length(&1.name), &1.id})
+    |> Enum.sort_by(
+      &{String.downcase(&1.name) != String.downcase(query), String.length(&1.name), &1.id}
+    )
     |> Enum.take(limit)
   end
 
   defp entry(id, c),
-    do: %{id: id, name: BezgelorData.Names.name(:creature, id), entity_type: Map.get(c, :creation_type, 0) || 0}
+    do: %{
+      id: id,
+      name: BezgelorData.Names.name(:creature, id),
+      entity_type: Map.get(c, :creation_type, 0) || 0
+    }
 
   # -- changing ------------------------------------------------------------------------------
 
@@ -165,7 +173,13 @@ defmodule BezgelorWorld.Builder do
   Place creature `creature_id` at `position`, facing `yaw`: a new spawn entry, at once in the
   world. `{:ok, unit, before}` or `{:error, reason}`.
   """
-  @spec place(non_neg_integer(), pos_integer(), {number(), number(), number()}, number(), String.t() | nil) ::
+  @spec place(
+          non_neg_integer(),
+          pos_integer(),
+          {number(), number(), number()},
+          number(),
+          String.t() | nil
+        ) ::
           {:ok, unit(), map()} | {:error, term()}
   def place(world_id, creature_id, {x, y, z}, yaw, basis \\ nil) do
     case BezgelorData.get_creature(creature_id) do
@@ -200,7 +214,9 @@ defmodule BezgelorWorld.Builder do
           {:ok, unit(), map()} | {:error, term()}
   def nudge(world_id, ref, how, step, angle, player_yaw) when how in @hows do
     with %{} = u <- find(world_id, ref) || {:error, :not_found} do
-      {position, rotation} = moved(u.position, u.rotation, how, step * 1.0, angle * 1.0, player_yaw * 1.0)
+      {position, rotation} =
+        moved(u.position, u.rotation, how, step * 1.0, angle * 1.0, player_yaw * 1.0)
+
       set(world_id, ref, %{position: position, rotation: rotation})
     end
   end
@@ -232,7 +248,8 @@ defmodule BezgelorWorld.Builder do
   end
 
   @doc "Turn the unit `ref` to face `{x, _, z}` (the player). `{:ok, unit, before}` or `{:error, reason}`."
-  @spec face(non_neg_integer(), ref(), {number(), number(), number()}) :: {:ok, unit(), map()} | {:error, term()}
+  @spec face(non_neg_integer(), ref(), {number(), number(), number()}) ::
+          {:ok, unit(), map()} | {:error, term()}
   def face(world_id, ref, {px, _py, pz}) do
     with %{} = u <- find(world_id, ref) || {:error, :not_found} do
       [ux, _uy, uz] = u.position
@@ -246,7 +263,8 @@ defmodule BezgelorWorld.Builder do
   Set the unit's position and/or rotation (`%{position: [x, y, z], rotation: [y, p, r]}`).
   `{:ok, unit, before}` or `{:error, reason}`.
   """
-  @spec set(non_neg_integer(), ref(), map(), String.t() | nil) :: {:ok, unit(), map()} | {:error, term()}
+  @spec set(non_neg_integer(), ref(), map(), String.t() | nil) ::
+          {:ok, unit(), map()} | {:error, term()}
   def set(world_id, ref, changes, basis \\ nil) do
     change(world_id, fn doc -> edit(doc, world_id, ref, changes, basis) end)
   end
@@ -255,7 +273,8 @@ defmodule BezgelorWorld.Builder do
   Take the unit out of the world: a spawn entry is deleted, any other unit gets a move entry that
   retires it. `{:ok, unit, before}` (the unit as it was) or `{:error, reason}`.
   """
-  @spec remove(non_neg_integer(), ref(), String.t() | nil) :: {:ok, unit(), map()} | {:error, term()}
+  @spec remove(non_neg_integer(), ref(), String.t() | nil) ::
+          {:ok, unit(), map()} | {:error, term()}
   def remove(world_id, ref, basis \\ nil) do
     case find(world_id, ref) do
       nil ->
@@ -348,7 +367,8 @@ defmodule BezgelorWorld.Builder do
 
   @doc "A ref from a request's JSON, or :error."
   @spec ref(term()) :: {:ok, ref()} | :error
-  def ref(%{"spawn" => id}) when is_binary(id) and byte_size(id) in 1..40, do: {:ok, %{"spawn" => id}}
+  def ref(%{"spawn" => id}) when is_binary(id) and byte_size(id) in 1..40,
+    do: {:ok, %{"spawn" => id}}
 
   def ref(%{"creature_id" => cid, "from" => [x, y, z]})
       when is_integer(cid) and cid > 0 and is_number(x) and is_number(y) and is_number(z),

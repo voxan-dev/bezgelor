@@ -757,7 +757,18 @@ defmodule BezgelorWorld.FieldKit.Requests do
     end)
   end
 
-  defp unit_json(u), do: Map.take(u, [:ref, :creature_id, :name, :entity_type, :position, :rotation, :distance, :state])
+  defp unit_json(u),
+    do:
+      Map.take(u, [
+        :ref,
+        :creature_id,
+        :name,
+        :entity_type,
+        :position,
+        :rotation,
+        :distance,
+        :state
+      ])
 
   defp ref_arg(args) do
     case Builder.ref(args["ref"]) do
@@ -768,9 +779,14 @@ defmodule BezgelorWorld.FieldKit.Requests do
 
   defp vector_arg(args, key) do
     case args[key] do
-      nil -> {:ok, nil}
-      [x, y, z] when is_number(x) and is_number(y) and is_number(z) -> {:ok, [x * 1.0, y * 1.0, z * 1.0]}
-      _ -> bad_request("#{key} must be three numbers.")
+      nil ->
+        {:ok, nil}
+
+      [x, y, z] when is_number(x) and is_number(y) and is_number(z) ->
+        {:ok, [x * 1.0, y * 1.0, z * 1.0]}
+
+      _ ->
+        bad_request("#{key} must be three numbers.")
     end
   end
 
