@@ -29,6 +29,18 @@ defmodule BezgelorPortalWeb.Plugs.FetchCurrentAccount do
 
   def call(conn, _opts) do
     account = Auth.get_current_account(conn)
-    assign(conn, :current_account, account)
+
+    conn
+    |> name_live_socket(account)
+    |> assign(:current_account, account)
+  end
+
+  # A session signed in before this was set: named now, so a password reset can disconnect it.
+  defp name_live_socket(conn, nil), do: conn
+
+  defp name_live_socket(conn, account) do
+    if get_session(conn, :live_socket_id),
+      do: conn,
+      else: put_session(conn, :live_socket_id, Auth.live_socket_id(account.id))
   end
 end

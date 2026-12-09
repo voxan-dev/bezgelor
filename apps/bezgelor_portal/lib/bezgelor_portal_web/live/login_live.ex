@@ -62,7 +62,7 @@ defmodule BezgelorPortalWeb.LoginLive do
     ~H"""
     <h2 class="card-title text-2xl justify-center mb-6">Sign In</h2>
 
-    <.form for={@form} phx-submit="login" class="space-y-4">
+    <.form method="post" for={@form} phx-submit="login" class="space-y-4">
       <.input
         field={@form[:email]}
         type="email"
@@ -108,6 +108,7 @@ defmodule BezgelorPortalWeb.LoginLive do
     <div :if={@show_resend} id="resend-verification" class="mt-6 space-y-3">
       <h3 class="font-semibold">Send the verification email again</h3>
       <.form
+        method="post"
         for={@resend_form}
         id="resend-verification-form"
         phx-submit="resend_verification"
@@ -149,7 +150,9 @@ defmodule BezgelorPortalWeb.LoginLive do
       </button>
     </p>
     <p id="forgot-password" class="text-center text-sm text-base-content/70 mt-2">
-      Forgot your password? There is no reset yet. Ask via
+      Forgot your password?
+      <.link href={~p"/forgot-password"} class="link link-primary">Reset it by email</.link>.
+      No access to that address? Ask via
       <BezgelorPortalWeb.SiteComponents.contact_links class="link link-primary" bug={false} />.
     </p>
     """
@@ -165,15 +168,18 @@ defmodule BezgelorPortalWeb.LoginLive do
           {:noreply,
            socket
            |> push_navigate(
-             to: ~p"/auth/totp-verify?pending=#{generate_totp_pending_token(account)}"
+             to: ~p"/auth/totp-verify?pending=#{Auth.totp_pending_token(account)}"
            )}
         else
           # No TOTP - finish the sign-in with a POST of the token (see the login-callback form)
-          {:noreply, assign(socket, callback_token: generate_login_token(account))}
+          {:noreply, assign(socket, callback_token: Auth.login_token(account))}
         end
 
       {:error, :invalid_credentials} ->
         {:noreply, assign(socket, error: "Invalid email or password.")}
+
+      {:error, :account_closed} ->
+        {:noreply, assign(socket, error: "This account is closed.")}
 
       {:error, :account_banned} ->
         {:noreply, assign(socket, error: "This account has been permanently banned.")}
@@ -244,18 +250,4 @@ defmodule BezgelorPortalWeb.LoginLive do
   end
 
   defp resend_form(email), do: to_form(%{"email" => email}, as: :resend)
-
-  # A token for the callback, valid 60 s there: the account and the address it signed in with
-  defp generate_login_token(account) do
-    Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "login_token", {account.id, account.email})
-  end
-
-  # Generate a token for TOTP pending verification (short-lived, 5 minutes)
-  defp generate_totp_pending_token(account) do
-    Phoenix.Token.sign(
-      BezgelorPortalWeb.Endpoint,
-      "totp_pending",
-      {account.id, System.system_time(:second)}
-    )
-  end
 end

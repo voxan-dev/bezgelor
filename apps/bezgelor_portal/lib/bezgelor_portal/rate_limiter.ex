@@ -5,7 +5,8 @@ defmodule BezgelorPortal.RateLimiter do
   Provides rate limiting for security-sensitive operations:
   - Registration: 5 attempts per hour per IP
   - Login: 10 attempts per 15 minutes per IP
-  - Password reset: 3 attempts per hour per email
+  - Password reset: 3 attempts per hour per email, 10 per hour per IP
+  - Password on the change-of-address page: 5 attempts per 15 minutes per account
 
   ## Usage
 
@@ -23,6 +24,11 @@ defmodule BezgelorPortal.RateLimiter do
 
   @password_reset_limit 3
   @password_reset_window_ms 60_000 * 60  # 1 hour
+  @password_reset_ip_limit 10
+
+  @email_change_limit 5
+  # 15 minutes
+  @email_change_window_ms 60_000 * 15
 
   @doc """
   Check if a registration attempt is allowed for the given IP.
@@ -52,6 +58,26 @@ defmodule BezgelorPortal.RateLimiter do
   @spec check_password_reset(String.t()) :: :ok | {:error, :rate_limited}
   def check_password_reset(email) when is_binary(email) do
     check_rate("password_reset:#{String.downcase(email)}", @password_reset_limit, @password_reset_window_ms)
+  end
+
+  @doc """
+  Check if a password reset request is allowed for the given client IP.
+
+  Allows #{@password_reset_ip_limit} password reset requests per hour per IP address.
+  """
+  @spec check_password_reset_ip(String.t()) :: :ok | {:error, :rate_limited}
+  def check_password_reset_ip(ip) when is_binary(ip) do
+    check_rate("password_reset_ip:#{ip}", @password_reset_ip_limit, @password_reset_window_ms)
+  end
+
+  @doc """
+  Check if a password may be tried on the page that confirms a new email address.
+
+  Allows #{@email_change_limit} attempts per 15 minutes per account.
+  """
+  @spec check_email_change_password(integer()) :: :ok | {:error, :rate_limited}
+  def check_email_change_password(account_id) when is_integer(account_id) do
+    check_rate("email_change:#{account_id}", @email_change_limit, @email_change_window_ms)
   end
 
   @doc """

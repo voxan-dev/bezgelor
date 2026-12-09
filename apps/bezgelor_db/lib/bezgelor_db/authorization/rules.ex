@@ -37,6 +37,12 @@ defmodule BezgelorDb.Authorization.Rules do
       rule: %{"include" => ["tester.tools"]}
     },
     %{
+      name: "PTR Tester",
+      description:
+        "May enter the test world (Arboria, the PTR) from live; nothing else, and nothing on live itself",
+      rule: %{"include" => ["testing.enter"]}
+    },
+    %{
       name: "Moderator",
       description:
         "Looks at everything; handles chat, mutes, kicks, bans and player reports (the social domain)",

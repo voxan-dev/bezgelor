@@ -110,6 +110,18 @@ defmodule BezgelorDb.Characters do
     |> Repo.one()
   end
 
+  @doc "The level of each of these characters, by id, in one query. Deleted characters are left out."
+  @spec levels([integer()]) :: %{integer() => integer()}
+  def levels([]), do: %{}
+
+  def levels(character_ids) do
+    Character
+    |> where([c], c.id in ^character_ids and is_nil(c.deleted_at))
+    |> select([c], {c.id, c.level})
+    |> Repo.all()
+    |> Map.new()
+  end
+
   @doc """
   Get a character by name (case-insensitive).
 
@@ -206,6 +218,14 @@ defmodule BezgelorDb.Characters do
     |> Repo.aggregate(:count)
   end
 
+  @doc "Whether the account has had a character on the realm, deleted ones included."
+  @spec ever_had_character?(integer(), integer()) :: boolean()
+  def ever_had_character?(account_id, realm_id) do
+    Character
+    |> where([c], c.account_id == ^account_id and c.realm_id == ^realm_id)
+    |> Repo.exists?()
+  end
+
   @doc """
   Check if a character name is available.
 
@@ -267,6 +287,27 @@ defmodule BezgelorDb.Characters do
     character
     |> Character.position_changeset(attrs)
     |> Repo.update()
+  end
+
+  @position_fields ~w(location_x location_y location_z rotation_x rotation_y rotation_z
+                      world_id world_zone_id)a
+
+  @doc """
+  Write the position fields given in `attrs` to the character, in one statement and whatever the
+  row holds: for a caller that has no up-to-date struct to compare with (`update_position/2`
+  leaves out a value equal to the struct's).
+  """
+  @spec save_position(integer(), map()) :: :ok | {:error, :not_found}
+  def save_position(character_id, attrs) do
+    now = DateTime.truncate(DateTime.utc_now(), :second)
+    changes = attrs |> Map.take(@position_fields) |> Map.to_list()
+
+    case Character
+         |> where([c], c.id == ^character_id)
+         |> Repo.update_all(set: changes ++ [updated_at: now]) do
+      {1, _} -> :ok
+      _ -> {:error, :not_found}
+    end
   end
 
   @doc """

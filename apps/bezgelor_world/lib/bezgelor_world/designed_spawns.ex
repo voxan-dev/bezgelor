@@ -19,9 +19,27 @@ defmodule BezgelorWorld.DesignedSpawns do
   @file_name "designed_spawns.json"
   @scenery_file "designed_scenery.json"
 
-  @doc "Spawn definitions of the designed spawns in `world_id`."
+  # Switches a hand-written entry may name (`"switch"`): the entry is left out while
+  # `config :bezgelor_world, <switch>: false`. On by default. docs/design/designed-values.md.
+  #   * museum_spawns: the New Imperial Museum of Illium's Artemis Zin and Leg Bone of Shala-Boog
+  #     Display, placed by design on the relic quests' own museum markers; the museum has no
+  #     captured spawns (reports 1671, 713, 1068, 1173, 1721). The museum's way out (62465) is not
+  #     switched, so the switch never strands a player inside.
+  @switches %{"museum_spawns" => :museum_spawns}
+
+  @doc """
+  Spawn definitions of the designed spawns in `world_id`, without the entries whose switch is
+  off (`switched_on?/1`).
+  """
   @spec for_world(non_neg_integer()) :: [map()]
-  def for_world(world_id), do: Map.get(all(), world_id, [])
+  def for_world(world_id), do: all() |> Map.get(world_id, []) |> Enum.filter(&switched_on?/1)
+
+  @doc "Is the switch a spawn definition names (if any) on? `config :bezgelor_world, <switch>: false` turns it off."
+  @spec switched_on?(map()) :: boolean()
+  def switched_on?(%{switch: switch}) when is_atom(switch),
+    do: Application.get_env(:bezgelor_world, switch, true) != false
+
+  def switched_on?(_spawn_def), do: true
 
   @doc "Every world's designed spawns: `%{world_id => [spawn_def]}`."
   @spec all() :: %{non_neg_integer() => [map()]}
@@ -78,7 +96,24 @@ defmodule BezgelorWorld.DesignedSpawns do
       stand_in: e["role"] == "kill" and e["provenance"] == "guess" and e["stand_in"] != false
     }
     |> put_active_prop(e["active_prop_id"])
+    |> put_switch(e["switch"])
   end
+
+  defp put_switch(spawn_def, name) when is_binary(name) do
+    case Map.fetch(@switches, name) do
+      {:ok, switch} ->
+        Map.put(spawn_def, :switch, switch)
+
+      :error ->
+        Logger.warning(
+          "[Spawns] unknown switch #{inspect(name)} on Creature2 #{spawn_def.creature_id}"
+        )
+
+        spawn_def
+    end
+  end
+
+  defp put_switch(spawn_def, _name), do: spawn_def
 
   # An entry may stand on a world prop of the client's map (`active_prop_id`, the prop's id): the
   # client draws the unit in place of that prop (`BezgelorWorld.PropBindings`), so a prop the

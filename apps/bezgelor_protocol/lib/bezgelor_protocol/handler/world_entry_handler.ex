@@ -35,9 +35,9 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
               BezgelorWorld.Guild.Manager,
               BezgelorWorld.Marketplace,
               BezgelorWorld.Marketplace.Notifier,
+              BezgelorWorld.LiveEvents,
               BezgelorWorld.Notices,
               BezgelorWorld.Progress,
-              BezgelorWorld.TriggerManager,
               BezgelorWorld.WorldManager,
               BezgelorWorld.Instances,
               BezgelorWorld.Zone.Instance,
@@ -51,7 +51,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   alias BezgelorProtocol.PacketWriter
   alias BezgelorCore.Entity
   alias BezgelorWorld.Progress
-  alias BezgelorWorld.TriggerManager
   alias BezgelorWorld.WorldManager
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
   alias BezgelorWorld.Zone.InstanceSupervisor
@@ -125,9 +124,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     Progress.start_tracker(self(), character)
     Progress.send_initial(character.id)
 
-    # Teleports to coordinates don't know the WorldZone (0): no trigger volumes.
-    triggers = if zone_id in [nil, 0], do: [], else: TriggerManager.load_zone_triggers(zone_id)
-
     state = %{
       state
       | session_data:
@@ -135,8 +131,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
             entity_guid: guid,
             entity: entity,
             in_world: true,
-            zone_triggers: triggers,
-            active_triggers: MapSet.new(),
             zone_id: zone_id,
             # The zone is the spawn's, not a client report (BezgelorProtocol.WorldZone).
             zone_reported: false,
@@ -186,6 +180,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     for packet <- BezgelorWorld.Marketplace.login_packets(), do: BezgelorWorld.Marketplace.Notifier.transmit(self(), packet)
     # Login notices (chat lines, a window): a few seconds later, once the client's UI is up.
     if login?, do: BezgelorWorld.Notices.login(account_id, character.id, self())
+    # The live events (holidays) that are on, for the client's event list.
+    if login?, do: BezgelorWorld.LiveEvents.login(self())
 
     # 3. The zone instance owns the player's world state from here on. It needs
     # the WorldZone the player is in (path episodes): after a teleport to

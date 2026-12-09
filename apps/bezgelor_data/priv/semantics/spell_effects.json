@@ -1937,7 +1937,7 @@
         "apps/bezgelor_world/test/spell/class_mechanics_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [{"where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex", "match": "@pad_jumps", "ids": [82554, 82606, 82607, 82711, 82854, 88619], "issue": "bez-wb7", "reason": "The hoverboard jump pads' spells: their kind 11 row is listed in ServerSpellGo for the rider's client to perform, and the server moves nothing. Not yet seen in a client."}],
       "next_experiment": "Kinds 6, 7 and 8 (781 rows) aren't modelled; find them in a client session (cast a spell of each kind on a dummy).",
       "columns": {
         "dataBits00": {
@@ -2909,7 +2909,11 @@
         "apps/bezgelor_world/test/semantics/effect_differential_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@round_caster_spells",
+         "ids": [40599], "issue": "#837",
+         "reason": "Blade-Wind's Shock 40599 (Static Field 40598's proxy on him, no Spell4Telegraph row, AoE constraints 360 degrees, 50 m, 5 targets) takes its telegraph-flag targets round the casting creature. The same rule for every creature self-cast with no telegraph and no point (6,780 Spell4 rows, 629 in our creature data) is held back to 1.1.6 for a survey (PR 837 split); widening the list or a table rule would remove the entry."}
+      ],
       "next_experiment": "Settle the per-row armor pierce (dataBits04) and the server's final rounding in a client session: a Warrior ability with 'Pierces 20% Armor' against an armored creature.",
       "columns": {
         "dataBits00": {
@@ -5991,6 +5995,32 @@
       "special_cases": [
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@volatility_links",
+          "ids": [
+          25626,
+          35741,
+          25538,
+          35967
+         ],
+          "issue": "#238",
+          "reason": "Ricochet and Bio Shell cast the Volatility spells only their tooltips name (35741, 35967); the same rule as @links would replace the list"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex",
+          "match": "@only_spells",
+          "ids": [
+            51963,
+            56992,
+            41594,
+            41579,
+            61006,
+            57786
+          ],
+          "issue": "#238",
+          "reason": "Proc triggers 27, 10, 49 and 95 fire only the named Esper rows (Psi Charge tier 8, Follow Through, Mental Overflow, B-I-N-G-O, Quick Response, True Sight); the other rows on those triggers have not been read. Reading them would replace the list"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@links",
           "ids": [
             26468,
@@ -5998,6 +6028,25 @@
           ],
           "issue": "#238",
           "reason": "Pulse Blast and Volatile Injection cast spells only their tooltips name (42148, 78061); a rule casting a tooltip's unreachable effects would replace the list"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@marker_returns",
+          "ids": [
+            23592
+          ],
+          "issue": "#238",
+          "reason": "False Retreat's Return (Spell4Base 23592) aims its one Proxy row at the caster's own marker, the creature its first press summons (designed, switch false_retreat_marker; player reports 672, 1715); no table links the Return to the marker, so a rule would need the client's own link"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@unaimed",
+          "ids": [
+            26865,
+            26867
+          ],
+          "issue": "#238",
+          "reason": "Pounce (26865) with no foe in reach casts Blink no Target (26867) of the same tier, which no client row casts (designed, switch pounce_without_foe, off; player reports 596, 599, 1143, 1428); a rule would need the client's link between the two"
         }
       ],
       "next_experiment": "Read the 111 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
@@ -7627,7 +7676,7 @@
     },
     "37": {
       "name": "ReputationModify",
-      "meaning": "Changes the player's reputation with Faction2 dataBits00 (all 70 values name one). Not implemented.",
+      "meaning": "Changes the player's reputation with Faction2 dataBits00 (all 70 values name one) by the float dataBits01: with dataBits02 1 a lasting gain (\"Add Reputation - Gallow\" +100), otherwise a standing that stands in for the reputation while the row lasts (ServerReputationOverrideAdd: \"Canimid No Aggro\" +32000 for 15 minutes).",
       "status": "probable",
       "hypotheses": [],
       "evidence": [
@@ -11839,7 +11888,7 @@
         "apps/bezgelor_world/test/spell/unit_effects_zone_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [{"where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex", "match": "@ravel_signal_left_out", "ids": [44214], "issue": "#746", "reason": "The RavelSignal row of Spell4 44214 is left out of its ServerSpellGo: it is the one difference from the working portal spell, and its move crashed the client. A guess, not yet tried in the client."}],
       "next_experiment": "Decompile the reader of the type (it calls into the Ravel runtime) and see whether a signal id reaches the server; a retail capture of ServerSpellGo for 37270.",
       "columns": {
         "dataBits00": {
@@ -13808,7 +13857,17 @@
       "tests": [
         "apps/bezgelor_world/test/spell/aura_effects_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@markers",
+          "ids": [
+            35444
+          ],
+          "issue": "#238",
+          "reason": "False Retreat's marker (Creature2 35444, summoned by the first press) holds its spot and attacks nothing instead of following as a class pet (designed, switch false_retreat_marker; player reports 672, 1715); no column of the SummonPet row tells a marker from a pet"
+        }
+      ],
       "next_experiment": "Read the 9 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
       "columns": {
         "dataBits00": {
@@ -14927,7 +14986,7 @@
     },
     "111": {
       "name": "PetCastSpell",
-      "meaning": "Makes the caster's pet cast Spell4 dataBits00 (191 of 191 values name one). Not dispatched; the closure follows it.",
+      "meaning": "The caster's pets of the summon spell dataBits00 (the Spell4 whose SummonPet made them: Artillerybot 42814, Repair Bot 42810) cast Spell4 dataBits01 (\"Engineer - Artillery Bot - Player Cast - Barrage\" 35123: the bot casts its target finder 49502). The zone has the pets cast it (`Zone.Instance`, `{:pet_cast, ...}`); the closure follows both.",
       "status": "probable",
       "hypotheses": [],
       "evidence": [

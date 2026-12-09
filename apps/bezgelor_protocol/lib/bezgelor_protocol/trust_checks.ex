@@ -71,6 +71,9 @@ defmodule BezgelorProtocol.TrustChecks do
       interaction: {15, 40},
       other: {30, 100}
     },
+    # A pickup of the same loot repeated within this is dropped before the zone and not
+    # counted, whatever the mode (the client sends one a frame until its grant arrives). 0: off.
+    loot_repeat_ms: 1_000,
     # :reject: this many messages dropped within the window disconnect.
     flood_drops: 200,
     flood_window_ms: 10_000,

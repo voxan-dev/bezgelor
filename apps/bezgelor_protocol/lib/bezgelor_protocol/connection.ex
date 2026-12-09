@@ -304,6 +304,35 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, state}
   end
 
+  # The zone carried the player somewhere itself (a script's push: a launcher, an ejector, a
+  # transfer between rooms): the player's own client only follows a position while the server
+  # holds the unit's control (BezgelorProtocol.Teleport.carried/3).
+  def handle_info({:server_carried, position, opts}, state) do
+    {packets, state} = BezgelorProtocol.Teleport.carried(state, position, opts)
+
+    # A carry that flies lands when its time is over.
+    with %{ms: ms} <- state.session_data[:carry_flight],
+         do: Process.send_after(self(), {:server_carry_landed}, round(ms))
+
+    state =
+      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+        do_send_encrypted_world_packet(acc, opcode, payload)
+      end)
+
+    {:noreply, state}
+  end
+
+  def handle_info({:server_carry_landed}, state) do
+    {packets, state} = BezgelorProtocol.Teleport.landed(state)
+
+    state =
+      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+        do_send_encrypted_world_packet(acc, opcode, payload)
+      end)
+
+    {:noreply, state}
+  end
+
   # Abilities granted in play (level up): their Ability bag indexes follow the
   # ones sent at entry (see AbilityPackets.level_up_packets/2).
   def handle_info({:abilities_added, spell4_base_ids}, state) do
@@ -501,21 +530,17 @@ defmodule BezgelorProtocol.Connection do
     end
   end
 
-  # Movement for a creature this client no longer has (destroyed when it left
-  # view) is dropped: the creature AI can look up its viewers just before a view
-  # sync removes this connection, and the client reports commands for unknown
-  # units as "Unhandled network message".
+  # Movement for a creature this client was not sent (or no longer has: destroyed when it left view)
+  # is dropped: the creature AI can look up its viewers just before a view sync removes this
+  # connection, and the client fails the message for an unknown unit ("unknown <unit id>", then
+  # "Invalid or foreign Message Id"). No visible set (a teleport dropped it until the destination's
+  # view is sent, or the world was left) means no creature was sent: those are dropped too.
   defp stale_creature_command?(:server_entity_command, <<guid::little-32, _::bitstring>>, %{
          connection_type: :world,
          session_data: session_data
        }) do
-    case session_data[:visible_creatures] do
-      %MapSet{} = visible ->
-        BezgelorCore.EntityId.creature?(guid) and not MapSet.member?(visible, guid)
-
-      _ ->
-        false
-    end
+    BezgelorCore.EntityId.creature?(guid) and
+      not MapSet.member?(session_data[:visible_creatures] || MapSet.new(), guid)
   end
 
   defp stale_creature_command?(_opcode, _payload, _state), do: false
@@ -561,6 +586,7 @@ defmodule BezgelorProtocol.Connection do
   # message, ServerHello included, goes inside the encrypted ServerRealmEncrypted
   # wrapper - the client rejects anything else ("message from [id] without
   # wrapper", WildStar64+0x150cc). Auth/realm connections send plain frames.
+  # The one exception is the pong, which answer_ping/2 sends bare.
   defp deliver(%{connection_type: :world} = state, opcode, payload),
     do: do_send_encrypted_world_packet(state, opcode, payload)
 
@@ -831,6 +857,22 @@ defmodule BezgelorProtocol.Connection do
     end
   end
 
+  # The network layer's ping (0x0000) travels bare, never inside a wrapper, on the realm and
+  # the world connection alike. The client's frame reader takes a bare 0x0000 or 0x0001 before
+  # any game message, so neither meets the world connection's wrapper check (ReadMessageFrame
+  # 0x140331990). Its ping is a one-byte number below 20 (codec 0x14007b1d0, shared with the
+  # pong); the next ping goes out at most every 500 ms and only once the last one has been
+  # answered (0x140332dd0). The pong that answers it, also bare, carries the same byte; the
+  # client times the round trip from it for GameLib.GetLatency (0x140333790).
+  @ping 0x0000
+  @pong 0x0001
+
+  defp handle_packet(@ping, payload, state) do
+    BezgelorProtocol.RateLimit.guard(state, :state, fn state ->
+      {:ok, answer_ping(state, payload)}
+    end)
+  end
+
   defp handle_packet(opcode, payload, state) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -855,6 +897,16 @@ defmodule BezgelorProtocol.Connection do
     end
   end
 
+  defp answer_ping(state, <<sequence>>), do: do_send_packet(state, @pong, <<sequence>>)
+
+  defp answer_ping(state, payload) do
+    Logger.debug(
+      "[#{server_name(state.connection_type)}] Ping with a #{byte_size(payload)}-byte body, not answered"
+    )
+
+    state
+  end
+
   # Wrapper opcodes that log inner content - suppress outer logging
   @wrapper_opcodes [:client_encrypted, :client_packed_world]
 
@@ -873,7 +925,7 @@ defmodule BezgelorProtocol.Connection do
       handler ->
         # Per-family rate limits (BezgelorProtocol.RateLimit); the wrappers pass and
         # their handlers count the message inside.
-        result = BezgelorProtocol.RateLimit.guard(state, opcode_atom, &handler.handle(payload, &1))
+        result = BezgelorProtocol.RateLimit.dispatch(state, opcode_atom, payload, handler)
         elapsed_us = System.monotonic_time(:microsecond) - start_time
         elapsed_ms = elapsed_us / 1000
 
@@ -1089,6 +1141,7 @@ defmodule BezgelorProtocol.Connection do
         :last_view_sync,
         :taxi_flight,
         :taxi_vendor,
+        :airborne_on_leave,
         :logout
       ])
     )
@@ -1138,6 +1191,10 @@ defmodule BezgelorProtocol.Connection do
     instance_id = get_in(state.session_data, [:instance_id]) || 1
 
     with true <- state.connection_type == :world and entity_guid != nil and world_id != nil,
+         # Asked before the zone drops the player: a fall still under way (the window was closed
+         # before landing) means the place is mid-air, and the logout write must not store it.
+         airborne = BezgelorWorld.Zone.Instance.airborne?({world_id, instance_id}, entity_guid),
+         state = put_in(state.session_data[:airborne_on_leave], airborne),
          {:ok, entity} <- BezgelorWorld.Zone.Instance.leave({world_id, instance_id}, entity_guid) do
       put_in(state.session_data[:entity], entity)
     else
@@ -1148,7 +1205,13 @@ defmodule BezgelorProtocol.Connection do
     :exit, _ -> state
   end
 
-  # Persist character position on logout
+  # Persist character position on logout. Mid-air at the leave (see leave_zone/1): nothing is
+  # written, so the last grounded place (the periodic save's, or the logout before it) stands.
+  defp persist_position_on_logout(character, %{airborne_on_leave: true}) do
+    Logger.info("Character #{character.id} left mid-air: its last grounded place is kept")
+    :ok
+  end
+
   defp persist_position_on_logout(character, session_data) do
     entity = session_data[:entity]
     zone_id = session_data[:zone_id]
@@ -1175,8 +1238,10 @@ defmodule BezgelorProtocol.Connection do
         world_id: world_id
       }
 
-      case Characters.update_position(character, position_attrs) do
-        {:ok, _} ->
+      # Every field is written: `character` is the one held since login, and an in-world
+      # teleport has saved places it does not have.
+      case Characters.save_position(character.id, position_attrs) do
+        :ok ->
           Logger.debug(
             "Saved position for character #{character.id} at logout: #{inspect({x, y, z})}"
           )

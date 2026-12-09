@@ -34,7 +34,8 @@ defmodule BezgelorWorld.Zone.Mobility do
       sprinting"); leaving combat in Sprint mode starts it again.
 
   Mounted players already have the mount sprint (Zone.Mounts' riding spells),
-  so sprint requests while riding are ignored. The Walatiki Temple carrier
+  so sprint requests while riding cast nothing; on a hoverboard the key is
+  remembered for its flame trail (Zone.BoardTrail). The Walatiki Temple carrier
   spells disable both: their Dash maximum modifier (-200) leaves no dash
   (`PlayerResources.clamp/2`) and they are immune to Sprint 1316.
 
@@ -203,6 +204,11 @@ defmodule BezgelorWorld.Zone.Mobility do
 
   # -- sprint ------------------------------------------------------------------
 
+  # A hoverboard's sprint key casts nothing, so its speed and Endurance stay as
+  # they are: the key is remembered for the flame trail (Zone.BoardTrail).
+  defp decide(state, _info, %{board?: true, dead?: false} = ctx, {:sprint, true}),
+    do: {Map.put(state, :board_key, if(ctx[:in_combat?], do: :combat, else: :free)), []}
+
   defp decide(state, info, ctx, {:sprint, true}) do
     cond do
       ctx[:dead?] ->
@@ -248,6 +254,7 @@ defmodule BezgelorWorld.Zone.Mobility do
   defp decide(state, info, _ctx, {:combat, true}) do
     free = [free_sprint_spell()]
     held = if state.held in free, do: nil, else: state.held
+    state = if state[:board_key] == :free, do: Map.delete(state, :board_key), else: state
 
     if has_any?(info, free) do
       Logger.debug("[Mobility] #{guid(info)} entered combat: sprint stops")
@@ -266,7 +273,7 @@ defmodule BezgelorWorld.Zone.Mobility do
   defp let_go(state, info, ctx) do
     keep = if mode_sprint?(state, ctx), do: [free_sprint_spell()], else: []
     remove = sprint_spells() -- keep
-    state = %{state | held: nil}
+    state = Map.delete(%{state | held: nil}, :board_key)
 
     cond do
       has_any?(info, remove) -> {state, [{:remove, remove}] ++ mode_actions(state, info, ctx)}

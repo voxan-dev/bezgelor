@@ -7,9 +7,14 @@ defmodule BezgelorWorld.Instances.Commands do
     * `/c instance join <worldId> <instanceId>` - into a given running instance
     * `/c instance leave` - out to your return location
     * `/c instance reset [all|<worldId>]` - reset your (as leader, your group's)
-      instances nobody is in (as `/resetinstances`)
+      instances nobody is in (as `/resetinstances`) and clear your saves to
+      those worlds, so the next enter makes a fresh instance; says what it did
     * `/c instance kill` - reset the instance you are in by force: everyone goes
       to their return location (GM reset)
+    * `/c instance boss <n> [worldId] [veteran]` - a new instance of the world you are in (or `worldId`) at
+      its boss `n` (the `n`th of the instance data's encounters): the bosses before it left out and counted as
+      fallen (scripts and event objectives), you where it stands; the instance of it you were in is reset (a testing
+      aid: `BezgelorWorld.Instances.BossStart`)
     * `/c instance list` - running instances
     * `/c instance info` - the instance you are in, your lockouts
 
@@ -19,12 +24,13 @@ defmodule BezgelorWorld.Instances.Commands do
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.Chat.ServerChat
   alias BezgelorWorld.Instances
-  alias BezgelorWorld.Instances.Rules
+  alias BezgelorWorld.Instances.{BossStart, Rules}
+  alias BezgelorWorld.Zone.Instance, as: Zone
 
   require Logger
 
   @usage "Usage: /c instance enter <worldId> [normal|veteran] [prime] | join <worldId> <instanceId> | leave | " <>
-           "reset [all|<worldId>] | kill | list | info"
+           "reset [all|<worldId>] | kill | boss <n> [worldId] [veteran] | list | info"
 
   @doc "Run `/c instance <args>`."
   @spec run([String.t()], map()) :: {list(), map()}
@@ -65,24 +71,23 @@ defmodule BezgelorWorld.Instances.Commands do
 
   def run(["reset"], state), do: run(["reset", "all"], state)
 
+  # Chat only: the portal dialog's ServerInstanceResetResult/Failed would reach the
+  # client's InstanceSettings addon, which reads them through the dialog's window
+  # (nil when the dialog is not open: a Lua error).
   def run(["reset", scope], state) do
-    packets =
-      case scope do
-        "all" ->
-          Instances.reset(state, :all)
-
-        world ->
-          case Integer.parse(world) do
-            {world_id, ""} ->
-              state = put_in(state.session_data[:instance_portal], %{unit_id: 0, world_id: world_id})
-              Instances.reset(state, {:portal, 0})
-
-            _ ->
-              []
-          end
+    world_scope =
+      case {scope, Integer.parse(scope)} do
+        {"all", _} -> :all
+        {_, {world_id, ""}} when world_id > 0 -> world_id
+        _ -> nil
       end
 
-    {packets ++ system("Instance reset requested (#{scope})."), state}
+    if world_scope do
+      log(state, "reset #{scope}")
+      reply(state, reset_text(scope, Instances.gm_reset(state, world_scope)))
+    else
+      reply(state, @usage)
+    end
   end
 
   def run(["kill"], state) do
@@ -97,6 +102,57 @@ defmodule BezgelorWorld.Instances.Commands do
 
       _ ->
         reply(state, "You are not in an instance.")
+    end
+  end
+
+  # A tester starts over at a boss (`Instances.BossStart`): a new instance (`fresh`) without the bosses before it, the
+  # tester put where that boss stands, the instance's scripts and events (or the script that runs it, `"goto"`) told
+  # that those bosses fell, and the instance the tester came from reset (they have left it by then; anybody else inside is sent
+  # out).
+  def run(["boss", n | rest], state) do
+    here =
+      case state.session_data[:zone_key] do
+        {world_id, instance_id} = key when instance_id != 1 -> if Rules.instanced?(world_id), do: key
+        _ -> nil
+      end
+
+    world_id = Enum.find_value(rest, &int/1) || (here && elem(here, 0))
+    difficulty = if "veteran" in rest, do: 1, else: 0
+
+    with {n, ""} <- Integer.parse(n),
+         true <- is_integer(world_id) || {:error, "You are not in an instance: /c instance boss <n> <worldId> [veteran]"},
+         true <- Rules.instanced?(world_id) || {:error, "World #{world_id} is not an instanced world."},
+         {:ok, plan} <- BossStart.plan(world_id, n, Rules.difficulty_name(difficulty)) do
+      old = if here && elem(here, 0) == world_id, do: here
+      opts = %{difficulty: difficulty, fresh: true, bypass_limit: true, defeated: plan.defeated}
+      opts = if plan.at, do: Map.put(opts, :at, plan.at), else: opts
+      log(state, "boss #{n} of #{world_id} (#{plan.encounter}, difficulty #{difficulty})")
+      {packets, state} = Instances.teleport_in(state, world_id, opts)
+
+      case state.session_data[:pending_teleport] do
+        %{location: %{world_id: ^world_id, instance_id: instance_id}} when {world_id, instance_id} != old ->
+          if old, do: Instances.force_reset(old, lockouts: true)
+          zone = {world_id, instance_id}
+
+          counted =
+            if plan.script do
+              :ok = Zone.scripts(zone, {:signal_maps, "goto", %{boss: n}})
+              "its script has moved the run there"
+            else
+              {:ok, count} = Zone.scripts(zone, {:boss_start, n})
+              "#{length(plan.defeated)} bosses before it counted as fallen, #{count} more objectives counted"
+            end
+
+          where = if plan.at, do: "", else: " The data has no place for this boss: you are at the entrance."
+          {packets ++ system("A new instance (#{world_id}/#{instance_id}) at boss #{n}, #{plan.name}: #{counted}.#{where}"), state}
+
+        _ ->
+          hint = if dead?(state), do: " You are dead: /c death revive first.", else: ""
+          {packets ++ system("Could not enter world #{world_id}." <> hint), state}
+      end
+    else
+      {:error, text} -> reply(state, text)
+      _ -> reply(state, "Usage: /c instance boss <n> [worldId] [veteran]")
     end
   end
 
@@ -133,6 +189,31 @@ defmodule BezgelorWorld.Instances.Commands do
   end
 
   def run(_args, state), do: reply(state, @usage)
+
+  defp reset_text(scope, {:ok, %{reset: [], in_use: [], saves: []}}),
+    do: "Nothing to reset (#{scope}): no instance or save of yours."
+
+  defp reset_text(scope, {:ok, %{reset: reset, in_use: in_use, saves: saves}}) do
+    [
+      reset != [] && "Reset world #{Enum.join(reset, ", ")}.",
+      saves != [] && "Your save to world #{Enum.join(saves, ", ")} is cleared.",
+      in_use != [] && "World #{Enum.join(in_use, ", ")} not reset: in use (someone is in it or entering).",
+      (reset != [] or saves != []) && "The next enter makes a fresh instance."
+    ]
+    |> Enum.filter(& &1)
+    |> then(&Enum.join(["Instance reset (#{scope}):" | &1], " "))
+  end
+
+  defp reset_text(scope, {:error, :not_leader}),
+    do: "Instance reset (#{scope}) refused: your group's instances are its leader's to reset."
+
+  defp reset_text(scope, {:error, reason}), do: "Instance reset (#{scope}) failed: #{reason}."
+
+  # (as `BezgelorProtocol.Teleport` tells a player who controls its ghost)
+  defp dead?(state) do
+    session = state.session_data
+    session[:control_guid] != nil and session[:control_guid] != session[:mount_guid]
+  end
 
   defp entered({packets, state}, world_id) do
     if state.session_data[:pending_teleport],

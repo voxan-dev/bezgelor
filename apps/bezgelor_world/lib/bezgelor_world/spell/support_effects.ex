@@ -59,6 +59,13 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @effect_modify_ability_charges 0x5A
   @effect_ravel_signal 0x51
 
+  # Spells whose RavelSignal row is not listed in ServerSpellGo (see apply/9 below).
+  @ravel_signal_left_out [44_214]
+
+  # The hoverboard jump pads' spells (`Zone.SpeedPads`): ForcedMove kind 11, which the rider's own
+  # client performs.
+  @pad_jumps [82_554, 82_606, 82_607, 82_711, 82_854, 88_619]
+
   @combat_result_hit 2
 
   @doc "Effect types handled here."
@@ -214,6 +221,17 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     end
   end
 
+  # A jump pad's launch: the row is only listed in ServerSpellGo, which the client turns into the
+  # jump (docs/research/2026-10-13-leap-landing.md). The server moves nothing: the rider's own
+  # movement says where it goes.
+  def apply(@effect_forced_move, effect, effect_id, %{unit: %{guid: guid}} = t, index, %{id: id}, %{guid: guid}, _opts, acc)
+      when id in @pad_jumps do
+    {targets, actions, proxies} = acc
+    info = %{entry: effect, effect_unique_id: effect_id}
+
+    {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions, proxies}
+  end
+
   def apply(@effect_forced_move, effect, effect_id, t, index, _spell4, caster_unit, _opts, acc) do
     {targets, actions, proxies} = acc
 
@@ -282,6 +300,14 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       acc
     end
   end
+
+  # A RavelSignal row is left out of the ServerSpellGo of the spells in @ravel_signal_left_out: the
+  # Spell4 44214 cast of the portal beside the Celestion arrival (objective_teleports.json, 37049)
+  # is followed by a world change, and its signal is the one difference from the working portal
+  # (33983) that the client crash of 2026-12-01 is suspected of. Designed, not client-tested.
+  def apply(@effect_ravel_signal, _effect, _effect_id, _t, _index, %{id: id}, _caster_unit, _opts, acc)
+      when id in @ravel_signal_left_out,
+      do: acc
 
   def apply(type, effect, effect_id, t, index, _spell4, _caster_unit, _opts, acc)
       when type in [@effect_fluff, @effect_ravel_signal] do
@@ -393,6 +419,13 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @move_to [9, 10]
   @move_pull [8, 13]
   @stop_short 1.5
+  @no_move 0.01
+
+  # A move forward of a hair's breadth moves nothing: the row turns its unit in place (Gromka's
+  # Fire Totems' Spin Left / Spin Right, 76211 / 76212, 0.000001 m; the housing Proto Hazards'
+  # 0.001 m), and a move to where it stands would cut the turn short.
+  defp self_move(mode, _caster, distance, _target) when mode in @move_forward and abs(distance) < @no_move,
+    do: nil
 
   defp self_move(mode, caster, distance, _target) when mode in @move_forward,
     do: forward(caster.position, yaw(caster), distance)

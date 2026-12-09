@@ -28,13 +28,16 @@ defmodule BezgelorWorld.Challenge do
       Ability (1) casts of Spell4 `target`; General (2) a Spell4 or TargetGroup
       target like the others, or with target 0 the touches of its challenge
       NPCs (`touch_creatures/1`: Flitterfly Chaser's flitterflies) when it has
-      some, else reaching its indicator location; Item (4) and Collect (5) kills or uses (activations) of the
+      some, or with a reward pane the uses of the pane's units (Frantic Field
+      Medicine's wounded; `pane_counts?/1`), else reaching its indicator location; Item (4) and Collect (5) kills or uses (activations) of the
       units in `targetGroupIdRewardPane` (designed: a drop each). The panes say
       which: of the 75 Collect challenges, 36 panes hold only challenge objects
       (Creature2 creation type 8, such as Pilfering Pearls' Seaspine Mollusk, used
       and never killed) and 18 only creatures ("by killing Slateface Gronyx");
-      11 have no pane and are not counted (their `target` is the collected
-      virtual item, whose source the tables do not give); ChecklistActivate (7)
+      11 have no pane (their `target` is the collected virtual item, whose source
+      the tables do not give): those count the uses of the one challenge object
+      named as the item (`collect_creatures/1`, designed), the others are not
+      counted; ChecklistActivate (7)
       activations of the TargetGroup `target`;
     * unlocking on entering the challenge's area (`worldZoneIdRestriction`,
       else its zone); starting from the log (Activate), within 30 units of
@@ -129,6 +132,11 @@ defmodule BezgelorWorld.Challenge do
             if(c.challengeTypeEnum == @type_general and c.target == 0,
               do: touch_creatures(id),
               else: []
+            ),
+          collect:
+            if(c.challengeTypeEnum == @type_collect and c.targetGroupIdRewardPane in [0, nil],
+              do: collect_creatures(c.target),
+              else: []
             )
         }
 
@@ -136,6 +144,64 @@ defmodule BezgelorWorld.Challenge do
         nil
     end
   end
+
+  @doc """
+  The collectable of a Collect challenge with no reward pane, by the virtual item it collects
+  (`target`): the one Creature2 of creation type 8 (a challenge object, used) whose name is the
+  virtual item's name, else none. "Grim Cargo" (1047) collects virtual item 970 "Grimvoid Shipping
+  Manifest", the name of Creature2 54220 alone (reports 1021, 1466, 1697, 1745); Scrap Yard (80)
+  and Roan Skulls (576) likewise. A name shared by several collectables (996 "Eldan Artifact")
+  takes none. Designed (the tables give no source for the item): `config :bezgelor_world,
+  :challenge_collect_by_name, false` counts none (`counts?/2`).
+  """
+  @spec collect_creatures(non_neg_integer()) :: [non_neg_integer()]
+  def collect_creatures(virtual_item_id) do
+    index =
+      case :persistent_term.get({__MODULE__, :collect_names}, nil) do
+        nil ->
+          index = build_collect_index()
+          if map_size(index) > 0, do: :persistent_term.put({__MODULE__, :collect_names}, index)
+          index
+
+        index ->
+          index
+      end
+
+    with {:ok, virtual} <- Store.get(:virtual_items, virtual_item_id),
+         name when is_binary(name) <- plain_name(Map.get(virtual, :localizedTextIdName)),
+         [creature_id] <- Map.get(index, name, []) do
+      [creature_id]
+    else
+      _ -> []
+    end
+  end
+
+  # Creation type 8 (CollectableUnit) Creature2 ids by plain name.
+  defp build_collect_index do
+    for c <- Store.list(:creatures_full),
+        Map.get(c, :CreationTypeEnum) == 8,
+        name = plain_name(Map.get(c, :localizedTextIdName)),
+        is_binary(name) and name != "",
+        reduce: %{} do
+      acc -> Map.update(acc, name, [c[:ID]], &[c[:ID] | &1])
+    end
+  end
+
+  # A text without its plural markup ("Oxian Oil{p:Oxian Oil}"), as quest objectives match names.
+  defp plain_name(text_id) when is_integer(text_id) and text_id > 0 do
+    case Store.get(:texts, text_id) do
+      {:ok, text} when is_binary(text) ->
+        text |> String.replace(~r/\{p:[^}]*\}/, "") |> String.trim()
+
+      _ ->
+        nil
+    end
+  end
+
+  defp plain_name(_text_id), do: nil
+
+  defp collect_by_name?,
+    do: Application.get_env(:bezgelor_world, :challenge_collect_by_name, true)
 
   @doc """
   The challenge NPCs of challenge `id`: the Creature2 rows the designers labelled with it, a
@@ -651,12 +717,26 @@ defmodule BezgelorWorld.Challenge do
   defp counts?(%{type: t, reward_pane: tg}, {:activate, _cid, groups})
        when t in [@type_item, @type_collect] and tg > 0, do: tg in groups
 
+  # A pane-less Collect challenge: the use of its collectable (`collect_creatures/1`).
+  defp counts?(%{type: @type_collect, collect: [_ | _] = creatures}, {:activate, cid, _groups}),
+    do: collect_by_name?() and cid in creatures
+
   defp counts?(%{type: @type_checklist, target: tg}, {:activate, _cid, groups}), do: tg in groups
   defp counts?(%{type: @type_ability, target: spell}, {:cast, spell}), do: true
   defp counts?(%{type: @type_general, target: t}, {:cast, t}) when t > 0, do: true
 
   defp counts?(%{type: @type_general, target: 0, touch: [_ | _] = creatures}, {:touch, cid}),
     do: cid in creatures
+
+  # A General challenge with no target and a reward pane counts the uses of the pane's units, as an
+  # Item or Collect challenge does (Frantic Field Medicine 112: pane 4376, its wounded roan and
+  # farmers), unless its tiers are times or have no count (`pane_counts?/1`).
+  defp counts?(
+         %{type: @type_general, target: 0, reward_pane: tg} = info,
+         {:activate, _cid, groups}
+       )
+       when tg > 0,
+       do: pane_counts?(info) and tg in groups
 
   defp counts?(%{type: @type_general, target: t}, {:kill, _cid, groups}) when t > 0,
     do: t in groups
@@ -954,10 +1034,18 @@ defmodule BezgelorWorld.Challenge do
     end)
   end
 
-  # A General challenge with no target is reaching its indicator location (races, vistas).
+  # A General challenge with no target is reaching its indicator location (races, vistas), unless it
+  # counts touches of its NPCs or uses of its reward pane's units.
   defp reached?(%{touch: [_ | _]}, _position), do: false
 
-  defp reached?(%{type: @type_general, target: 0, indicator: loc}, {_, _, _} = p) when loc > 0 do
+  defp reached?(%{type: @type_general, target: 0, indicator: loc} = info, {_, _, _} = p)
+       when loc > 0 do
+    if pane_counts?(info), do: false, else: at_indicator?(loc, p)
+  end
+
+  defp reached?(_info, _position), do: false
+
+  defp at_indicator?(loc, p) do
     case BezgelorData.get_world_location(loc) do
       {:ok, wl} ->
         distance(p, {wl.position0, wl.position1, wl.position2}) <=
@@ -968,7 +1056,22 @@ defmodule BezgelorWorld.Challenge do
     end
   end
 
-  defp reached?(_info, _position), do: false
+  # A General challenge with no target counts its reward pane's units (TargetGroup
+  # targetGroupIdRewardPane) when it has one, its tiers are counts (not a time-tiered challenge's
+  # milliseconds) and its first tier has one: 13 challenges, from Frantic Field Medicine (112) to
+  # The Price of Clean Energy (1114). Pulp-Gulp Guzzler (666, time-tiered) and the three whose tier
+  # is 0 (Grounding the Storm 743, Top of the World 753, Diagnostic Tests 1078) keep the indicator.
+  defp pane_counts?(%{
+         type: @type_general,
+         target: 0,
+         reward_pane: tg,
+         time_tiered: false,
+         tiers: [n | _]
+       })
+       when tg > 0 and n > 0,
+       do: true
+
+  defp pane_counts?(_info), do: false
 
   # -- sharing ----------------------------------------------------------------------------------
 

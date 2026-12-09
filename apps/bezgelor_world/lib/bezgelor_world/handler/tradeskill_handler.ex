@@ -104,9 +104,18 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
 
   @doc false
   def run(ctx, :client_tradeskill_learn, %{learn: learn, drop: drop}) do
-    with {:ok, _} = ok <- Tradeskills.learn(ctx.character, learn, drop) do
-      BezgelorWorld.Tradeskills.QuestHooks.learned(ctx.session)
-      ok
+    case Tradeskills.learn(ctx.character, learn, drop) do
+      {:ok, _} = ok ->
+        BezgelorWorld.Tradeskills.QuestHooks.learned(ctx.session)
+        ok
+
+      # Said out loud: the trainer's window shows nothing for a refusal
+      {:error, :level_too_low} ->
+        level = BezgelorWorld.Tradeskills.Rules.learn_level()
+        {:ok, [BezgelorProtocol.Packets.World.Chat.ServerChat.system("You can learn tradeskills from level #{level}.")]}
+
+      error ->
+        error
     end
   end
 
@@ -149,13 +158,12 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   def loot_bag_result({:error, _} = error, _ctx, _message), do: error
 
   # A refused completion still ends the client's craft (its window waits for
-  # ServerCraftingFinish): a fail with no item and no XP (designed).
+  # ServerCraftingFinish): a fail with no item and no XP; a grid craft paid for
+  # at its start is kept and handed back (`Crafting.refused_completion/3`, designed).
   defp or_fail({:ok, _} = ok, _ctx, _message), do: ok
 
-  defp or_fail({:error, _reason}, ctx, message) do
-    BezgelorDb.Tradeskills.put_current_craft(ctx.character.id, nil)
-    {:ok, [%BezgelorProtocol.Packets.World.Tradeskills.ServerCraftingFinish{pass: false, schematic_id: message.schematic_id}]}
-  end
+  defp or_fail({:error, reason}, ctx, message),
+    do: {:ok, Crafting.refused_completion(ctx.character.id, message.schematic_id, reason)}
 
   # Rune messages answer with ServerTradeskillSigilResult (the refusal's reason, or Success after the
   # item's new state); a changed equipped item changes the character's properties.

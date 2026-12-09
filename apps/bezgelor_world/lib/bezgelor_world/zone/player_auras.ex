@@ -11,6 +11,11 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     * `:stealth` - `:entered` / `:left` (procs 217 / 218, creatures lose
       the player);
     * `:interrupt_armor` - the new total when it changed (Stat 21 went out);
+    * `:reputation_overrides` - `{set, removed}` when a ReputationModify aura changed them: the
+      overrides now in force that are new or changed (`%{faction => amount}`) and the factions
+      that have none any more (`reputation_overrides/1`);
+    * `:faction` - `{:set, faction}` or `:restored` when a FactionSet aura changed the player's
+      faction (`faction/1`);
     * `:absorb_gone` - an absorb shield's aura went (clear the pool);
     * `:cc` - CC states that landed (interrupt the player's cast);
     * `:events` - the raw `Spell.Auras` events.
@@ -28,6 +33,7 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     ServerUnitStealth
   }
   alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor, Prerequisite}
+  alias BezgelorProtocol.Packets.World.Housing.ServerShowActionBar
 
   @stat_interrupt_armor 21
 
@@ -149,6 +155,8 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     packets = for {opcode, bin} <- AuraPackets.for_events(guid, events, after_auras), do: {:to_all, opcode, bin}
     # A Tether: the player's own client holds it to the anchor (Spell.Tether).
     packets = packets ++ for({:added, %{tether: %{anchor_id: anchor}}} <- events, do: tether_unit(anchor))
+    # An ActionBarSet: the holder's client shows the bar while the aura lasts.
+    packets = packets ++ for(event <- events, bar = action_bar_event(info, guid, event), do: bar)
     changes = changes(before, after_auras, events)
 
     armor =
@@ -166,6 +174,44 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
       end
 
     {info, packets ++ stealth ++ armor, changes}
+  end
+
+  @doc """
+  The Faction2 a FactionSet aura gives the player (the newest such aura's), or nil: the player is
+  of its character's faction.
+  """
+  @spec faction(map()) :: non_neg_integer() | nil
+  def faction(info), do: info |> auras() |> faction_of()
+
+  @doc """
+  The reputation a player's ReputationModify auras stand in for, `%{faction => amount}` (the newest
+  aura of a faction wins): its client reads them first (ServerReputationOverrideAdd), and so does
+  the zone (`with_overrides/2`).
+  """
+  @spec reputation_overrides(map()) :: %{non_neg_integer() => float()}
+  def reputation_overrides(info), do: info |> auras() |> overrides_of()
+
+  @doc "A player's reputation (`Faction2 id -> amount`) as its ReputationModify auras make it."
+  @spec with_overrides(map(), map()) :: map()
+  def with_overrides(reputation, info), do: Map.merge(reputation || %{}, reputation_overrides(info))
+
+  defp overrides_of(auras) do
+    auras
+    |> Map.values()
+    |> Enum.filter(&match?({_, _}, Map.get(&1, :reputation_override)))
+    |> Enum.sort_by(&Map.get(&1, :effect_unique_id, 0))
+    |> Map.new(& &1.reputation_override)
+  end
+
+  defp faction_of(auras) do
+    auras
+    |> Map.values()
+    |> Enum.filter(&is_integer(Map.get(&1, :faction_set)))
+    |> Enum.max_by(&Map.get(&1, :effect_unique_id, 0), fn -> nil end)
+    |> case do
+      nil -> nil
+      aura -> aura.faction_set
+    end
   end
 
   @doc "ServerUnitStealth (0x08F5) for a unit, to everyone who sees it."
@@ -198,8 +244,26 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     armor_before = Auras.interrupt_armor(before)
     armor_after = Auras.interrupt_armor(after_auras)
 
+    faction =
+      case {faction_of(before), faction_of(after_auras)} do
+        {same, same} -> nil
+        {_, nil} -> :restored
+        {_, set} -> {:set, set}
+      end
+
+    {old_overrides, new_overrides} = {overrides_of(before), overrides_of(after_auras)}
+
+    overrides =
+      if old_overrides == new_overrides,
+        do: nil,
+        else:
+          {Map.reject(new_overrides, fn {f, v} -> Map.get(old_overrides, f) == v end),
+           Map.keys(old_overrides) -- Map.keys(new_overrides)}
+
     %{events: events, properties: properties}
     |> put_if(stealth != nil, :stealth, stealth)
+    |> put_if(overrides != nil, :reputation_overrides, overrides)
+    |> put_if(faction != nil, :faction, faction)
     |> put_if(armor_before != armor_after, :interrupt_armor, armor_after)
     # (A re-cast shield replaces the old aura but keeps its new pool.)
     |> put_if(
@@ -222,6 +286,52 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
       )
 
     {:to_all, :server_entity_stat_update_integer, PacketWriter.to_binary(writer)}
+  end
+
+  @doc "The ActionBarShortcutSet an ActionBarSet aura shows in ShortcutSet slot `slot`, or nil."
+  @spec shown_bar(map() | nil, non_neg_integer()) :: non_neg_integer() | nil
+  def shown_bar(info, slot) do
+    Enum.find_value(Map.values(auras(info || %{})), fn
+      %{action_bar: %{shortcut_set: ^slot, set_id: id}} -> id
+      _ -> nil
+    end)
+  end
+
+  defp action_bar_event(_info, guid, {:added, %{action_bar: bar}}),
+    do: action_bar(guid, bar.shortcut_set, bar.set_id)
+
+  # The slot goes back to a bar another source still shows there (another aura's, the bots',
+  # which names the bot), else it is hidden.
+  defp action_bar_event(info, guid, {:removed, %{action_bar: %{shortcut_set: slot}}, _}) do
+    alias BezgelorWorld.Zone.Pets
+
+    case {shown_bar(info, slot), Pets.bar_unit(info, slot)} do
+      {nil, bot} when bot != nil -> action_bar(bot, slot, Pets.shown_bar(info, slot))
+      {set, _} -> action_bar(guid, slot, set || 0)
+    end
+  end
+
+  defp action_bar_event(_info, _guid, _event), do: nil
+
+  @doc """
+  ServerShowActionBar (0x016C) to the player: show ActionBarShortcutSet `set_id` in
+  `shortcut_set` (ActionSetLib.CodeEnumShortcutSet) for the unit `guid`, or hide that bar
+  with set 0, which names no unit.
+  """
+  @spec action_bar(non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
+          {:to_player, atom(), binary()}
+  def action_bar(guid, shortcut_set, set_id) do
+    {:ok, writer} =
+      ServerShowActionBar.write(
+        %ServerShowActionBar{
+          shortcut_set: shortcut_set,
+          shortcut_set_id: set_id,
+          unit_id: if(set_id == 0, do: 0, else: guid)
+        },
+        PacketWriter.new()
+      )
+
+    {:to_player, ServerShowActionBar.opcode(), PacketWriter.to_binary(writer)}
   end
 
   @doc "ServerEntityCCTetherUnit to the tethered player: the unit its Tether is measured from."

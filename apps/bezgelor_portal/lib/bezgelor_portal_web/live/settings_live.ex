@@ -170,7 +170,7 @@ defmodule BezgelorPortalWeb.SettingsLive do
 
         <div class="divider">Change Email</div>
 
-        <.form for={@form} phx-submit="change_email" class="space-y-4">
+        <.form method="post" for={@form} phx-submit="change_email" class="space-y-4">
           <.input
             field={@form[:new_email]}
             type="email"
@@ -196,7 +196,8 @@ defmodule BezgelorPortalWeb.SettingsLive do
             </.button>
           </div>
           <p class="text-sm text-base-content/60">
-            A verification link will be sent to your new email address.
+            A confirmation link will be sent to your new email address. The page it opens asks for your
+            current password; the address does not change until you enter it.
           </p>
         </.form>
       </div>
@@ -225,7 +226,7 @@ defmodule BezgelorPortalWeb.SettingsLive do
         <div>
           <h3 class="font-semibold text-lg mb-4">Change Password</h3>
 
-          <.form for={@form} phx-change="validate_password" phx-submit="change_password" class="space-y-4">
+          <.form method="post" for={@form} phx-change="validate_password" phx-submit="change_password" class="space-y-4">
             <.input
               field={@form[:current_password]}
               type="password"
@@ -356,7 +357,7 @@ defmodule BezgelorPortalWeb.SettingsLive do
                 </code>
               </div>
             <% else %>
-              <.form for={@backup_form} phx-submit="regenerate_backup_codes" class="flex gap-2 items-start mt-2" id="regenerate-backup-codes">
+              <.form method="post" for={@backup_form} phx-submit="regenerate_backup_codes" class="flex gap-2 items-start mt-2" id="regenerate-backup-codes">
                 <.input
                   field={@backup_form[:code]}
                   type="text"
@@ -414,8 +415,8 @@ defmodule BezgelorPortalWeb.SettingsLive do
             <div>
               <h3 class="font-semibold text-error">Close Account</h3>
               <p class="text-sm text-base-content/60">
-                Your account is closed and can no longer log in. Gameplay records linked to it are kept,
-                then anonymised, as described in the <a href="/privacy#retention" class="link">Privacy Policy</a>.
+                A closed account can no longer log in, here or in the game. Its data is kept: nothing is deleted
+                automatically. See the <a href="/privacy#retention" class="link">Privacy Policy</a>.
               </p>
             </div>
             <button
@@ -450,12 +451,12 @@ defmodule BezgelorPortalWeb.SettingsLive do
       <div class="modal-box">
         <h3 class="font-bold text-lg text-error">Close Account</h3>
         <p class="py-4">
-          Your account will be closed and can no longer log in; ask staff if you change your mind.
-          Gameplay records linked to it are kept, then anonymised, as described in the
-          <a href="/privacy#retention" class="link">Privacy Policy</a>.
+          Your account will be closed and can no longer log in, here or in the game; ask staff if you change your
+          mind. Your characters and records are kept: nothing is deleted automatically. The
+          <a href="/privacy#retention" class="link">Privacy Policy</a> says how to ask for something to be removed.
         </p>
 
-        <.form for={@form} phx-submit="delete_account">
+        <.form method="post" for={@form} phx-submit="delete_account">
           <p class="text-sm mb-2">
             Type <strong>{@account.email}</strong> to confirm:
           </p>

@@ -70,6 +70,33 @@ defmodule BezgelorApi.Health do
       write_behind: write_behind,
       alerts: alerts
     }
+    |> Map.merge(handoff())
+  end
+
+  @doc """
+  The realm handoff (docs/design/test-world.md), only on a server that has it configured: on
+  live `%{handoff: %{role: "live", realms: [2]}}`; on a test world the gate's state,
+  `%{handoff: %{role: "test", status: "open" | "starting" | "incompatible" | "unavailable"}}`
+  (the world port is closed unless "open").
+  """
+  @spec handoff() :: map()
+  def handoff do
+    cond do
+      BezgelorProtocol.Handoff.client?() -> %{handoff: Map.put(gate_status(), :role, "test")}
+      BezgelorProtocol.Handoff.serving?() -> %{handoff: %{role: "live", realms: BezgelorProtocol.Handoff.trusted_realms()}}
+      true -> %{}
+    end
+  end
+
+  defp gate_status do
+    case BezgelorWorld.Handoff.Gate.status() do
+      :open -> %{status: "open"}
+      :starting -> %{status: "starting"}
+      {:closed, {:unavailable, reason}} -> %{status: "unavailable", detail: inspect(reason, limit: 5)}
+      {:closed, reason} -> %{status: "incompatible", detail: inspect(reason, limit: 5)}
+    end
+  catch
+    :exit, _ -> %{status: "down"}
   end
 
   @doc "HTTP status for a report."
@@ -140,7 +167,7 @@ defmodule BezgelorApi.Health do
       fn -> BezgelorDb.Repo.query("SELECT 1", [], timeout: @db_timeout) end
   end
 
-  @doc "Zone instances: count, players, slowest tick p95 and worst tick lag, stalled instances."
+  @doc "Zone instances: count, players, slowest tick p95, worst tick lag and lateness p95, stalled instances."
   @spec zones() :: map()
   def zones do
     stats = Enum.filter(Store.zone_stats(), &Store.zone_running?/1)
@@ -154,6 +181,7 @@ defmodule BezgelorApi.Health do
         stats
         |> Enum.map(&max(&1.age_ms - @tick_ms, 0))
         |> Enum.max(fn -> 0 end),
+      lateness_p95_ms: stats |> Enum.map(& &1.lateness_p95_ms) |> Enum.max(fn -> 0.0 end) |> Float.round(2),
       stalled:
         for(z <- stats, z.age_ms > stalled_after, do: "#{z.zone_id}/#{z.instance_id}")
     }

@@ -30,6 +30,7 @@ defmodule BezgelorWorld.EquipmentRefresh do
 
       info ->
         character = info.character
+        BezgelorDb.WornCache.invalidate(Map.get(character, :id))
         equipped = PlayerProperties.equipped_items(character)
 
         info = %{
@@ -75,14 +76,18 @@ defmodule BezgelorWorld.EquipmentRefresh do
 
   @doc """
   Show a player's complete visuals to the zone again (a costume was saved, worn
-  or taken off: the worn costume is read from the database by
-  `ServerEntityCreate.player_visuals/2`). Returns the state unchanged.
+  or taken off: what `BezgelorDb.WornCache` holds is dropped and read again).
+  Returns the state unchanged.
   """
   @spec refresh_visuals(map(), non_neg_integer()) :: map()
   def refresh_visuals(state, guid) do
     case Map.get(state.player_info, guid) do
-      nil -> state
-      info -> tap(state, &broadcast_visuals(&1, guid, info.character))
+      nil ->
+        state
+
+      info ->
+        BezgelorDb.WornCache.invalidate(Map.get(info.character, :id))
+        tap(state, &broadcast_visuals(&1, guid, info.character))
     end
   end
 

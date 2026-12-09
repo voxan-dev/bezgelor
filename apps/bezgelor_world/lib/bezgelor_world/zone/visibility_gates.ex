@@ -31,6 +31,16 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
       the player has destroyed the Exile Warbot (objective 0). No client table names 19516, so it
       is a condition of retail's server; that it gated this gate is our reading (the controls behind
       the gate are the step it opens on). Production reports 304, 532 and 739: the gate stayed shut.
+
+  A unit can also be shown only while one objective is the player's current step (`@step_gates`,
+  `{:objective_active, quest, index}`, read as IsObjectiveActive is):
+
+    * 31923, Brinlanya Moonstone of "Data Loss" (6810): her kill (11573) comes after "Recover the stolen
+      data" (11572), and the stolen data (31924) is offered only while no 31923 is within 128 m
+      (its `prerequisiteIdAnimState` 11604, CreatureWithinDistance not equal). Her designed spawn stands
+      on the step's shared marker (WorldLocation2 24587), 3 m from the data, so the data was never
+      offered while she lived (reports 463, 525, 652, 1687, 1688). Shown from the recovery on; that she
+      arrives then is our reading. `config :bezgelor_world, step_gates_off: [31923]` turns it off.
   """
 
   alias BezgelorData.Store
@@ -43,6 +53,7 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   @nested 11
   @max_depth 4
   @designed %{26_859 => 19_516}
+  @step_gates %{31_923 => {:objective_active, 6810, 1}}
 
   @doc """
   Is `creature_id` a unit with a designed gate (`@designed` in the moduledoc)? Each is a prop whose
@@ -52,7 +63,7 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   def designed?(creature_id), do: Map.has_key?(@designed, creature_id)
 
   @doc "The gate of each creature id of `zone_creatures` that has one the server applies: `%{creature_id => prerequisite_id}`."
-  @spec index(map()) :: %{non_neg_integer() => non_neg_integer()}
+  @spec index(map()) :: %{non_neg_integer() => non_neg_integer() | tuple()}
   def index(%{creatures: creatures}) do
     creatures
     |> Map.values()
@@ -70,9 +81,16 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   def index(_zone_creatures), do: %{}
 
   @doc "The visibility prerequisite of Creature2 `creature_id` when the server applies it (see the moduledoc), else nil."
-  @spec gate(non_neg_integer() | nil) :: non_neg_integer() | nil
+  @spec gate(non_neg_integer() | nil) ::
+          non_neg_integer() | {:objective_active, non_neg_integer(), non_neg_integer()} | nil
   def gate(creature_id) when is_map_key(@designed, creature_id),
     do: Map.fetch!(@designed, creature_id)
+
+  def gate(creature_id) when is_map_key(@step_gates, creature_id) do
+    if creature_id in Application.get_env(:bezgelor_world, :step_gates_off, []),
+      do: nil,
+      else: Map.fetch!(@step_gates, creature_id)
+  end
 
   def gate(creature_id) when is_integer(creature_id) do
     with {:ok, row} <- Store.get_creature_full(creature_id),
@@ -97,7 +115,13 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   def quest_gate?(_id), do: false
 
   @doc "Does a player with quest log `log` see units of a creature whose gate is `prerequisite`?"
-  @spec shown?(non_neg_integer(), struct()) :: boolean()
+  @spec shown?(
+          non_neg_integer() | {:objective_active, non_neg_integer(), non_neg_integer()},
+          struct()
+        ) :: boolean()
+  def shown?({:objective_active, quest_id, index}, log),
+    do: match?(%QuestLog{}, log) and QuestLog.objective_active?(log, quest_id, index)
+
   def shown?(prerequisite, log), do: Prerequisite.met?(prerequisite, %{quests: log})
 
   @doc """
@@ -208,6 +232,36 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
         false
     end
   end
+
+  @doc """
+  The units of `zone_creatures` limited to one faction, `%{unit_id => faction_id}`: the derived
+  returns of the one-way ships (`BezgelorWorld.TransportShips` entries with a faction). The zone
+  indexes them when it loads.
+  """
+  @spec faction_limited(map()) :: %{non_neg_integer() => non_neg_integer()}
+  def faction_limited(%{creatures: creatures}) do
+    for {unit_id, creature} <- creatures,
+        id = creature_id(creature),
+        id != nil,
+        %{faction: faction} <- [BezgelorWorld.TransportShips.get(id)],
+        into: %{},
+        do: {unit_id, faction}
+  end
+
+  def faction_limited(_zone_creatures), do: %{}
+
+  @doc """
+  The units of `limited` (`faction_limited/1`) a player of `faction_id` does not see: those of
+  the other faction. The client draws some of them for both factions (44777 has no prerequisite
+  at all; 70780 and 70781 are drawn for both, dim for one), so the server does not send them.
+  A player of no known faction is shown everything, as before.
+  """
+  @spec faction_hidden(map(), non_neg_integer() | nil) :: MapSet.t()
+  def faction_hidden(limited, faction_id) when is_integer(faction_id) do
+    for {unit_id, faction} <- limited, faction != faction_id, into: MapSet.new(), do: unit_id
+  end
+
+  def faction_hidden(_limited, _faction_id), do: MapSet.new()
 
   defp creature_id(%{entity: %{creature_id: id}}) when is_integer(id), do: id
   defp creature_id(_creature), do: nil

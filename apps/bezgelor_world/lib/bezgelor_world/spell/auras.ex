@@ -95,7 +95,7 @@ defmodule BezgelorWorld.Spell.Auras do
             else: 1
 
         {auras, removed} = drop(auras, same, :replaced)
-        aura = %{aura | stacks: stacks}
+        aura = keep_waiting_tick(%{aura | stacks: stacks}, same)
         stack_events = if stacks > 1, do: [{:stacks, aura, stacks}], else: []
         {Map.put(auras, aura.effect_unique_id, aura), removed ++ [{:added, aura}] ++ stack_events}
 
@@ -116,6 +116,23 @@ defmodule BezgelorWorld.Spell.Auras do
         {Map.put(auras, aura.effect_unique_id, aura), [{:added, aura}]}
     end
   end
+
+  # A renewal keeps the tick that is already waiting, so a periodic aura renewed as often as
+  # it ticks still ticks (Nullifier's Affliction: applied every second, damaging every second,
+  # tooltip text 574032). Only the same effect row at the same rate; never a later tick than a
+  # fresh one. `config :bezgelor_world, :refresh_keeps_tick, false` starts the tick over.
+  defp keep_waiting_tick(%{periodic: %{tick_ms: tick}, next_tick_at: fresh} = aura, replaced) do
+    waiting =
+      for %{effect_id: effect, periodic: %{tick_ms: ^tick}, next_tick_at: at} <- replaced,
+          effect == aura.effect_id,
+          do: at
+
+    if waiting != [] and Application.get_env(:bezgelor_world, :refresh_keeps_tick, true),
+      do: %{aura | next_tick_at: min(fresh, Enum.min(waiting))},
+      else: aura
+  end
+
+  defp keep_waiting_tick(aura, _replaced), do: aura
 
   # The applications the new one competes with: grouped spells by stack group
   # (per caster for types 0 and 2), ungrouped ones by spell and caster.
@@ -197,7 +214,18 @@ defmodule BezgelorWorld.Spell.Auras do
           selected
       end
 
-    drop(auras, selected, reason)
+    # `one_stack: true` takes one stack and keeps an aura that has more (`Spell.Illusion`).
+    {fewer, selected} =
+      if Keyword.get(opts, :one_stack, false),
+        do: Enum.split_with(selected, &(&1.stacks > 1)),
+        else: {[], selected}
+
+    {auras, removed} = drop(auras, selected, reason)
+    fewer = Enum.map(fewer, &%{&1 | stacks: &1.stacks - 1})
+    auras = Enum.reduce(fewer, auras, &Map.put(&2, &1.effect_unique_id, &1))
+    counts = for app <- applications(fewer), do: {:stacks, hd(app), hd(app).stacks}
+
+    {auras, removed ++ counts}
   end
 
   @doc """

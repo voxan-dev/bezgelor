@@ -188,6 +188,60 @@ page and `tools/Bezgelor Launcher.bat` do the same for a client in its default f
 needs anything from the `/patcher` host is open (production-go-live.md, section 11, item 1): test it with a real
 client before announcing.
 
+## 10. Statement timing
+
+Gives per-statement call counts and times (`pg_stat_statements`) and logs the game's statements that take 250 ms
+or longer. It is applied by hand, once, because it needs a Postgres restart: do it at a planned stop. The settings
+and why each is there are in [postgresql-bezgelor-statements.conf](../postgresql-bezgelor-statements.conf). They
+keep parameter values out of the log and out of the statistics.
+
+All on the server, with `16` replaced by the cluster's version (`pg_lsclusters`):
+
+```bash
+# 1. Before: note what is set. If shared_preload_libraries is not empty, add its libraries to the file's line.
+sudo -u postgres psql -Atc "SHOW shared_preload_libraries"
+grep -n "^include_dir" /etc/postgresql/16/main/postgresql.conf        # must name conf.d
+
+# 2. Install the settings (copy the file from deploy/ first if it is not on the server yet).
+install -m 0644 -o postgres -g postgres /root/bezgelor-deploy/postgresql-bezgelor-statements.conf \
+  /etc/postgresql/16/main/conf.d/bezgelor-statements.conf
+
+# 3. Restart Postgres with the game stopped (a clean stop saves queued progress).
+systemctl stop bezgelor@production
+systemctl restart postgresql@16-main
+sudo -u postgres psql -Atc "SHOW shared_preload_libraries" -c "SHOW log_parameter_max_length"   # pg_stat_statements, 0
+
+# 4. The view goes in the postgres database (it covers every database), so the game's database and its
+#    dumps do not change. Slow statements are logged for the game's role only.
+sudo -u postgres psql -d postgres -c "CREATE EXTENSION IF NOT EXISTS pg_stat_statements"
+sudo -u postgres psql -d postgres -c "ALTER ROLE bezgelor_production SET log_min_duration_statement = '250ms'"
+
+systemctl start bezgelor@production
+```
+
+If step 3 does not come back, remove the file and restart Postgres: nothing else has changed yet.
+
+Reading it, after a day of play:
+
+```bash
+sudo -u postgres psql -d postgres -c "
+  SELECT s.calls, round(s.total_exec_time::numeric) AS total_ms, round(s.mean_exec_time::numeric, 2) AS mean_ms,
+         round(s.max_exec_time::numeric) AS max_ms, s.rows, left(regexp_replace(s.query, '\s+', ' ', 'g'), 160) AS query
+  FROM pg_stat_statements s JOIN pg_database d ON d.oid = s.dbid
+  WHERE d.datname = 'bezgelor_production' ORDER BY s.total_exec_time DESC LIMIT 25"
+grep "duration:" /var/log/postgresql/postgresql-16-main.log | tail -50
+```
+
+Start a new measuring period with `SELECT pg_stat_statements_reset()`.
+
+* The log file is rotated by the package's own logrotate rule, not by the journal's 30 days: check
+  `/etc/logrotate.d/postgresql-common` and keep it no longer than the privacy page allows.
+* A statement that **fails** is logged with its error whether or not this is installed, and an error's `DETAIL`
+  line can name a value (a duplicate key, for example). `log_error_verbosity = terse` would drop those lines,
+  and with them the detail of deadlocks; it is not set here.
+* Undo: `ALTER ROLE bezgelor_production RESET log_min_duration_statement`, `DROP EXTENSION pg_stat_statements`
+  (in the `postgres` database), remove the conf.d file, restart Postgres.
+
 ## Hardening SSH
 
 A new server only has root and the operator's key. Once `provision.sh` has run, create the operator's own

@@ -140,7 +140,11 @@ defmodule BezgelorData.Instances do
 
   @doc """
   Portal units named by the instance data, by Creature2 id:
-  `%{slug, world_id, direction: :enter | :exit, instance_portal_id}`.
+  `%{slug, world_id, direction: :enter | :exit, instance_portal_id}`, and for a
+  portal walked into, the optional `trigger_radius` (metres round the unit's
+  centre) and `triggers` (`[%{position: {x, y, z}, radius}]`: further places
+  that use the portal, where players stand to walk into it;
+  `BezgelorWorld.Zone.PortalPads`).
   """
   @spec portals() :: %{non_neg_integer() => map()}
   def portals, do: data().portals
@@ -155,6 +159,7 @@ defmodule BezgelorData.Instances do
 
   def spawns(instance, difficulty) do
     for %{"position" => [x, y, z]} = s <- instance["spawns"] || [],
+        switched_on?(s["switch"]),
         creature_id = creature(s["creature_id"], difficulty),
         is_integer(creature_id) do
       %{
@@ -174,8 +179,26 @@ defmodule BezgelorData.Instances do
         # A unit drawn in place of a world prop of the map (ServerEntityCreate's ActivePropId),
         # and a door that stands open from the start.
         active_prop_id: s["active_prop_id"],
-        open: s["open"] == true
+        open: s["open"] == true,
+        # (the StandState the unit is created in: an animated prop's look, 3 State0, 4 State1, 5 State2)
+        stand_state: s["stand_state"]
       }
+    end
+  end
+
+  # Switches a designed spawn may name (`"switch"`), each with its default: the spawn is left out
+  # while `config :bezgelor_world, <switch>` is false. docs/design/designed-values.md.
+  #   * m13_bridge_door: Outpost M-13's bridge door (Creature2 23591 on map prop 1057013), spawned
+  #     open (reports 1575, 1810). Off unless configured on (M13_BRIDGE_DOOR, config/runtime.exs):
+  #     whether the client draws it open needs a client look, so only the test server turns it on.
+  @switches %{"m13_bridge_door" => {:m13_bridge_door, false}}
+
+  defp switched_on?(nil), do: true
+
+  defp switched_on?(name) do
+    case Map.fetch(@switches, name) do
+      {:ok, {key, default}} -> Application.get_env(:bezgelor_world, key, default) == true
+      :error -> true
     end
   end
 
@@ -366,7 +389,25 @@ defmodule BezgelorData.Instances do
          # `"dialog": false`: the portal takes the player in without the game
          # mode dialog (the Combat Training Room has no difficulties).
          dialog: e["dialog"] != false
-       }}
+       }
+       |> with_trigger_radius(e["trigger_radius"])
+       |> with_triggers(e["triggers"])}
     end
   end
+
+  defp with_trigger_radius(portal, r) when is_number(r) and r > 0,
+    do: Map.put(portal, :trigger_radius, r / 1)
+
+  defp with_trigger_radius(portal, _), do: portal
+
+  defp with_triggers(portal, list) when is_list(list) do
+    triggers =
+      for %{"position" => [x, y, z], "radius" => r} <- list,
+          is_number(r) and r > 0,
+          do: %{position: {x / 1, y / 1, z / 1}, radius: r / 1}
+
+    if triggers == [], do: portal, else: Map.put(portal, :triggers, triggers)
+  end
+
+  defp with_triggers(portal, _), do: portal
 end

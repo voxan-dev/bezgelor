@@ -36,6 +36,8 @@ defmodule BezgelorProtocol.MixProject do
     [
       {:ranch, "~> 2.1"},
       {:hammer, "~> 6.2"},
+      # The test world's handoff calls to live (BezgelorProtocol.Handoff.Client)
+      {:req, "~> 0.7"},
       {:bezgelor_core, in_umbrella: true},
       {:bezgelor_crypto, in_umbrella: true},
       {:bezgelor_data, in_umbrella: true},

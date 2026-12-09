@@ -65,6 +65,12 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
               # (bez-k91).
               {:error, 401, "Invalid credentials", session}
 
+            %{deleted_at: closed_at} = account when closed_at != nil ->
+              Logger.info("[STS] login refused: account closed", account_id: account.id)
+              failed(session, :closed, %{account_id: account.id})
+              # As a banned account: the client shows "Invalid account name or password".
+              {:error, 403, "Account closed", session}
+
             account ->
               # Check if account is banned or suspended
               case Accounts.check_suspension(account) do
@@ -190,7 +196,7 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
   """
   @spec handle_request_game_token(Packet.t(), Session.t()) :: {:ok, binary(), Session.t()} | {:error, integer(), String.t(), Session.t()}
   def handle_request_game_token(_packet, session) do
-    if session.state != :authenticated do
+    if session.state != :authenticated or password_changed?(session.account) do
       {:error, 401, "Unauthorized", session}
     else
       # Get both token formats:
@@ -206,6 +212,15 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
       # Send the GUID string format to client
       response = build_game_token_response(game_token)
       {:ok, response, session}
+    end
+  end
+
+  # This connection proved a password that is no longer the account's (a reset, or a change on
+  # the website): no new game token for it. The client logs in again.
+  defp password_changed?(%{id: id, verifier: verifier}) do
+    case Accounts.get_by_id(id) do
+      %{verifier: ^verifier} -> false
+      _ -> true
     end
   end
 

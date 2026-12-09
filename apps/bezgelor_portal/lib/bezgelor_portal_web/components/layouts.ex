@@ -274,6 +274,7 @@ defmodule BezgelorPortalWeb.Layouts do
             %{href: "/admin/social", label: "Online & Social", permission: "characters.view"},
             %{href: "/admin/chat", label: "Chat Moderation", permission: "chat.mute"},
             %{href: "/admin/bug-reports", label: "Bug Reports", permission: "bugs.view"},
+            %{href: "/admin/ideas", label: "Player Ideas", permission: "ideas.view"},
             %{href: "/admin/memories", label: "Player Memories", permission: "memories.view"}
           ]}
         />

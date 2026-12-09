@@ -10,10 +10,15 @@ defmodule BezgelorPortalWeb.ContentHTML do
   defp section_icon(:new), do: "hero-sparkles"
   defp section_icon(:improved), do: "hero-arrow-up-circle"
   defp section_icon(:fixed), do: "hero-wrench-screwdriver"
+  defp section_icon(:known_issues), do: "hero-exclamation-triangle"
 
   defp section_class(:new), do: "rel-new"
   defp section_class(:improved), do: "rel-improved"
   defp section_class(:fixed), do: "rel-fixed"
+  defp section_class(:known_issues), do: "rel-known"
+
+  defp link_label(%{version: nil, date: date}), do: "Copy a link to the update of #{date}"
+  defp link_label(%{version: version}), do: "Copy a link to release #{version}"
 
   attr :entry, :map, required: true
 
@@ -23,11 +28,25 @@ defmodule BezgelorPortalWeb.ContentHTML do
     ~H"""
     <article id={"release-#{@entry.date}"} class="release">
       <div class="rel-plate">
-        <%= if @entry.version do %>
-          <span class="rel-ver">{@entry.version}</span>
-        <% else %>
-          <span class="rel-ver patch hud">Update</span>
-        <% end %>
+        <div class="rel-name">
+          <%= if @entry.version do %>
+            <span class="rel-ver">{@entry.version}</span>
+          <% else %>
+            <span class="rel-ver patch hud">Update</span>
+          <% end %>
+          <%!-- Hidden without JavaScript (assets/js/app.js, initCopyButtons). --%>
+          <button
+            type="button"
+            hidden
+            class="rel-link"
+            data-copy-link={"#release-#{@entry.date}"}
+            aria-label={link_label(@entry)}
+            title={link_label(@entry)}
+          >
+            <.icon name="hero-link" class="size-4" />
+            <span data-copy-feedback aria-live="polite" class="rel-link-note"></span>
+          </button>
+        </div>
         <time datetime={@entry.date} class="hud rel-date">
           {SiteComponents.release_date(@entry.date)}
         </time>

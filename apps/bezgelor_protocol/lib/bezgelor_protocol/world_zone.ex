@@ -36,7 +36,6 @@ defmodule BezgelorProtocol.WorldZone do
 
   @compile {:no_warn_undefined,
             [
-              BezgelorWorld.TriggerManager,
               BezgelorWorld.Zone.Instance,
               BezgelorWorld.Social.Presence
             ]}
@@ -328,7 +327,7 @@ defmodule BezgelorProtocol.WorldZone do
   @doc """
   The player entered WorldZone `zone_id`: the zone instance (EnterZone objectives,
   communicator calls, public events, challenges), the path episode, the friends'
-  presence and chat channels, and the zone's trigger volumes.
+  presence and chat channels.
   """
   @spec entered(map(), pos_integer()) :: map()
   def entered(state, zone_id) do
@@ -347,11 +346,7 @@ defmodule BezgelorProtocol.WorldZone do
            do: BezgelorWorld.Social.Presence.zone_changed(character_id, zone_id)
     end
 
-    update_in(state.session_data, fn session ->
-      session
-      |> Map.put(:zone_triggers, BezgelorWorld.TriggerManager.load_zone_triggers(zone_id))
-      |> Map.put(:active_triggers, MapSet.new())
-    end)
+    state
   catch
     :exit, _ -> state
   end
@@ -393,27 +388,22 @@ defmodule BezgelorProtocol.WorldZone do
   @spec marker_here?(term(), term(), term()) :: boolean()
   def marker_here?(world_id, zone_id, {px, py, pz})
       when is_integer(world_id) and is_integer(zone_id) do
+    # Only the squares about the player: both rules below end at the 40 m reach.
     zoned =
-      for location <- Store.get_world_locations_for_world(world_id),
-          is_integer(location.worldZoneId) and location.worldZoneId > 0 do
-        distance =
-          :math.sqrt(
-            (location.position0 - px) ** 2 + (location.position1 - py) ** 2 +
-              (location.position2 - pz) ** 2
-          )
-
-        {distance, location.worldZoneId}
+      for {{x, y, z, world_zone_id}, order} <- around(location_grid(world_id), px, pz) do
+        distance = :math.sqrt((x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2)
+        {distance, world_zone_id, order}
       end
 
     in_zone? = fn world_zone_id ->
       world_zone_id == zone_id or zone_id in ancestors(world_zone_id)
     end
 
-    Enum.any?(zoned, fn {distance, world_zone_id} ->
+    Enum.any?(zoned, fn {distance, world_zone_id, _order} ->
       distance <= @marker_reach and in_zone?.(world_zone_id)
     end) or
-      case Enum.min_by(zoned, &elem(&1, 0), fn -> nil end) do
-        {distance, world_zone_id} ->
+      case Enum.min_by(zoned, fn {distance, _zone, order} -> {distance, order} end, fn -> nil end) do
+        {distance, world_zone_id, _order} ->
           distance <= @nearest_marker_reach and in_zone?.(world_zone_id)
 
         nil ->
@@ -441,15 +431,16 @@ defmodule BezgelorProtocol.WorldZone do
   def interior_at(world_id, {px, py, pz}, map_zone)
       when is_integer(world_id) and is_integer(map_zone) do
     nearest =
-      Enum.min_by(
-        zoned_markers(world_id),
-        fn {x, y, z, _zone, _map_zone, _hidden} ->
-          (x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2
+      zoned_markers(world_id)
+      |> around(px, pz)
+      |> Enum.min_by(
+        fn {{x, y, z, _zone, _map_zone, _hidden}, order} ->
+          {(x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2, order}
         end,
         fn -> nil end
       )
 
-    with {x, y, z, zone, ^map_zone, true} <- nearest,
+    with {{x, y, z, zone, ^map_zone, true}, _order} <- nearest,
          true <- (x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2 <= @nearest_marker_reach ** 2,
          true <- abs(y - py) <= @interior_height do
       {:ok, zone}
@@ -461,7 +452,7 @@ defmodule BezgelorProtocol.WorldZone do
   def interior_at(_world_id, _position, _map_zone), do: :none
 
   # Every zoned marker of the world with the zone the map gives at it and whether it is an interior (a zone
-  # the map cannot show at the marker): worked out once per world.
+  # the map cannot show at the marker): worked out once per world, kept by square (`bucket/1`).
   defp zoned_markers(world_id) do
     key = {__MODULE__, :zoned_markers, world_id}
 
@@ -478,12 +469,57 @@ defmodule BezgelorProtocol.WorldZone do
             {x, y, z, zone, map_zone, hidden}
           end
 
-        :persistent_term.put(key, markers)
-        markers
+        grid = bucket(markers)
+        :persistent_term.put(key, grid)
+        grid
 
-      markers ->
-        markers
+      grid ->
+        grid
     end
+  end
+
+  # Every zoned marker of the world, map or no map (`marker_here?/3`): once per world, by square. A world
+  # with none is not kept (the data may not be loaded yet).
+  defp location_grid(world_id) do
+    key = {__MODULE__, :location_grid, world_id}
+
+    case :persistent_term.get(key, nil) do
+      nil ->
+        grid =
+          bucket(
+            for location <- Store.get_world_locations_for_world(world_id),
+                is_integer(location.worldZoneId) and location.worldZoneId > 0 do
+              {location.position0, location.position1, location.position2, location.worldZoneId}
+            end
+          )
+
+        if grid != %{}, do: :persistent_term.put(key, grid)
+        grid
+
+      grid ->
+        grid
+    end
+  end
+
+  # Markers ({x, y, z, ...}) by the square of `@nearest_marker_reach` they stand in on the ground plane,
+  # each with its place in the data's order (the first of two equally near wins, as in a search of the
+  # list). A marker within the reach of a position stands in its square or one of the eight about it.
+  defp bucket(markers) do
+    markers
+    |> Enum.with_index()
+    |> Enum.group_by(fn {marker, _order} -> square(elem(marker, 0), elem(marker, 2)) end)
+  end
+
+  defp square(x, z),
+    do: {floor(x / @nearest_marker_reach), floor(z / @nearest_marker_reach)}
+
+  defp around(grid, x, z) do
+    {cx, cz} = square(x, z)
+
+    for dx <- -1..1,
+        dz <- -1..1,
+        entry <- Map.get(grid, {cx + dx, cz + dz}, []),
+        do: entry
   end
 
   defp who(session) do

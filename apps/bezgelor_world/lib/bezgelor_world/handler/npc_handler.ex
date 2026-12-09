@@ -97,7 +97,7 @@ defmodule BezgelorWorld.Handler.NpcHandler do
         send(connection_pid, {:send_packet, %ServerDialogStart{dialog_unit_id: packet.unit_id}})
 
       packet.type == ClientEntityInteract.vendor() ->
-        handle_vendor(connection_pid, packet.unit_id)
+        handle_vendor(connection_pid, packet.unit_id, player_zone(session_data))
 
       packet.type == ClientEntityInteract.mail() ->
         # The client opens the mailbox window itself; send any mail it hasn't had.
@@ -121,6 +121,11 @@ defmodule BezgelorWorld.Handler.NpcHandler do
     end
 
     :ok
+  end
+
+  # The zone instance the player is in, or nil before world entry.
+  defp player_zone(session_data) do
+    if session_data[:world_id], do: {session_data[:world_id], session_data[:instance_id] || 1}
   end
 
   # The guild bank whose window is open (GuildBank, 0x48): the guild bank
@@ -179,11 +184,12 @@ defmodule BezgelorWorld.Handler.NpcHandler do
   Open a vendor (NexusForever `ClientEntityInteractionHandler.HandleVendor`):
   ServerVendorItemsUpdated from the creature's NexusForever vendor data, see
   `BezgelorWorld.Vendor`, then ServerBuybackItems (`BezgelorWorld.Vendor.buyback_list/1`).
+  `zone` is the player's zone instance, where the unit is looked for first.
   """
-  @spec handle_vendor(pid(), non_neg_integer()) :: :ok
-  def handle_vendor(connection_pid, npc_guid) do
+  @spec handle_vendor(pid(), non_neg_integer(), {non_neg_integer(), non_neg_integer()} | nil) :: :ok
+  def handle_vendor(connection_pid, npc_guid, zone \\ nil) do
     creature_id =
-      case BezgelorWorld.CreatureManager.get_creature(npc_guid) do
+      case vendor_unit(npc_guid, zone) do
         %{entity: %{creature_id: id}} when is_integer(id) -> id
         _ -> nil
       end
@@ -199,5 +205,12 @@ defmodule BezgelorWorld.Handler.NpcHandler do
     end
 
     :ok
+  end
+
+  # The vendor's unit: from the player's own zone, so the player does not wait behind the mailboxes of the others;
+  # only a unit that zone does not have is searched for in every instance.
+  @doc false
+  def vendor_unit(npc_guid, zone) do
+    (zone && ZoneInstance.get_creature(zone, npc_guid)) || BezgelorWorld.CreatureManager.get_creature(npc_guid)
   end
 end

@@ -169,7 +169,12 @@ b.definition = definition(
     bonus=[4416, 4431, 4448, 4632, 4635, 4690], hold=[],
     enter=[4397, 4421, 4420, 4443, 4447],
     counts={4397: 1, 4421: 1, 4420: 1, 4443: 1, 4445: 1, 4641: 1, 4642: 1, 4425: 8, 4447: 1},
-    extra={'locations': {'4447': 48683}})
+    extra={'locations': {'4447': 48683},
+           # 4421 "Search inside the Incubation Complex for $(creature=67966)" (Script): its WorldLocation2 48521 is a 1 m marker
+           # in WorldZone 4625 "Incubation Complex", outside the airlock's outer door, which the group passes before 4426 (done at
+           # 48711 inside the airlock, 28 m further in) opens it (derived). Being inside the zone does it as well (designed reading,
+           # reports 1361, 1430, 1609, 1720; switch config :bezgelor_world, event_enter_zones: false).
+           'enter_zones': {'4421': 4625}})
 
 # -- the encounters ---------------------------------------------------------------------------------------------------------
 b.encounters = [

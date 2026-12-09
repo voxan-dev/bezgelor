@@ -111,9 +111,13 @@ defmodule BezgelorProtocol.CreatureView do
 
     movement =
       cond do
+        platform = platform_movement(creature_state) -> [platform]
         spline = spline_movement(creature_state) -> [spline]
         ai.state in [:patrol, :wandering] and length(ai.movement_path || []) > 1 ->
           build_movement_packet(creature_state)
+        # (a unit a script holds where it put it, `:still`: a viewer who comes later is told so too, or the client
+        # would stand the unit on the ground under it)
+        Map.get(creature_state, :still) == true -> [held(creature_state.entity)]
         true -> []
       end
 
@@ -139,6 +143,24 @@ defmodule BezgelorProtocol.CreatureView do
     end
   end
 
+  # A moving platform (BezgelorWorld.Zone.Platforms): its path from where it is now.
+  defp platform_movement(%{platform: %{spline: spline, started: started}, entity: entity}) do
+    commands = CreatureMovement.platform_commands(spline, now() - started)
+    {:server_entity_command, CreatureMovement.encode(entity.guid, commands)}
+  end
+
+  defp platform_movement(_creature_state), do: nil
+
+  defp held(entity) do
+    {:server_entity_command,
+     CreatureMovement.encode(entity.guid, [
+       %{type: :set_state, state: 0},
+       %{type: :set_move_defaults, blend: false},
+       %{type: :set_position, position: entity.position, blend: false},
+       %{type: :set_rotation, rotation: entity.rotation || {0.0, 0.0, 0.0}, blend: false}
+     ])}
+  end
+
   # A creature following a client table spline: send the spline from where it is
   # now; the client carries on from that time parameter.
   defp spline_movement(%{ai: ai, entity: entity}) do
@@ -154,22 +176,11 @@ defmodule BezgelorProtocol.CreatureView do
 
   defp sync(session_data, world_id, position) do
     known = session_data[:visible_creatures] || MapSet.new()
-    in_view = creatures_in_range(zone(session_data, world_id), position, @forget_range)
-
-    near =
-      for c <- in_view,
-          distance(c.entity.position, position) <= @view_range,
-          into: %{},
-          do: {c.entity.guid, c}
-
-    keep = MapSet.new(in_view, & &1.entity.guid)
-
+    # (A unit the zone hid from this player, a quest object they used up, stays out.)
     hidden = session_data[:hidden_creatures] || MapSet.new()
 
-    # (A unit the zone hid from this player, a quest object they used up, stays out.)
-    entering =
-      Enum.reject(near, fn {guid, _} -> MapSet.member?(known, guid) or MapSet.member?(hidden, guid) end)
-    leaving = Enum.reject(known, &MapSet.member?(keep, &1))
+    # The zone works out the difference: only the newcomers' states come back.
+    {entering, leaving} = view_diff(zone(session_data, world_id), position, known, hidden)
 
     Enum.each(entering, fn {guid, creature} ->
       CreatureViewers.add(guid, self())
@@ -218,6 +229,15 @@ defmodule BezgelorProtocol.CreatureView do
     CreatureManager.hidden_units(zone, guid)
   catch
     :exit, _ -> MapSet.new()
+  end
+
+  # With the zone gone there is nothing in view: every known creature leaves it.
+  defp view_diff(zone, position, known, hidden) do
+    CreatureManager.view_diff(zone, position, @view_range, @forget_range, known, hidden)
+  catch
+    :exit, reason ->
+      Logger.warning("CreatureManager unavailable for view sync: #{inspect(reason)}")
+      {[], Enum.to_list(known)}
   end
 
   defp creatures_in_range(zone, position, range) do

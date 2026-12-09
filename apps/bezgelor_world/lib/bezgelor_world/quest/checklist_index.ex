@@ -224,7 +224,8 @@ defmodule BezgelorWorld.Quest.ChecklistIndex do
   defp build_keys do
     :quest_objectives
     |> Store.list()
-    |> Enum.filter(&(Map.get(&1, :type) in Info.checklist_types()))
+    # `Info.checklist?/1` also holds for the PathSoldierActivate types 27 and 28 by their data.
+    |> Enum.filter(&Info.checklist?(%{type: Map.get(&1, :type), data: Map.get(&1, :data, 0)}))
     |> Enum.reduce(%{}, fn o, acc ->
       o
       |> keys_of()
@@ -246,6 +247,16 @@ defmodule BezgelorWorld.Quest.ChecklistIndex do
       data > 0 -> [{:creature, data}, {:group, data}]
       tg > 0 -> [{:group, tg}]
       true -> []
+    end
+  end
+
+  # A soldier activate's `data` is its PathSoldierActivate row: its units are the TargetGroup's. The
+  # four designed Cage Panels of "Caged Science" (5261, 7647) all read bit 0, so one opened showed all
+  # four open (player report 1791).
+  defp keys_of(%{type: type} = o) when type in [27, 28] do
+    case Map.get(o, :targetGroupIdRewardPane, 0) do
+      tg when is_integer(tg) and tg > 0 -> [{:group, tg}]
+      _ -> []
     end
   end
 

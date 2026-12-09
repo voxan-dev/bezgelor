@@ -1,5 +1,5 @@
 {
- "_comment": "Scenery the client's world shows that neither the captures nor tools/designed_spawns/generate.py have, written by hand (docs/design/designed-values.md, 'Camp Icefury's Dominion ships' and 'Camp Icefury fence'). Same entry shape as designed_spawns.json; loaded with it by BezgelorWorld.DesignedSpawns.",
+ "_comment": "Scenery the client's world shows that neither the captures nor tools/designed_spawns/generate.py have, written by hand (docs/design/designed-values.md, 'Camp Icefury's Dominion ships', 'Camp Icefury fence' and 'The New Imperial Museum of Illium'). An entry with a `switch` is left out while config :bezgelor_world, <switch>: false. Same entry shape as designed_spawns.json; loaded with it by BezgelorWorld.DesignedSpawns.",
  "spawns": [
   {
    "world_id": 426,
@@ -25,6 +25,31 @@
    "role": "scenery",
    "basis": "Dominion craft of Camp Icefury (quest 3963, objective 5201 'inside one of the Dominion ships'): the capture has the ship controls (27196) but no ship. Client tests on a test server (2026-11-30): the Icestalker Cruiser 20990 (model PRP_Ship_Imperium_Transport_000, 7 MB) was a HUGE model overtaking the level geometry; the next guess, creature 8398 'Imperium Warbot Dropship' (display 22376), did not show at all: its model, Art/Prop/Constructed/Ship/PRP_Ship_DominionDropShip_WhiteGray_000.m3, is NOT in the client's archive (only its textures are), so there is nothing to draw. ONE smaller craft stands 15 m east of the one remaining control panel: creature 50464 'Imperial Fighter - Wilderrun - 1 - Fort Vigilance Flavor' (display 27843, model PRP_attackship_dominion_000.m3, 2.1 MB, a Dominion attack ship), a flavor object with the scenery faction 219 that the captures place in Auroria (world 22), so a client shows it. The second cruiser (20991) is not placed and the second control unit is retired (designed_spawn_moves.json). Which model retail used at the camp is not in the data (the Q3487/Q3963 Icestalker Cruisers were the original): guess",
    "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 69943,
+   "entity_type": 0,
+   "position": [
+    -2807.195,
+    -921.7156,
+    -1401.17
+   ],
+   "rotation": [
+    -3.09634,
+    0.0,
+    0.0
+   ],
+   "area_id": 2191,
+   "display_info": 33624,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9905,
+   "role": "activate",
+   "basis": "Hot Rod to Hycrest (Creature2 69943, 'Optional Quest Target - Q9905'; the only member of TargetGroup 12626, the reward pane of 9905's 'Take the Hot Rod to Hycrest', QuestObjective 18949; questAnimStateId 9905; a Taxi with UnitVehicle 577), at the spot, facing and display of its capture (Olyssia Illium.sql, a Taxi object spawn, entity type 9, area 2191), 8.9 m from the objective's marker WorldLocation2 49602. The zone spawns no Taxi object spawn, so the capture alone left no Hot Rod (reports 388, 1029, 1239, 1554, 1848); spawned as NonPlayer like the Illium tour Hot Rods (69791, 69795, 69796), whose vehicle model the zone marks. Its route: vehicle_routes.json (Spline2 22144).",
+   "provenance": "derived"
   },
   {
    "world_id": 426,
@@ -75,6 +100,31 @@
    "quest_id": 7006,
    "role": "vehicle",
    "basis": "The Caravan Kurg of \"On to Sylvan Glade\" (7006) that a player rides: Creature2 34531 \"Q7006 - Caravan Kurg\", a Taxi (CreationTypeEnum 9) with UnitVehicle 420 (one passenger seat) and questAnimStateId 7006, which no capture has. It stands where the capture has the Kurg of the same name, model and display (34038, display 21763, with no UnitVehicle: the client offers nothing on it, production report 1009), at its position and facing; that unit is retired (designed_spawn_moves.json). Client Spline2 10473, which nothing else uses, starts 13 m from it and ends 3 m from the marker of \"Travel to Sylvan Glade\" (16393): its route (vehicle_routes.json). Which Kurg retail showed before the dealer's talk is not in the data: derived",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 46129,
+   "entity_type": 0,
+   "position": [
+    3400.636,
+    -962.592,
+    363.644
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1250,
+   "display_info": 27560,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 29,
+   "respawn_time_ms": 60000,
+   "quest_id": 5722,
+   "role": "activate",
+   "basis": "The Dominion Corpse Rider hoverbike (Creature2 46129 'Q5722 - Corpse Rider - Dominion', a Vehicle with UnitVehicle 346) on the marker of 'Road Kill' (5722) 'Borrow a Hoverbike from the Broken Bike Vendor at Inception's Hold' (QuestObjective 15785, TargetGroup 6403 = 24340, 46129; marker WorldLocation2 37761), the generator's activation placement (objective marker, activate of 1). tools/designed_spawns/generate.py placed the group's two bikes only at the Exile twin quest's marker (5535's 15786, WorldLocation2 37755, 826 m away) and, the group having live units, none here (reports 475, 741, 989, 1858). Display, faction and level as the generator gave 46129 there.",
    "provenance": "derived"
   },
   {
@@ -179,6 +229,358 @@
    "active_prop_id": 929296,
    "role": "scenery",
    "basis": "The right Exo-Lab Security Panel of the Scientist puzzle of the Northern Wilds' Exo-Lab 729 (Creature2 18670, 'Exo-Lab Security Panel (Right) - Scientist Flavor - Northern Wilds'). The capture has none of the three panels; the lab's door (18671, prop 929228) and its two security panels (18677 and 18678, props 1117737 and 1117738) are captured, bound to the area file's props. The three panels stand on the lab's three crystal consoles, map props PRP_ControlPanel_EldanCrystal_000 929294, 929295 and 929296 (left to right), read from the area file on a NexusForever-based server that placed them there and played the puzzle; the rotation is the prop's yaw minus pi, as for the door. Display 21492, which the capture gives the same display group (24079) at the Everstar Grove's Blighted Tunnel panels. Position and rotation derived from the client map: derived",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 14032,
+   "entity_type": 14,
+   "position": [
+    3766.905,
+    -1080.987,
+    -3971.733
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 322,
+   "display_info": 23695,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 3930,
+   "role": "entrance",
+   "basis": "Morek Throg's Lair In (an InstancePortal unit, InstancePortal row 4) has no capture. It stands at WorldLocation2 27102, where the directions of 'Enter Morek Throg's Underground Lair' (QuestDirection 228) send a player in the hidden chamber. The client shows it only while 3930 is accepted (its visibility prerequisite 7976). The display is that of the captured Throg Flavor Portal (47880), which shares its display group.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 17855,
+   "entity_type": 14,
+   "position": [
+    3777.5,
+    -1130.8,
+    -4176.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 322,
+   "display_info": 23695,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 3930,
+   "role": "exit",
+   "basis": "Morek Throg's Lair Out (InstancePortal row 6, an exit) has no capture. It stands at WorldLocation2 28425, where the completion directions of 3930 (QuestDirection 296) send a player who is in the lair (WorldZone 753).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 46185,
+   "entity_type": 10,
+   "position": [
+    4497.863,
+    -936.573,
+    -572.034
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1099,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67490 arrives here; the unit (Creature2 46185, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 22, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 67490's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1658,
+   "creature_id": 46184,
+   "entity_type": 10,
+   "position": [
+    -28240.338,
+    -697.968,
+    -28705.889
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1798,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67501 arrives here; the unit (Creature2 46184, a client portal row the captures do not use, whose client row is drawn and clickable for faction 166 from level 50, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 67501's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1658,
+   "creature_id": 50776,
+   "entity_type": 10,
+   "position": [
+    -28659.592,
+    -658.415,
+    -28696.439
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1787,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67489 arrives here; the unit (Creature2 50776, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 50, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 67489's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 2997,
+   "creature_id": 50789,
+   "entity_type": 10,
+   "position": [
+    -22492.9,
+    -940.192,
+    -27821.1
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1969,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67491 arrives here; the unit (Creature2 50789, a client portal row the captures do not use, whose client row is drawn and clickable for faction 166 from level 49, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 67491's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 2997,
+   "creature_id": 70780,
+   "entity_type": 10,
+   "position": [
+    -21972.199,
+    -969.184,
+    -28302.1
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1968,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67480 arrives here; the unit (Creature2 70780, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 49, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 67480's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 3335,
+   "creature_id": 70781,
+   "entity_type": 10,
+   "position": [
+    -145.0,
+    -897.667,
+    -237.72
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4767,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 70783 arrives here; the unit (Creature2 70781, a client portal row the captures do not use, whose client row is drawn and clickable for faction 166 from level 48, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 70783's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 3335,
+   "creature_id": 44777,
+   "entity_type": 10,
+   "position": [
+    -151.0,
+    -897.667,
+    -237.72
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4767,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 70782 arrives here; the unit (Creature2 44777, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 48, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 70782's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53616,
+   "entity_type": 10,
+   "position": [
+    -3381.194,
+    -1033.205,
+    -1721.921
+   ],
+   "rotation": [
+    3.141593,
+    0.0,
+    0.0
+   ],
+   "area_id": 4380,
+   "display_info": 25236,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 9129,
+   "role": "receiver",
+   "switch": "museum_spawns",
+   "basis": "Artemis Zin (Illium Museum Hologram), the receiver of the eight relic quests 9092, 9129, 9138, 9139, 9141, 9143, 9144 and 9146 (Creature2 questIdReceive00-07), on WorldLocation2 42141 (zone 4380), the marker of their hand-in: each quest's questDirectionIdCompletion is QuestDirection 2158, whose entry for the museum is 42141; facing as the marker (yaw 3.14). Height: the museum floor, -1033.205, measured in the game: character 89 stood beside her and its saved position (vm1, 05:59:32 UTC, 2026-12-09) read -1033.205; the owner confirmed she stood 0.9 m above the floor at -1032.306 (owner case T6). The client rows of the zone (42208 and five others at -1032.306) were 0.9 m too high. Reports 1671, 1068. Designed (docs/design/designed-values.md, \"The New Imperial Museum of Illium\"): the museum has no captured spawns; config :bezgelor_world, museum_spawns: false leaves this unit out.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53703,
+   "entity_type": 32,
+   "position": [
+    -3372.123,
+    -1032.306,
+    -1698.38
+   ],
+   "rotation": [
+    1.570796,
+    0.0,
+    0.0
+   ],
+   "area_id": 4380,
+   "display_info": 21375,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 9129,
+   "role": "activate",
+   "switch": "museum_spawns",
+   "basis": "The Leg Bone of Shala-Boog Display, the unit of objective 16488 of 'The Leg Bone of Shala-Boog' (9129, 'Take the Leg Bone of Shala-Boog to the New Imperial Museum'), on WorldLocation2 42208 (zone 4380), the objective's QuestDirection 2162 entry for the museum; facing as the marker (yaw 1.57). Entity type 32 for its CreationTypeEnum 20, as tools/designed_spawns/generate.py maps it. Report 1671. Designed (docs/design/designed-values.md, \"The New Imperial Museum of Illium\"): the museum has no captured spawns; config :bezgelor_world, museum_spawns: false leaves this unit out.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 62465,
+   "entity_type": 10,
+   "position": [
+    -3376.684,
+    -1031.522,
+    -1876.902
+   ],
+   "rotation": [
+    1.570796,
+    0.550377,
+    0.0
+   ],
+   "area_id": 4380,
+   "display_info": 27415,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "'To Spaceport Alpha (From Museum)', the museum's way out (objective_teleports.json), on WorldLocation2 46315, WorldZone 4380's exit marker, turned as that marker's quaternion (yaw 1.57, pitch 0.55): the mirror of its twin 'To the New Imperial Museum of Illium' (62464, the same display group 29675), which the capture puts on the spaceport's marker 46316 turned as that marker's quaternion (yaw -1.56, pitch 0.43). No capture shows this unit. Designed (docs/design/designed-values.md, \"The New Imperial Museum of Illium\"): the museum has no captured spawns. Not under the switch museum_spawns: the way out stays with the way in.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 75901,
+   "entity_type": 0,
+   "position": [
+    3913.316,
+    -858.589,
+    -1599.01
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2554,
+   "display_info": 21328,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 10611,
+   "role": "receiver",
+   "basis": "Crankshaft, the copy shown for quest 10611's hand-in (its visibility prerequisite names the quest), on the quest's alternate receiver location (Quest2 worldLocation2IdAltReceiver00 = WorldLocation2 53249), beside the course of its last step. It stood only at the receiver location, and players who finished the course found nobody here (reports 710, 1758, 1919, 1931). That retail had one here is read from the alternate location: derived",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 75902,
+   "entity_type": 0,
+   "position": [
+    -2828.552,
+    -880.964,
+    -724.204
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2194,
+   "display_info": 21328,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 10613,
+   "role": "receiver",
+   "basis": "Throttle, the copy shown for quest 10613's hand-in (its visibility prerequisite names the quest), on the quest's alternate receiver location (Quest2 worldLocation2IdAltReceiver00 = WorldLocation2 53263), beside the course of its last step. It stood only at the receiver location, and players who finished the course found nobody here (reports 710, 1758, 1919, 1931). That retail had one here is read from the alternate location: derived",
    "provenance": "derived"
   }
  ]

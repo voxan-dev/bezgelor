@@ -1,0 +1,95 @@
+defmodule BezgelorWorld.Quest.LastOneInEventPlaceTest do
+  @moduledoc """
+  Last One In, Shut the Door (4853), "Defeat Exo-Lab security measures" (QuestObjective 6751): reports 284, 1097,
+  1632, 1699, 1787, 1789 ("nothing spawns" after the first security console). The objective names PublicEvent 97, which
+  is not in PublicEvent.tbl, so being at its place stands in for the event (`ObjectiveRules.event_stand_in?/1`). Its
+  map marker, WorldLocation2 37190, is the Exo-Lab's entrance, about 175 m from the console room where the players
+  stand. Its QuestDirection (86) says where the event happens: entry 123, WorldZone 19 (Annihilator Control 14A),
+  WorldLocation2 13337 (4943.1, -1224.4, -4257.6), radius 5, beside the console the step before is done on (Creature2
+  18341, spawned at (4945.7, -1222.4, -4260.9)).
+  """
+  # Not async: one test sets the application switch.
+  use ExUnit.Case, async: false
+
+  alias BezgelorWorld.Quest.{Info, ObjectiveRules, QuestLog}
+  alias BezgelorWorld.Zone.PlayerQuests
+
+  @quest 4853
+  @world 51
+  # Beside the first console (Creature2 18341's spawn), where the reporters stand after using it.
+  @first_console {4945.7, -1222.4, -4260.9}
+  # Beside the second console (Creature2 18342's spawn).
+  @second_console {4940.7, -1222.7, -4188.2}
+  # WorldLocation2 37190, the quest's map marker at the lab's entrance.
+  @entrance {4872.07, -1063.54, -4228.96}
+
+  defp info(objectives),
+    do: %{
+      character: %{id: nil, level: 13, race: 1, class: 1, faction_id: 166},
+      quests:
+        QuestLog.new([%{id: @quest, state: 1, flags: 2, objectives: objectives, reset: nil}])
+    }
+
+  defp progress(info),
+    do:
+      info.quests |> QuestLog.active() |> Enum.find(&(&1.id == @quest)) |> Map.fetch!(:objectives)
+
+  defp objective(quest, id) do
+    {:ok, q} = Info.get(quest)
+    Enum.find(q.objectives, &(&1.id == id)) || flunk("quest #{quest} has no objective #{id}")
+  end
+
+  test "6751 is an event stand-in placed at its QuestDirection's first entry as well as its marker" do
+    o = objective(@quest, 6751)
+    assert o.type == 25 and o.data == 97
+    assert ObjectiveRules.event_stand_in?(o)
+    assert 13_337 in o.locations, "the console room (QuestDirection 86, entry 123)"
+    assert 37_190 in o.locations, "the entrance marker still counts"
+  end
+
+  test "reports 284, 1097, 1632, 1699, 1787, 1789: at the first console after using it, the step completes" do
+    info = info([1, 1, 0, 0, 0])
+    {info, out} = PlayerQuests.moved(info, @world, @first_console)
+    assert progress(info) == [1, 1, 1, 0, 0]
+    assert Enum.any?(out, &match?({:player, :server_quest_objective_update, _}, &1))
+  end
+
+  describe "controls" do
+    test "the entrance marker still completes 6751, as it did for the 8 who finished" do
+      {info, _} = PlayerQuests.moved(info([1, 1, 0, 0, 0]), @world, @entrance)
+      assert progress(info) == [1, 1, 1, 0, 0]
+    end
+
+    test "6852 (event 98, a row of PublicEvent.tbl on another map) keeps only its marker" do
+      o = objective(@quest, 6852)
+      assert o.locations == [37_190]
+      {info, _} = PlayerQuests.moved(info([1, 1, 1, 1, 0]), @world, @second_console)
+      assert progress(info) == [1, 1, 1, 1, 0]
+      {info, _} = PlayerQuests.moved(info, @world, @entrance)
+      assert progress(info) == [1, 1, 1, 1, 1]
+    end
+
+    test "event stand-ins whose direction starts at the marker, or that have no direction, keep their markers" do
+      # 8882 (Dominion, event 184 in the table): direction entry = marker 19532. 4023 (event 92): no direction.
+      assert objective(5905, 8882).locations == [19_532]
+      assert objective(4023, objective_id(4023)).locations == [13_150]
+    end
+
+    test "with the switch off, 6751 keeps only its marker" do
+      Application.put_env(:bezgelor_world, :event_direction_places, false)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :event_direction_places) end)
+      assert objective(@quest, 6751).locations == [37_190]
+    end
+
+    test "nobody away from both places completes it" do
+      {info, _} = PlayerQuests.moved(info([1, 1, 0, 0, 0]), @world, {4900.0, -1224.4, -4257.6})
+      assert progress(info) == [1, 1, 0, 0, 0]
+    end
+  end
+
+  defp objective_id(quest) do
+    {:ok, q} = Info.get(quest)
+    [o] = q.objectives
+    o.id
+  end
+end

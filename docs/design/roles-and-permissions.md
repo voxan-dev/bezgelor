@@ -36,7 +36,7 @@ everything, or one that names the key in its include list, does:
 * `tester`: `tester.tools`, the tester tools on your own character (see "Testers" below). It is not a staff power
   either; the Tester role holds it.
 
-In all there are 106 permissions: 24 `read`, 9 `assist`, 25 `character`, 14 `economy`, 12 `world` and 22 `admin`.
+In all there are 108 permissions: 25 `read`, 10 `assist`, 25 `character`, 14 `economy`, 12 `world` and 22 `admin`.
 
 ## Roles are rules
 
@@ -59,14 +59,14 @@ editing it):
 |---|---|---|
 | Player | include `account.signature` | 1 |
 | Tester | include `tester.tools` | 1 |
-| Moderator | tier `read`, domain `social` | 34 |
-| Game Master | tiers `read`, `assist`, `character` | 57 |
-| Senior GM | tiers `read`, `assist`, `character`, `economy`, `world` | 80 |
-| Admin | all six tiers | 94 |
-| Super Admin | all | 106 |
+| Moderator | tier `read`, domain `social` | 36 |
+| Game Master | tiers `read`, `assist`, `character` | 59 |
+| Senior GM | tiers `read`, `assist`, `character`, `economy`, `world` | 82 |
+| Admin | all six tiers | 96 |
+| Super Admin | all | 108 |
 
 So a Moderator can look at everything and do everything in the social domain (mute, kick, ban, chat logs,
-announcements, bug reports and player memories), but cannot teleport. A Game Master can teleport, revive, set
+announcements, bug reports, player ideas and player memories), but cannot teleport. A Game Master can teleport, revive, set
 levels and run quests, but cannot create currency or items or change the world. A Senior GM can. An Admin can do
 everything except manage roles and the few super-admin switches.
 
