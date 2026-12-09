@@ -19,18 +19,19 @@ defaults:
   run:
     working-directory: tools/launcher
 
+# A newer push to the same branch or pull request replaces a run still going.
+concurrency:
+  group: launcher-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     strategy:
       fail-fast: false
+      # A pull request builds Windows and Linux only: hosted macOS runners are often not free, and a
+      # job that waits in vain fails the whole run. main and the release tags build all three.
       matrix:
-        include:
-          - platform: windows-latest
-            args: ""
-          - platform: ubuntu-22.04
-            args: ""
-          - platform: macos-latest
-            args: "--target universal-apple-darwin"
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"platform":"windows-latest","args":""},{"platform":"ubuntu-22.04","args":""}]' || '[{"platform":"windows-latest","args":""},{"platform":"ubuntu-22.04","args":""},{"platform":"macos-latest","args":"--target universal-apple-darwin"}]') }}
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v6
