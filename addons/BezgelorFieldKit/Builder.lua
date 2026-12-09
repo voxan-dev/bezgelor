@@ -243,6 +243,17 @@ function FieldKit:OnBuilderFace()
 	end)
 end
 
+function FieldKit:OnBuilderHere()
+	local tUnit = self.tBuilderSelected
+	if not tUnit then
+		self:BuilderStatus("Select a unit first.")
+		return
+	end
+	self:BuilderRequest("build.here", { ref = tUnit.ref }, function(tData)
+		self:BuilderChanged(tData.unit, "Moved to where you stand.")
+	end)
+end
+
 function FieldKit:OnBuilderRemove()
 	local tUnit = self.tBuilderSelected
 	if not tUnit then

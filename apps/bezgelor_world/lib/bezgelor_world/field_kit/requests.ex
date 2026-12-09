@@ -32,7 +32,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   | `target.kill` | `/c loot pinata kill` | loot.pinata |
   | `store.coins` | `/c store coins [<amount>]` (testing server only) | economy.grant_currency |
   | `build.scan`, `build.search` | `/c build scan`, `/c build search` | content.view |
-  | `build.place`, `build.nudge`, `build.set`, `build.face`, `build.remove`, `build.undo` | `/c build place\\|move\\|turn\\|face\\|remove\\|undo` | content.edit |
+  | `build.place`, `build.nudge`, `build.set`, `build.here`, `build.face`, `build.remove`, `build.undo` | `/c build place\\|move\\|turn\\|face\\|remove\\|undo` | content.edit |
 
   `handle/2` returns `{messages, packets, state}`: the JSON messages for the addon in order (step
   pushes first, the reply last) and any other packets (a teleport), to send after them.
@@ -99,6 +99,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
     "build.place" => ["build", "place"],
     "build.nudge" => ["build", "move"],
     "build.set" => ["build", "move"],
+    "build.here" => ["build", "move"],
     "build.face" => ["build", "face"],
     "build.remove" => ["build", "remove"],
     "build.undo" => ["build", "undo"]
@@ -692,6 +693,16 @@ defmodule BezgelorWorld.FieldKit.Requests do
          {:ok, rotation} <- vector_arg(args, "rotation") do
       build(["build", "move", "set"], state, fn world_id, _position, _yaw ->
         Builder.set(world_id, ref, %{position: position, rotation: rotation})
+      end)
+    else
+      error -> no_state(error, state)
+    end
+  end
+
+  defp run("build.here", args, state) do
+    with {:ok, ref} <- ref_arg(args) do
+      build(["build", "move", "here"], state, fn world_id, {x, y, z}, _yaw ->
+        Builder.set(world_id, ref, %{position: [x, y, z]})
       end)
     else
       error -> no_state(error, state)

@@ -8,6 +8,7 @@ defmodule BezgelorWorld.Builder.Commands do
       /c build search <name or id>    find a creature or object to place
       /c build place <creature id>    place it where you stand, facing your way; it is selected
       /c build move <forward|back|left|right|up|down> [metres]
+      /c build move here              put the selected unit where you stand
       /c build turn <left|right|pitch_up|pitch_down|roll_left|roll_right> [degrees]
       /c build face                   turn the selected unit to face you
       /c build remove                 take the selected unit out of the world
@@ -79,6 +80,10 @@ defmodule BezgelorWorld.Builder.Commands do
       {:error, reason} -> {[refusal(reason)], state}
       _ -> {["Give a creature id: /c build place <id>."], state}
     end
+  end
+
+  defp command(["move", "here"], world_id, {x, y, z}, _yaw, state) do
+    selected(state, &Builder.set(world_id, &1, %{position: [x, y, z]})) |> done(world_id, state)
   end
 
   defp command(["move", how | rest], world_id, _position, yaw, state)
