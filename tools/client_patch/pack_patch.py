@@ -30,11 +30,14 @@ those bytes back and cuts each archive to its former length.
 """
 
 import hashlib
+import io
 import json
 import lzma
 import os
+import shutil
 import struct
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "archive"))
@@ -125,7 +128,9 @@ def find_index_entry(index_path, wanted):
 
     `wanted` is the path inside the archive, compared without regard to case."""
     wanted = wanted.replace("\\", "/").lower()
-    with open(index_path, "rb") as fh:
+    with open(index_path, "rb") as raw:  # one sequential read: many small ones are slow on WSL drives
+        fh = io.BytesIO(raw.read())
+    with fh:
         _, _, table_off, count, info_block = read_header(fh)
         blocks = read_blocks(fh, table_off, count)
         info = read_block(fh, blocks, info_block)
@@ -161,7 +166,7 @@ def find_index_entry(index_path, wanted):
 
 def read_file(index_path, inner_path, archive_path=None):
     """The uncompressed bytes of one file (via unpack.py, with its hash check)."""
-    index = unpack.Index(index_path)
+    index = parse_index(index_path)
     wanted = inner_path.replace("\\", "/").lower()
     entry = next((e for e in index.entries if e.path.lower() == wanted), None)
     if entry is None:
@@ -171,6 +176,28 @@ def read_file(index_path, inner_path, archive_path=None):
         return b"".join(unpack.file_data(archive, entry))
     finally:
         archive.close()
+
+
+_INDEX_CACHE = {}
+
+
+def parse_index(index_path):
+    """unpack.Index of a local copy, cached while the file is unchanged.
+
+    The reader walks the directory tree with thousands of small reads, which on a
+    WSL or network drive (/mnt/d) take minutes for ClientData.index; one copy to
+    a temporary file and parsing that takes seconds."""
+    st = os.stat(index_path)
+    key = (os.path.abspath(index_path), st.st_size, st.st_mtime_ns, sha1_of_file(index_path))
+    hit = _INDEX_CACHE.get(key[0])
+    if hit and hit[0] == key:
+        return hit[1]
+    with tempfile.TemporaryDirectory() as tmp:
+        local = os.path.join(tmp, os.path.basename(index_path))
+        shutil.copyfile(index_path, local)
+        index = unpack.Index(local)
+    _INDEX_CACHE[key[0]] = (key, index)
+    return index
 
 
 def hash_order(entries):
