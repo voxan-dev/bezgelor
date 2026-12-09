@@ -137,6 +137,29 @@ def cmd_inspect(args):
     return 0
 
 
+def cmd_diagnose(args):
+    c = Client(args)
+    patch_index = os.path.join(c.dir, "Patch.index")
+    if os.path.exists(patch_index):
+        print("Patch.index entries against the files on disk:")
+        idx = pack_patch.unpack.Index(patch_index)
+        for e in idx.entries:
+            path = os.path.join(c.dir, e.path)
+            if os.path.exists(path):
+                real = pack_patch.sha1_of_file(path)
+                print("  %-22s flags %d size %d/%d sha1 %s %s" % (
+                    e.path, e.flags, e.size, os.path.getsize(path), e.sha1.hex()[:12],
+                    "MATCHES the file" if real == e.sha1.hex() else "differs (file %s)" % real[:12]))
+            else:
+                print("  %-22s not on disk" % e.path)
+    pairs = args.pairs or ["ClientDataEN"]
+    for pair in pairs:
+        for ext in (".index", ".archive"):
+            print("\n%s%s" % (pair, ext))
+            pack_patch.diagnose_pack(os.path.join(c.dir, pair + ext))
+    return 0
+
+
 def cmd_show_quest(args):
     c = Client(args)
     row = c.table("Quest2").row_by_id(args.quest)
@@ -325,6 +348,8 @@ def main(argv=None):
             p.add_argument("--%s-%s" % (name, code.lower()), help="text for %s only" % LANGUAGES[code])
 
     command("inspect", cmd_inspect, help="read-only: check that the files are as the patcher expects")
+    p = command("diagnose", cmd_diagnose, help="read-only: raw layout facts of the archives")
+    p.add_argument("--pairs", nargs="+", help="archive pairs to look at (default: ClientDataEN)")
     p = command("show-quest", cmd_show_quest, help="print a quest's title in every language")
     p.add_argument("--quest", type=int, required=True)
     p = command("find-quest", cmd_find_quest, help="list quests whose title contains a word")

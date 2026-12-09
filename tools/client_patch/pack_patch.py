@@ -347,3 +347,95 @@ def replace_file(index_path, inner_path, content, backup_dir, compress=False, ar
         "hash_order": order,
         "alignment": align,
     }
+
+
+# ---------------------------------------------------------------- diagnosis
+
+def _hex(b):
+    return b.hex(" ")
+
+
+def diagnose_pack(path, out=print):
+    """Raw facts about a PACK file's layout, to find out what a writer must keep."""
+    with open(path, "rb") as fh:
+        head, size, table_off, count, info_block = read_header(fh)
+        blocks = read_blocks(fh, table_off, count)
+        real = os.fstat(fh.fileno()).st_size
+        out("  header 0x200-0x240: %s" % _hex(head[0x200:0x240]))
+        w210 = struct.unpack_from("<Q", head, 0x210)[0]
+        w238 = struct.unpack_from("<q", head, 0x238)[0]
+        out("  0x210 = %d (0x%x), 0x238 = %d (signed)" % (w210, w210, w238))
+        if 0 < w210 < real:
+            fh.seek(w210)
+            out("  bytes at 0x210's value: %s" % _hex(fh.read(48)))
+            hits = [i for i, (o, s) in enumerate(blocks) if o == w210 or o == w210 + 8 or o == w210 + 16]
+            out("  blocks starting at/after it: %s" % hits[:5])
+        fh.seek(max(0, real - 48))
+        out("  last 48 bytes: %s" % _hex(fh.read(48)))
+
+        order = sorted((o, s, i) for i, (o, s) in enumerate(blocks) if s)
+        out("  first blocks by offset (offset, size, block no., u64 at -16, u64 at -8, gap to next):")
+        picks = order[:6] + [x for x in order[-3:] if x not in order[:6]]
+        for k, (o, s, i) in enumerate(picks):
+            fh.seek(o - 16)
+            m16, m8 = struct.unpack("<qq", fh.read(16))
+            j = order.index((o, s, i))
+            nxt = order[j + 1][0] if j + 1 < len(order) else real
+            out("    %12d %10d #%-6d %14d %14d gap %d" % (o, s, i, m16, m8, nxt - (o + s)))
+        gaps = {}
+        sizes_vs_m8 = {"m8==size": 0, "m8==-size": 0, "m8==size+8": 0, "m8==align16(size)+8": 0, "other": 0}
+        for j, (o, s, i) in enumerate(order):
+            nxt = order[j + 1][0] if j + 1 < len(order) else real
+            g = nxt - (o + s)
+            gaps[g] = gaps.get(g, 0) + 1
+        for o, s, i in order[:2000]:
+            fh.seek(o - 8)
+            m8 = struct.unpack("<q", fh.read(8))[0]
+            if m8 == s:
+                sizes_vs_m8["m8==size"] += 1
+            elif m8 == -s:
+                sizes_vs_m8["m8==-size"] += 1
+            elif m8 == s + 8:
+                sizes_vs_m8["m8==size+8"] += 1
+            elif m8 == (s + 15) // 16 * 16 + 8:
+                sizes_vs_m8["m8==align16(size)+8"] += 1
+            else:
+                sizes_vs_m8["other"] += 1
+        top = sorted(gaps.items(), key=lambda kv: -kv[1])[:10]
+        out("  gaps between blocks (gap: count): %s" % ", ".join("%d: %d" % kv for kv in top))
+        out("  u64 before a block, first 2000 blocks: %s" % sizes_vs_m8)
+        tprev = [x for x in order if x[0] < table_off]
+        tnext = [x for x in order if x[0] >= table_off]
+        out("  block table at %d..%d; block before ends at %s, next block starts at %s"
+            % (table_off, table_off + 16 * count, tprev[-1][0] + tprev[-1][1] if tprev else None,
+               tnext[0][0] if tnext else None))
+        fh.seek(table_off - 16)
+        out("  16 bytes before the block table: %s" % _hex(fh.read(16)))
+
+        info = read_block(fh, blocks, info_block)
+        if info[:4][::-1] == unpack.ARCHIVE_MAGIC:
+            _, hcount, hblock = struct.unpack_from("<III", info, 4)
+            table = read_block(fh, blocks, hblock)
+            slots = len(table) // 32
+            ents = [HASH_ENTRY.unpack_from(table, i * 32) for i in range(slots)]
+            used = [i for i, e in enumerate(ents) if e[1] != b"\0" * 20]
+            out("  hash table: %d slots, count %d, used slots %d, used beyond count %d"
+                % (slots, hcount, len(used), sum(1 for i in used if i >= hcount)))
+            for i in range(min(3, slots)):
+                e = ents[i]
+                out("    slot %d: block %d sha1 %s size %d" % (i, e[0], e[1].hex(), e[2]))
+            live = [ents[i] for i in used]
+
+            def frac(key):
+                ks = [key(e) for e in live]
+                return "%.3f" % (sum(1 for a, b in zip(ks, ks[1:]) if a <= b) / max(1, len(ks) - 1))
+            out("  sorted fraction: memcmp %s, reversed bytes %s, u32le[0] %s, u32le[16] %s, block %s, size %s"
+                % (frac(lambda e: e[1]), frac(lambda e: e[1][::-1]),
+                   frac(lambda e: struct.unpack_from("<I", e[1], 0)[0]),
+                   frac(lambda e: struct.unpack_from("<I", e[1], 16)[0]),
+                   frac(lambda e: e[0]), frac(lambda e: e[2])))
+            for name, key in (("u32le[0]", lambda h: struct.unpack_from("<I", h, 0)[0]),
+                              ("u32be[0]", lambda h: struct.unpack_from(">I", h, 0)[0]),
+                              ("u32le[16]", lambda h: struct.unpack_from("<I", h, 16)[0])):
+                hit = sum(1 for i in used if key(ents[i][1]) % slots == i)
+                out("  open addressing by %s mod slots: %d of %d entries in their home slot" % (name, hit, len(used)))
