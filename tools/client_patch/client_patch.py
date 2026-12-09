@@ -209,26 +209,29 @@ def cmd_show_title(args):
     return 0
 
 
-def set_texts(c, text_id, values):
-    """values: {lang code: text}. Writes each language file once."""
-    for code, tb in c.texts().items():
-        text = values.get(code)
-        if text is None:
+def set_texts(c, changes, texts=None):
+    """changes: {text id: {lang code: text}}. Each language file is read and written once."""
+    texts = texts or c.texts()
+    for code, tb in texts.items():
+        wanted = {tid: per_lang[code] for tid, per_lang in changes.items() if per_lang.get(code) is not None}
+        if not wanted:
             continue
-        old = tb.get(text_id)
-        result = tb.set(text_id, text)
-        print("  %s text %d %s: %r -> %r" % (code, text_id, result, old, text))
+        for tid, text in sorted(wanted.items()):
+            old = tb.get(tid)
+            result = tb.set(tid, text)
+            print("  %s text %d %s: %r -> %r" % (code, tid, result, old, text))
         new_bytes = tb.to_bytes()
         again = textbin.TextBin(new_bytes)
-        if again.get(text_id) != text:
-            raise SystemExit("error: %s does not read back the new text" % LANGUAGES[code])
+        for tid, text in wanted.items():
+            if again.get(tid) != text:
+                raise SystemExit("error: %s does not read back text %d" % (LANGUAGES[code], tid))
         c.write(DATA + code, LANGUAGES[code], new_bytes)
 
 
 def cmd_set_text(args):
     c = Client(args)
     values = per_language(args, "text", c.langs)
-    set_texts(c, args.text_id, values)
+    set_texts(c, {args.text_id: values})
     c.log({"command": "set-text", "text_id": args.text_id, "texts": values})
     return 0
 
@@ -241,7 +244,7 @@ def cmd_quest_title(args):
     text_id = row["localizedTextIdTitle"]
     print("Quest %d, title text id %d" % (args.quest, text_id))
     values = per_language(args, "text", c.langs)
-    set_texts(c, text_id, values)
+    set_texts(c, {text_id: values})
     c.log({"command": "quest-title", "quest": args.quest, "text_id": text_id, "texts": values})
     return 0
 
@@ -279,8 +282,7 @@ def cmd_add_title(args):
     check = tblpatch.Tbl(new_table).row_by_id(new_id)
     print("  reads back as: %s" % json.dumps(check))
 
-    set_texts(c, name_id, names)
-    set_texts(c, title_id, titles)
+    set_texts(c, {name_id: names, title_id: titles}, texts)
     c.write(DATA, TABLE_PATH % "CharacterTitle", new_table)
     c.log({"command": "add-title", "title_id": new_id, "like": args.like, "name_text_id": name_id,
            "title_text_id": title_id, "names": names, "titles": titles})
