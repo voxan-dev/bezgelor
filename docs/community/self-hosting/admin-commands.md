@@ -435,6 +435,18 @@ actions with buttons. Forward is the way your character faces.
 | `/c build remove` | `content.edit` | Takes the selected unit out of the world (a unit placed here is deleted) |
 | `/c build undo` | `content.edit` | Takes back the last change |
 
+To bring the units to a server that does not run the builder, export them into the project's spawn data:
+
+1. `python3 -I tools/custom_spawns/export.py --dry-run` lists what would change.
+2. `python3 -I tools/custom_spawns/export.py` writes placed units to `designed_scenery.json` and moved or
+   removed ones to `designed_spawn_moves.json` (both in `apps/bezgelor_data/priv/data`), then refreshes
+   `docs/community/wildstar-delta.md`.
+3. Commit those three files and restart the other server.
+
+A unit that was turned or given another level, faction, respawn time or look is retired and placed again as a
+spawn entry, because a move entry only changes the position. Running the export again replaces what an earlier
+run wrote; hand-written entries stay.
+
 ## Account and store
 
 `<currency>` is an account currency id or a name: credd, realmtransfer, characterrename, essence, mysticshiny,
