@@ -19,7 +19,7 @@ All numbers are little-endian. Offsets are from the start of the file.
 `ClientData.index` and `ClientData.archive` carry the shared game data (about 131,000 files: tables,
 art, UI, shaders). `ClientDataEN.*` has the English-specific files, `en-US.bin` among them.
 `Client64.index` (ten entries) has no `.archive` beside it in the install we looked at, and
-`Patch.index` is also left unexamined: we have not needed either.
+`Patch.index` lists the other indexes (see "Changing a file").
 
 ## The PACK container
 
@@ -30,16 +30,27 @@ Both file types are the same container: a header, blocks of data, and a table of
 0x004  u32       version, 1
 0x008  ...       zero up to 0x200
 0x208  u64       size of the whole file
-0x210  u64       zero in every file we saw
+0x210  u64       zero in the indexes; 64, 9488, 22592, 14480 in the archives; meaning unknown
 0x218  u64       offset of the block table
 0x220  u64       number of blocks
 0x228  u64       block number of the info block
-0x238  u64       a small number (0x10 in the indexes, 0x20 in the archives); meaning unknown
+0x230  i64       zero: the first chunk header (see below) starts here
+0x238  i64       size of the first chunk (16 in the indexes, -32 or 32 in the archives)
 ```
 
 The block table is `count` entries of 16 bytes: `u64 offset, u64 size`. A block is then the `size`
 bytes at `offset`. Block 0 is empty (offset 0, size 0) in the files we saw; blocks are otherwise
-referred to by number. The table sits at the end of the file in the large archives.
+referred to by number.
+
+**Chunks.** Everything from 0x230 on is a heap of chunks with boundary tags, as a memory allocator
+keeps them. In front of each chunk's data is a 16-byte header: the size of the chunk before it, then
+its own size, both i64. Sizes count data only, rounded up to 16; a negative size marks a free chunk.
+Data therefore starts on a 16-byte boundary, the first at 0x240. The file ends with one more
+"previous size" word: a header with no chunk behind it. A block's size in the block table is the
+exact length; the chunk around it is that length rounded up. The block table and the archive's hash
+table are chunks with spare room: in `ClientDataEN.archive` the block table chunk holds 32,768
+entries for 26,518 blocks and the hash table block 32,768 slots for 26,515 entries. The block table
+can sit in the middle of the file.
 
 The **info block** says what kind of file this is. It is 16 bytes:
 
@@ -83,7 +94,8 @@ For `ClientData.index` this gives 131,399 files and 37,937,197,255 bytes uncompr
 
 ## The archive: finding bytes by hash
 
-The archive's info block points at the hash table, a block of `count` entries of 32 bytes:
+The archive's info block points at the hash table, a block whose first `count` slots of 32 bytes are
+used, in order of block number; the rest of the block is zero, room for more entries:
 
 ```
 u32  block number       of the block holding the stored bytes
@@ -130,11 +142,16 @@ bytes are streamed in chunks.
 
 ## Changing a file
 
-[`tools/client_patch`](../../../tools/client_patch/README.md) replaces a file without rewriting the
-archive: it appends the new bytes, a new hash table and a new block table, then updates the info
-block and the header in place, and overwrites the file's entry in the index. No other block moves.
-The 64-bit word at 0x230 is zero in every file we saw and NexusForever's reader requires it; the
-patcher stops if it is not.
+[`tools/client_patch`](../../../tools/client_patch/README.md) replaces a file the way the allocator
+would: one new chunk at the end of the file for the new bytes, its block number in a spare slot of
+the block table, its hash in the next spare slot of the hash table, then the counts in the info block
+and header and the file's entry in the index. No chunk moves.
+
+`Patch.index`, next to the archives, is an index without an archive: it lists every `.index` with
+its size and the SHA-1 of the whole file. In our client every entry matched the file on disk, so the
+patcher keeps the entry of a changed index true. (An earlier patcher that wrote no chunk headers and
+left `Patch.index` alone produced a client that did not start; which of the two the client checks
+is not yet known.)
 
 ## What we verified
 
@@ -149,8 +166,8 @@ Against a retail client (build 16042):
 
 ## Not checked
 
-* The meaning of the u64 at 0x238 and of the last u32 in a file entry.
-* `Patch.index` and `Client64.index`. `Client64.index` parses with the same structure (ten entries,
+* The meaning of the u64 at 0x210 and of the last u32 in a file entry.
+* `Client64.index`. It parses with the same structure (ten entries,
   flags 1, equal sizes) but we did not follow it any further.
 * Whether other flags (for example zlib) appear in other builds or in the patch archives. The
   unpacker stops with an error on an unknown flag instead of guessing.

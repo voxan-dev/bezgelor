@@ -149,7 +149,7 @@ def cmd_diagnose(args):
                 real = pack_patch.sha1_of_file(path)
                 print("  %-22s flags %d size %d/%d sha1 %s %s" % (
                     e.path, e.flags, e.size, os.path.getsize(path), e.sha1.hex()[:12],
-                    "MATCHES the file" if real == e.sha1.hex() else "differs (file %s)" % real[:12]))
+                    "MATCHES the file" if real == e.sha1 else "differs (file %s)" % real.hex()[:12]))
             else:
                 print("  %-22s not on disk" % e.path)
     pairs = args.pairs or ["ClientDataEN"]
@@ -313,18 +313,11 @@ def cmd_server_data(args):
 
 def cmd_restore(args):
     c = Client(args)
-    pairs = [DATA] + [DATA + code for code in LANGUAGES]
-    done = 0
-    for pair in pairs:
-        jdir = pack_patch.journal_dir(c.backup, c.index(pair))
-        if os.path.exists(os.path.join(jdir, pack_patch.JOURNAL)):
-            pack_patch.restore(c.backup, c.index(pair))
-            print("restored %s.index and %s.archive" % (pair, pair))
-            done += 1
+    done = pack_patch.restore(c.backup, c.dir)
     log = os.path.join(c.backup, LOG)
     if done and os.path.exists(log):
         os.replace(log, log + ".restored-" + time.strftime("%Y%m%d-%H%M%S"))
-    print("%d archive pair(s) restored" % done if done else "nothing to restore")
+    print("restored: %s" % ", ".join(sorted(done)) if done else "nothing to restore")
     return 0
 
 

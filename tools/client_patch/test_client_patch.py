@@ -137,14 +137,101 @@ DE = {100: "Champion", 101: "%s der Champion", 102: "Wanderer", 103: "%s der Wan
       200: "In die Wildnis", 201: "", 202: "Letztes Gefecht", 4: "frei"}
 
 
+def heap_pack(blocks, info_block, table_spare=8, minimum=None):
+    """A PACK file laid out as the client's are: chunks with 16-byte headers
+    (previous size, own size) from 0x230 on, data 16-aligned, the block table a
+    chunk with spare room, and a closing previous-size word at the end.
+    blocks[0] stays empty; minimum maps a block number to a chunk capacity."""
+    minimum = minimum or {}
+    body = bytearray(0x230)
+    prev = 0
+    offsets = [(0, 0)]
+
+    def chunk(data, capacity=0):
+        nonlocal prev
+        size = pack_patch.align16(max(len(data), capacity))
+        body.extend(struct.pack("<qq", prev, size))
+        at = len(body)
+        body.extend(data + b"\0" * (size - len(data)))
+        prev = size
+        return at
+
+    for n, data in enumerate(blocks[1:], 1):
+        cap = minimum.get(n, 0)
+        offsets.append((chunk(data, cap), max(len(data), cap) if cap else len(data)))
+    table_off = chunk(b"\0" * (16 * (len(offsets) + table_spare)))
+    for i, (o, sz) in enumerate(offsets):
+        struct.pack_into("<QQ", body, table_off + 16 * i, o, sz)
+    body.extend(struct.pack("<q", prev))
+    body[0:8] = b"KCAP" + struct.pack("<I", 1)
+    struct.pack_into("<5Q", body, 0x208, len(body), 0, table_off, len(offsets), info_block)
+    return bytes(body)
+
+
+def pack_pair(files, slots=16):
+    """(index bytes, archive bytes) for {path: (content, flags)}."""
+    archive_blocks = [b"", b"", b""]  # 0 unused, 1 info, 2 hash table
+    table = b""
+    hashes = {}
+    entries = {}
+    for path, (content, flags) in files.items():
+        stored = content if flags == unpack.FLAG_STORED else test_unpack.lzma_stored(content)
+        sha1 = hashlib.sha1(stored).digest()
+        if sha1 not in hashes:
+            archive_blocks.append(stored)
+            hashes[sha1] = len(archive_blocks) - 1
+            table += struct.pack("<I20sQ", hashes[sha1], sha1, len(stored))
+        entries[path] = (flags, len(content), len(stored), sha1)
+    archive_blocks[1] = b"CRAA" + struct.pack("<III", 2, len(hashes), 2)
+    archive_blocks[2] = table + b"\0" * (32 * slots - len(table))
+    archive = heap_pack(archive_blocks, 1)
+
+    tree = {}
+    for path in files:
+        node = tree
+        parts = path.split("/")
+        for part in parts[:-1]:
+            node = node.setdefault(part, {})
+        node[parts[-1]] = None
+    index_blocks = [b"", b"", None]
+
+    def build(node, prefix):
+        idx = len(index_blocks)
+        index_blocks.append(None)
+        subs, fls = [], []
+        for name, child in node.items():
+            if child is None:
+                flags, size, stored, sha1 = entries[prefix + name]
+                fls.append((name, flags, size, stored, sha1))
+            else:
+                subs.append((name, build(child, prefix + name + "/")))
+        index_blocks[idx] = test_unpack.directory_block(subs, fls)
+        return idx
+
+    root = build(tree, "")
+    index_blocks[2] = index_blocks[root]
+    index_blocks[1] = b"XDIA" + struct.pack("<III", 1, 16042, 2)
+    return heap_pack(index_blocks, 1, table_spare=0), archive
+
+
 def write_pair(folder, name, files, flags=unpack.FLAG_LZMA):
-    tmp = tempfile.mkdtemp()
-    try:
-        fx = test_unpack.Fixture(tmp, {p: (c, flags) for p, c in files.items()})
-        shutil.copy(fx.index, os.path.join(folder, name + ".index"))
-        shutil.copy(fx.archive, os.path.join(folder, name + ".archive"))
-    finally:
-        shutil.rmtree(tmp)
+    index, archive = pack_pair({p: (c, flags) for p, c in files.items()})
+    with open(os.path.join(folder, name + ".index"), "wb") as fh:
+        fh.write(index)
+    with open(os.path.join(folder, name + ".archive"), "wb") as fh:
+        fh.write(archive)
+
+
+def write_patch_index(folder):
+    """Patch.index: every .index of the folder with its size and SHA-1, as the client has it."""
+    files = {}
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".index") and name != "Patch.index":
+            with open(os.path.join(folder, name), "rb") as fh:
+                files[name] = (fh.read(), unpack.FLAG_STORED)
+    index, _archive = pack_pair(files)
+    with open(os.path.join(folder, "Patch.index"), "wb") as fh:
+        fh.write(index)
 
 
 def run(*argv):
@@ -166,6 +253,7 @@ class ClientFolder(unittest.TestCase):
         })
         write_pair(self.patch, "ClientDataEN", {"en-US.bin": make_textbin(EN)})
         write_pair(self.patch, "ClientDataDE", {"de-DE.bin": make_textbin(DE, "de-DE", 1031, 0x30)})
+        write_patch_index(self.patch)
         self.originals = {}
         for name in os.listdir(self.patch):
             with open(os.path.join(self.patch, name), "rb") as fh:
@@ -343,33 +431,65 @@ class TextTests(unittest.TestCase):
 
 
 class ArchiveTests(unittest.TestCase):
-    def test_sorted_hash_table_stays_sorted(self):
-        files = {"a.bin": b"a" * 100, "b.bin": b"b" * 100, "c.bin": b"c" * 100}
-        tmp = tempfile.mkdtemp()
-        try:
-            fx = test_unpack.Fixture(tmp, {p: (c, unpack.FLAG_STORED) for p, c in files.items()})
-            # sort the fixture's hash table, as a client's may be
-            with open(fx.archive, "r+b") as fh:
-                _, _, table_off, count, info_block = pack_patch.read_header(fh)
-                blocks = pack_patch.read_blocks(fh, table_off, count)
-                info = pack_patch.read_block(fh, blocks, info_block)
-                _, hcount, hblock = struct.unpack_from("<III", info, 4)
-                table = pack_patch.read_block(fh, blocks, hblock)
-                entries = sorted((pack_patch.HASH_ENTRY.unpack_from(table, i * 32) for i in range(hcount)),
-                                 key=lambda e: e[1])
-                fh.seek(blocks[hblock][0])
-                fh.write(b"".join(pack_patch.HASH_ENTRY.pack(*e) for e in entries))
-            self.assertEqual(pack_patch.inspect_archive(fx.archive)["hash_order"], "bytes")
-            report = pack_patch.replace_file(fx.index, "b.bin", b"new b", os.path.join(tmp, "bk"),
-                                             compress=True)
-            self.assertEqual(report["hash_order"], "bytes")
-            self.assertEqual(pack_patch.inspect_archive(fx.archive)["hash_order"], "bytes")
-            self.assertEqual(pack_patch.read_file(fx.index, "b.bin"), b"new b")
-            self.assertEqual(pack_patch.read_file(fx.index, "a.bin"), b"a" * 100)
-            self.assertEqual(hashlib.sha1(pack_patch.read_file(fx.index, "c.bin")).digest(),
-                             hashlib.sha1(b"c" * 100).digest())
-        finally:
-            shutil.rmtree(tmp)
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.files = {"a.bin": b"a" * 100, "b.bin": b"b" * 37, "c.bin": b"c" * 5000}
+        write_pair(self.tmp, "Test", self.files, flags=unpack.FLAG_STORED)
+        self.index = os.path.join(self.tmp, "Test.index")
+        self.archive = os.path.join(self.tmp, "Test.archive")
+        write_patch_index(self.tmp)
+        self.before = {}
+        for name in os.listdir(self.tmp):
+            with open(os.path.join(self.tmp, name), "rb") as fh:
+                self.before[name] = fh.read()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_new_chunk_keeps_the_heap_layout(self):
+        backup = os.path.join(self.tmp, "bk")
+        pack_patch.replace_file(self.index, "b.bin", b"new b content", backup)
+        with open(self.archive, "rb") as fh:
+            head, size, table_off, count, info_block = pack_patch.read_header(fh)
+            self.assertEqual(os.fstat(fh.fileno()).st_size, size)
+            blocks = pack_patch.read_blocks(fh, table_off, count)
+            pack_patch.check_heap(fh, blocks, table_off, size)  # raises if the chunks do not add up
+            self.assertEqual(table_off, pack_patch.read_header(io.BytesIO(self.before["Test.archive"]))[2])
+        facts = pack_patch.inspect_archive(self.archive)
+        self.assertEqual((facts["hash_count"], facts["hash_order"], facts["chunk_layout"]), (4, "block", "ok"))
+        self.assertEqual(pack_patch.read_file(self.index, "b.bin"), b"new b content")
+        for name in ("a.bin", "c.bin"):
+            self.assertEqual(pack_patch.read_file(self.index, name), self.files[name])
+        # every existing byte before the old end is unchanged except header, info, tables
+        old = self.before["Test.archive"]
+        with open(self.archive, "rb") as fh:
+            new = fh.read()
+        self.assertEqual(new[0x240:len(old) - 8].count(b"new b"), 0)
+
+    def test_patch_index_follows_the_changed_index(self):
+        pack_patch.replace_file(self.index, "a.bin", b"A", os.path.join(self.tmp, "bk"))
+        entry = next(e for e in unpack.Index(os.path.join(self.tmp, "Patch.index")).entries
+                     if e.path == "Test.index")
+        self.assertEqual(entry.sha1, pack_patch.sha1_of_file(self.index))
+        self.assertEqual(entry.size, os.path.getsize(self.index))
+
+    def test_restore_after_several_patches(self):
+        backup = os.path.join(self.tmp, "bk")
+        pack_patch.replace_file(self.index, "a.bin", b"one", backup)
+        pack_patch.replace_file(self.index, "c.bin", b"two", backup, compress=True)
+        pack_patch.replace_file(self.index, "a.bin", b"three", backup)
+        self.assertEqual(pack_patch.read_file(self.index, "a.bin"), b"three")
+        self.assertEqual(pack_patch.read_file(self.index, "c.bin"), b"two")
+        pack_patch.restore(backup, self.tmp)
+        for name, data in self.before.items():
+            with open(os.path.join(self.tmp, name), "rb") as fh:
+                self.assertEqual(fh.read(), data, name)
+
+    def test_full_hash_table_is_refused(self):
+        files = {"f%d" % i: bytes([i]) * 3 for i in range(16)}
+        write_pair(self.tmp, "Full", files, flags=unpack.FLAG_STORED)
+        with self.assertRaises(pack_patch.PatchError):
+            pack_patch.replace_file(os.path.join(self.tmp, "Full.index"), "f1", b"x", os.path.join(self.tmp, "bk"))
 
 
 CLIENT_DIR = os.environ.get("WILDSTAR_CLIENT_DIR")
@@ -413,7 +533,7 @@ class RealClientTests(unittest.TestCase):
                         pass
             finally:
                 archive.close()
-            pack_patch.restore(os.path.join(tmp, "backup"), index)
+            pack_patch.restore(os.path.join(tmp, "backup"), tmp)
             self.assertEqual(pack_patch.read_file(index, "en-US.bin"), data)
         finally:
             shutil.rmtree(tmp)

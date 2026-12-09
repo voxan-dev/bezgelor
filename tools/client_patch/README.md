@@ -22,7 +22,8 @@ Windows with the server in WSL2, a folder on drive D: is `/mnt/d/...` in WSL.
    python3 -I tools/client_patch/client_patch.py inspect --client-dir <Patch>
    ```
 
-   Every "rewrite unchanged gives identical bytes" line must say `True`.
+   Every "rewrite unchanged gives identical bytes" line must say `True`, and every archive must
+   show `chunk_layout ok` and `hash_order block`.
 
 2. Rename a quest. `find-quest` lists quests whose title contains a word, `show-quest` prints one
    quest's title in every language:
@@ -71,25 +72,27 @@ alone) and `--backup-dir`.
 
 ## The backup
 
-Before the first change to an archive pair, the patcher saves what it will overwrite in
-`bezgelor-patch-backup` next to the `Patch` folder: a copy of the `.index` (a few megabytes), and for
-the `.archive` its length, its header and its 16-byte info block. That is all a patch overwrites,
-so `restore` can return the 13 GB `ClientData.archive` to its exact former bytes without a full
-copy. Later patches keep the first backup; `restore` returns to the state before the first patch.
-`patches.json` in the same folder lists what was applied.
+Before a patch overwrites any byte of an existing file, the old bytes are saved in
+`bezgelor-patch-backup` next to the `Patch` folder, together with each archive's former length.
+That is a few kilobytes, so the 13 GB `ClientData.archive` needs no copy. Later patches add to the
+same backup; `restore` writes every saved byte back, cuts the archives to their old length and so
+returns all files to their state before the first patch. `patches.json` in the same folder lists
+what was applied.
 
-A full copy of the four files you patch is still the safest backup when you have the space.
+A full copy of the files you patch (`Patch.index` and the `.index`/`.archive` pairs) is still the
+safest backup when you have the space.
 
 ## How it works
 
-* **Archive.** The new file is appended to the `.archive`, followed by a new copy of the hash table
-  (with the new SHA-1, in the same order as the old table) and a new block table. Then the info
-  block and the header are updated to point at them. No old block moves, so all other files read as
-  before. In the `.index`, the file's 56-byte entry is overwritten in place with the new size,
-  flags, write time and SHA-1. Patched files are stored uncompressed (flag 1), which the client
-  already uses for about 9,000 files. After writing, the file is read back through `unpack.py`
-  with its hash check. Each patch adds the size of the changed file to the archive; `restore` removes
-  it again.
+* **Archive.** A PACK file is a heap of chunks, each with a 16-byte header (size of the previous
+  chunk, own size), and the block table and hash table have spare room. The patcher does what an
+  allocator would: one new chunk at the end of the file for the new bytes, its block number in a
+  spare slot of the block table, its hash in the next slot of the hash table (which is in block
+  order), then the counts in the info block and the header. No chunk moves. In the `.index`, the
+  file's 56-byte entry is overwritten in place with the new size, flags, write time and SHA-1, and
+  `Patch.index`, which lists every `.index` with its SHA-1, gets the new hash of that index.
+  Patched files are stored uncompressed (flag 1), which the client already uses for about 9,000
+  files. After writing, the file is read back through `unpack.py` with its hash check.
 * **Language files** (`textbin.py`). A changed or new text is appended to the string store and its
   entry repointed; new entries are inserted in id order. The layout is checked first (names in front
   of the entries, the padding before the store follows an alignment).
@@ -102,6 +105,9 @@ A full copy of the four files you patch is still the safest backup when you have
 ## Limits
 
 * Player title ids travel in 14 bits, so a new title id must be below 16384.
+* When the spare room of a hash table or block table is used up, the patcher stops; moving a table
+  to a larger chunk is not implemented. `inspect` shows how much room is left.
+* `diagnose` prints the raw layout facts the writer relies on.
 * String fields of tables cannot be set yet (titles and quest titles do not need it).
 * Not checked: whether the client accepts every kind of change. A changed text and a new
   CharacterTitle row are the cases these tools were written for.

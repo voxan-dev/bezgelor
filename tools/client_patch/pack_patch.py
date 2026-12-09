@@ -1,28 +1,38 @@
 """Replace one file inside a WildStar .index/.archive pair, in place.
 
 The format is described in docs/community/protocol/archive-format.md; reading is
-tools/archive/unpack.py. Writing changes as little as possible, so that a 13 GB
-ClientData.archive never has to be copied or rewritten:
+tools/archive/unpack.py.
 
-* .archive: the new file bytes, a new copy of the hash table (with the new hash
-  added) and a new block table are appended at the end. Then the 16-byte info
-  block (hash count, hash table block) and the header (file size, block table
-  offset, block count) are overwritten in place. Every old block stays where it
-  was, so all other files read exactly as before.
+A PACK file is a heap of chunks with boundary tags. Every chunk has a 16-byte
+header in front of its data: the size of the chunk before it, then its own size
+(both i64; data sizes rounded up to 16; negative means free). The first header
+is at 0x230 (its "previous size" is the zero word NexusForever checks), so the
+first chunk's data starts at 0x240. The file ends with one more "previous size"
+word, the start of a header that has no chunk. Blocks are chunks; the block
+table and the archive's hash table are chunks with room to spare (the hash table
+of ClientDataEN has 32,768 slots for 26,515 entries).
+
+Writing therefore does what an allocator would:
+
+* .archive: one new chunk at the end of the heap holds the new file bytes. Its
+  block number goes into a free slot of the block table, its hash into the next
+  free slot of the hash table (the table is in block order, so appending keeps
+  that order). Then the hash count in the info block and the file size and block
+  count in the header are updated. No existing chunk moves or changes size.
 * .index: the file's 56-byte entry inside its directory block is overwritten in
-  place (flags, write time, sizes, SHA-1). Nothing moves.
+  place (flags, write time, sizes, SHA-1).
+* Patch.index lists every .index with its size and SHA-1. Its entry for the
+  changed .index is updated in place, so that list stays true.
 
-Undo needs only what was overwritten, so before the first change to a pair a
-journal is written to the backup directory: the whole .index (small), and for
-the .archive its original length, its first HEADER_SIZE bytes and its info block.
-restore() truncates the archive to its old length and writes those bytes back.
+Undo: before any byte of an existing file is overwritten, its old value is saved
+in the backup directory (only the first time for each place). restore() writes
+those bytes back and cuts each archive to its former length.
 """
 
 import hashlib
 import json
 import lzma
 import os
-import shutil
 import struct
 import sys
 import time
@@ -33,6 +43,8 @@ import unpack  # noqa: E402
 HASH_ENTRY = struct.Struct("<I20sQ")   # block number, SHA-1, size
 BLOCK_ENTRY = struct.Struct("<QQ")     # offset, size
 FILETIME_EPOCH = 116444736000000000    # 1970-01-01 as a Windows FILETIME
+FIRST_CHUNK_HEADER = 0x230
+PATCH_INDEX = "Patch.index"
 JOURNAL = "journal.json"
 
 
@@ -42,6 +54,10 @@ class PatchError(Exception):
 
 def filetime_now():
     return FILETIME_EPOCH + int(time.time() * 10_000_000)
+
+
+def align16(n):
+    return (n + 15) // 16 * 16
 
 
 def lzma_stored(data):
@@ -58,7 +74,7 @@ def read_header(fh):
     head = fh.read(unpack.HEADER_SIZE)
     if len(head) < unpack.HEADER_SIZE or head[:4] != unpack.PACK_MAGIC:
         raise PatchError("not a PACK file")
-    size, _zero, table_off, count, info_block = struct.unpack_from("<5Q", head, 0x208)
+    size, _free, table_off, count, info_block = struct.unpack_from("<5Q", head, 0x208)
     return head, size, table_off, count, info_block
 
 
@@ -74,6 +90,29 @@ def read_block(fh, blocks, n):
     off, size = blocks[n]
     fh.seek(off)
     return fh.read(size)
+
+
+def chunk_size_at(fh, data_off):
+    """The chunk size in the header in front of data at `data_off` (negative = free)."""
+    fh.seek(data_off - 8)
+    return struct.unpack("<q", fh.read(8))[0]
+
+
+def check_heap(fh, blocks, table_off, file_size):
+    """Check the chunk layout the writer relies on; returns the last chunk's size."""
+    fh.seek(file_size - 8)
+    last_prev = struct.unpack("<q", fh.read(8))[0]
+    used = [(o, s) for o, s in blocks if s] + [(table_off, 0)]
+    for off, size in used:
+        csize = chunk_size_at(fh, off)
+        if off % 16 or csize < size or csize % 16:
+            raise PatchError("chunk at %d: header says %d, block needs %d; layout not understood"
+                             % (off, csize, size))
+    end_chunk = max(used, key=lambda b: b[0])
+    end_size = chunk_size_at(fh, end_chunk[0])
+    if end_chunk[0] + end_size + 8 != file_size or abs(last_prev) != end_size:
+        raise PatchError("the file does not end with the closing header after its last chunk")
+    return last_prev
 
 
 def find_index_entry(index_path, wanted):
@@ -130,21 +169,13 @@ def read_file(index_path, inner_path, archive_path=None):
 
 
 def hash_order(entries):
-    """How the archive's hash table is ordered: 'bytes' (memcmp of the SHA-1), or None."""
+    """How the archive's hash table is ordered: 'block' (by block number), 'bytes' (by SHA-1) or None."""
+    if all(entries[i][0] < entries[i + 1][0] for i in range(len(entries) - 1)):
+        return "block"
     keys = [e[1] for e in entries]
     if all(keys[i] < keys[i + 1] for i in range(len(keys) - 1)):
         return "bytes"
     return None
-
-
-def block_alignment(blocks):
-    """The largest power of two (up to 4096) that every non-empty block offset is a multiple of."""
-    align = 4096
-    for off, size in blocks:
-        if size:
-            while align > 1 and off % align:
-                align //= 2
-    return align
 
 
 def inspect_archive(archive_path):
@@ -157,68 +188,96 @@ def inspect_archive(archive_path):
         table = read_block(fh, blocks, hblock)
         entries = [HASH_ENTRY.unpack_from(table, i * 32) for i in range(hcount)]
         real = os.fstat(fh.fileno()).st_size
-    last_end = max(off + s for off, s in blocks)
-    table_is_block = [i for i, (off, s) in enumerate(blocks) if off == table_off and s]
+        try:
+            check_heap(fh, blocks, table_off, size)
+            heap = "ok"
+        except PatchError as err:
+            heap = str(err)
+        table_capacity = chunk_size_at(fh, table_off) // BLOCK_ENTRY.size
     return {
         "file_size_header": size,
         "file_size_real": real,
         "u64_at_0x210": struct.unpack_from("<Q", head, 0x210)[0],
-        "u64_at_0x230": struct.unpack_from("<Q", head, 0x230)[0],
-        "u64_at_0x238": struct.unpack_from("<Q", head, 0x238)[0],
+        "chunk_layout": heap,
         "block_count": count,
-        "block_table_offset": table_off,
-        "block_table_end": table_off + 16 * count,
-        "last_block_end": last_end,
-        "block_table_is_listed_as_block": table_is_block,
-        "info_block": info_block,
-        "hash_table_block": hblock,
+        "block_table_capacity": table_capacity,
         "hash_count": hcount,
-        "hash_table_block_size": blocks[hblock][1],
+        "hash_capacity": len(table) // HASH_ENTRY.size,
         "hash_order": hash_order(entries),
-        "block_alignment": block_alignment(blocks),
-        "free_blocks_size0": sum(1 for off, s in blocks if s == 0),
     }
 
 
 # ---------------------------------------------------------------- journal
 
-def journal_dir(backup_dir, index_path):
-    return os.path.join(backup_dir, os.path.splitext(os.path.basename(index_path))[0])
+class Journal:
+    """Old bytes of every place a patch overwrites, kept from the first patch on.
 
+    One folder per backup directory: journal.json lists, per file, its original
+    size and the saved regions (offset -> file with the old bytes)."""
 
-def ensure_journal(backup_dir, index_path, archive_path):
-    """Save what a patch will overwrite, once: later patches keep the first journal,
-    so restore() always returns to the state before the first patch."""
-    jdir = journal_dir(backup_dir, index_path)
-    jfile = os.path.join(jdir, JOURNAL)
-    if os.path.exists(jfile):
-        return jfile
-    os.makedirs(jdir, exist_ok=True)
-    shutil.copy2(index_path, os.path.join(jdir, os.path.basename(index_path)))
-    with open(archive_path, "rb") as fh:
-        head, size, table_off, count, info_block = read_header(fh)
-        blocks = read_blocks(fh, table_off, count)
-        info_off, info_size = blocks[info_block]
-        info = read_block(fh, blocks, info_block)
-        real = os.fstat(fh.fileno()).st_size
-    with open(os.path.join(jdir, "archive-head.bin"), "wb") as fh:
-        fh.write(head)
-    with open(os.path.join(jdir, "archive-info.bin"), "wb") as fh:
-        fh.write(info)
-    tmp = jfile + ".tmp"
-    with open(tmp, "w") as fh:
-        json.dump({
-            "index": os.path.abspath(index_path),
-            "index_size": os.path.getsize(index_path),
-            "index_sha1": sha1_of_file(index_path),
-            "archive": os.path.abspath(archive_path),
-            "archive_size": real,
-            "info_offset": info_off,
-            "info_size": info_size,
-            "created": time.strftime("%Y-%m-%d %H:%M:%S"),
-        }, fh, indent=2)
-    os.replace(tmp, jfile)
-    return jfile
+    def __init__(self, backup_dir):
+        self.dir = backup_dir
+        self.path = os.path.join(backup_dir, JOURNAL)
+        if os.path.exists(self.path):
+            with open(self.path) as fh:
+                self.data = json.load(fh)
+        else:
+            self.data = {"created": time.strftime("%Y-%m-%d %H:%M:%S"), "files": {}}
+
+    def _save(self):
+        os.makedirs(self.dir, exist_ok=True)
+        tmp = self.path + ".tmp"
+        with open(tmp, "w") as fh:
+            json.dump(self.data, fh, indent=2)
+        os.replace(tmp, self.path)
+
+    def track(self, path):
+        key = os.path.basename(path)
+        if key not in self.data["files"]:
+            self.data["files"][key] = {"size": os.path.getsize(path), "regions": []}
+            self._save()
+        return self.data["files"][key]
+
+    def overwrite(self, fh, path, offset, data):
+        """Write `data` at `offset` of the open file, saving the old bytes first."""
+        rec = self.track(path)
+        if offset < rec["size"]:
+            end = min(offset + len(data), rec["size"])
+            covered = any(r["offset"] <= offset and end <= r["offset"] + r["length"] for r in rec["regions"])
+            if not covered:
+                fh.seek(offset)
+                old = fh.read(end - offset)
+                name = "%s.%d.bin" % (os.path.basename(path), offset)
+                os.makedirs(self.dir, exist_ok=True)
+                with open(os.path.join(self.dir, name), "wb") as out:
+                    out.write(old)
+                rec["regions"].append({"offset": offset, "length": len(old), "file": name})
+                self._save()
+        fh.seek(offset)
+        fh.write(data)
+
+    def restore(self, folder):
+        """Write every saved region back and cut files to their former size."""
+        done = []
+        for key, rec in self.data["files"].items():
+            path = os.path.join(folder, key)
+            if not os.path.exists(path):
+                raise PatchError("%s is missing" % path)
+            if os.path.getsize(path) < rec["size"]:
+                raise PatchError("%s is shorter than before the patch; restore it from a full copy" % path)
+            with open(path, "r+b") as fh:
+                for r in rec["regions"]:
+                    with open(os.path.join(self.dir, r["file"]), "rb") as src:
+                        old = src.read()
+                    fh.seek(r["offset"])
+                    fh.write(old)
+                fh.truncate(rec["size"])
+            done.append(key)
+        for rec in self.data["files"].values():
+            for r in rec["regions"]:
+                os.remove(os.path.join(self.dir, r["file"]))
+        os.remove(self.path)
+        return done
 
 
 def sha1_of_file(path):
@@ -226,34 +285,7 @@ def sha1_of_file(path):
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
-    return h.hexdigest()
-
-
-def restore(backup_dir, index_path):
-    """Undo every patch of this pair: archive back to its old length and bytes, index copied back."""
-    jdir = journal_dir(backup_dir, index_path)
-    jfile = os.path.join(jdir, JOURNAL)
-    if not os.path.exists(jfile):
-        raise PatchError("no journal for %s in %s" % (os.path.basename(index_path), backup_dir))
-    with open(jfile) as fh:
-        j = json.load(fh)
-    archive_path = os.path.splitext(index_path)[0] + ".archive"
-    if os.path.getsize(archive_path) < j["archive_size"]:
-        raise PatchError("%s is shorter than before the patch; restore it from a full copy" % archive_path)
-    with open(os.path.join(jdir, "archive-head.bin"), "rb") as fh:
-        head = fh.read()
-    with open(os.path.join(jdir, "archive-info.bin"), "rb") as fh:
-        info = fh.read()
-    with open(archive_path, "r+b") as fh:
-        fh.seek(0)
-        fh.write(head)
-        fh.seek(j["info_offset"])
-        fh.write(info)
-        fh.truncate(j["archive_size"])
-    shutil.copy2(os.path.join(jdir, os.path.basename(index_path)), index_path)
-    if sha1_of_file(index_path) != j["index_sha1"]:
-        raise PatchError("restored index does not match the journal")
-    shutil.rmtree(jdir)
+    return h.digest()
 
 
 # ---------------------------------------------------------------- writing
@@ -267,87 +299,92 @@ def replace_file(index_path, inner_path, content, backup_dir, compress=False, ar
     flags = unpack.FLAG_LZMA if compress else unpack.FLAG_STORED
     stored = lzma_stored(content) if compress else content
     sha1 = hashlib.sha1(stored).digest()
-
-    ensure_journal(backup_dir, index_path, archive_path)
+    journal = Journal(backup_dir)
+    journal.track(archive_path)  # remember the size before anything is appended
 
     with open(archive_path, "r+b") as fh:
         head, size, table_off, count, info_block = read_header(fh)
-        if struct.unpack_from("<Q", head, 0x230)[0] != 0:
-            raise PatchError("unexpected non-zero word at 0x230 of %s" % archive_path)
+        if os.fstat(fh.fileno()).st_size != size:
+            raise PatchError("%s: header and file disagree on the size" % archive_path)
         blocks = read_blocks(fh, table_off, count)
+        check_heap(fh, blocks, table_off, size)
         info = bytearray(read_block(fh, blocks, info_block))
         if bytes(info[:4][::-1]) != unpack.ARCHIVE_MAGIC:
             raise PatchError("%s: not an archive" % archive_path)
         _, hcount, hblock = struct.unpack_from("<III", info, 4)
-        table = read_block(fh, blocks, hblock)
-        entries = [HASH_ENTRY.unpack_from(table, i * 32) for i in range(hcount)]
+        hash_off, hash_len = blocks[hblock]
+        entries = [HASH_ENTRY.unpack_from(read_block(fh, blocks, hblock), i * 32) for i in range(hcount)]
         order = hash_order(entries)
-        align = min(block_alignment(blocks), 16) or 1
-        end = os.fstat(fh.fileno()).st_size
-        if end != size:
-            raise PatchError("%s: header says %d bytes, file has %d" % (archive_path, size, end))
+        known = {e[1] for e in entries}
 
-        def append(data):
-            nonlocal end
-            pad = (-end) % align
-            fh.seek(end)
-            fh.write(b"\0" * pad + data)
-            at = end + pad
-            end = at + len(data)
-            return at
-
-        known = {e[1]: e for e in entries}
         if sha1 not in known:
-            data_at = append(stored)
-            blocks.append((data_at, len(stored)))
-            entries.append((len(blocks) - 1, sha1, len(stored)))
-            if order == "bytes":
-                entries.sort(key=lambda e: e[1])
-        new_table = b"".join(HASH_ENTRY.pack(*e) for e in entries)
-        # a block-table slot that held the old table, if the table is itself a block
-        table_slots = [i for i, (o, s) in enumerate(blocks) if o == table_off and s]
-        table_at = append(new_table)
-        blocks.append((table_at, len(new_table)))
-        new_hblock = len(blocks) - 1
-        block_table_at = end + ((-end) % align)
-        for i in table_slots:
-            blocks[i] = (block_table_at, BLOCK_ENTRY.size * len(blocks))
-        raw_blocks = b"".join(BLOCK_ENTRY.pack(o, s) for o, s in blocks)
-        append(raw_blocks)
-        fh.flush()
+            if order != "block":
+                raise PatchError("%s: hash table is not in block order; layout not understood" % archive_path)
+            if (hcount + 1) * HASH_ENTRY.size > hash_len:
+                raise PatchError("%s: hash table is full" % archive_path)
+            table_capacity = chunk_size_at(fh, table_off) // BLOCK_ENTRY.size
+            if count + 1 > table_capacity:
+                raise PatchError("%s: block table is full" % archive_path)
 
-        struct.pack_into("<III", info, 4, struct.unpack_from("<I", info, 4)[0], len(entries), new_hblock)
-        fh.seek(blocks[info_block][0])
-        fh.write(info)
-        head = bytearray(head)
-        struct.pack_into("<Q", head, 0x208, end)
-        struct.pack_into("<Q", head, 0x218, block_table_at)
-        struct.pack_into("<Q", head, 0x220, len(blocks))
-        fh.seek(0)
-        fh.write(head)
+            # new chunk at the end: the closing word (previous size) is already there
+            chunk = align16(len(stored))
+            data_off = size + 8
+            if data_off % 16:
+                raise PatchError("%s: end of file is not where a chunk can start" % archive_path)
+            fh.seek(size)
+            fh.write(struct.pack("<q", chunk) + stored + b"\0" * (chunk - len(stored)) + struct.pack("<q", chunk))
+            new_size = data_off + chunk + 8
+            fh.flush()
+
+            new_block = count
+            journal.overwrite(fh, archive_path, table_off + BLOCK_ENTRY.size * new_block,
+                              BLOCK_ENTRY.pack(data_off, len(stored)))
+            journal.overwrite(fh, archive_path, hash_off + HASH_ENTRY.size * hcount,
+                              HASH_ENTRY.pack(new_block, sha1, len(stored)))
+            struct.pack_into("<I", info, 8, hcount + 1)
+            journal.overwrite(fh, archive_path, blocks[info_block][0], bytes(info))
+            new_head = bytearray(head)
+            struct.pack_into("<Q", new_head, 0x208, new_size)
+            struct.pack_into("<Q", new_head, 0x220, count + 1)
+            journal.overwrite(fh, archive_path, 0, bytes(new_head[:0x240]))
         fh.flush()
         os.fsync(fh.fileno())
 
     with open(index_path, "r+b") as fh:
-        fh.seek(entry_at)
-        fh.write(unpack.FILE_ENTRY.pack(n_off, flags, filetime_now(), len(content), len(stored), sha1, unknown))
+        journal.overwrite(fh, index_path, entry_at, unpack.FILE_ENTRY.pack(
+            n_off, flags, filetime_now(), len(content), len(stored), sha1, unknown))
         fh.flush()
         os.fsync(fh.fileno())
 
-    # read back through the independent reader: hash, size and content must match
+    update_patch_index(os.path.dirname(os.path.abspath(index_path)), index_path, journal)
+
     back = read_file(index_path, inner_path, archive_path)
     if back != content:
         raise PatchError("read-back of %s does not match what was written" % inner_path)
-    return {
-        "file": inner_path,
-        "old_sha1": old_sha1.hex(),
-        "new_sha1": sha1.hex(),
-        "bytes": len(content),
-        "stored": len(stored),
-        "hash_order": order,
-        "alignment": align,
-    }
+    return {"file": inner_path, "old_sha1": old_sha1.hex(), "new_sha1": sha1.hex(),
+            "bytes": len(content), "stored": len(stored), "hash_order": order}
 
+
+def update_patch_index(folder, index_path, journal):
+    """Keep Patch.index's entry for this .index (size, SHA-1 of the whole file) true."""
+    patch_index = os.path.join(folder, PATCH_INDEX)
+    if not os.path.exists(patch_index):
+        return False
+    name = os.path.basename(index_path)
+    fields, at = find_index_entry(patch_index, name)
+    n_off, flags, write_time, _size, _stored, _sha1, unknown = fields
+    size = os.path.getsize(index_path)
+    with open(patch_index, "r+b") as fh:
+        journal.overwrite(fh, patch_index, at, unpack.FILE_ENTRY.pack(
+            n_off, flags, write_time, size, size, sha1_of_file(index_path), unknown))
+    return True
+
+
+def restore(backup_dir, folder):
+    """Undo every patch recorded in the backup directory for the files in `folder`."""
+    if not os.path.exists(os.path.join(backup_dir, JOURNAL)):
+        return []
+    return Journal(backup_dir).restore(folder)
 
 # ---------------------------------------------------------------- diagnosis
 
