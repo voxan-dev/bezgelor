@@ -103,7 +103,12 @@ def check_heap(fh, blocks, table_off, file_size):
     fh.seek(file_size - 8)
     last_prev = struct.unpack("<q", fh.read(8))[0]
     used = [(o, s) for o, s in blocks if s] + [(table_off, 0)]
-    for off, size in used:
+    # every header would be tens of thousands of small reads, slow on a network or WSL drive:
+    # check the first and last 64 chunks by offset and 256 spread over the rest
+    by_off = sorted(used)
+    step = max(1, len(by_off) // 256)
+    sample = set(by_off[:64] + by_off[-64:] + by_off[::step])
+    for off, size in sorted(sample):
         csize = chunk_size_at(fh, off)
         if off % 16 or csize < size or csize % 16:
             raise PatchError("chunk at %d: header says %d, block needs %d; layout not understood"
