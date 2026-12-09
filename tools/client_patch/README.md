@@ -23,10 +23,30 @@ python3 tools/client_patch/gui.py      (Linux; needs the python3-tk package)
 At the top, a profile holds three folders for one server: the client's `Patch` folder, the
 server's repository checkout, and its local data folder (the extracted client tables, by default
 `~/.local/share/bezgelor/data`). Profiles are kept in `~/.bezgelor-editor.json`, so switching
-servers is one choice in the list. Press Load client to read the client. The tabs rename quests (search, then one text per
-language), add player titles (pick an existing title as the template; title text, optional female
-form, and where the name goes), write the server data, and check, fix file times or undo. Run it
-with Windows Python on a Windows install: through WSL (`/mnt/...`) every file access is much slower.
+servers is one choice in the list. Press Load client to read the client. Run it with Windows
+Python on a Windows install: through WSL (`/mnt/...`) every file access is much slower.
+
+The tabs:
+
+* **Quests**: search a quest by title or id. Every field of its Quest2 row can be changed
+  (double-click a value); a text field (`localizedTextId…`) shows its text in each language below,
+  and Keep text stores the change. Objectives lists the QuestObjective rows its `objectiveNN` fields
+  name, Rewards its Quest2Reward rows; both can be changed, copied and removed. Copy as new quest
+  copies the quest with its objectives, rewards and texts under new ids.
+* **All tables**: any table of the client (`DB/*.tbl`): find a row, change any field, copy a row
+  under a new id or remove it. Load names (bottom) reads Creature2, Item2 and WorldZone, so ids
+  in other tables show their names.
+* **NPCs and objects**: the units of a world, read from the repository checkout (captured,
+  designed and the server's own spawns) and named from the local data folder. Filter by name or
+  around a position, move and turn a unit in steps, change its level, factions, respawn or look,
+  remove it, or place a new one from a creature search. Write file saves
+  `apps/bezgelor_data/priv/custom/spawns.json`, the file the server's own spawns live in.
+* **Player titles**, **Server**, **Check and undo**: as below.
+
+Changes to client tables collect first (marked yellow, or `*` in the lists) and are written with
+Apply to the client, each table and language file once. With "also write the server data" ticked,
+the tables the server reads (quests.json, quest_objectives.json, quest_rewards.json, …) and the
+English texts are written to the local data folder too; restart the server afterwards.
 
 ## Steps
 
@@ -129,9 +149,11 @@ safest backup when you have the space.
 * When the spare room of a hash table or block table is used up, the patcher stops; moving a table
   to a larger chunk is not implemented. `inspect` shows how much room is left.
 * `diagnose` prints the raw layout facts the writer relies on.
-* String fields of tables cannot be set yet (titles and quest titles do not need it).
-* Not checked: whether the client accepts every kind of change. A changed text and a new
-  CharacterTitle row are the cases these tools were written for.
+* A changed string field gets its text appended to the table's string block; the old text stays
+  there unused.
+* Not checked: whether the client accepts every kind of change. A changed text, a changed quest
+  title and a new CharacterTitle row have been tested in the game; other tables and removed rows
+  have not.
 
 ## Tests
 
