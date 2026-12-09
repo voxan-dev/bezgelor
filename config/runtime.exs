@@ -122,6 +122,11 @@ end
 # CREATURE_DAMAGE_MULTIPLIER: how much harder creatures hit players (1.0 = unchanged, 2 = double;
 # BezgelorWorld.Spell.DamageCalculator.creature_scaled/3). Unset keeps config/config.exs's value.
 # Tests always use the data's own damage (config/test.exs), whatever the shell has set.
+case config_env() != :test && String.trim(System.get_env("RETAIL_INSTANCE_DAMAGE", "")) do
+  value when value in [false, ""] -> :ok
+  value -> config :bezgelor_world, retail_instance_damage: value in ~w(1 true yes on)
+end
+
 case config_env() != :test && String.trim(System.get_env("CREATURE_DAMAGE_MULTIPLIER", "")) do
   value when value in [false, ""] ->
     :ok

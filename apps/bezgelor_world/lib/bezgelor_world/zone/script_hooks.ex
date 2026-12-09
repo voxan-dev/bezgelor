@@ -52,6 +52,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   @property_base_health 7
   @property_interrupt_armor_threshold 44
   @damage_dealt_properties [141, 142, 143]
+  # What a boss's helper unit takes from the boss under retail_instance_damage: the primary
+  # stats, Assault and Support Rating and the damage-dealt multipliers.
+  @offensive_properties [0, 1, 2, 3, 4, 35, 36, 141, 142, 143]
   @door_closed 3
   @door_open 4
   # ClientCinematicState: Ended
@@ -1749,6 +1752,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
           Logger.debug("[Script] Spawned #{creature_id} (#{guid}) at #{inspect(position)}")
           state = effect.(state, {:introduce_creature, guid})
+          state = inherit_offense(state, key, guid, creature_id, opts)
           state = attach_creature(state, guid, creature_id, effect)
 
           state =
@@ -1767,6 +1771,34 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           state
       end
     end)
+  end
+
+  # Under `retail_instance_damage` a unit a boss spawns without a rank of its own (Creature2
+  # difficulty 0, or a hazard caster) casts with the boss's offensive stats: retail Flame Waves
+  # hit for the boss's numbers (about 900 a tick at level 10), not the invisible unit's (241).
+  defp inherit_offense(state, key, guid, creature_id, opts) do
+    with true <- Application.get_env(:bezgelor_world, :retail_instance_damage, false) == true,
+         true <- opts[:inherit_stats] == true or rankless?(creature_id),
+         owner when is_integer(owner) <- owner_of(state, key),
+         %{entity: %{creature_id: owner_cid} = owner_entity} when is_integer(owner_cid) <- creature(state, owner) do
+      level = owner_entity.level || 1
+      own = Map.get(owner_entity, :properties) || %{}
+      base = BezgelorWorld.CreatureProperties.properties(owner_cid, level)
+      copied = Map.new(@offensive_properties, fn p -> {p, Map.get(own, p) || base[p] || 0.0} end)
+
+      update_creatures(state, [guid], fn c ->
+        %{c | entity: Map.put(c.entity, :properties, Map.merge(Map.get(c.entity, :properties) || %{}, copied))}
+      end)
+    else
+      _ -> state
+    end
+  end
+
+  defp rankless?(creature_id) do
+    case BezgelorData.Store.get(:creatures, creature_id) do
+      {:ok, c} -> (c[:difficulty_id] || 0) == 0
+      _ -> false
+    end
   end
 
   # A creature spawned without a faction takes its Creature2 factionId (a

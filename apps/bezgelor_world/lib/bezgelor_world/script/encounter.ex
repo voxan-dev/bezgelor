@@ -82,7 +82,10 @@ defmodule BezgelorWorld.Script.Encounter do
     case Map.get(spec, :tuning, %{})[difficulty(ctx)] do
       %{} = t ->
         if(is_integer(t.health) and t.health > 0, do: [{:set_max_health, :self, t.health}], else: []) ++
-          if(is_number(t.damage_scale) and t.damage_scale != 1, do: [{:set_damage_scale, :self, t.damage_scale}], else: [])
+          if(is_number(t.damage_scale) and t.damage_scale != 1 and not retail_damage?(),
+            do: [{:set_damage_scale, :self, t.damage_scale}],
+            else: []
+          )
 
       _ ->
         []
@@ -385,7 +388,7 @@ defmodule BezgelorWorld.Script.Encounter do
       tag = hazard_tag(ability)
 
       opts =
-        [tag: tag, count: 1] ++
+        [tag: tag, count: 1, inherit_stats: true] ++
           if(hazard.level, do: [level: hazard.level], else: []) ++
           if(hazard.faction, do: [faction: hazard.faction], else: [])
 
@@ -407,8 +410,14 @@ defmodule BezgelorWorld.Script.Encounter do
 
   # A hazard's own damage scale (opt-in: `hazard.damage_scale`), so a boss's attack from a unit on the player is
   # tuned like the boss's own.
-  defp hazard_scale(%{damage_scale: x}, tag) when is_number(x) and x != 1, do: [{:set_damage_scale, {:spawned, tag}, x}]
+  defp hazard_scale(%{damage_scale: x}, tag) when is_number(x) and x != 1 do
+    if retail_damage?(), do: [], else: [{:set_damage_scale, {:spawned, tag}, x}]
+  end
+
   defp hazard_scale(_hazard, _tag), do: []
+
+  # `config :bezgelor_world, retail_instance_damage: true`: no designed damage scales (see config.exs).
+  defp retail_damage?, do: Application.get_env(:bezgelor_world, :retail_instance_damage, false) == true
 
   # An ability's own actions; `:ability_target` / `:random_player` in a fixate are the player it was aimed at / any.
   defp extra(%{actions: actions}, target, ctx), do: resolve_actions(actions, target, ctx)
