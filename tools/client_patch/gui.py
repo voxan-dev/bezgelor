@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A window for client_patch.py: rename quests, add player titles, undo.
+"""A window for client_patch.py: edit quests and any client table, add player titles, undo.
 
     python3 tools/client_patch/gui.py            (Windows: py tools\\client_patch\\gui.py)
 
@@ -21,6 +21,7 @@ from tkinter import filedialog, messagebox, ttk
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import client_patch  # noqa: E402
+import editors  # noqa: E402
 import pack_patch  # noqa: E402
 import tblpatch  # noqa: E402
 import textbin  # noqa: E402
@@ -73,15 +74,14 @@ def compose_title(male, female, place):
 class App:
     def __init__(self, root):
         self.root = root
-        root.title("Bezgelor client patcher")
-        root.geometry("1000x780")
+        root.title("Bezgelor editor")
+        root.geometry("1200x900")
         self.q = queue.Queue()
         self.busy = False
         self.client = None
         self.texts = {}
-        self.quests = None
-        self.titles = None
-        self.quest_rows = []
+        self.work = {}  # working copies of the loaded tables, with the pending changes in them
+        self.pending = editors.Pending(self.update_pending)
         self.title_rows = []
         self.lang_widgets = []
         self._build()
@@ -121,13 +121,27 @@ class App:
         paned.pack(fill="both", expand=True, padx=8, pady=8)
         self.tabs = ttk.Notebook(paned)
         paned.add(self.tabs, weight=4)
-        self._quest_tab()
+        self.quest_editor = editors.QuestEditor(self.tabs, self)
+        self.tabs.add(self.quest_editor, text="Quests")
+        self.table_editor = editors.TableEditor(self.tabs, self)
+        self.tabs.add(self.table_editor, text="All tables")
         self._title_tab()
         self._server_tab()
         self._tools_tab()
 
         logf = ttk.Frame(paned)
         paned.add(logf, weight=1)
+        applybar = ttk.Frame(logf)
+        applybar.pack(fill="x", pady=(0, 4))
+        self.pending_label = tk.StringVar(value="No pending changes")
+        ttk.Label(applybar, textvariable=self.pending_label).pack(side="left")
+        ttk.Button(applybar, text="Apply to the client", command=self.apply_pending).pack(side="right")
+        ttk.Button(applybar, text="Discard changes", command=self.discard_pending).pack(side="right", padx=4)
+        self.with_server = tk.BooleanVar(value=True)
+        ttk.Checkbutton(applybar, text="also write the server data (local data folder)",
+                        variable=self.with_server).pack(side="right", padx=8)
+        ttk.Button(applybar, text="Load names (creatures, items, zones)",
+                   command=self.load_names).pack(side="right", padx=8)
         self.progress = ttk.Progressbar(logf, mode="indeterminate")
         self.progress.pack(fill="x")
         self.log = tk.Text(logf, height=7, wrap="word", state="disabled")
@@ -137,42 +151,18 @@ class App:
         self.log.pack(fill="both", expand=True)
 
     def _lang_entries(self, parent, row, label, store):
-        ttk.Label(parent, text=label).grid(row=row, column=0, sticky="w", pady=2)
+        """One line per language (EN, DE, FR under each other, so none is cut off)."""
+        ttk.Label(parent, text=label).grid(row=row, column=0, sticky="nw", pady=2)
+        box = ttk.Frame(parent)
+        box.grid(row=row, column=1, columnspan=3, sticky="we", padx=2)
         for i, code in enumerate(("EN", "DE", "FR")):
             var = tk.StringVar()
             store[code] = var
-            f = ttk.Frame(parent)
-            f.grid(row=row, column=1 + i, sticky="we", padx=2)
-            ttk.Label(f, text=code).pack(side="left")
-            entry = ttk.Entry(f, textvariable=var, width=24)
-            entry.pack(side="left", fill="x", expand=True)
+            ttk.Label(box, text=code, width=4).grid(row=i, column=0, sticky="w")
+            entry = ttk.Entry(box, textvariable=var)
+            entry.grid(row=i, column=1, sticky="we", pady=1)
             self.lang_widgets.append((code, entry))
-
-    def _quest_tab(self):
-        tab = ttk.Frame(self.tabs, padding=8)
-        self.tabs.add(tab, text="Quest titles")
-        bar = ttk.Frame(tab)
-        bar.pack(fill="x")
-        ttk.Label(bar, text="Search title or id:").pack(side="left")
-        self.quest_search = tk.StringVar()
-        e = ttk.Entry(bar, textvariable=self.quest_search, width=40)
-        e.pack(side="left", padx=4)
-        e.bind("<Return>", lambda _e: self.search_quests())
-        ttk.Button(bar, text="Search", command=self.search_quests).pack(side="left")
-
-        form = ttk.Frame(tab)
-        form.pack(side="bottom", fill="x")
-        self.quest_list = tk.Listbox(tab, height=8)
-        self.quest_list.pack(fill="both", expand=True, pady=6)
-        self.quest_list.bind("<<ListboxSelect>>", lambda _e: self.pick_quest())
-        for i in range(1, 4):
-            form.columnconfigure(i, weight=1)
-        self.quest_label = tk.StringVar(value="No quest selected")
-        ttk.Label(form, textvariable=self.quest_label).grid(row=0, column=0, columnspan=4, sticky="w")
-        self.quest_new = {}
-        self._lang_entries(form, 1, "New title:", self.quest_new)
-        ttk.Button(form, text="Apply to the client", command=self.apply_quest).grid(
-            row=2, column=3, sticky="e", pady=6)
+        box.columnconfigure(1, weight=1)
 
     def _title_tab(self):
         tab = ttk.Frame(self.tabs, padding=8)
@@ -378,22 +368,31 @@ class App:
             print("Languages: %s" % ", ".join(c.langs))
             print("Reading language files and tables…")
             texts = c.texts()
-            quests = c.table("Quest2")
-            titles = c.table("CharacterTitle")
-            print("%d quests, %d titles" % (len(quests.records), len(titles.records)))
-            return c, texts, quests, titles
+            work = {}
+            for name in ("Quest2", "QuestObjective", "Quest2Reward", "CharacterTitle"):
+                try:
+                    work[name] = c.table(name)
+                except pack_patch.PatchError as e:
+                    print("  %s: %s" % (name, e))
+            names = client_patch.list_tables(c)
+            print("%d quests, %d titles, %d tables in the client" % (
+                len(work["Quest2"].records), len(work["CharacterTitle"].records), len(names)))
+            return c, texts, work, names
 
         def done(result):
-            self.client, self.texts, self.quests, self.titles = result
+            self.client, self.texts, self.work, names = result
+            self.pending.clear()
+            self.update_pending()
+            self.table_editor.set_names(names)
             for code, entry in self.lang_widgets:
                 entry.configure(state="normal" if code in self.client.langs else "disabled")
-            for store in (self.quest_new, self.title_male, self.title_female):
+            for store in (self.title_male, self.title_female):
                 for var in store.values():
                     var.set("")
             self.status.set("Loaded: %s — languages %s — backup folder %s" % (
                 self.client.dir, ", ".join(self.client.langs), self.client.backup))
             self.fill_titles()
-            self.search_quests()
+            self.quest_editor.loaded()
 
         self.run("Load", fn, done)
 
@@ -401,56 +400,142 @@ class App:
         tb = self.texts.get(code)
         return (tb.get(tid) if tb else None) or ""
 
-    def search_quests(self):
-        if self.quests is None:
-            return
-        needle = self.quest_search.get().strip().lower()
-        self.quest_list.delete(0, "end")
-        self.quest_rows = []
-        first = self.client.langs[0]
-        for i in range(len(self.quests.records)):
-            row = self.quests.row(i)
-            tid = row["localizedTextIdTitle"]
-            names = [self.text(code, tid) for code in self.client.langs]
-            if needle and needle != str(row["ID"]) and not any(needle in n.lower() for n in names):
+    # ------------------------------------------------------------ editing support
+
+    def text_of(self, code, tid):
+        """A text as it will be after the pending changes; code None: the first language."""
+        if not self.client or not tid:
+            return ""
+        code = code or self.client.langs[0]
+        new = self.pending.text(tid, code)
+        return new if new is not None else self.text(code, tid)
+
+    def text_users(self, tid):
+        n = 0
+        for tbl in self.work.values():
+            fields = [f for f, _t, _o in tbl.fields if editors.is_text(f)]
+            if not fields or len(tbl.records) > 30000:  # big tables (Creature2) would take seconds
                 continue
-            self.quest_rows.append(row)
-            self.quest_list.insert("end", "%6d   %s" % (row["ID"], self.text(first, tid)))
-            if len(self.quest_rows) >= 500:
-                self.quest_list.insert("end", "… more than 500 matches, refine the search")
-                break
+            for i in range(len(tbl.records)):
+                row = tbl.row(i)
+                n += sum(1 for f in fields if row[f] == tid)
+        return n
 
-    def pick_quest(self):
-        sel = self.quest_list.curselection()
-        if not sel or sel[0] >= len(self.quest_rows):
-            return
-        row = self.quest_rows[sel[0]]
-        tid = row["localizedTextIdTitle"]
-        self.quest_label.set("Quest %d (title text %d)" % (row["ID"], tid))
-        for code in self.client.langs:
-            self.quest_new[code].set(self.text(code, tid))
-        self.current_quest = row["ID"]
+    def new_text_id(self):
+        return client_patch.next_text_id(self.texts, self.pending.text_ids())
 
-    def apply_quest(self):
-        if not self.need_loaded() or not getattr(self, "current_quest", None):
+    def note(self, field, value):
+        if not value:
+            return ""
+        if editors.is_text(field):
+            return self.text_of(None, value)
+        table = editors.ref_table(field)
+        tbl = self.work.get(table) if table else None
+        if tbl is None:
+            return ""
+        row = tbl.row_by_id(value)
+        if row is None:
+            return "(no %s %d)" % (table, value)
+        nf = editors.name_field(tbl)
+        return "%s: %s" % (table, self.text_of(None, row[nf]) if nf else "")
+
+    def ref_hint(self, field):
+        table = editors.ref_table(field)
+        if editors.is_text(field):
+            return "A text id: change the text itself in the Text box below the fields."
+        if table:
+            return "An id of %s (the All tables tab finds one)." % table
+        return ""
+
+    def load_tables(self, names, done=None):
+        """Load tables into the working copies in the background (those not loaded yet)."""
+        missing = [n for n in names if n not in self.work]
+        if not missing:
+            if done:
+                done(None)
             return
-        values = self.lang_values(self.quest_new)
-        if values is None:
+        client = self.client
+
+        def fn():
+            out = {}
+            for n in missing:
+                print("Reading %s…" % n)
+                out[n] = client.table(n)
+                print("  %d rows" % len(out[n].records))
+            return out
+
+        def finish(result):
+            self.work.update(result)
+            self.refresh_views()
+            if done:
+                done(result)
+
+        self.run("Load " + ", ".join(missing), fn, finish)
+
+    def load_names(self):
+        if self.need_loaded():
+            self.load_tables(["Creature2", "Item2", "WorldZone"])
+
+    def update_pending(self):
+        n = self.pending.count()
+        self.pending_label.set("%d pending change%s (marked yellow / *)" % (n, "" if n == 1 else "s")
+                               if n else "No pending changes")
+
+    def refresh_views(self):
+        self.quest_editor.refresh()
+        self.table_editor.refresh()
+
+    def discard_pending(self):
+        if not self.pending.count() or not messagebox.askyesno("Discard", "Forget every pending change?"):
             return
-        quest = self.current_quest
-        if not messagebox.askyesno("Apply", "Change the title of quest %d in the client?\n"
-                                            "Close the game first." % quest):
+        names = list(self.pending.plan["tables"])
+        for n in names:
+            self.work[n] = tblpatch.Tbl(self.work[n].data)  # .data: the bytes as loaded
+        self.pending.clear()
+        self.update_pending()
+        self.refresh_views()
+
+    def apply_pending(self):
+        if not self.need_loaded() or not self.pending.count():
             return
-        self.run("Quest %d" % quest,
-                 lambda: client_patch.quest_title(self.client, quest, values, self.quests, self.texts),
-                 lambda _r: self.search_quests())
+        plan = self.pending.plan
+        tables = ", ".join(sorted(plan["tables"])) or "none"
+        if not messagebox.askyesno("Apply", "Write %d change(s) to the client?\nTables: %s; texts: %d\n\n"
+                                            "Close the game first." % (self.pending.count(), tables,
+                                                                      len(plan["texts"]))):
+            return
+        client, data = self.client, self.data_dir.get().strip()
+        server = self.with_server.get() and data
+
+        def fn():
+            written = client_patch.apply_changes(client, plan)
+            texts = client.texts()
+            if server:
+                print("Server data → %s" % data)
+                if not os.path.isdir(data):
+                    raise SystemExit("error: the local data folder %s does not exist" % data)
+                code = client_patch.main(["server-data", "--client-dir", client.dir, "--out", data])
+                if code:
+                    raise SystemExit("error: server-data failed")
+            return written, texts
+
+        def done(result):
+            written, self.texts = result
+            self.work.update(written)
+            self.pending.clear()
+            self.update_pending()
+            self.refresh_views()
+            self.fill_titles()
+            self.write_log("Written. Restart the server so that it reads the new data.")
+
+        self.run("Apply changes", fn, done)
 
     def fill_titles(self):
         self.title_list.delete(0, "end")
         self.title_rows = []
         first = self.client.langs[0]
-        for i in range(len(self.titles.records)):
-            row = self.titles.row(i)
+        for i in range(len(self.work["CharacterTitle"].records)):
+            row = self.work["CharacterTitle"].row(i)
             self.title_rows.append(row)
             self.title_list.insert("end", "%5d   %s" % (row["ID"], self.text(first, row["localizedTextIdTitle"])))
 
@@ -468,6 +553,9 @@ class App:
 
     def apply_title(self):
         if not self.need_loaded():
+            return
+        if self.pending.count():
+            messagebox.showinfo("Pending", "Apply or discard the pending changes first.")
             return
         sel = self.title_list.curselection()
         if not sel:
@@ -498,13 +586,13 @@ class App:
 
         def done(result):
             nid, table = result
-            self.titles = table
+            self.work["CharacterTitle"] = table
             self.fill_titles()
             self.write_log("Next: Server tab → Write server data, restart the server, then /c title add %d" % nid)
 
         self.run("New title", lambda: client_patch.add_title(
             self.client, like, names, titles, new_id, None, {"lifeTimeSeconds": lifetime},
-            self.titles, self.texts), done)
+            self.work["CharacterTitle"], self.texts), done)
 
     def _cli(self, title, argv, done=None):
         def fn():

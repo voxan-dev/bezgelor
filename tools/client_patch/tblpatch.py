@@ -157,7 +157,23 @@ class Tbl:
         elif ftype == ULONG:
             struct.pack_into("<Q", rec, off, int(value))
         else:
-            raise TblError("setting string fields is not supported (field %s)" % name)
+            self._set_string(rec, off, str(value))
+
+    def _set_string(self, rec, off, text):
+        """Append `text` to the string block and point the field at it. The old text stays
+        in the block unused (other rows never share it with us, but it costs nothing)."""
+        if "\0" in text:
+            raise TblError("a text cannot contain a NUL character")
+        if not text:
+            struct.pack_into("<II", rec, off, 0, 0)
+            return
+        strings = bytearray(self.strings)
+        if len(strings) % 2:
+            strings += b"\0"
+        at = len(self.records) * self.record_size + len(strings)
+        strings += text.encode("utf-16-le") + b"\0\0"
+        self.strings = bytes(strings)
+        struct.pack_into("<II", rec, off, at, 0)
 
     def set_fields(self, rid, values):
         i = self.index_of(rid)
@@ -194,7 +210,27 @@ class Tbl:
         self.records.insert(pos, rec)
         self._strings_before.insert(pos, None)
         self.max_id = max(self.max_id, new_id + 1)
+        self.lookup = self._build_lookup(self.records, self.max_id)
         return pos
+
+    def remove_row(self, rid):
+        """Take the row out. Its strings stay in the block, unused; every other string offset
+        moves one record back, as the records before the strings are one fewer."""
+        i = self.index_of(rid)
+        if i is None:
+            raise TblError("no row with id %d" % rid)
+        del self.records[i]
+        del self._strings_before[i]
+        for r in self.records:
+            for _, ftype, off in self.fields:
+                if ftype == STRING:
+                    lo, hi = struct.unpack_from("<II", r, off)
+                    struct.pack_into("<II", r, off, lo - self.record_size if lo else 0,
+                                     hi - self.record_size if hi else 0)
+        self.lookup = self._build_lookup(self.records, self.max_id)
+
+    def field_type(self, name):
+        return {UINT: "uint", FLOAT: "float", BOOL: "bool", ULONG: "ulong", STRING: "string"}[self.by_name[name][1]]
 
     def to_bytes(self):
         records = b"".join(self.records)

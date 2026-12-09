@@ -375,6 +375,41 @@ class ClientFolder(unittest.TestCase):
         self.assertEqual((en.get(203), en.get(204)), ("N", "T"))  # both texts, not only the last
 
 
+    def test_apply_changes_edits_adds_removes_and_texts(self):
+        import argparse
+        c = client_patch.Client(argparse.Namespace(client_dir=self.patch, backup_dir=None, dry_run=False, out=None))
+        plan = {"tables": {"Quest2": {"remove": [11], "add": [{"id": 40, "like": 10,
+                                                                "values": {"localizedTextIdTitle": 205}}],
+                                      "set": {"30": {"type": 7, "comment": "changed", "scale": 2.5}}}},
+                "texts": {"205": {"EN": "Copy", "DE": "Kopie"}, "202": {"EN": "Final", "DE": "Ende"}}}
+        out = client_patch.apply_changes(c, plan)
+        q = self.table("Quest2")
+        self.assertEqual(q.ids(), [10, 30, 40])
+        self.assertEqual(q.row_by_id(30)["type"], 7)
+        self.assertEqual(q.row_by_id(30)["comment"], "changed")
+        self.assertEqual(q.row_by_id(30)["scale"], 2.5)
+        self.assertEqual(q.row_by_id(10)["comment"], "first")
+        self.assertEqual(q.row_by_id(40)["comment"], "first")
+        self.assertEqual(q.row_by_id(40)["rewardXp"], 1 << 40)
+        self.assertEqual(out["Quest2"].ids(), [10, 30, 40])
+        self.assertEqual(self.texts("DE")[205], "Kopie")
+        self.assertEqual(self.texts("EN")[202], "Final")
+        self.assertEqual(client_patch.logged_tables(c), ["Quest2"])
+        data = os.path.join(self.root, "data")
+        os.makedirs(data)
+        code, _out, err = run("server-data", "--client-dir", self.patch, "--out", data)
+        self.assertEqual(code, 0, err)
+        with open(os.path.join(data, "quests.json")) as fh:
+            rows = {r["ID"]: r for r in json.load(fh)["quest2"]}
+        self.assertEqual(rows[30]["type"], 7)
+        self.assertNotIn(11, rows)
+        self.assertEqual(client_patch.list_tables(c), ["CharacterTitle", "Quest2"])
+        code, _out, err = run("restore", "--client-dir", self.patch)
+        for name, raw in self.originals.items():
+            with open(os.path.join(self.patch, name), "rb") as fh:
+                self.assertEqual(fh.read(), raw, name)
+
+
 class TableTests(unittest.TestCase):
     def test_add_row_moves_strings_and_keeps_other_rows(self):
         data = make_tbl("Quest2", QUEST_FIELDS, QUESTS)
@@ -397,6 +432,18 @@ class TableTests(unittest.TestCase):
         self.assertEqual(rows[20]["localizedTextIdTitle"], 999)
         self.assertEqual(rows[30]["comment"], "third quest")
         self.assertTrue(rows[11]["repeatable"])
+
+    def test_remove_row_and_set_string(self):
+        t = tblpatch.Tbl(make_tbl("Quest2", QUEST_FIELDS, QUESTS))
+        t.remove_row(10)
+        t.set_fields(30, {"comment": "new text"})
+        t.add_row(31, 30, {"comment": "added"})
+        again = tblpatch.Tbl(t.to_bytes())
+        self.assertEqual(again.ids(), [11, 30, 31])
+        self.assertEqual(again.row_by_id(30)["comment"], "new text")
+        self.assertEqual(again.row_by_id(31)["comment"], "added")
+        self.assertEqual(again.row_by_id(11)["comment"], "")
+        self.assertIsNone(again.row_by_id(10))
 
     def test_new_id_beyond_max_extends_lookup(self):
         t = tblpatch.Tbl(make_tbl("CharacterTitle", TITLE_FIELDS, TITLES))

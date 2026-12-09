@@ -296,6 +296,77 @@ def add_title(c, like, names, titles, new_id=None, first_text=None, extra=None, 
     return new_id, result
 
 
+def next_text_id(texts, taken=()):
+    """The first text id above every language's highest one (and above `taken`)."""
+    return max([tb.max_id() for tb in texts.values()] + list(taken) + [0]) + 1
+
+
+def list_tables(c):
+    """Names of every game table in ClientData (DB/<name>.tbl)."""
+    index = pack_patch.parse_index(c.index(DATA))
+    out = []
+    for e in index.entries:
+        path = e.path.replace("\\", "/")
+        if path.lower().startswith("db/") and path.lower().endswith(".tbl") and path.count("/") == 1:
+            out.append(path[3:-4])
+    return sorted(out, key=str.lower)
+
+
+def apply_changes(c, plan, tables=None, texts=None):
+    """Apply several changes at once; each table and each language file is written once.
+
+    plan = {"tables": {name: {"remove": [id], "add": [{"id", "like", "values"}],
+                              "set": {id: {field: value}}}},
+            "texts": {text id: {lang code: text}}}
+    `tables` ({name: Tbl}) and `texts` are already loaded objects, when given; the texts
+    are updated in place. Returns {name: Tbl} of the written tables, read back."""
+    tables = dict(tables or {})
+    texts = texts if texts is not None else c.texts()
+    new_bytes = {}
+    for name, ch in sorted(plan.get("tables", {}).items()):
+        t = tables.get(name) or c.table(name)
+        for rid in ch.get("remove", []):
+            t.remove_row(int(rid))
+            print("  %s %d removed" % (name, int(rid)))
+        for a in ch.get("add", []):
+            pos = t.add_row(int(a["id"]), int(a["like"]), a.get("values", {}))
+            print("  %s %d added as a copy of %d (row %d)" % (name, int(a["id"]), int(a["like"]), pos))
+        for rid, values in sorted(ch.get("set", {}).items(), key=lambda kv: int(kv[0])):
+            if values:
+                t.set_fields(int(rid), values)
+                print("  %s %d: %s" % (name, int(rid), json.dumps(values, ensure_ascii=False)))
+        data = t.to_bytes()
+        again = tblpatch.Tbl(data)
+        for rid, values in ch.get("set", {}).items():
+            row = again.row_by_id(int(rid))
+            for k, v in values.items():
+                want = t.row_by_id(int(rid))[k]
+                if row[k] != want:
+                    raise SystemExit("error: %s %s field %s does not read back" % (name, rid, k))
+        new_bytes[name] = data
+    if plan.get("texts"):
+        set_texts(c, {int(k): v for k, v in plan["texts"].items()}, texts)
+    out = {}
+    for name, data in sorted(new_bytes.items()):
+        c.write(DATA, TABLE_PATH % name, data)
+        out[name] = tblpatch.Tbl(data)
+    c.log({"command": "edit", "tables": sorted(new_bytes), "plan": plan})
+    return out
+
+
+def logged_tables(c):
+    """Every table the patch log says this tool changed (for server-data)."""
+    path = os.path.join(c.backup, LOG)
+    if not os.path.exists(path):
+        return []
+    names = set()
+    for e in json.load(open(path)):
+        names.update(e.get("tables", []))
+        if e.get("command") == "add-title":
+            names.add("CharacterTitle")
+    return sorted(names)
+
+
 def cmd_add_title(args):
     c = Client(args)
     names = per_language(args, "name", c.langs)
@@ -330,7 +401,9 @@ def cmd_server_data(args):
         raise SystemExit("error: %s does not exist (pass --out <your BEZGELOR_DATA_DIR>)" % out)
     tools = os.path.join(HERE, "..", "tbl_extractor")
     with tempfile.TemporaryDirectory() as tmp:
-        tables = [t if t.endswith(".tbl") else t + ".tbl" for t in args.tables]
+        names = args.tables or logged_tables(c) or ["CharacterTitle"]
+        print("Tables: %s" % ", ".join(names))
+        tables = [t if t.endswith(".tbl") else t + ".tbl" for t in names]
         for t in tables:
             with open(os.path.join(tmp, t), "wb") as fh:
                 fh.write(c.read(DATA, TABLE_PATH % t[:-4]))
@@ -413,7 +486,7 @@ def main(argv=None):
     p = command("server-data", cmd_server_data, help="write the patched tables and texts for the server")
     p.add_argument("--out", help="the server's data folder (default: BEZGELOR_DATA_DIR or "
                                  "~/.local/share/bezgelor/data)")
-    p.add_argument("--tables", nargs="+", default=["CharacterTitle"], help="tables to refresh")
+    p.add_argument("--tables", nargs="+", help="tables to refresh (default: every table this tool changed, from its log)")
     command("fix-times", cmd_fix_times, help="set each .index's time to its entry in Patch.index")
     command("restore", cmd_restore, help="undo every patch (needs the backup folder)")
 
