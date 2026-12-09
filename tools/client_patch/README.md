@@ -32,11 +32,11 @@ Windows with the server in WSL2, a folder on drive D: is `/mnt/d/...` in WSL.
    python3 -I tools/client_patch/client_patch.py find-quest  --client-dir <Patch> --search "word"
    python3 -I tools/client_patch/client_patch.py show-quest  --client-dir <Patch> --quest 1234
    python3 -I tools/client_patch/client_patch.py quest-title --client-dir <Patch> --quest 1234 \
-       --text "New title" --text-de "Neuer Titel"
+       --text-en "New title" --text-de "Neuer Titel" --text-fr "Nouveau titre"
    ```
 
-   `--text` is used for every installed language unless `--text-de`, `--text-en` or `--text-fr`
-   gives one of its own.
+   Every installed language (`ClientDataEN`, `ClientDataDE`, `ClientDataFR`) needs its own text;
+   the command names any that is missing and changes nothing.
 
 3. Add a player title. Copy an existing title (`--like`) so that category, flags and the
    placeholder for the character's name are right; `show-title` prints a title and its texts:
@@ -44,8 +44,8 @@ Windows with the server in WSL2, a folder on drive D: is `/mnt/d/...` in WSL.
    ```bash
    python3 -I tools/client_patch/client_patch.py show-title --client-dir <Patch> --title 1
    python3 -I tools/client_patch/client_patch.py add-title  --client-dir <Patch> --like 1 \
-       --name "Pioneer" --title "<same pattern as the template, new words>" \
-       --name-de "Pionier" --title-de "..."
+       --name-en "Pioneer" --name-de "Pionier" --name-fr "Pionnier" \
+       --title-en "<same pattern as the template>" --title-de "..." --title-fr "..."
    ```
 
    The new title gets the highest id plus one (or `--id`), and two new text ids. Other fields of

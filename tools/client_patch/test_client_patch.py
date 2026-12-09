@@ -279,6 +279,14 @@ class ClientFolder(unittest.TestCase):
             with open(os.path.join(self.patch, name), "rb") as fh:
                 self.assertEqual(fh.read(), data, name)
 
+    def test_every_installed_language_needs_its_own_text(self):
+        with self.assertRaises(SystemExit) as cm:
+            run("quest-title", "--client-dir", self.patch, "--quest", "10", "--text-en", "Only English")
+        self.assertIn("--text-de", str(cm.exception.code))
+        for name, data in self.originals.items():
+            with open(os.path.join(self.patch, name), "rb") as fh:
+                self.assertEqual(fh.read(), data, name)
+
     def test_find_quest(self):
         code, out, err = run("find-quest", "--client-dir", self.patch, "--search", "wildnis")
         self.assertEqual(code, 0, err)
@@ -286,7 +294,7 @@ class ClientFolder(unittest.TestCase):
 
     def test_quest_title_changes_only_that_text(self):
         code, out, err = run("quest-title", "--client-dir", self.patch, "--quest", "10",
-                             "--text", "Into the Unknown", "--text-de", "Ins Unbekannte")
+                             "--text-en", "Into the Unknown", "--text-de", "Ins Unbekannte")
         self.assertEqual(code, 0, err)
         en, de = self.texts("EN"), self.texts("DE")
         self.assertEqual(en[200], "Into the Unknown")
@@ -299,7 +307,7 @@ class ClientFolder(unittest.TestCase):
 
     def test_add_title_and_restore(self):
         code, out, err = run("add-title", "--client-dir", self.patch, "--like", "5",
-                             "--name", "Pioneer", "--title", "%s the Pioneer",
+                             "--name-en", "Pioneer", "--name-de", "Pionier", "--title-en", "%s the Pioneer",
                              "--title-de", "%s der Pionier", "--set", "lifeTimeSeconds=0")
         self.assertEqual(code, 0, err)
         t = self.table("CharacterTitle")
@@ -322,7 +330,8 @@ class ClientFolder(unittest.TestCase):
                 self.assertEqual(fh.read(), data, name)
 
     def test_server_data_after_add_title(self):
-        run("add-title", "--client-dir", self.patch, "--like", "1", "--name", "Pioneer", "--title", "%s the Pioneer")
+        run("add-title", "--client-dir", self.patch, "--like", "1", "--name-en", "Pioneer", "--name-de", "Pionier",
+            "--title-en", "%s the Pioneer", "--title-de", "%s der Pionier")
         data = os.path.join(self.root, "data")
         os.makedirs(data)
         code, out, err = run("server-data", "--client-dir", self.patch, "--out", data)
@@ -334,8 +343,8 @@ class ClientFolder(unittest.TestCase):
             self.assertEqual(json.load(fh)["texts"]["204"], "%s the Pioneer")
 
     def test_two_patches_restore_to_the_first_state(self):
-        run("quest-title", "--client-dir", self.patch, "--quest", "10", "--text", "One")
-        run("quest-title", "--client-dir", self.patch, "--quest", "30", "--text", "Two")
+        run("quest-title", "--client-dir", self.patch, "--quest", "10", "--text-en", "One", "--text-de", "Eins")
+        run("quest-title", "--client-dir", self.patch, "--quest", "30", "--text-en", "Two", "--text-de", "Zwei")
         self.assertEqual(self.texts("EN")[200], "One")
         self.assertEqual(self.texts("EN")[202], "Two")
         run("restore", "--client-dir", self.patch)
@@ -345,8 +354,8 @@ class ClientFolder(unittest.TestCase):
 
     def test_dry_run_writes_nothing_to_the_archives(self):
         out_dir = os.path.join(self.root, "out")
-        code, out, err = run("add-title", "--client-dir", self.patch, "--like", "1", "--name", "N",
-                             "--title", "T", "--dry-run", "--out", out_dir)
+        code, out, err = run("add-title", "--client-dir", self.patch, "--like", "1", "--name-en", "N",
+                             "--name-de", "N", "--title-en", "T", "--title-de", "T", "--dry-run", "--out", out_dir)
         self.assertEqual(code, 0, err)
         for name, data in self.originals.items():
             with open(os.path.join(self.patch, name), "rb") as fh:

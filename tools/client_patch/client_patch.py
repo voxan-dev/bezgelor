@@ -5,9 +5,13 @@
     client_patch.py show-quest  --client-dir DIR --quest ID
     client_patch.py find-quest  --client-dir DIR --search "word"
     client_patch.py show-title  --client-dir DIR --title ID
-    client_patch.py quest-title --client-dir DIR --quest ID --text "New title" [--text-de ...]
-    client_patch.py set-text    --client-dir DIR --text-id ID --text "..." [--text-de ...]
-    client_patch.py add-title   --client-dir DIR --like ID --name "..." --title "..." [--id N]
+    client_patch.py quest-title --client-dir DIR --quest ID --text-en "..." --text-de "..." --text-fr "..."
+    client_patch.py set-text    --client-dir DIR --text-id ID --text-en "..." --text-de "..." --text-fr "..."
+    client_patch.py add-title   --client-dir DIR --like ID [--id N]
+                                --name-en "..." --name-de "..." --name-fr "..."
+                                --title-en "..." --title-de "..." --title-fr "..."
+
+Every installed language (ClientDataEN/DE/FR) needs its own text.
     client_patch.py server-data --client-dir DIR [--out <BEZGELOR_DATA_DIR>]
     client_patch.py restore     --client-dir DIR
 
@@ -98,13 +102,16 @@ class Client:
             json.dump(done, fh, indent=2, ensure_ascii=False)
 
 
-def texts_for(args, langs):
-    """The text for each installed language: --text-de etc., else --text."""
-    out = {}
-    for code in langs:
-        out[code] = getattr(args, "text_" + code.lower(), None) or args.text
-    if not any(out.values()):
-        raise SystemExit("error: give --text (and optionally --text-de, --text-en, --text-fr)")
+def per_language(args, prefix, langs):
+    """One text per installed language, from --<prefix>-en, --<prefix>-de, --<prefix>-fr.
+
+    Every installed language needs its own text: a language without one would
+    otherwise show another language's words."""
+    out = {code: getattr(args, "%s_%s" % (prefix, code.lower()), None) for code in langs}
+    missing = ["--%s-%s" % (prefix, code.lower()) for code, text in out.items() if text is None]
+    if missing:
+        raise SystemExit("error: installed languages %s need a text each; missing %s"
+                         % (", ".join(langs), " ".join(missing)))
     return out
 
 
@@ -219,7 +226,7 @@ def set_texts(c, text_id, values):
 
 def cmd_set_text(args):
     c = Client(args)
-    values = texts_for(args, c.langs)
+    values = per_language(args, "text", c.langs)
     set_texts(c, args.text_id, values)
     c.log({"command": "set-text", "text_id": args.text_id, "texts": values})
     return 0
@@ -232,7 +239,7 @@ def cmd_quest_title(args):
         raise SystemExit("error: no quest %d" % args.quest)
     text_id = row["localizedTextIdTitle"]
     print("Quest %d, title text id %d" % (args.quest, text_id))
-    values = texts_for(args, c.langs)
+    values = per_language(args, "text", c.langs)
     set_texts(c, text_id, values)
     c.log({"command": "quest-title", "quest": args.quest, "text_id": text_id, "texts": values})
     return 0
@@ -240,6 +247,8 @@ def cmd_quest_title(args):
 
 def cmd_add_title(args):
     c = Client(args)
+    names = per_language(args, "name", c.langs)
+    titles = per_language(args, "title", c.langs)
     table = c.table("CharacterTitle")
     template = table.row_by_id(args.like)
     if template is None:
@@ -269,8 +278,6 @@ def cmd_add_title(args):
     check = tblpatch.Tbl(new_table).row_by_id(new_id)
     print("  reads back as: %s" % json.dumps(check))
 
-    names = {code: getattr(args, "name_" + code.lower(), None) or args.name for code in c.langs}
-    titles = {code: getattr(args, "title_" + code.lower(), None) or args.title for code in c.langs}
     set_texts(c, name_id, names)
     set_texts(c, title_id, titles)
     c.write(DATA, TABLE_PATH % "CharacterTitle", new_table)
@@ -335,10 +342,10 @@ def main(argv=None):
         p.set_defaults(fn=fn)
         return p
 
-    def lang_texts(p, name, required=True):
-        p.add_argument("--" + name, required=required, help="text for every language")
+    def lang_texts(p, name):
         for code in LANGUAGES:
-            p.add_argument("--%s-%s" % (name, code.lower()), help="text for %s only" % LANGUAGES[code])
+            p.add_argument("--%s-%s" % (name, code.lower()),
+                           help="text for %s (needed when that language is installed)" % LANGUAGES[code])
 
     command("inspect", cmd_inspect, help="read-only: check that the files are as the patcher expects")
     p = command("diagnose", cmd_diagnose, help="read-only: raw layout facts of the archives")
@@ -351,10 +358,10 @@ def main(argv=None):
     p.add_argument("--title", type=int, required=True)
     p = command("quest-title", cmd_quest_title, writes=True, help="change the title of a quest")
     p.add_argument("--quest", type=int, required=True)
-    lang_texts(p, "text", required=False)
+    lang_texts(p, "text")
     p = command("set-text", cmd_set_text, writes=True, help="change or add one text by id")
     p.add_argument("--text-id", type=int, required=True)
-    lang_texts(p, "text", required=False)
+    lang_texts(p, "text")
     p = command("add-title", cmd_add_title, writes=True, help="add a new player title")
     p.add_argument("--like", type=int, required=True, help="existing CharacterTitle id to copy")
     p.add_argument("--id", type=int, help="new title id (default: highest + 1)")
