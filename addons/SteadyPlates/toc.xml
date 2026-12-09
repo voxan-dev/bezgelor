@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Addon Author="Jos_eu" APIVersion="15" Name="SteadyPlates" Description="Enhances the default nameplates to not hide when chat bubbles appear in combat, also adds markers for threat and interrupt armor.">
+    <Script Name="DevTools.lua"/>
+    <Script Name="SteadyPlates.lua"/>
+    <Form Name="SteadyPlates.xml"/>
+    <Form Name="SteadyPlatesSettings.xml"/>
+    <Form Name="GeminiColor\GeminiColor.xml"/>
+    <Script Name="GeminiColor\GeminiColor.lua"/>
+    <Script Name="LibJSON\LibJSON-2.5.lua"/>
+</Addon>

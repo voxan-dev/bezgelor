@@ -301,6 +301,15 @@ defmodule BezgelorPortalWeb.Layouts do
         />
 
         <.sidebar_section
+          title="Content"
+          icon="hero-pencil-square"
+          permission_set={@permission_set}
+          links={[
+            %{href: "/admin/content/spawns", label: "Spawns", permission: "content.view"}
+          ]}
+        />
+
+        <.sidebar_section
           title="Administration"
           icon="hero-cog-6-tooth"
           permission_set={@permission_set}

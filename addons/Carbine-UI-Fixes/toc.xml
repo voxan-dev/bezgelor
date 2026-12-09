@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Addon Author="Zod Bain@Jabbit" APIVersion="15" Name="CarbineUIFixes" Description="Collection of fixes for bugs and issues in Carbine addons">
+  <!-- GeminiHook -->
+  <Script Name="libs\GeminiHook\GeminiHook-1.0.lua" />
+
+  <!-- _uiMapper -->
+  <Script Name="libs\_uiMapper\core.lua"/>
+  <Form Name="libs\_uiMapper\panel.xml"/>
+
+  <!-- Fixes -->
+  <Script Name="fixes\ContextMenuPlayerFix.lua"/>
+  <Script Name="fixes\BGContextMenuPlayerFix.lua"/>
+  <Script Name="fixes\WhisperFix.lua"/>
+  <Script Name="fixes\ActiveChatTabFix.lua"/>
+  <Script Name="fixes\QueuePopDisappearFix.lua"/>
+  <Script Name="fixes\GlobalNonCombatSpellbookFix.lua"/>
+  <Script Name="fixes\BonusRewardTabFix.lua"/>
+
+
+  <!-- Core functionality -->
+  <Script Name="CarbineUIFixes.lua"/>
+  <Script Name="Settings.lua"/>
+</Addon>

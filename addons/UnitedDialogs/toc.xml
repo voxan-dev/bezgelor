@@ -1,0 +1,7 @@
+<Addon Name="UnitedDialogs" Author="Jos_eu" APIVersion="15" Description="Enhances NPC and Player dialog bubbles of quest dialogs with keyboard interaction, font settings and unites them to stick together.">
+    <Script Name="DevTools.lua"/>
+    <Script Name="UnitedDialogs.lua"/>
+    <Form Name="UnitedDialogs.xml"/>
+    <Form Name="UnitedDialogsSettings.xml"/>
+    <ReplaceAddon Name="Dialog"/>
+</Addon>

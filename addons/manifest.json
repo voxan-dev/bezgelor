@@ -1,0 +1,356 @@
+{
+  "schema": 1,
+  "addons": [
+    {
+      "name": "Builder",
+      "folders": [
+        "Builder"
+      ],
+      "author": "YellowKiwi",
+      "version": "0.4.6",
+      "apiVersion": 15,
+      "license": "Public Domain",
+      "licenseFilesFound": {
+        "Builder": "Public Domain"
+      },
+      "source": "curseforge:229183",
+      "description": "Save and switch your custom LAS",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": 229183
+    },
+    {
+      "name": "CandyUI",
+      "folders": [
+        "CandyUI",
+        "CandyBars",
+        "CandyUI_Dash",
+        "CandyUI_Datachron",
+        "CandyUI_InterfaceMenu",
+        "CandyUI_Minimap",
+        "CandyUI_Nameplates",
+        "CandyUI_Resources",
+        "CandyUI_UnitFrames",
+        "StarPanel"
+      ],
+      "author": "Neil Smith",
+      "version": "0.7",
+      "apiVersion": 15,
+      "license": "GPL-3.0",
+      "licenseFilesFound": {
+        "CandyUI": "GPL-3.0",
+        "CandyBars": "GPL-3.0",
+        "CandyUI_Dash": "GPL-3.0",
+        "CandyUI_Datachron": "GPL-3.0",
+        "CandyUI_InterfaceMenu": "GPL-3.0",
+        "CandyUI_Minimap": "GPL-3.0",
+        "CandyUI_Nameplates": "GPL-3.0",
+        "CandyUI_Resources": "GPL-3.0",
+        "CandyUI_UnitFrames": "GPL-3.0",
+        "StarPanel": "GPL-3.0"
+      },
+      "source": "TODO",
+      "description": "",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": null
+    },
+    {
+      "name": "CarbineUIFixes",
+      "folders": [
+        "Carbine-UI-Fixes"
+      ],
+      "author": "Zod Bain@Jabbit",
+      "version": "0.7.2",
+      "apiVersion": 15,
+      "license": "MIT",
+      "licenseFilesFound": {
+        "Carbine-UI-Fixes": "MIT"
+      },
+      "source": "TODO",
+      "description": "Collection of fixes for bugs and issues in Carbine addons",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": null
+    },
+    {
+      "name": "CostumesExpanded",
+      "folders": [
+        "CostumesExpanded"
+      ],
+      "author": "Aramunn",
+      "version": "15.0",
+      "apiVersion": 15,
+      "license": "MIT",
+      "licenseFilesFound": {
+        "CostumesExpanded": "MIT"
+      },
+      "source": "TODO",
+      "description": "View all costume slot items.",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": null
+    },
+    {
+      "name": "EldanArchive",
+      "folders": [
+        "EldanArchive"
+      ],
+      "author": "voxan-dev",
+      "version": "0.1.0",
+      "apiVersion": 16,
+      "license": "MIT",
+      "licenseFilesFound": {
+        "EldanArchive": "MIT"
+      },
+      "source": "original",
+      "description": "Items, abilities, creatures, maps and lore of Nexus",
+      "category": "",
+      "recommended": true,
+      "tested16042": false
+    },
+    {
+      "name": "ForgeUI",
+      "folders": [
+        "ForgeUI",
+        "ForgeUI_ActionBars",
+        "ForgeUI_CastBars",
+        "ForgeUI_FloatText",
+        "ForgeUI_Hazards",
+        "ForgeUI_InfoBar",
+        "ForgeUI_Interfaces",
+        "ForgeUI_Inventory",
+        "ForgeUI_MiniMap",
+        "ForgeUI_Nameplates",
+        "ForgeUI_NeedGreed",
+        "ForgeUI_PetFrames",
+        "ForgeUI_ResourceBars",
+        "ForgeUI_SprintDash",
+        "ForgeUI_ToolTips",
+        "ForgeUI_UnitFrames"
+      ],
+      "author": "WintyBadass",
+      "version": "0.5.13",
+      "apiVersion": 15,
+      "license": "MIT",
+      "licenseFilesFound": {
+        "ForgeUI": "MIT"
+      },
+      "source": "https://github.com/ForgeUI/ForgeUI",
+      "description": "",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": null
+    },
+    {
+      "name": "ForgeUI_ActionSets",
+      "folders": [
+        "ForgeUI_ActionSets"
+      ],
+      "author": "Veex",
+      "version": "",
+      "apiVersion": 15,
+      "license": "MIT",
+      "licenseFilesFound": {
+        "ForgeUI_ActionSets": "MIT"
+      },
+      "source": "TODO",
+      "description": "",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": null
+    },
+    {
+      "name": "Killroy",
+      "folders": [
+        "Killroy"
+      ],
+      "author": "Scriptorium",
+      "version": "1.8.4.2",
+      "apiVersion": 16,
+      "license": "GPL-3.0",
+      "licenseFilesFound": {
+        "Killroy": "GPL-3.0"
+      },
+      "source": "curseforge:220130",
+      "description": "Replaces several methods from the default Carbine ChatLog addon to allow for cross faction communication and a more user friendly RP filter experience.",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": 220130
+    },
+    {
+      "name": "PerspectivePlates",
+      "folders": [
+        "PerspectivePlates"
+      ],
+      "author": "Blaaznar",
+      "version": "15.0.0",
+      "apiVersion": 15,
+      "license": "LGPL-3.0",
+      "licenseFilesFound": {
+        "PerspectivePlates": "LGPL-3.0"
+      },
+      "source": "curseforge:221317",
+      "description": "Reduces the size of nameplates the further they are",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": 221317
+    },
+    {
+      "name": "QuestLogImproved",
+      "folders": [
+        "QuestLogImproved"
+      ],
+      "author": "Aramunn",
+      "version": "15.1",
+      "apiVersion": 15,
+      "license": "MIT",
+      "licenseFilesFound": {
+        "QuestLogImproved": "MIT"
+      },
+      "source": "TODO",
+      "description": "Improvements to Carbine's QuestLog.",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": null
+    },
+    {
+      "name": "SteadyPlates",
+      "folders": [
+        "SteadyPlates"
+      ],
+      "author": "Jos_eu",
+      "version": "85",
+      "apiVersion": 15,
+      "license": "GPL-3.0",
+      "licenseFilesFound": {
+        "SteadyPlates": "GPL-3.0"
+      },
+      "source": "TODO",
+      "description": "Enhances the default nameplates to not hide when chat bubbles appear in combat, also adds markers for threat and interrupt armor.",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": null
+    },
+    {
+      "name": "TapThat",
+      "folders": [
+        "TapThat"
+      ],
+      "author": "Zorglub",
+      "version": "",
+      "apiVersion": 16,
+      "license": "GPL-3.0",
+      "licenseFilesFound": {
+        "TapThat": "GPL-3.0"
+      },
+      "source": "curseforge:220863",
+      "description": "Completes CSI events such as Rapid Tap, Metronome, and Memory automatically.",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": 220863
+    },
+    {
+      "name": "Threat",
+      "folders": [
+        "Threat"
+      ],
+      "author": "Zhevron",
+      "version": "2.1.1",
+      "apiVersion": 16,
+      "license": "GPL-3.0",
+      "licenseFilesFound": {
+        "Threat": "GPL-3.0"
+      },
+      "source": "curseforge:223651",
+      "description": "A threat meter. Use it.",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": 223651
+    },
+    {
+      "name": "UnitedDialogs",
+      "folders": [
+        "UnitedDialogs"
+      ],
+      "author": "Jos_eu",
+      "version": "39",
+      "apiVersion": 15,
+      "license": "GPL-3.0",
+      "licenseFilesFound": {
+        "UnitedDialogs": "GPL-3.0"
+      },
+      "source": "TODO",
+      "description": "Enhances NPC and Player dialog bubbles of quest dialogs with keyboard interaction, font settings and unites them to stick together.",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": null
+    },
+    {
+      "name": "WildStarLogger",
+      "folders": [],
+      "author": "Kihra",
+      "version": "2.0",
+      "apiVersion": 16,
+      "license": "All Rights Reserved",
+      "licenseFilesFound": {},
+      "source": "curseforge:220102",
+      "description": "An add-on that stores combat log information so that it can be uploaded to wildstarlogs.com.",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": 220102
+    },
+    {
+      "name": "YetAnotherCombatMod",
+      "folders": [
+        "YetAnotherCombatMod"
+      ],
+      "author": "Neotms",
+      "version": "1.2.6",
+      "apiVersion": 15,
+      "license": "BSD-3-Clause",
+      "licenseFilesFound": {
+        "YetAnotherCombatMod": "BSD-3-Clause"
+      },
+      "source": "curseforge:221258",
+      "description": "YetAnotherCombatMod helps you manage your Mouse Look options from one menu and introduces some targeting settings",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": 221258
+    },
+    {
+      "name": "tLoot",
+      "folders": [
+        "tLoot"
+      ],
+      "author": "Toez & Olivar Nax",
+      "version": "2.4",
+      "apiVersion": 15,
+      "license": "MIT",
+      "licenseFilesFound": {
+        "tLoot": "MIT"
+      },
+      "source": "TODO",
+      "description": "Loot roll replacement",
+      "category": "",
+      "recommended": false,
+      "tested16042": false,
+      "curseforgeId": null
+    }
+  ]
+}

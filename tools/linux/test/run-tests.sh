@@ -175,6 +175,9 @@ chmod +x "$H/bin/umu-run"
 play_out=$(run_fn "$H" arch intel -- "UMU_RUN='$H/bin/umu-run'; cmd_play --dry-run --server play.example --client-dir '$CLIENT' -- /extra" 2>&1)
 assert_has "play command line" "/auth play.example /authNc play.example /lang en /patcher play.example /SettingsKey WildStar /realmDataCenterId 9 /extra" "$play_out"
 assert_has "play links the install folder" "ln -s $CLIENT" "$play_out"
+play_out=$(run_fn "$H" arch intel -- "UMU_RUN='$H/bin/umu-run'; cmd_play --dry-run --server play.example --client-dir '$CLIENT' -- /lang de /extra" 2>&1)
+assert_has "play: /lang after -- replaces the default" "/auth play.example /authNc play.example /lang de /patcher play.example /SettingsKey WildStar /realmDataCenterId 9 /extra" "$play_out"
+assert_lacks "play: no second /lang" "/lang en" "$play_out"
 rm -f "$LIB32/ld-linux.so.2"
 play_out=$(run_fn "$H" arch intel -- "UMU_RUN='$H/bin/umu-run'; cmd_play --dry-run --server play.example --client-dir '$CLIENT'" 2>&1 || true)
 assert_has "play refuses without the 32-bit loader" "no 32-bit loader" "$play_out"

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<Addon Author="voxan-dev" APIVersion="16" Name="Eldan Archive" Description="Items, abilities, creatures, maps and lore of Nexus" Version="0.1.0">
+    <Script Name="Locale.lua"/>
+    <Script Name="Core.lua"/>
+    <Script Name="Explorer.lua"/>
+    <Script Name="Items.lua"/>
+    <Form Name="Forms.xml"/>
+</Addon>

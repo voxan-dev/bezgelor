@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Addon Author="Blaaznar" APIVersion="15" Name="PerspectivePlates" Description="Reduces the size of nameplates the further they are" Version="v15.0.0">
+    <Script Name="GeminiHook.lua"/>
+    <Script Name="LibLuaUtils.lua"/>
+    <Script Name="PerspectivePlates.lua"/>
+    <Form Name="PerspectivePlates.xml"/>
+</Addon>

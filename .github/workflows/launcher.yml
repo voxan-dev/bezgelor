@@ -1,0 +1,106 @@
+# Nexus Launcher (tools/launcher/) — Windows, Linux and macOS builds.
+# - push / pull request touching tools/launcher/: type-check, Rust tests, builds
+# - tag "launcher-v*" (e.g. launcher-v2.0.0): the same builds, attached to a draft release
+name: launcher
+
+on:
+  push:
+    branches: [main]
+    tags: ["launcher-v*"]
+    paths: ["tools/launcher/**", ".github/workflows/launcher.yml"]
+  pull_request:
+    paths: ["tools/launcher/**", ".github/workflows/launcher.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: tools/launcher
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ""
+          - platform: ubuntu-22.04
+            args: ""
+          - platform: macos-latest
+            args: "--target universal-apple-darwin"
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Linux packages
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf libdbus-1-dev
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/launcher/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: tools/launcher/src-tauri -> target
+
+      - run: npm ci
+
+      - name: Type-check and Rust tests
+        run: |
+          npx tsc
+          cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build (and release on launcher tags)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: tools/launcher
+          tagName: ${{ startsWith(github.ref, 'refs/tags/launcher-v') && github.ref_name || '' }}
+          releaseName: "Nexus Launcher ${{ github.ref_name }}"
+          releaseBody: "See tools/launcher/CHANGELOG.md. Windows: .msi, -setup.exe or the portable .zip · Linux: .AppImage / .deb / .rpm · macOS: .dmg (unsigned: right-click → Open)."
+          releaseDraft: true
+          args: ${{ matrix.args }}
+
+      - name: Portable package (Windows)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force portable | Out-Null
+          Copy-Item src-tauri/target/release/nexus-launcher.exe portable/NexusLauncher.exe
+          Set-Content portable/portable.txt "Portable mode: settings and the portal profile are stored in NexusLauncherData next to this file. Saved passwords stay in the Windows Credential Manager."
+          Compress-Archive -Path portable/* -DestinationPath NexusLauncher-portable-windows-x64.zip -Force
+
+      - name: Attach portable zip to the release
+        if: matrix.platform == 'windows-latest' && startsWith(github.ref, 'refs/tags/launcher-v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" NexusLauncher-portable-windows-x64.zip --clobber
+
+      - name: Keep build output (non-tag runs)
+        if: ${{ !startsWith(github.ref, 'refs/tags/launcher-v') }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: nexus-launcher-${{ matrix.platform }}
+          path: |
+            tools/launcher/src-tauri/target/**/release/bundle/**/*.msi
+            tools/launcher/src-tauri/target/**/release/bundle/**/*.exe
+            tools/launcher/src-tauri/target/**/release/bundle/**/*.AppImage
+            tools/launcher/src-tauri/target/**/release/bundle/**/*.deb
+            tools/launcher/src-tauri/target/**/release/bundle/**/*.rpm
+            tools/launcher/src-tauri/target/**/release/bundle/**/*.dmg
+            tools/launcher/NexusLauncher-portable-windows-x64.zip
+          if-no-files-found: ignore
