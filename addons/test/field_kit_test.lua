@@ -1142,6 +1142,21 @@ tests["builder: scan, select, move, face, remove, undo, search and place"] = fun
 		"forward by the step, naming the unit")
 	reply({ unit = { ref = guard.ref, creature_id = 100, name = "Guard", position = { 1, 2, 1 }, rotation = { 0, 0, 0 }, state = "moved" } })
 	check(wnd:FindChild("Selected").text:find("moved") and list.children[1].text:find("moved"), "the moved unit is shown")
+	-- the budget: the unit the server already has is not named again, and presses made while a
+	-- nudge is on its way go as one
+	addon:OnBuilder_forward()
+	req = lastRequest()
+	check(req.op == "build.nudge" and req.args.ref == nil and req.args.step == 2 and req.args.angle == nil,
+		"a second nudge of the same unit leaves the unit and the angle out")
+	local nSent = #env.sent
+	addon:OnBuilder_forward()
+	addon:OnBuilder_forward()
+	settle()
+	check(#env.sent == nSent, "presses wait while a nudge is on its way")
+	reply({ unit = { ref = guard.ref, creature_id = 100, name = "Guard", position = { 1, 2, 3 }, rotation = { 0, 0, 0 }, state = "moved" } })
+	req = lastRequest()
+	check(#env.sent == nSent + 1 and req.args.step == 4 and req.args.how == "forward", "the waiting presses go as one: " .. tostring(req.args.step))
+	reply({ unit = { ref = guard.ref, creature_id = 100, name = "Guard", position = { 1, 2, 5 }, rotation = { 0, 0, 0 }, state = "moved" } })
 	addon:OnBuilder_yaw_left()
 	check(lastRequest().op == "build.nudge" and lastRequest().args.how == "yaw_left" and lastRequest().args.angle == 15, "turn by the angle")
 	addon:OnBuilderFace()

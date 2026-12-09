@@ -77,7 +77,11 @@ function FieldKit:BuilderRequest(op, args, fnDone)
 			return
 		end
 		if tReply.ok then
-			fnDone(tReply.data or {}, tReply)
+			local tData = tReply.data or {}
+			if type(tData.unit) == "table" then
+				self.tBuilderServerRef = tData.unit.ref
+			end
+			fnDone(tData, tReply)
 		else
 			self:BuilderError(tReply)
 		end
@@ -208,20 +212,94 @@ end
 -- Move, turn, face, remove, undo
 -----------------------------------------------------------------------------------------------
 
+-- The game lets an add-on send about 100 bytes a second, so a nudge is kept short: the unit is
+-- named only when it is not the one the server already has selected, and while one nudge is on
+-- its way, further presses are added up and go as one when it is answered.
+local ktTurns = { yaw_left = true, yaw_right = true, pitch_up = true, pitch_down = true, roll_left = true, roll_right = true }
+local knMaxStep, knMaxAngle = 50, 180 -- the server's limits (Builder.limits)
+
+local function sameRef(a, b)
+	if type(a) ~= "table" or type(b) ~= "table" then
+		return false
+	end
+	if a.spawn or b.spawn then
+		return a.spawn == b.spawn
+	end
+	local fa, fb = a.from or {}, b.from or {}
+	return a.creature_id == b.creature_id and fa[1] == fb[1] and fa[2] == fb[2] and fa[3] == fb[3]
+end
+
 function FieldKit:BuilderNudge(strHow)
 	local tUnit = self.tBuilderSelected
 	if not tUnit then
 		self:BuilderStatus("Select a unit first.")
 		return
 	end
-	local args = {
-		ref = tUnit.ref,
-		how = strHow,
-		step = number(self:BuilderFind("Step"), 0.5),
-		angle = number(self:BuilderFind("Angle"), 15),
-	}
-	self:BuilderRequest("build.nudge", args, function(tData)
-		self:BuilderChanged(tData.unit, "Moved.")
+	local tQueue = self.tBuilderNudges or {}
+	self.tBuilderNudges = tQueue
+	local tLast = tQueue[#tQueue]
+	if tLast and tLast.how == strHow and tLast.unit == tUnit then
+		tLast.count = tLast.count + 1
+	else
+		tQueue[#tQueue + 1] = { how = strHow, count = 1, unit = tUnit }
+	end
+	if not self.bBuilderNudging then
+		self:BuilderNudgeNext()
+	else
+		self:BuilderStatus(string.format("Moving... (%d waiting)", #tQueue))
+	end
+end
+
+function FieldKit:BuilderNudgeNext()
+	local tQueue = self.tBuilderNudges or {}
+	local tNext = table.remove(tQueue, 1)
+	if tNext and not (self.link and self.link:IsOnline()) then
+		self.tBuilderNudges = {}
+		self.bBuilderNudging = false
+		self:BuilderStatus("The server is not connected.")
+		return
+	end
+	if not tNext then
+		self.bBuilderNudging = false
+		return
+	end
+	if tNext.unit ~= self.tBuilderSelected then
+		-- another unit was picked meanwhile: these presses were meant for the old one
+		return self:BuilderNudgeNext()
+	end
+	self.bBuilderNudging = true
+	local args = { how = tNext.how }
+	if ktTurns[tNext.how] then
+		args.angle = math.min(number(self:BuilderFind("Angle"), 15) * tNext.count, knMaxAngle)
+	else
+		args.step = math.min(number(self:BuilderFind("Step"), 0.5) * tNext.count, knMaxStep)
+	end
+	local tRef = tNext.unit.ref
+	if not sameRef(tRef, self.tBuilderServerRef) then
+		args.ref = tRef
+	end
+	self.link:Request("build.nudge", args, function(tReply)
+		self.bBuilderNudging = false
+		if not self.wndBuilder or not self.wndBuilder:IsValid() then
+			return
+		end
+		if tReply.ok then
+			local tData = tReply.data or {}
+			self.tBuilderServerRef = tData.unit and tData.unit.ref
+			if tNext.unit == self.tBuilderSelected then
+				self:BuilderChanged(tData.unit, "Moved.")
+				for _, t in ipairs(self.tBuilderNudges or {}) do
+					if t.unit == tNext.unit then
+						t.unit = self.tBuilderSelected
+					end
+				end
+			end
+			self:BuilderNudgeNext()
+		else
+			self.tBuilderServerRef = nil
+			self.tBuilderNudges = {}
+			self:BuilderError(tReply)
+		end
 	end)
 end
 

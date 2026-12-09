@@ -177,6 +177,17 @@ defmodule BezgelorWorld.Builder.Commands do
     end
   end
 
+  @doc """
+  The unit the Field Kit's last builder change was made to, or nil: a request that names no unit
+  means this one. Kept apart from `/c build select`, so chat and the add-on never mix them up.
+  """
+  @spec selected_ref(map()) :: map() | nil
+  def selected_ref(state), do: get(state, :addon_selected)
+
+  @doc "Remember `ref` (nil: nothing) as the Field Kit's unit."
+  @spec select(map(), map() | nil) :: map()
+  def select(state, ref), do: put(state, :addon_selected, ref)
+
   @doc "Remember `before` (the document before a change) for undo."
   @spec push_undo(map(), non_neg_integer(), map()) :: map()
   def push_undo(state, world_id, before),

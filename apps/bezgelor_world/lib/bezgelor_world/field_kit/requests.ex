@@ -674,7 +674,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   end
 
   defp run("build.nudge", args, state) do
-    with {:ok, ref} <- ref_arg(args),
+    with {:ok, ref} <- ref_arg(args, state),
          {:ok, how} <- one_of(args, "how", Builder.hows()) do
       step = number_arg(args, "step", 0.5, Builder.limits().step)
       angle = number_arg(args, "angle", 15.0, Builder.limits().angle)
@@ -688,7 +688,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   end
 
   defp run("build.set", args, state) do
-    with {:ok, ref} <- ref_arg(args),
+    with {:ok, ref} <- ref_arg(args, state),
          {:ok, position} <- vector_arg(args, "position"),
          {:ok, rotation} <- vector_arg(args, "rotation") do
       build(["build", "move", "set"], state, fn world_id, _position, _yaw ->
@@ -700,7 +700,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   end
 
   defp run("build.here", args, state) do
-    with {:ok, ref} <- ref_arg(args) do
+    with {:ok, ref} <- ref_arg(args, state) do
       build(["build", "move", "here"], state, fn world_id, {x, y, z}, _yaw ->
         Builder.set(world_id, ref, %{position: [x, y, z]})
       end)
@@ -710,7 +710,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   end
 
   defp run("build.face", args, state) do
-    with {:ok, ref} <- ref_arg(args) do
+    with {:ok, ref} <- ref_arg(args, state) do
       build(["build", "face"], state, fn world_id, position, _yaw ->
         Builder.face(world_id, ref, position)
       end)
@@ -720,7 +720,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   end
 
   defp run("build.remove", args, state) do
-    with {:ok, ref} <- ref_arg(args) do
+    with {:ok, ref} <- ref_arg(args, state) do
       build(["build", "remove"], state, fn world_id, _position, _yaw ->
         Builder.remove(world_id, ref)
       end)
@@ -755,7 +755,11 @@ defmodule BezgelorWorld.FieldKit.Requests do
         {:ok, world_id, position, yaw} ->
           case fun.(world_id, position, yaw) do
             {:ok, unit, before} ->
-              state = BuilderCommands.push_undo(state, world_id, before)
+              state =
+                state
+                |> BuilderCommands.push_undo(world_id, before)
+                |> BuilderCommands.select(unit && unit.ref)
+
               {{:ok, %{unit: unit && unit_json(unit)}, []}, [], [], state}
 
             {:error, reason} ->
@@ -781,10 +785,21 @@ defmodule BezgelorWorld.FieldKit.Requests do
         :state
       ])
 
-  defp ref_arg(args) do
-    case Builder.ref(args["ref"]) do
+  # The unit a builder request names; left out, the unit the last builder change was made to (so
+  # a run of nudges need not repeat it: the game's upload budget is 100 bytes a second).
+  defp ref_arg(%{"ref" => nil} = args, state), do: ref_arg(Map.delete(args, "ref"), state)
+
+  defp ref_arg(%{"ref" => given}, _state) do
+    case Builder.ref(given) do
       {:ok, ref} -> {:ok, ref}
       :error -> bad_request("ref must name a unit as build.scan gives it.")
+    end
+  end
+
+  defp ref_arg(_args, state) do
+    case BuilderCommands.selected_ref(state) do
+      nil -> {:error, "no_selection", "Name the unit (ref): none is selected.", %{}}
+      ref -> {:ok, ref}
     end
   end
 
