@@ -6,6 +6,7 @@ tables; "Apply to the client" then writes them all in one go (client_patch.apply
 so each table and each language file is written once.
 """
 
+import math
 import re
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -640,3 +641,417 @@ class TableEditor(ttk.Frame):
             self.app.pending.remove_row(self.app.work[self.name], self.name, rid)
             self.editor.show(None, None, None)
             self.app.refresh_views()
+
+
+class SpawnEditor(ttk.Frame):
+    """NPCs and objects of a world: move, turn, change, retire units, place new ones.
+
+    Writes the repository checkout's apps/bezgelor_data/priv/custom/spawns.json, the file
+    the portal's content editor and the in-game builder use too (spawns.py)."""
+
+    COLS = ("source", "creature", "name", "type", "x", "y", "z", "dist", "state")
+
+    def __init__(self, parent, app):
+        super().__init__(parent, padding=6)
+        import spawns  # here, so the rest of the window works without it
+        self.sp = spawns
+        self.app = app
+        self.data = None
+        self.units = []
+        self.world = None
+        self.dirty = False
+
+        bar = ttk.Frame(self)
+        bar.pack(fill="x")
+        ttk.Button(bar, text="Load world data", command=self.load).pack(side="left")
+        ttk.Label(bar, text="  World:").pack(side="left")
+        self.world_var = tk.StringVar()
+        self.world_box = ttk.Combobox(bar, textvariable=self.world_var, width=40, state="readonly")
+        self.world_box.pack(side="left", padx=4)
+        self.world_box.bind("<<ComboboxSelected>>", lambda _e: self.pick_world())
+        ttk.Label(bar, text="Filter (name or id):").pack(side="left")
+        self.filter = tk.StringVar()
+        fe = ttk.Entry(bar, textvariable=self.filter, width=20)
+        fe.pack(side="left", padx=4)
+        fe.bind("<Return>", lambda _e: self.fill())
+        self.show_objects = tk.BooleanVar(value=False)
+        ttk.Checkbutton(bar, text="show captured objects (not spawned)", variable=self.show_objects,
+                        command=self.fill).pack(side="left")
+
+        scan = ttk.Frame(self)
+        scan.pack(fill="x", pady=2)
+        ttk.Label(scan, text="Around position X Y Z:").pack(side="left")
+        self.center = [tk.StringVar() for _ in range(3)]
+        for v in self.center:
+            ttk.Entry(scan, textvariable=v, width=10).pack(side="left", padx=1)
+        ttk.Label(scan, text=" radius").pack(side="left")
+        self.radius = tk.StringVar(value="50")
+        ttk.Entry(scan, textvariable=self.radius, width=6).pack(side="left", padx=2)
+        ttk.Button(scan, text="Scan radius", command=self.fill).pack(side="left", padx=2)
+        ttk.Button(scan, text="Clear", command=self.clear_scan).pack(side="left")
+        ttk.Label(scan, text="  ('Center here' takes the selected unit's position.)").pack(side="left")
+
+        paned = ttk.PanedWindow(self, orient="horizontal")
+        paned.pack(fill="both", expand=True, pady=4)
+        left = ttk.Frame(paned)
+        paned.add(left, weight=1)
+        self.tree = ttk.Treeview(left, columns=self.COLS, show="headings", height=18, selectmode="browse")
+        for c, w in zip(self.COLS, (90, 60, 160, 90, 65, 65, 65, 50, 65)):
+            self.tree.heading(c, text=c.capitalize(), command=lambda c=c: self.sort(c))
+            self.tree.column(c, width=w, stretch=(c == "name"))
+        self.tree.tag_configure("edited", background="#fff2b3")
+        self.tree.tag_configure("retired", foreground="#999999")
+        self.tree.tag_configure("own", background="#dff3df")
+        sb = ttk.Scrollbar(left, command=self.tree.yview)
+        self.tree.configure(yscrollcommand=sb.set)
+        self.tree.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+        self.tree.bind("<<TreeviewSelect>>", lambda _e: self.pick_unit())
+        self.count = tk.StringVar()
+        self.sort_key = "dist"
+
+        right = ttk.Frame(paned, padding=(6, 0))
+        paned.add(right, weight=1)
+        self.title = tk.StringVar(value="Nothing selected")
+        ttk.Label(right, textvariable=self.title, font=("TkDefaultFont", 10, "bold"),
+                  wraplength=420, justify="left").grid(row=0, column=0, columnspan=4, sticky="w")
+        self.v = {k: tk.StringVar() for k in ("creature", "x", "y", "z", "yaw", "level", "faction1", "faction2",
+                                              "respawn", "display", "basis")}
+        self.etype = tk.StringVar()
+        self.prov = tk.StringVar(value="guess")
+        r = 1
+        ttk.Label(right, text="Creature id:").grid(row=r, column=0, sticky="w")
+        ttk.Entry(right, textvariable=self.v["creature"], width=10).grid(row=r, column=1, sticky="w")
+        ttk.Button(right, text="Find…", command=self.find_creature).grid(row=r, column=2, sticky="w")
+        r += 1
+        ttk.Label(right, text="Entity type:").grid(row=r, column=0, sticky="w")
+        ttk.Combobox(right, textvariable=self.etype, width=28, values=[
+            "%d %s" % kv for kv in sorted(spawns.ENTITY_TYPES.items())]).grid(row=r, column=1, columnspan=3,
+                                                                             sticky="w")
+        r += 1
+        ttk.Label(right, text="Position X Y Z:").grid(row=r, column=0, sticky="w")
+        for i, k in enumerate(("x", "y", "z")):
+            ttk.Entry(right, textvariable=self.v[k], width=9).grid(row=r, column=1 + i, sticky="w")
+        r += 1
+        for label, key in (("Facing (degrees):", "yaw"), ("Level (empty: as is):", "level"),
+                           ("Faction 1:", "faction1"), ("Faction 2:", "faction2"),
+                           ("Respawn (ms, 0 never):", "respawn"), ("Look (display info):", "display")):
+            ttk.Label(right, text=label).grid(row=r, column=0, sticky="w")
+            ttk.Entry(right, textvariable=self.v[key], width=11).grid(row=r, column=1, sticky="w")
+            r += 1
+        ttk.Label(right, text="Provenance:").grid(row=r, column=0, sticky="w")
+        ttk.Combobox(right, textvariable=self.prov, values=spawns.CLASSES, state="readonly",
+                     width=10).grid(row=r, column=1, sticky="w")
+        r += 1
+        ttk.Label(right, text="Basis (why):").grid(row=r, column=0, sticky="w")
+        ttk.Entry(right, textvariable=self.v["basis"], width=30).grid(row=r, column=1, columnspan=3, sticky="we")
+        r += 1
+
+        ctl = ttk.LabelFrame(right, text="Move and turn", padding=4)
+        ctl.grid(row=r, column=0, columnspan=4, sticky="we", pady=2)
+        ttk.Label(ctl, text="Step (m; turns: ×10°):").grid(row=0, column=0, sticky="w")
+        self.step = tk.StringVar(value="0.5")
+        ttk.Entry(ctl, textvariable=self.step, width=6).grid(row=0, column=1, sticky="w")
+        for i, (label, how) in enumerate((("X +", "x+"), ("X −", "x-"), ("Up", "up"), ("Z +", "z+"),
+                                          ("Z −", "z-"), ("Down", "down"), ("Turn left", "yaw+"),
+                                          ("Turn right", "yaw-"))):
+            ttk.Button(ctl, text=label, width=9, command=lambda h=how: self.nudge(h)).grid(
+                row=1 + i // 4, column=i % 4, padx=1, pady=1)
+        r += 1
+        btns = ttk.Frame(right)
+        btns.grid(row=r, column=0, columnspan=4, sticky="we")
+        for i, (label, fn) in enumerate((("Save change", self.save), ("Remove", self.retire),
+                                         ("Reset/delete", self.reset), ("New spawn", self.new_spawn),
+                                         ("Center here", self.center_here), ("Teleport cmd", self.copy_tp),
+                                         ("Undo", self.undo), ("Write file", self.write))):
+            ttk.Button(btns, text=label, command=fn).grid(row=i // 4, column=i % 4, sticky="we", padx=1, pady=1)
+        r += 1
+        ttk.Label(right, textvariable=self.count, wraplength=420, justify="left").grid(
+            row=r, column=0, columnspan=4, sticky="w", pady=4)
+        self.unit = None
+
+    # ------------------------------------------------------------ loading
+    def load(self):
+        repo = self.app.repo_dir.get().strip()
+        if not repo:
+            messagebox.showinfo("Repository", "Set the repository checkout (top of the window) first.")
+            return
+        data_dir = self.app.data_dir.get().strip()
+
+        def fn():
+            print("Reading the world data of %s…" % repo)
+            d = self.sp.Spawns(repo, data_dir).load()
+            print("%d worlds, %d creatures named, own file %s (%d spawns, %d moves)" % (
+                len(d.worlds()), len(d.creatures), d.path, len(d.doc["spawns"]), len(d.doc["moves"])))
+            return d
+
+        def done(d):
+            self.data = d
+            self.world_box["values"] = ["%d  %s" % w for w in d.worlds()]
+            self.status()
+
+        self.app.run("Load world data", fn, done)
+
+    def pick_world(self):
+        try:
+            self.world = int(self.world_var.get().split()[0])
+        except (ValueError, IndexError):
+            return
+        self.fill()
+
+    def clear_scan(self):
+        for v in self.center:
+            v.set("")
+        self.fill()
+
+    def _center(self):
+        try:
+            return [float(v.get()) for v in self.center], float(self.radius.get() or 0)
+        except ValueError:
+            return None, None
+
+    def fill(self):
+        self.tree.delete(*self.tree.get_children())
+        if not self.data or self.world is None:
+            return
+        center, radius = self._center()
+        needle = self.filter.get().strip().lower()
+        units = []
+        for u in self.data.units(self.world):
+            if u["source"].startswith("object") and not self.show_objects.get():
+                continue
+            d = math.dist(center, u["position"]) if center else None
+            if center and radius and d > radius:
+                continue
+            name = self.data.name(u["creature_id"])
+            if needle and needle != str(u["creature_id"]) and needle not in name.lower():
+                continue
+            u["dist"], u["name"] = d, name
+            units.append(u)
+        key = {"dist": lambda u: (u["dist"] or 0), "creature": lambda u: u["creature_id"],
+               "name": lambda u: u["name"].lower(), "source": lambda u: u["source"],
+               "type": lambda u: u["entity_type"], "x": lambda u: u["position"][0],
+               "y": lambda u: u["position"][1], "z": lambda u: u["position"][2],
+               "state": lambda u: self.state(u)}[self.sort_key]
+        units.sort(key=key)
+        self.units = units[:3000]
+        for i, u in enumerate(self.units):
+            tag = "retired" if u["retired"] else "own" if u["spawn"] else "edited" if u["move"] else ""
+            self.tree.insert("", "end", iid=str(i), tags=(tag,) if tag else (), values=(
+                u["source"], u["creature_id"], u["name"], self.sp.ENTITY_TYPES.get(u["entity_type"],
+                                                                                u["entity_type"]),
+                *u["position"], "" if u["dist"] is None else "%.1f" % u["dist"], self.state(u)))
+        self.status(len(units))
+
+    def sort(self, col):
+        self.sort_key = col
+        self.fill()
+
+    def state(self, u):
+        if u["retired"]:
+            return "removed"
+        if u["spawn"]:
+            return "own"
+        if u["move"]:
+            return "moved" if u["move"].get("to") else "changed"
+        return ""
+
+    def status(self, shown=None):
+        if not self.data:
+            return
+        self.count.set("%s%d own spawns, %d edits in %s%s" % (
+            "%d units shown. " % shown if shown is not None else "", len(self.data.doc["spawns"]),
+            len(self.data.doc["moves"]), self.data.path, " (not yet written)" if self.dirty else ""))
+
+    # ------------------------------------------------------------ form
+    def pick_unit(self):
+        sel = self.tree.selection()
+        if not sel:
+            return
+        u = self.units[int(sel[0])]
+        self.unit = u
+        self.title.set("%s %d (%s) from %s" % (u["name"], u["creature_id"], self.state(u) or "as captured",
+                                               u["source"]))
+        self.v["creature"].set(u["creature_id"])
+        self.etype.set("%d %s" % (u["entity_type"], self.sp.ENTITY_TYPES.get(u["entity_type"], "")))
+        for k, val in zip(("x", "y", "z"), u["position"]):
+            self.v[k].set(val)
+        self.v["yaw"].set(round(math.degrees(u["rotation"][0]), 2))
+        for key, f in (("level", "level"), ("faction1", "faction1"), ("faction2", "faction2"),
+                       ("respawn", "respawn_time_ms"), ("display", "display_info")):
+            self.v[key].set("" if u.get(f) is None else u[f])
+        src = u["spawn"] or u["move"]
+        self.prov.set(src.get("provenance", "guess") if src else "guess")
+        self.v["basis"].set(src.get("basis", "") if src else "")
+
+    def _num(self, key, kind=int):
+        raw = self.v[key].get().strip()
+        if raw == "":
+            return None
+        return kind(raw)
+
+    def form_values(self):
+        try:
+            pos = [float(self.v[k].get()) for k in ("x", "y", "z")]
+            yaw = math.radians(float(self.v["yaw"].get() or 0))
+            values = {"position": pos, "rotation": [round(yaw, 6), 0.0, 0.0]}
+            for key, f in (("level", "level"), ("faction1", "faction1"), ("faction2", "faction2"),
+                           ("respawn", "respawn_time_ms"), ("display", "display_info")):
+                values[f] = self._num(key)
+            values["entity_type"] = int(self.etype.get().split()[0]) if self.etype.get().strip() else None
+        except ValueError as e:
+            messagebox.showwarning("Value", "Not a number: %s" % e)
+            return None
+        return values
+
+    def provenance(self):
+        basis = self.v["basis"].get().strip()
+        if not basis:
+            messagebox.showwarning("Basis", "Say in Basis why this unit is here or changed "
+                                            "(the project's rule: every entry has a basis).")
+            return None
+        return self.prov.get(), basis
+
+    def nudge(self, how):
+        try:
+            step = float(self.step.get())
+            pos = [float(self.v[k].get()) for k in ("x", "y", "z")]
+            rot = [math.radians(float(self.v["yaw"].get() or 0)), 0.0, 0.0]
+        except ValueError:
+            return
+        pos, rot = self.sp.nudge(pos, rot, step, how)
+        for k, val in zip(("x", "y", "z"), pos):
+            self.v[k].set(val)
+        self.v["yaw"].set(round(math.degrees(rot[0]), 2))
+
+    def _changed(self, select_spawn=None):
+        self.dirty = True
+        keep = self.unit
+        self.fill()
+        for i, u in enumerate(self.units):
+            if (select_spawn is not None and u["spawn"] is select_spawn) or (
+                    select_spawn is None and keep and u["orig"] == keep["orig"] and
+                    u["creature_id"] == keep["creature_id"]):
+                self.tree.selection_set(str(i))
+                self.tree.see(str(i))
+                break
+
+    def save(self):
+        if not self.unit:
+            return
+        values, prov = self.form_values(), self.provenance()
+        if values is None or prov is None:
+            return
+        if not self.unit["spawn"]:
+            values.pop("entity_type", None)  # an edit cannot change what a unit is
+            for k in ("level", "faction1", "faction2", "respawn_time_ms", "display_info"):
+                if values[k] == self.unit.get(k) and not (self.unit["move"] and k in self.unit["move"]):
+                    values.pop(k)  # unchanged: keep the world data's value
+            values["retire"] = self.unit["retired"]
+        self.data.edit_unit(self.world, self.unit, values, *prov)
+        self._changed()
+
+    def retire(self):
+        if not self.unit or self.unit["spawn"]:
+            return
+        prov = self.provenance()
+        if prov is None:
+            return
+        self.data.edit_unit(self.world, self.unit, {"retire": True}, *prov)
+        self._changed()
+
+    def reset(self):
+        if not self.unit:
+            return
+        what = "Delete this own spawn?" if self.unit["spawn"] else "Back to the world data (forget the edit)?"
+        if messagebox.askyesno("Reset", what):
+            self.data.reset_unit(self.unit)
+            self.unit = None
+            self._changed()
+
+    def new_spawn(self):
+        if not self.data or self.world is None:
+            return
+        values, prov = self.form_values(), self.provenance()
+        if values is None or prov is None:
+            return
+        try:
+            cid = int(self.v["creature"].get())
+        except ValueError:
+            messagebox.showwarning("Creature", "Enter a creature id (Find… searches by name).")
+            return
+        etype = self.data.creation_type(cid) if cid in self.data.creatures else values["entity_type"]
+        e = self.data.add_spawn(self.world, cid, values["position"], values["rotation"], etype,
+                                values["level"], values["faction1"], values["faction2"],
+                                values["respawn_time_ms"], *prov)
+        self._changed(select_spawn=e)
+
+    def find_creature(self):
+        if not self.data:
+            messagebox.showinfo("World data", "Press Load world data first.")
+            return
+        win = tk.Toplevel(self)
+        win.title("Find a creature or object")
+        win.transient(self.winfo_toplevel())
+        q = tk.StringVar()
+        top = ttk.Frame(win, padding=6)
+        top.pack(fill="x")
+        e = ttk.Entry(top, textvariable=q, width=40)
+        e.pack(side="left", fill="x", expand=True)
+        e.focus_set()
+        box = tk.Listbox(win, width=70, height=20)
+        box.pack(fill="both", expand=True, padx=6)
+        found = []
+
+        def search(_e=None):
+            box.delete(0, "end")
+            found[:] = self.data.find_creatures(q.get())
+            for cid, name in found:
+                t = self.data.creation_type(cid)
+                box.insert("end", "%7d  %s   [%s]" % (cid, name, self.sp.ENTITY_TYPES.get(t, t)))
+
+        def use(_e=None):
+            sel = box.curselection()
+            if sel:
+                cid = found[sel[0]][0]
+                self.v["creature"].set(cid)
+                t = self.data.creation_type(cid)
+                self.etype.set("%d %s" % (t, self.sp.ENTITY_TYPES.get(t, "")))
+                win.destroy()
+
+        e.bind("<Return>", search)
+        box.bind("<Double-1>", use)
+        ttk.Button(top, text="Search", command=search).pack(side="left", padx=4)
+        ttk.Button(win, text="Use", command=use).pack(pady=6)
+
+    def center_here(self):
+        for var, k in zip(self.center, ("x", "y", "z")):
+            var.set(self.v[k].get())
+        self.fill()
+
+    def copy_tp(self):
+        try:
+            pos = [float(self.v[k].get()) for k in ("x", "y", "z")]
+        except ValueError:
+            return
+        cmd = self.sp.teleport_command(self.world or 0, pos)
+        self.clipboard_clear()
+        self.clipboard_append(cmd)
+        self.app.write_log("Copied: %s" % cmd)
+
+    def undo(self):
+        if self.data and self.data.undo():
+            self._changed()
+
+    def write(self):
+        if not self.data:
+            return
+        try:
+            path = self.data.write()
+        except self.sp.SpawnError as e:
+            messagebox.showwarning("Not written", str(e))
+            return
+        self.dirty = False
+        self.status()
+        self.app.write_log("Written %s. The server reads it at start (a running server: the portal's "
+                           "content editor applies it live)." % path)

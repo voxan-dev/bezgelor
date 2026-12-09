@@ -125,6 +125,8 @@ class App:
         self.tabs.add(self.quest_editor, text="Quests")
         self.table_editor = editors.TableEditor(self.tabs, self)
         self.tabs.add(self.table_editor, text="All tables")
+        self.spawn_editor = editors.SpawnEditor(self.tabs, self)
+        self.tabs.add(self.spawn_editor, text="NPCs and objects")
         self._title_tab()
         self._server_tab()
         self._tools_tab()
