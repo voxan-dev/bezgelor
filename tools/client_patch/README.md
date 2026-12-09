@@ -11,6 +11,20 @@ these texts, so every player who should see a change needs the same patched file
 Status: In testing. The writers are tested against files built from the format description; the
 tests marked "real client" run against your own install when `WILDSTAR_CLIENT_DIR` is set.
 
+## The window
+
+`gui.py` does the same in a window (Tkinter, part of the Python install on Windows):
+
+```
+py tools\client_patch\gui.py          (Windows)
+python3 tools/client_patch/gui.py      (Linux; needs the python3-tk package)
+```
+
+Choose the `Patch` folder and press Load. The tabs rename quests (search, then one text per
+language), add player titles (pick an existing title as the template; title text, optional female
+form, and where the name goes), write the server data, and check, fix file times or undo. Run it
+with Windows Python on a Windows install: through WSL (`/mnt/...`) every file access is much slower.
+
 ## Steps
 
 Close the game first. `<Patch>` is the `Patch` folder of your install (next to `Client64`). On

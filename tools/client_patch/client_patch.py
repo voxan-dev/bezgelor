@@ -236,36 +236,43 @@ def cmd_set_text(args):
     return 0
 
 
+def quest_title(c, quest_id, values, quests=None, texts=None):
+    """Change a quest's title; values = {lang code: text}. Returns the title's text id."""
+    quests = quests or c.table("Quest2")
+    row = quests.row_by_id(quest_id)
+    if row is None:
+        raise SystemExit("error: no quest %d" % quest_id)
+    text_id = row["localizedTextIdTitle"]
+    print("Quest %d, title text id %d" % (quest_id, text_id))
+    set_texts(c, {text_id: values}, texts)
+    c.log({"command": "quest-title", "quest": quest_id, "text_id": text_id, "texts": values})
+    return text_id
+
+
 def cmd_quest_title(args):
     c = Client(args)
-    row = c.table("Quest2").row_by_id(args.quest)
-    if row is None:
-        raise SystemExit("error: no quest %d" % args.quest)
-    text_id = row["localizedTextIdTitle"]
-    print("Quest %d, title text id %d" % (args.quest, text_id))
-    values = per_language(args, "text", c.langs)
-    set_texts(c, {text_id: values})
-    c.log({"command": "quest-title", "quest": args.quest, "text_id": text_id, "texts": values})
+    quest_title(c, args.quest, per_language(args, "text", c.langs))
     return 0
 
 
-def cmd_add_title(args):
-    c = Client(args)
-    names = per_language(args, "name", c.langs)
-    titles = per_language(args, "title", c.langs)
-    table = c.table("CharacterTitle")
-    template = table.row_by_id(args.like)
+def add_title(c, like, names, titles, new_id=None, first_text=None, extra=None, table=None, texts=None):
+    """Add a CharacterTitle copied from `like` with new texts ({lang code: text} each).
+
+    Returns (new id, the new table as a Tbl). `table` and `texts`, when given, are
+    the already loaded objects; the texts are updated in place."""
+    table = table or c.table("CharacterTitle")
+    template = table.row_by_id(like)
     if template is None:
-        raise SystemExit("error: no CharacterTitle %d to copy" % args.like)
-    texts = c.texts()
-    print("Template %d: %s" % (args.like, json.dumps(template)))
+        raise SystemExit("error: no CharacterTitle %d to copy" % like)
+    texts = texts or c.texts()
+    print("Template %d: %s" % (like, json.dumps(template)))
     show_texts(texts, template["localizedTextIdName"], "name")
     show_texts(texts, template["localizedTextIdTitle"], "title")
 
-    new_id = args.id or max(table.ids()) + 1
+    new_id = new_id or max(table.ids()) + 1
     if new_id >= 1 << 14:  # title ids travel in 14 bits (ServerTitles, ServerTitleSet, ServerTitleUpdate)
         raise SystemExit("error: title id %d does not fit the 14 bits the packets carry" % new_id)
-    first_text = args.text_id or max(tb.max_id() for tb in texts.values()) + 1
+    first_text = first_text or max(tb.max_id() for tb in texts.values()) + 1
     name_id, title_id = first_text, first_text + 1
     for tb in texts.values():
         for tid in (name_id, title_id):
@@ -273,21 +280,31 @@ def cmd_add_title(args):
                 raise SystemExit("error: text id %d is already used" % tid)
 
     values = {"localizedTextIdName": name_id, "localizedTextIdTitle": title_id}
-    for item in args.set or []:
-        key, _, val = item.partition("=")
-        values[key] = val
-    pos = table.add_row(new_id, args.like, values)
+    values.update(extra or {})
+    pos = table.add_row(new_id, like, values)
     print("New CharacterTitle %d (row %d): name text %d, title text %d" % (new_id, pos, name_id, title_id))
     new_table = table.to_bytes()
-    check = tblpatch.Tbl(new_table).row_by_id(new_id)
-    print("  reads back as: %s" % json.dumps(check))
+    result = tblpatch.Tbl(new_table)
+    print("  reads back as: %s" % json.dumps(result.row_by_id(new_id)))
 
     set_texts(c, {name_id: names, title_id: titles}, texts)
     c.write(DATA, TABLE_PATH % "CharacterTitle", new_table)
-    c.log({"command": "add-title", "title_id": new_id, "like": args.like, "name_text_id": name_id,
+    c.log({"command": "add-title", "title_id": new_id, "like": like, "name_text_id": name_id,
            "title_text_id": title_id, "names": names, "titles": titles})
     print("\nOn the server: extract CharacterTitle.tbl and texts again, restart, then in game:")
     print("  /c title add %d" % new_id)
+    return new_id, result
+
+
+def cmd_add_title(args):
+    c = Client(args)
+    names = per_language(args, "name", c.langs)
+    titles = per_language(args, "title", c.langs)
+    extra = {}
+    for item in args.set or []:
+        key, _, val = item.partition("=")
+        extra[key] = val
+    add_title(c, args.like, names, titles, args.id, args.text_id, extra)
     return 0
 
 
@@ -295,6 +312,14 @@ def default_data_dir():
     """Where the server reads extracted tables (BezgelorData.DataDir)."""
     xdg = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
     return os.environ.get("BEZGELOR_DATA_DIR") or os.path.join(xdg, "bezgelor", "data")
+
+
+def run_tool(argv):
+    """Run one of the repository's Python tools; its output goes to our stdout (the GUI's log too)."""
+    done = subprocess.run([sys.executable, "-I"] + argv, capture_output=True, text=True)
+    sys.stdout.write(done.stdout + done.stderr)
+    if done.returncode:
+        raise SystemExit("error: %s failed" % os.path.basename(argv[0]))
 
 
 def cmd_server_data(args):
@@ -309,14 +334,12 @@ def cmd_server_data(args):
         for t in tables:
             with open(os.path.join(tmp, t), "wb") as fh:
                 fh.write(c.read(DATA, TABLE_PATH % t[:-4]))
-        subprocess.run([sys.executable, "-I", os.path.join(tools, "extract_game_data.py"), tmp, out,
-                        "--only"] + tables, check=True)
+        run_tool([os.path.join(tools, "extract_game_data.py"), tmp, out, "--only"] + tables)
         if "EN" in c.langs:
             lang = os.path.join(tmp, "en-US.bin")
             with open(lang, "wb") as fh:
                 fh.write(c.read(DATA + "EN", LANGUAGES["EN"]))
-            subprocess.run([sys.executable, "-I", os.path.join(tools, "language_extractor.py"), lang,
-                            os.path.join(out, "texts.json")], check=True)
+            run_tool([os.path.join(tools, "language_extractor.py"), lang, os.path.join(out, "texts.json")])
     print("Restart the server so that it loads the new data.")
     return 0
 
