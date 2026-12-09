@@ -415,6 +415,25 @@ game's own housing window, whatever its privacy.
 | `/c loot pinatas` | `loot.view` | Whether drops appear on the ground as loot pinatas |
 | `/c loot pinatas <on or off>` | `loot.manage` | Drop loot as pinatas, or hand it straight to the looters; realm-wide and kept across restarts |
 
+### Placing NPCs and objects
+
+`/c build` places, moves, turns and removes NPCs and objects around you. Each change is written at once to
+the server's own spawns (`apps/bezgelor_data/priv/custom/spawns.json`, the file the portal's content editor
+uses) and shows in the world without a restart. The Field Kit's Builder window (`/fk build`) runs the same
+actions with buttons. Forward is the way your character faces.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/c build scan [radius]` | `content.view` | The units around you, numbered, nearest first (default 30 m, at most 200) |
+| `/c build select <n>` | `content.view` | Selects unit n of the last scan |
+| `/c build search <name or id>` | `content.view` | Finds creatures and objects to place |
+| `/c build place <creature id>` | `content.edit` | Places it where you stand, facing your way, and selects it |
+| `/c build move <forward\|back\|left\|right\|up\|down> [metres]` | `content.edit` | Moves the selected unit (default 0.5 m) |
+| `/c build turn <left\|right\|pitch_up\|pitch_down\|roll_left\|roll_right> [degrees]` | `content.edit` | Turns the selected unit (default 15 degrees) |
+| `/c build face` | `content.edit` | Turns the selected unit to face you |
+| `/c build remove` | `content.edit` | Takes the selected unit out of the world (a unit placed here is deleted) |
+| `/c build undo` | `content.edit` | Takes back the last change |
+
 ## Account and store
 
 `<currency>` is an account currency id or a name: credd, realmtransfer, characterrename, essence, mysticshiny,

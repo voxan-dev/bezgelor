@@ -31,6 +31,8 @@ defmodule BezgelorWorld.FieldKit.Requests do
   | `death.revive`, `death.kill` | `/c death revive`, `/c death kill` | characters.revive, characters.kill |
   | `target.kill` | `/c loot pinata kill` | loot.pinata |
   | `store.coins` | `/c store coins [<amount>]` (testing server only) | economy.grant_currency |
+  | `build.scan`, `build.search` | `/c build scan`, `/c build search` | content.view |
+  | `build.place`, `build.nudge`, `build.set`, `build.face`, `build.remove`, `build.undo` | `/c build place\\|move\\|turn\\|face\\|remove\\|undo` | content.edit |
 
   `handle/2` returns `{messages, packets, state}`: the JSON messages for the addon in order (step
   pushes first, the reply last) and any other packets (a teleport), to send after them.
@@ -58,7 +60,8 @@ defmodule BezgelorWorld.FieldKit.Requests do
   alias BezgelorWorld.Storefront.Commands, as: StoreCommands
   alias BezgelorWorld.Account.Delivery
   alias BezgelorWorld.Appearance.Session
-  alias BezgelorWorld.{GmActions, QuestSetup, QuestShortcuts, TeleportShortcuts}
+  alias BezgelorWorld.{Builder, GmActions, QuestSetup, QuestShortcuts, TeleportShortcuts}
+  alias BezgelorWorld.Builder.Commands, as: BuilderCommands
 
   require Logger
 
@@ -90,7 +93,15 @@ defmodule BezgelorWorld.FieldKit.Requests do
     "death.revive" => ["death", "revive"],
     "death.kill" => ["death", "kill"],
     "target.kill" => ["loot", "pinata", "kill"],
-    "store.coins" => ["store", "coins"]
+    "store.coins" => ["store", "coins"],
+    "build.scan" => ["build", "scan"],
+    "build.search" => ["build", "search"],
+    "build.place" => ["build", "place"],
+    "build.nudge" => ["build", "move"],
+    "build.set" => ["build", "move"],
+    "build.face" => ["build", "face"],
+    "build.remove" => ["build", "remove"],
+    "build.undo" => ["build", "undo"]
   }
 
   @player_ops ~w(hello client.error bug.context bug.submit bug.status why why.target why.quest known.quests
@@ -621,8 +632,158 @@ defmodule BezgelorWorld.FieldKit.Requests do
     end
   end
 
+  # -- the builder (BezgelorWorld.Builder): the server's own spawns, placed from the game -------
+
+  defp run("build.scan", args, state) do
+    radius = number_arg(args, "radius", 30.0, Builder.limits().radius)
+
+    guarded(["build", "scan"], state, fn ->
+      case BuilderCommands.where(state.session_data) do
+        {:ok, world_id, position, _yaw} ->
+          units = Enum.map(Builder.scan(world_id, position, radius), &unit_json/1)
+          {{:ok, %{world_id: world_id, radius: radius, units: units}, []}, [], [], state}
+
+        :error ->
+          {not_in_world(), [], [], state}
+      end
+    end)
+  end
+
+  defp run("build.search", args, state) do
+    with {:ok, query} <- string(args, "query", nil, 60),
+         {:ok, kind} <- optional_one_of(args, "kind", ~w(all npc object)) do
+      guarded(["build", "search"], state, fn ->
+        found = Builder.search(query, String.to_existing_atom(kind || "all"), 40)
+        {{:ok, %{results: found}, []}, [], [], state}
+      end)
+    else
+      error -> no_state(error, state)
+    end
+  end
+
+  defp run("build.place", args, state) do
+    with {:ok, creature_id} <- int(args, "creature_id", 1, @max_int4),
+         {:ok, basis} <- optional_string(args, "basis", 200) do
+      build(["build", "place", "#{creature_id}"], state, fn world_id, position, yaw ->
+        Builder.place(world_id, creature_id, position, yaw, blank_nil(basis))
+      end)
+    else
+      error -> no_state(error, state)
+    end
+  end
+
+  defp run("build.nudge", args, state) do
+    with {:ok, ref} <- ref_arg(args),
+         {:ok, how} <- one_of(args, "how", Builder.hows()) do
+      step = number_arg(args, "step", 0.5, Builder.limits().step)
+      angle = number_arg(args, "angle", 15.0, Builder.limits().angle)
+
+      build(["build", "move", how], state, fn world_id, _position, yaw ->
+        Builder.nudge(world_id, ref, how, step, angle, yaw)
+      end)
+    else
+      error -> no_state(error, state)
+    end
+  end
+
+  defp run("build.set", args, state) do
+    with {:ok, ref} <- ref_arg(args),
+         {:ok, position} <- vector_arg(args, "position"),
+         {:ok, rotation} <- vector_arg(args, "rotation") do
+      build(["build", "move", "set"], state, fn world_id, _position, _yaw ->
+        Builder.set(world_id, ref, %{position: position, rotation: rotation})
+      end)
+    else
+      error -> no_state(error, state)
+    end
+  end
+
+  defp run("build.face", args, state) do
+    with {:ok, ref} <- ref_arg(args) do
+      build(["build", "face"], state, fn world_id, position, _yaw ->
+        Builder.face(world_id, ref, position)
+      end)
+    else
+      error -> no_state(error, state)
+    end
+  end
+
+  defp run("build.remove", args, state) do
+    with {:ok, ref} <- ref_arg(args) do
+      build(["build", "remove"], state, fn world_id, _position, _yaw ->
+        Builder.remove(world_id, ref)
+      end)
+    else
+      error -> no_state(error, state)
+    end
+  end
+
+  defp run("build.undo", _args, state) do
+    guarded(["build", "undo"], state, fn ->
+      case BuilderCommands.undo(state) do
+        {:ok, state} ->
+          {{:ok, %{undo_left: length(get_in(state.session_data, [:builder, :undo]) || [])},
+            ["Took back the last change."]}, [], [], state}
+
+        {:error, :nothing} ->
+          {{:error, "nothing", "Nothing to take back.", %{}}, [], [], state}
+
+        {:error, reason} ->
+          {failed([BuilderCommands.refusal(reason)], %{}), [], [], state}
+      end
+    end)
+  end
+
   defp run(op, _args, state),
     do: {{:error, "unknown_op", "Unknown op #{op}.", %{}}, [], [], state}
+
+  # A builder change: checked, run where the player is, remembered for undo.
+  defp build(words, state, fun) do
+    guarded(words, state, fn ->
+      case BuilderCommands.where(state.session_data) do
+        {:ok, world_id, position, yaw} ->
+          case fun.(world_id, position, yaw) do
+            {:ok, unit, before} ->
+              state = BuilderCommands.push_undo(state, world_id, before)
+              {{:ok, %{unit: unit && unit_json(unit)}, []}, [], [], state}
+
+            {:error, reason} ->
+              {{:error, "refused", BuilderCommands.refusal(reason), %{}}, [], [], state}
+          end
+
+        :error ->
+          {not_in_world(), [], [], state}
+      end
+    end)
+  end
+
+  defp unit_json(u), do: Map.take(u, [:ref, :creature_id, :name, :entity_type, :position, :rotation, :distance, :state])
+
+  defp ref_arg(args) do
+    case Builder.ref(args["ref"]) do
+      {:ok, ref} -> {:ok, ref}
+      :error -> bad_request("ref must name a unit as build.scan gives it.")
+    end
+  end
+
+  defp vector_arg(args, key) do
+    case args[key] do
+      nil -> {:ok, nil}
+      [x, y, z] when is_number(x) and is_number(y) and is_number(z) -> {:ok, [x * 1.0, y * 1.0, z * 1.0]}
+      _ -> bad_request("#{key} must be three numbers.")
+    end
+  end
+
+  # A positive number up to `max` (an integer is fine), or `default` when left out or invalid.
+  defp number_arg(args, key, default, max) do
+    case args[key] do
+      n when is_number(n) and n > 0 -> min(n * 1.0, max)
+      _ -> default
+    end
+  end
+
+  defp blank_nil(nil), do: nil
+  defp blank_nil(s), do: if(String.trim(s) == "", do: nil, else: s)
 
   # -- bug reports ----------------------------------------------------------------------------
 

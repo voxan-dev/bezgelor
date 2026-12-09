@@ -524,6 +524,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           )
         )
 
+      # Place and move NPCs and objects (the server's own spawns; BezgelorWorld.Builder.Commands).
+      ["build" | args] ->
+        {lines, state} = BezgelorWorld.Builder.Commands.run(args, state)
+        {Enum.flat_map(lines, &system/1), state}
+
       ["creature", "attack", id] ->
         creature_attack(id, state)
 
@@ -607,6 +612,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "/c store mode|list|info|on|off|price|reset|buy ... | /c store coins [amount] (testing server) | /c rewardtrack list|points|reset | /c dailylogin [set|claim|reset] | " <>
             "/c costume unlock|forget|list|wear|clear | /c dye unlock|list | /c pet flair|vanity|summon|dismiss|list | " <>
             "/c script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
+            "/c build scan|select|search|place|move|turn|face|remove|undo | " <>
             "/c loot pinata [nodisplay|unit|notify|faction] [copper]|pinata kill|pinatas [on|off] | " <>
             "/c event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
             "/c challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
