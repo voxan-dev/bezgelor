@@ -429,7 +429,7 @@ actions with buttons. Forward is the way your character faces.
 | `/c build search <name or id>` | `content.view` | Finds creatures and objects to place |
 | `/c build place <creature id>` | `content.edit` | Places it where you stand, facing your way, and selects it |
 | `/c build move <forward\|back\|left\|right\|up\|down> [metres]` | `content.edit` | Moves the selected unit (default 0.5 m) |
-| `/c build move here` | `content.edit` | Puts the selected unit where you stand, keeping its facing (the way out of a wall) |
+| `/c build move here` | `content.edit` | Puts the selected unit where you stand, facing your way (its pitch and roll stay) |
 | `/c build turn <left\|right\|pitch_up\|pitch_down\|roll_left\|roll_right> [degrees]` | `content.edit` | Turns the selected unit (default 15 degrees) |
 | `/c build face` | `content.edit` | Turns the selected unit to face you |
 | `/c build remove` | `content.edit` | Takes the selected unit out of the world (a unit placed here is deleted) |

@@ -701,8 +701,8 @@ defmodule BezgelorWorld.FieldKit.Requests do
 
   defp run("build.here", args, state) do
     with {:ok, ref} <- ref_arg(args, state) do
-      build(["build", "move", "here"], state, fn world_id, {x, y, z}, _yaw ->
-        Builder.set(world_id, ref, %{position: [x, y, z]})
+      build(["build", "move", "here"], state, fn world_id, position, yaw ->
+        Builder.here(world_id, ref, position, yaw)
       end)
     else
       error -> no_state(error, state)

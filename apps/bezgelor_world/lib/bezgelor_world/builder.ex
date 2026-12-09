@@ -247,6 +247,19 @@ defmodule BezgelorWorld.Builder do
     end
   end
 
+  @doc """
+  Put the unit `ref` where the player stands, facing the player's way (`yaw`); its pitch and roll
+  stay. `{:ok, unit, before}` or `{:error, reason}`.
+  """
+  @spec here(non_neg_integer(), ref(), {number(), number(), number()}, number()) ::
+          {:ok, unit(), map()} | {:error, term()}
+  def here(world_id, ref, {x, y, z}, yaw) do
+    with %{} = u <- find(world_id, ref) || {:error, :not_found} do
+      [_yaw, pitch, roll] = u.rotation
+      set(world_id, ref, %{position: [x, y, z], rotation: [yaw * 1.0, pitch, roll]})
+    end
+  end
+
   @doc "Turn the unit `ref` to face `{x, _, z}` (the player). `{:ok, unit, before}` or `{:error, reason}`."
   @spec face(non_neg_integer(), ref(), {number(), number(), number()}) ::
           {:ok, unit(), map()} | {:error, term()}

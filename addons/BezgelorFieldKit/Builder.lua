@@ -335,7 +335,7 @@ function FieldKit:OnBuilderHere()
 		return
 	end
 	self:BuilderRequest("build.here", { ref = tUnit.ref }, function(tData)
-		self:BuilderChanged(tData.unit, "Moved to where you stand.")
+		self:BuilderChanged(tData.unit, "Moved to where you stand, facing your way.")
 	end)
 end
 
