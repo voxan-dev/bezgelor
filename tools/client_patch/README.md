@@ -20,7 +20,10 @@ py tools\client_patch\gui.py          (Windows)
 python3 tools/client_patch/gui.py      (Linux; needs the python3-tk package)
 ```
 
-Choose the `Patch` folder and press Load. The tabs rename quests (search, then one text per
+At the top, a profile holds three folders for one server: the client's `Patch` folder, the
+server's repository checkout, and its local data folder (the extracted client tables, by default
+`~/.local/share/bezgelor/data`). Profiles are kept in `~/.bezgelor-editor.json`, so switching
+servers is one choice in the list. Press Load client to read the client. The tabs rename quests (search, then one text per
 language), add player titles (pick an existing title as the template; title text, optional female
 form, and where the name goes), write the server data, and check, fix file times or undo. Run it
 with Windows Python on a Windows install: through WSL (`/mnt/...`) every file access is much slower.

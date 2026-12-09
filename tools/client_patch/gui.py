@@ -10,6 +10,7 @@ bottom. Close the game before you apply a change.
 
 import argparse
 import contextlib
+import json
 import os
 import queue
 import sys
@@ -24,6 +25,7 @@ import pack_patch  # noqa: E402
 import tblpatch  # noqa: E402
 import textbin  # noqa: E402
 
+CONFIG = os.path.join(os.path.expanduser("~"), ".bezgelor-editor.json")  # profiles: client, repo, data
 LANG_NAMES = {"EN": "English", "DE": "Deutsch", "FR": "Français"}
 NAME = "$(self.name)"
 PLACES = {"Title before the name": "{t} " + NAME, "Title after the name": NAME + " {t}",
@@ -90,12 +92,28 @@ class App:
     def _build(self):
         top = ttk.Frame(self.root, padding=8)
         top.pack(fill="x")
-        ttk.Label(top, text="Patch folder:").pack(side="left")
-        self.folder = tk.StringVar(value=self._guess_folder())
-        ttk.Entry(top, textvariable=self.folder, width=70).pack(side="left", padx=4, fill="x", expand=True)
-        ttk.Button(top, text="Browse…", command=self._browse).pack(side="left")
-        self.load_btn = ttk.Button(top, text="Load", command=self.load)
-        self.load_btn.pack(side="left", padx=4)
+        top.columnconfigure(1, weight=1)
+        bar = ttk.Frame(top)
+        bar.grid(row=0, column=0, columnspan=3, sticky="we", pady=(0, 4))
+        ttk.Label(bar, text="Profile:").pack(side="left")
+        self.profile = tk.StringVar()
+        self.profile_box = ttk.Combobox(bar, textvariable=self.profile, width=30)
+        self.profile_box.pack(side="left", padx=4)
+        self.profile_box.bind("<<ComboboxSelected>>", lambda _e: self.use_profile(self.profile.get()))
+        ttk.Button(bar, text="Save profile", command=self.save_profile).pack(side="left")
+        ttk.Button(bar, text="Delete profile", command=self.delete_profile).pack(side="left", padx=4)
+        self.folder = tk.StringVar()
+        self.repo_dir = tk.StringVar()
+        self.data_dir = tk.StringVar()
+        for row, (label, var) in enumerate((("Client Patch folder:", self.folder),
+                                            ("Repository checkout:", self.repo_dir),
+                                            ("Local data folder:", self.data_dir)), 1):
+            ttk.Label(top, text=label).grid(row=row, column=0, sticky="w")
+            ttk.Entry(top, textvariable=var).grid(row=row, column=1, sticky="we", padx=4, pady=1)
+            ttk.Button(top, text="Browse…", command=lambda v=var: self._browse_into(v)).grid(row=row, column=2)
+        self.load_btn = ttk.Button(top, text="Load client", command=self.load)
+        self.load_btn.grid(row=1, column=3, padx=4)
+        self.load_profiles()
         self.status = tk.StringVar(value="Choose the Patch folder of your WildStar install and press Load.")
         ttk.Label(self.root, textvariable=self.status, padding=(8, 0)).pack(fill="x")
 
@@ -194,12 +212,8 @@ class App:
             "normally ~/.local/share/bezgelor/data; from Windows a WSL folder is "
             "\\\\wsl$\\<distribution>\\home\\<user>\\.local\\share\\bezgelor\\data). Restart the server "
             "afterwards. In game, /c title add <id> grants a title and /c title set <id> wears it.")).pack(anchor="w")
-        row = ttk.Frame(tab)
-        row.pack(fill="x", pady=8)
-        ttk.Label(row, text="Server data folder:").pack(side="left")
-        self.data_dir = tk.StringVar(value=client_patch.default_data_dir())
-        ttk.Entry(row, textvariable=self.data_dir, width=70).pack(side="left", padx=4, fill="x", expand=True)
-        ttk.Button(row, text="Browse…", command=lambda: self._browse_into(self.data_dir)).pack(side="left")
+        ttk.Label(tab, text="It writes into the profile's local data folder (top of the window).").pack(
+            anchor="w", pady=8)
         ttk.Button(tab, text="Write server data", command=self.server_data).pack(anchor="e")
 
     def _tools_tab(self):
@@ -218,14 +232,65 @@ class App:
 
     # ------------------------------------------------------------ helpers
 
+    # ------------------------------------------------------------ profiles
+
+    def load_profiles(self):
+        try:
+            with open(CONFIG, encoding="utf-8") as fh:
+                self.config = json.load(fh)
+        except (OSError, ValueError):
+            self.config = {"profiles": {}, "last": None}
+        names = sorted(self.config["profiles"])
+        self.profile_box["values"] = names
+        last = self.config.get("last")
+        if last in self.config["profiles"]:
+            self.use_profile(last)
+        else:
+            self.profile.set("Default")
+            self.folder.set(self._guess_folder())
+            self.data_dir.set(client_patch.default_data_dir())
+
+    def use_profile(self, name):
+        p = self.config["profiles"].get(name)
+        if not p:
+            return
+        self.profile.set(name)
+        self.folder.set(p.get("patch", ""))
+        self.repo_dir.set(p.get("repo", ""))
+        self.data_dir.set(p.get("data", ""))
+        self.client = None
+        self.status.set("Profile %s. Press Load client to read the client files." % name) if hasattr(
+            self, "status") else None
+
+    def _write_config(self):
+        tmp = CONFIG + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(self.config, fh, indent=2)
+        os.replace(tmp, CONFIG)
+
+    def save_profile(self):
+        name = self.profile.get().strip() or "Default"
+        self.config["profiles"][name] = {"patch": self.folder.get().strip(), "repo": self.repo_dir.get().strip(),
+                                         "data": self.data_dir.get().strip()}
+        self.config["last"] = name
+        self._write_config()
+        self.profile_box["values"] = sorted(self.config["profiles"])
+        self.write_log("Profile %s saved (%s)" % (name, CONFIG))
+
+    def delete_profile(self):
+        name = self.profile.get().strip()
+        if name in self.config["profiles"] and messagebox.askyesno("Delete", "Delete profile %s?" % name):
+            del self.config["profiles"][name]
+            if self.config.get("last") == name:
+                self.config["last"] = None
+            self._write_config()
+            self.profile_box["values"] = sorted(self.config["profiles"])
+
     def _guess_folder(self):
         for p in (r"C:\Program Files (x86)\NCSOFT\WildStar\Patch", os.path.expanduser("~/WildStar/Patch")):
             if os.path.exists(os.path.join(p, "ClientData.index")):
                 return p
         return ""
-
-    def _browse(self):
-        self._browse_into(self.folder)
 
     def _browse_into(self, var):
         d = filedialog.askdirectory(initialdir=var.get() or None)
@@ -304,6 +369,9 @@ class App:
 
     def load(self):
         args = self._args()
+        if self.config.get("last") != self.profile.get() and self.profile.get() in self.config["profiles"]:
+            self.config["last"] = self.profile.get()
+            self._write_config()
 
         def fn():
             c = client_patch.Client(args)
@@ -446,7 +514,8 @@ class App:
         self.run(title, fn, done)
 
     def server_data(self):
-        if not self.folder.get().strip():
+        if not self.folder.get().strip() or not self.data_dir.get().strip():
+            messagebox.showinfo("Folders", "Set the client Patch folder and the local data folder first.")
             return
         self._cli("Server data", ["server-data", "--client-dir", self.folder.get().strip(),
                                   "--out", self.data_dir.get().strip()])
