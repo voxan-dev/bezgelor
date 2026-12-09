@@ -303,12 +303,19 @@ function FieldKit:BuilderNudgeNext()
 	end)
 end
 
-for _, strHow in ipairs({ "forward", "back", "left", "right", "up", "down", "yaw_left", "yaw_right",
-	"pitch_up", "pitch_down", "roll_left", "roll_right" }) do
-	FieldKit["OnBuilder_" .. strHow] = function(self)
-		self:BuilderNudge(strHow)
-	end
-end
+-- One handler per arrow button, written out so the checks (and Errors.lua's guard) see each.
+function FieldKit:OnBuilder_forward() self:BuilderNudge("forward") end
+function FieldKit:OnBuilder_back() self:BuilderNudge("back") end
+function FieldKit:OnBuilder_left() self:BuilderNudge("left") end
+function FieldKit:OnBuilder_right() self:BuilderNudge("right") end
+function FieldKit:OnBuilder_up() self:BuilderNudge("up") end
+function FieldKit:OnBuilder_down() self:BuilderNudge("down") end
+function FieldKit:OnBuilder_yaw_left() self:BuilderNudge("yaw_left") end
+function FieldKit:OnBuilder_yaw_right() self:BuilderNudge("yaw_right") end
+function FieldKit:OnBuilder_pitch_up() self:BuilderNudge("pitch_up") end
+function FieldKit:OnBuilder_pitch_down() self:BuilderNudge("pitch_down") end
+function FieldKit:OnBuilder_roll_left() self:BuilderNudge("roll_left") end
+function FieldKit:OnBuilder_roll_right() self:BuilderNudge("roll_right") end
 
 function FieldKit:OnBuilderFace()
 	local tUnit = self.tBuilderSelected
