@@ -172,7 +172,7 @@ defmodule BezgelorWorld.Spell.TelegraphRows do
     # Evil Eye (Fragment Zero's prototypes): two cones (8 m 15 degrees, 6 m 90 degrees) and a 5 x 5
     # square, all drawn, all phases, no 0x40 row. A retail video shows one hit per tick
     # (10 (39)); counted per row it hit three times per tick.
-    56490 => "retail videos: one hit per tick (youtu.be/wUekYjjGdyI?t=257, youtu.be/LjaOFIiBE80?t=308)"
+    56490 => "retail videos: one hit per tick (https://youtu.be/wUekYjjGdyI?t=257, https://youtu.be/LjaOFIiBE80?t=308)"
   }
 
   @doc """

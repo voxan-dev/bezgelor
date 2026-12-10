@@ -229,8 +229,8 @@ Within each area the most gameplay-relevant entries come first.
   Eye (Spell4 56490, Fragment Zero's prototypes) has three drawn rows, all
   phases, no 0x40 row: two cones (8 m 15 degrees, 6 m 90 degrees) and a 5 x 5
   square. Counted per row, a player in front of the boss took three hits per
-  tick; retail videos show one (10 (39), youtu.be/wUekYjjGdyI?t=257; a player
-  in the cone and the square takes one hit, youtu.be/LjaOFIiBE80?t=308).
+  tick; retail videos show one (10 (39), https://youtu.be/wUekYjjGdyI?t=257; a player
+  in the cone and the square takes one hit, https://youtu.be/LjaOFIiBE80?t=308).
   Listed spell by spell, each with retail evidence; the general rule above
   stays. Where: `spell/telegraph_rows.ex` `once_per_unit?/1`,
   `spell/caster.ex`. Status: reference (retail videos).
