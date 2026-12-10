@@ -225,6 +225,14 @@ Within each area the most gameplay-relevant entries come first.
   client code or retail source states it. Where: `spell/telegraph_rows.ex`
   `geometry_key/1`, `merge_identical?/1`. Status: guess (stop-gap), to confirm
   in the client.
+- **A few spells hit a unit once however many of their areas hold it.** Evil
+  Eye (Spell4 56490, Fragment Zero's prototypes) has three drawn rows, all
+  phases, no 0x40 row: two cones (8 m 15 degrees, 6 m 90 degrees) and a 5 x 5
+  square. Counted per row, a player in front of the boss took three hits per
+  tick; a retail video shows one (10 (39), youtu.be/wUekYjjGdyI?t=257). Listed
+  spell by spell, each with retail evidence; the general rule above stays.
+  Where: `spell/telegraph_rows.ex` `once_per_unit?/1`, `spell/caster.ex`.
+  Status: reference (retail video).
 - **Caster vital requirements and costs are checked** (Spell4
   `casterInnateRequirement`, innate costs) before the global cooldown, so an
   unaffordable cast is not queued. NF doesn't check them. Where:
