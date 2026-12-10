@@ -20,8 +20,17 @@ It is one HTML file with no build step and no server.
 
    then enter the instance again, or restart the server.
 
-Firefox and other browsers without the File System Access API: use **Dateien laden…** (or drop the
-files on the page); **Speichern** then downloads the changed files.
+On Linux, in WSL or in a browser without the File System Access API (Firefox), start the editor's
+small local server instead and open the page it names:
+
+```bash
+python3 -I tools/ability_editor/serve.py      # http://localhost:8790, files of this checkout
+```
+
+The editor then loads the instance files from the checkout and **Speichern** writes them back there.
+The server listens on localhost only and writes nothing but the `*.json` files of the instances folder.
+Without it, **Dateien laden…** (or dropping the files on the page) works in any browser, and
+**Speichern** downloads the changed files.
 
 ## What it edits
 

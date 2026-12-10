@@ -364,7 +364,7 @@ async function openFolder() {
     } catch { /* not there */ }
   }
   if (!found) { alert("Kein instances-Ordner gefunden. Den Bezgelor-Repo-Ordner oder apps/bezgelor_data/priv/data/instances wählen."); return; }
-  S.files = []; S.dirHandle = found; S.undo = []; S.redo = [];
+  S.files = []; S.dirHandle = found; S.server = null; S.undo = []; S.redo = [];
   const errors = [];
   const entries = [];
   for await (const [n, hd] of found.entries()) if (hd.kind === "file" && n.endsWith(".json")) entries.push([n, hd]);
@@ -375,6 +375,20 @@ async function openFolder() {
   }
   afterLoad(errors);
 }
+// Served by serve.py: load every instance file from the server, save back with PUT.
+async function loadFromServer() {
+  if (!/^https?:$/.test(location.protocol)) return false;
+  let idx;
+  try { const r = await fetch("api/files", { cache: "no-store" }); if (!r.ok) return false; idx = await r.json(); } catch { return false; }
+  S.files = []; S.dirHandle = null; S.server = idx.dir; S.undo = []; S.redo = [];
+  const errors = [];
+  for (const n of idx.files) {
+    const text = await (await fetch("api/file/" + encodeURIComponent(n), { cache: "no-store" })).text();
+    const err = addFile(n, text, { server: true }); if (err) errors.push(err);
+  }
+  afterLoad(errors);
+  return true;
+}
 async function loadFiles(list) {
   const errors = [];
   for (const file of list) { const err = addFile(file.name, await file.text(), null); if (err) errors.push(err); }
@@ -383,7 +397,7 @@ async function loadFiles(list) {
 function afterLoad(errors) {
   indexSpells();
   const n = S.files.reduce((a, f) => a + encountersOf(f).filter((e) => e.obj.script).length, 0);
-  setStatus(`${S.files.length} Dateien, ${n} Skripte, ${S.spells.size} Zauber mit Infos` + (S.dirHandle ? " · Speichern schreibt direkt" : " · Speichern lädt herunter"));
+  setStatus(`${S.files.length} Dateien, ${n} Skripte, ${S.spells.size} Zauber mit Infos` + (S.server ? ` · Speichern schreibt nach ${S.server}` : S.dirHandle ? " · Speichern schreibt direkt" : " · Speichern lädt herunter"));
   if (errors.length) alert("Nicht lesbar:\n" + errors.join("\n"));
   S.sel = null; S.item = null;
   render();
@@ -446,7 +460,12 @@ async function save() {
   if (reformat.length && !confirm(`Diese Dateien sind nicht im üblichen Python-Format und werden beim Speichern ganz neu formatiert (großer Diff):\n${reformat.map((f) => f.name).join("\n")}\n\nTrotzdem?`)) return;
   for (const f of dirty) {
     const text = dump(f.data, f.indent) + (f.nl ? "\n" : "");
-    if (f.handle) {
+    if (f.handle && f.handle.server) {
+      try {
+        const r = await fetch("api/file/" + encodeURIComponent(f.name), { method: "PUT", headers: { "Content-Type": "application/json" }, body: text });
+        if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+      } catch (e) { alert(`${f.name}: ${e.message}`); continue; }
+    } else if (f.handle) {
       try {
         if ((await f.handle.queryPermission?.({ mode: "readwrite" })) !== "granted") await f.handle.requestPermission?.({ mode: "readwrite" });
         const w = await f.handle.createWritable(); await w.write(text); await w.close();
@@ -727,6 +746,7 @@ function welcome() {
     h("p", {}, "Bearbeitet die Boss- und Trash-Skripte des Servers: wann welche Fähigkeit kommt, Phasen nach Lebens-%, Ziele, Hazards, Adds, Sprüche, Enrage und Werte je Schwierigkeit. Heraus kommt genau das JSON, das der Server liest (",
       h("code", {}, "apps/bezgelor_data/priv/data/instances/*.json"), ", Format ", h("code", {}, "BezgelorWorld.Script.EncounterSpec"), ")."),
     h("p", {}, h("b", {}, "Ordner öffnen…"), " (Chrome/Edge): den Bezgelor-Repo-Ordner wählen. Dann schreibt „Speichern“ direkt in die Dateien, und ", h("code", {}, "git diff"), " zeigt genau deine Änderung – Zahlenformat und Einrückung bleiben wie im Repo."),
+    h("p", {}, h("b", {}, "Linux, WSL oder Firefox: "), "im Repo ", h("code", {}, "python3 -I tools/ability_editor/serve.py"), " starten und ", h("code", {}, "http://localhost:8790"), " öffnen. Dann lädt und speichert der Editor direkt im Repo."),
     h("p", {}, h("b", {}, "Dateien laden…"), ": einzelne Instanz-Dateien laden; „Speichern“ lädt die geänderten Dateien dann herunter."),
     h("p", {}, "Danach im laufenden Server (iex): ", h("code", {}, "BezgelorData.Instances.reload(); BezgelorWorld.Script.Registry.reload()"), " und die Instanz neu betreten – oder den Server neu starten."));
 }
@@ -1094,7 +1114,7 @@ function researchCard(c) {
 // ---------- wiring --------------------------------------------------------------------------
 document.getElementById("btnOpen").onclick = openFolder;
 document.getElementById("btnFiles").onclick = () => document.getElementById("fileInput").click();
-document.getElementById("fileInput").onchange = (e) => { S.dirHandle = null; loadFiles([...e.target.files]); e.target.value = ""; };
+document.getElementById("fileInput").onchange = (e) => { S.dirHandle = null; S.server = null; loadFiles([...e.target.files]); e.target.value = ""; };
 document.getElementById("btnSave").onclick = save;
 document.getElementById("btnUndo").onclick = () => undoRedo(S.undo, S.redo);
 document.getElementById("btnRedo").onclick = () => undoRedo(S.redo, S.undo);
@@ -1108,8 +1128,9 @@ document.addEventListener("keydown", (e) => {
 });
 window.addEventListener("beforeunload", (e) => { if (S.files.some((f) => f.dirty)) { e.preventDefault(); e.returnValue = ""; } });
 document.addEventListener("dragover", (e) => e.preventDefault());
-document.addEventListener("drop", (e) => { e.preventDefault(); const fl = [...e.dataTransfer.files].filter((f) => f.name.endsWith(".json")); if (fl.length) { S.dirHandle = null; loadFiles(fl); } });
+document.addEventListener("drop", (e) => { e.preventDefault(); const fl = [...e.dataTransfer.files].filter((f) => f.name.endsWith(".json")); if (fl.length) { S.dirHandle = null; S.server = null; loadFiles(fl); } });
 render();
+loadFromServer();
 </script>
 </body>
 </html>
