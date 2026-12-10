@@ -2623,9 +2623,9 @@
    "yaw": 52.0,
    "phase": 5,
    "provenance": "derived",
-   "basis": "Objective 4444 at WorldLocation2 48663 (r5) (derived); TargetGroup 12266 = Creature2 67522 / 69635 (derived)",
-   "faction1": 219,
-   "faction2": 219,
+   "basis": "Objective 4444 at WorldLocation2 48663 (r5) (derived); TargetGroup 12266 = Creature2 67522 / 69635 (derived); faction 248 like the other bosses: the client's 219 is neutral, so he showed as friendly with no telegraphs",
+   "faction1": 248,
+   "faction2": 248,
    "role": "boss",
    "encounter": "life_overseer"
   },

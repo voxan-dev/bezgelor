@@ -134,7 +134,7 @@ for k, a in enumerate(BIOMATICS[:11]):
     pack(4, a, kinds, 3.5, 'Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the "Exploder" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor %d is a guess')
 
 # Phase 5: the Life-Overseer's Creche (the Pell wing).
-b.add(5, 67522, wl(48663), facing(wl(48663), wl(48682)), basis='Objective 4444 "Defeat the Life-Overseer inside the Life-Overseer\'s Creche" at WorldLocation2 48663 (r5) (derived); TargetGroup 12266 = Creature2 67522 / 69635 (derived)', prov='derived', role='boss', encounter='life_overseer')
+b.add(5, 67522, wl(48663), facing(wl(48663), wl(48682)), basis='Objective 4444 "Defeat the Life-Overseer inside the Life-Overseer\'s Creche" at WorldLocation2 48663 (r5) (derived); TargetGroup 12266 = Creature2 67522 / 69635 (derived)', prov='derived', role='boss', encounter='life_overseer', faction=248)
 b.add(5, 67961, wl(48674), 0.0, basis='Objective 4445 "Locate Captain Hugo inside the Life-Overseer\'s Creche" (TargetGroup 12267 = Creature2 67961) at WorldLocation2 48674 (derived)', prov='derived')
 for k, a in enumerate(CRECHE[:8]):
     kinds = [67894, 67895, 67894][:2 + k % 2] if k % 3 != 2 else [68822, 68822]
