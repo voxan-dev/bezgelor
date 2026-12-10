@@ -114,7 +114,9 @@ for k in range(10):
     a = INCUBATION[k % len(INCUBATION)] if k < len(INCUBATION) else INCUBATION[k - len(INCUBATION)]
     pts = ring(wl(a), 2.5, 3, 40.0 * k)
     for j, p in enumerate(pts):
-        b.add(3, 68811 if (k + j) % 2 == 0 else 68812, p, 0.0, basis='Objective 4632 "Smash Xenobite Eggs inside the Incubation Complex" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, "Quest Object"); '
+        # level 1: the eggs' Creature2 rows have minLevel = maxLevel = 1 (derived); at the shiphand's level 6 they had
+        # ~680 health, retail about 70 (https://youtu.be/wUekYjjGdyI?t=197)
+        b.add(3, 68811 if (k + j) % 2 == 0 else 68812, p, 0.0, level=1, basis='Objective 4632 "Smash Xenobite Eggs inside the Incubation Complex" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, "Quest Object"); '
               'three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess')
 for k, a in enumerate(INCUBATION[2:7]):
     pack(3, a, [67551, 67553, 67551][:2 + k % 2], 3.5, 'Xenobyte wing trash: Creature2 67551 "W-672 Crawler" / 67553 "C-249 Creeper" ("Deep Space Crawler / Creeper", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor %d is a guess')

@@ -1437,6 +1437,14 @@ Within each area the most gameplay-relevant entries come first.
   `BezgelorWorld.CreatureProperties` (`@health_per_stamina`,
   `@verified_overrides`). Status: reference (fitted from retail captures;
   docs/design/semantic-registry.md, "Creature max health").
+- **Fragment Zero's Xenobite eggs have no Stamina part in their max health**
+  (Creature2 68811, 68812): 73 at their level 1 instead of 101. Basis: in
+  the retail videos one 76 hit kills an egg, even for a level 9 player
+  (https://youtu.be/wUekYjjGdyI?t=201). Against it: the captures give 101
+  for 140 other creatures of the same profile (archetype 29, difficulty 1,
+  tier 1, level 1). An exception for these two only. Where:
+  `BezgelorWorld.CreatureProperties` (`@no_stamina_health`). Status: designed
+  (retail video against the captures).
 - **Only BaseHealth (7) and Stamina (40) take their Creature2OverrideProperties
   value**; the other overridden properties (interrupt armor, move speed,
   recharge times, regen, armor) keep the CreatureLevel x multiplier default
