@@ -50,6 +50,18 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       end
     end
 
+    test "the Xenobite eggs spawn at their Creature2 level 1, not the shiphand's 6 (retail: about 70 health)" do
+      eggs =
+        for {:spawn, cid, _pos, opts} <- Expedition.phase_actions(@world, 3), cid in [68_811, 68_812], do: opts.level
+
+      assert length(eggs) == 30
+      assert Enum.all?(eggs, &(&1 == 1))
+
+      # the rest of the phase keeps the instance's level
+      others = for {:spawn, cid, _pos, opts} <- Expedition.phase_actions(@world, 3), cid not in [68_811, 68_812], do: opts[:level]
+      assert others != [] and Enum.all?(others, &(&1 == 6))
+    end
+
     test "the Cargo Crates spawn as CollectableUnits, as their Creature2 says; the other spawns keep their kind" do
       doc = Instances.for_world(@world)
       spawns = Instances.spawns(doc, :normal)
