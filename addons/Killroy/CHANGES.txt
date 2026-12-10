@@ -1,0 +1,10 @@
+lightweight tag 910d4121283bfcd505ed598abf99aefb2471a8cc 1.8.4.2-release
+Author:	Benjamin Slack <iam@nimajneb.com>
+Date:	Thu Sep 7 15:50:04 2017 -0400
+
+commit 910d4121283bfcd505ed598abf99aefb2471a8cc
+Author: Benjamin Slack <iam@nimajneb.com>
+Date:   Thu Sep 7 15:50:04 2017 -0400
+
+    1.8.4.2 added yaml removed psd and ai
+

@@ -5,6 +5,13 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-09: Placing NPCs and objects in the game
+
+### ✨ New Features
+
+- Staff with the content editing permission can place, move, turn and remove NPCs and objects from the game with /c build. Each change shows at once and is saved with the server's own spawns.
+- Field Kit 1.2.0: A Builder window (/fk build) for staff: scan the units around you or pick your target, move and turn it in steps, make it face you, remove it, find an NPC or object and place it where you stand, and undo.
+
 ## 2026-12-05: 1.1.3: Creature abilities, cross-faction groups, the retail store, triggered AMPs, damage over time that ticks, ships from the capitals, and quest fixes
 
 ### ✨ New Features

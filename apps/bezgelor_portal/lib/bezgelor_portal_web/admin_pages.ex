@@ -61,6 +61,8 @@ defmodule BezgelorPortalWeb.AdminPages do
     Admin.EventDebugLive => "stream.view",
     Admin.InsightsLive => "stream.view",
     Admin.AbuseLive => "stream.view",
+    # Content editor
+    Admin.ContentSpawnsLive => "content.view",
     # Administration
     Admin.RolesLive => "admin.manage_roles",
     Admin.RoleEditLive => "admin.manage_roles",

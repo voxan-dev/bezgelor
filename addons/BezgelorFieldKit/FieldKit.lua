@@ -248,6 +248,8 @@ function FieldKit:OnSlashCommand(strCommand, strArgs)
 		self:Open("tester")
 	elseif strWord == "news" then
 		self:Open("news")
+	elseif strWord == "build" or strWord == "builder" then
+		self:BuilderOpen()
 	elseif strWord == "settings" or strWord == "set" then
 		self:Open("settings")
 	elseif strWord == "retry" then

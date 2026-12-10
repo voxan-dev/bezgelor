@@ -136,6 +136,7 @@ defmodule BezgelorWorld.Zone.Creatures do
       {:ok, zone_data} ->
         designed =
           BezgelorWorld.DesignedSpawns.for_world(world_id) ++
+            BezgelorWorld.DesignedSpawns.custom_for_world(world_id) ++
             BezgelorWorld.PropBindings.designed_spawns(world_id) ++
             BezgelorWorld.Zone.Lifts.spawn_defs(world_id)
 
@@ -315,6 +316,96 @@ defmodule BezgelorWorld.Zone.Creatures do
 
       {:error, reason} ->
         {{:error, reason}, cs}
+    end
+  end
+
+  @doc """
+  Bring the server's own spawns (`BezgelorWorld.DesignedSpawns.custom_for_world/1`, the portal's
+  content editor) in this zone in line with `defs`, while it runs: a unit whose entry is gone or
+  changed (its `custom_rev`) is removed, an entry with no unit is spawned as the zone's static
+  spawns are. Units of kept entries are left alone, alive or dead. Returns
+  `{%{added: n, removed: n, failed: n}, cs}`.
+  """
+  @spec sync_custom(t(), [map()]) :: {%{added: non_neg_integer(), removed: non_neg_integer(), failed: non_neg_integer()}, t()}
+  def sync_custom(%__MODULE__{} = cs, defs) do
+    wanted = Map.new(defs, &{&1.custom_id, &1})
+
+    present =
+      for {guid, c} <- cs.creatures,
+          id = get_in(c, [:spawn_def, :custom_id]),
+          id != nil,
+          do: {guid, id, c.spawn_def[:custom_rev]}
+
+    {cs, kept, removed} =
+      Enum.reduce(present, {cs, MapSet.new(), 0}, fn {guid, id, rev}, {cs, kept, removed} ->
+        case Map.fetch(wanted, id) do
+          {:ok, %{custom_rev: ^rev}} -> {cs, MapSet.put(kept, id), removed}
+          _ -> {remove(cs, guid), kept, removed + 1}
+        end
+      end)
+
+    missing = Enum.reject(defs, &MapSet.member?(kept, &1.custom_id))
+    {added, cs} = spawn_from_definitions(cs, missing)
+
+    {%{added: added, removed: removed, failed: length(missing) - added}, cs}
+  end
+
+  @doc """
+  Bring the zone's captured and designed units in line with the server's own edits of them
+  (`BezgelorWorld.DesignedSpawns.custom_edits/1`: moved, turned, another level, faction, respawn
+  or look, or taken out), while it runs. A unit whose edit is gone or changed, and a unit a new
+  edit names (by creature and the position it stands at), is removed and spawned again from the
+  world's spawn definitions as they are now (`world_spawn_defs/1`), so it comes back edited,
+  unedited, or not at all when the edit retires it. Returns `{%{changed: n}, cs}`.
+  """
+  @spec sync_edits(t(), [map()]) :: {%{changed: non_neg_integer()}, t()}
+  def sync_edits(%__MODULE__{world_id: world_id} = cs, edits) do
+    current = MapSet.new(edits, &{&1.custom_id, &1.custom_rev})
+
+    stale =
+      for {guid, c} <- cs.creatures,
+          id = get_in(c, [:spawn_def, :custom_edit]),
+          id != nil,
+          not MapSet.member?(current, {id, c.spawn_def[:custom_edit_rev]}),
+          do: {guid, c}
+
+    edited = MapSet.new(for {_g, c} <- cs.creatures, id = get_in(c, [:spawn_def, :custom_edit]), id != nil, do: {id, c.spawn_def[:custom_edit_rev]})
+
+    targets =
+      for e <- edits,
+          not MapSet.member?(edited, {e.custom_id, e.custom_rev}),
+          {guid, c} <- cs.creatures,
+          sd = c[:spawn_def] || %{},
+          sd[:custom_edit] == nil,
+          sd[:creature_id] == e.creature_id,
+          match?([_, _, _], sd[:position]),
+          BezgelorWorld.DesignedSpawns.near?(sd.position, e.from),
+          do: {guid, c}
+
+    redo = Enum.uniq_by(stale ++ targets, &elem(&1, 0))
+
+    case {redo, world_spawn_defs(world_id)} do
+      {[], _} ->
+        {%{changed: 0}, cs}
+
+      {_, {:ok, defs, _designed}} ->
+        cs = Enum.reduce(redo, cs, fn {guid, _c}, cs -> remove(cs, guid) end)
+
+        again =
+          for {_guid, c} <- redo,
+              sd = c.spawn_def,
+              from = sd[:custom_from] || sd.position,
+              d <- defs,
+              d.creature_id == sd.creature_id,
+              BezgelorWorld.DesignedSpawns.near?(d[:custom_from] || d.position, from),
+              uniq: true,
+              do: d
+
+        {_count, cs} = spawn_from_definitions(cs, again)
+        {%{changed: length(redo)}, cs}
+
+      {_, :error} ->
+        {%{changed: 0}, cs}
     end
   end
 

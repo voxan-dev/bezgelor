@@ -1113,6 +1113,88 @@ tests["tester: quick actions send their requests; refusals show in red"] = funct
 	check(not addon.wndTester:FindChild("KillBtn").enabled, "kill target is off when the server says so")
 end
 
+tests["builder: scan, select, move, face, remove, undo, search and place"] = function()
+	local addon = load()
+	connect(addon, true)
+	addon:BuilderOpen()
+	local wnd = addon.wndBuilder
+	check(wnd and wnd.shown, "/fk build opens the builder")
+	wnd:FindChild("Radius"):SetText("40")
+	addon:OnBuilderScan()
+	check(lastRequest().op == "build.scan" and lastRequest().args.radius == 40, "scan with the radius")
+	local guard = { ref = { creature_id = 100, from = { 1, 2, 3 } }, creature_id = 100, name = "Guard",
+		position = { 1, 2, 3 }, rotation = { 0, 0, 0 }, distance = 4.5, state = "" }
+	local crate = { ref = { spawn = "s-1" }, creature_id = 200, name = "Crate", position = { 5, 2, 3 },
+		rotation = { 0, 0, 0 }, distance = 6, state = "own" }
+	reply({ radius = 40, units = { guard, crate } })
+	local list = wnd:FindChild("UnitList")
+	check(#rows(list, "BuilderRow") == 2 and texts(list):find("Guard %(100%)"), "the units are listed")
+
+	addon:OnBuilder_forward()
+	check(lastRequest().op ~= "build.nudge", "nothing moves before a unit is selected")
+	local row = list.children[1]
+	addon:OnBuilderRow(row, row)
+	check(wnd:FindChild("Selected").text:find("Guard"), "picking a row selects the unit")
+	wnd:FindChild("Step"):SetText("2")
+	addon:OnBuilder_forward()
+	local req = lastRequest()
+	check(req.op == "build.nudge" and req.args.how == "forward" and req.args.step == 2 and req.args.ref.creature_id == 100,
+		"forward by the step, naming the unit")
+	reply({ unit = { ref = guard.ref, creature_id = 100, name = "Guard", position = { 1, 2, 1 }, rotation = { 0, 0, 0 }, state = "moved" } })
+	check(wnd:FindChild("Selected").text:find("moved") and list.children[1].text:find("moved"), "the moved unit is shown")
+	-- the budget: the unit the server already has is not named again, and presses made while a
+	-- nudge is on its way go as one
+	addon:OnBuilder_forward()
+	req = lastRequest()
+	check(req.op == "build.nudge" and req.args.ref == nil and req.args.step == 2 and req.args.angle == nil,
+		"a second nudge of the same unit leaves the unit and the angle out")
+	local nSent = #env.sent
+	addon:OnBuilder_forward()
+	addon:OnBuilder_forward()
+	settle()
+	check(#env.sent == nSent, "presses wait while a nudge is on its way")
+	reply({ unit = { ref = guard.ref, creature_id = 100, name = "Guard", position = { 1, 2, 3 }, rotation = { 0, 0, 0 }, state = "moved" } })
+	req = lastRequest()
+	check(#env.sent == nSent + 1 and req.args.step == 4 and req.args.how == "forward", "the waiting presses go as one: " .. tostring(req.args.step))
+	reply({ unit = { ref = guard.ref, creature_id = 100, name = "Guard", position = { 1, 2, 5 }, rotation = { 0, 0, 0 }, state = "moved" } })
+	addon:OnBuilder_yaw_left()
+	check(lastRequest().op == "build.nudge" and lastRequest().args.how == "yaw_left" and lastRequest().args.angle == 15, "turn by the angle")
+	addon:OnBuilderFace()
+	check(lastRequest().op == "build.face", "face me")
+	addon:OnBuilderHere()
+	check(lastRequest().op == "build.here" and lastRequest().args.ref.creature_id == 100, "to me")
+	reply({ unit = { ref = guard.ref, creature_id = 100, name = "Guard", position = { 5, 2, 5 }, rotation = { 0, 0, 0 }, state = "moved" } })
+	addon:OnBuilderRemove()
+	check(lastRequest().op == "build.remove" and lastRequest().args.ref.creature_id == 100, "remove")
+	reply({})
+	check(lastRequest().op == "build.scan", "a removal scans again")
+	reply({ radius = 40, units = { crate } })
+	addon:OnBuilderUndo()
+	check(lastRequest().op == "build.undo", "undo")
+
+	-- the target: the scan entry nearest its position, of its name
+	env.target = { GetName = function() return "Crate" end, GetPosition = function() return { x = 5, y = 2, z = 3.2 } end,
+		IsValid = function() return true end, GetId = function() return 9 end }
+	addon:OnBuilderTarget()
+	reply({ radius = 40, units = { guard, crate } })
+	check(addon.tBuilderSelected and addon.tBuilderSelected.name == "Crate", "select my target")
+
+	wnd:FindChild("SearchText"):SetText("bench")
+	addon:OnBuilderSearchObject()
+	check(lastRequest().op == "build.search" and lastRequest().args.kind == "object" and lastRequest().args.query == "bench", "search objects")
+	reply({ results = { { id = 300, name = "Bench", entity_type = 10 } } })
+	addon:OnBuilderPlace()
+	check(lastRequest().op ~= "build.place", "nothing is placed before a result is picked")
+	local found = wnd:FindChild("FoundList").children[1]
+	addon:OnBuilderRow(found, found)
+	addon:OnBuilderPlace()
+	check(lastRequest().op == "build.place" and lastRequest().args.creature_id == 300, "place the picked object")
+	reply({ unit = { ref = { spawn = "s-2" }, creature_id = 300, name = "Bench", position = { 0, 0, 0 }, rotation = { 0, 0, 0 }, state = "own" } })
+	reply({ radius = 40, units = { { ref = { spawn = "s-2" }, creature_id = 300, name = "Bench", position = { 0, 0, 0 },
+		rotation = { 0, 0, 0 }, distance = 0, state = "own" } } })
+	check(addon.tBuilderSelected and addon.tBuilderSelected.name == "Bench", "the placed object is selected")
+end
+
 tests["wizard: a quest report from area to report number"] = function()
 	local addon = load()
 	env.log = { quest(3480, "Reporting for Duty", true), quest(12, "Other Quest", false) }

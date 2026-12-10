@@ -30,6 +30,21 @@ and everyone who contributed to it.
 The other records of that file (source "ours" or "both") are spells that
 quanticascience, a contributor, saw creatures cast in retail packet captures.
 
+Nexus Launcher (tools/launcher/)
+--------------------------------
+The desktop launcher in tools/launcher/ was inspired by Octo Updater by rebasedkon
+(https://github.com/rebasedkon/octo-updater). Its code is written anew in Rust
+and TypeScript and is licensed under the AGPL-3.0 like the rest of this
+repository. With thanks to rebasedkon.
+
+Recommended addon collection (addons/)
+--------------------------------------
+The community addons in addons/ that are listed in addons/manifest.json are
+separate works by their authors and are NOT licensed under the AGPL-3.0. Each
+keeps its own licence (MIT, GPL-3.0, LGPL-3.0, BSD-3-Clause or Public Domain),
+given in the licence file in its folder and in addons/manifest.json. See
+addons/README.md. BezgelorFieldKit and test in addons/ are part of Bezgelor.
+
 Game files and trademarks
 -------------------------
 This repository does not contain WildStar's game client, its files, or game

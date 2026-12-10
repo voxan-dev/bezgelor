@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Addon Author="Scriptorium" APIVersion="16" Name="Killroy" Description="Replaces several methods from the default Carbine ChatLog addon to allow for cross faction communication and a more user friendly RP filter experience." Version="1.8.4.2">
+    <Script Name="Killroy.lua"/>
+    <Form Name="Killroy.xml"/>
+    <Script Name="GeminiColor\GeminiColor.lua"/>
+    <Form Name="GeminiColor\GeminiColor.xml"/>
+    <Script Name="GeminiLogging\GeminiLogging.lua"/>
+    <Script Name="GeminiHook\GeminiHook-1.0.lua"/>
+</Addon>

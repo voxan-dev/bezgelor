@@ -175,6 +175,14 @@ defmodule BezgelorWorld.CommandPermissions do
        {["reload"], "server.reload_data"}
      ]},
     {"creature", "world.creatures", []},
+
+    # Building: the server's own spawns and moves from the game (BezgelorWorld.Builder.Commands)
+    {"build", "content.edit",
+     [
+       {["scan"], "content.view"},
+       {["select"], "content.view"},
+       {["search"], "content.view"}
+     ]},
     {"events", "stream.debug", [{["status"], "stream.view"}]}
   ]
 
