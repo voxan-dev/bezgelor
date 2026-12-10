@@ -666,7 +666,8 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       {:ok, %{position: {x, _, z}}} = Instance.get_entity(zone, player)
       assert :math.sqrt(x * x + z * z) > 4.5, "not pushed back"
       assert [anchor] = eventually(fn -> with [] <- creatures_of(zone, 33_916, {24.0, 0.0, 0.0}, 1.0), do: nil end, 3_000)
-      assert tethered_to(zone, player) == anchor.entity.guid
+      # (the tether lands a moment after the anchor appears)
+      assert eventually(fn -> tethered_to(zone, player) == anchor.entity.guid end, 2_000), "not tethered to the anchor"
       assert Enum.sort(cc_states(zone, player)) == [20]
       # The anchor draws the line to the player (Zone.TetherAnchors.beam_spell/0).
       assert eventually(fn -> match?([_], tether_lines(zone, player, anchor.entity.guid)) end, 2_000), "no tether line"
