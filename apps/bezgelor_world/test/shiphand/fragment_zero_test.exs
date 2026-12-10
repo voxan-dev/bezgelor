@@ -62,6 +62,13 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert others != [] and Enum.all?(others, &(&1 == 6))
     end
 
+    test "an egg has 73 health at level 1 (no Stamina part), others of its profile keep 101" do
+      assert BezgelorWorld.CreatureProperties.max_health(68_811, 1) == 73
+      assert BezgelorWorld.CreatureProperties.max_health(68_812, 1) == 73
+      # Ripjaw Egg: archetype 29, difficulty 1, tier 1, captured at level 1 with 101 health
+      assert BezgelorWorld.CreatureProperties.max_health(26_400, 1) == 101
+    end
+
     test "the Cargo Crates spawn as CollectableUnits, as their Creature2 says; the other spawns keep their kind" do
       doc = Instances.for_world(@world)
       spawns = Instances.spawns(doc, :normal)
