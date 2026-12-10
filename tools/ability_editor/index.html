@@ -809,6 +809,11 @@ function abilityList(c) {
   });
   card.append(h("div", { class: "tools" },
     h("button", { onclick: () => change((c) => { c.enc.abilities.push({ name: "Neue Fähigkeit", spell4_id: null, first_ms: 8000, every_ms: 20000, jitter_ms: 2000, target: "target", provenance: "guess", basis: "" }); S.item = { type: "ability", idx: c.enc.abilities.length - 1 }; }) }, "+ Fähigkeit"),
+    h("button", { title: "einmal nach X ms in einer Phase: Spruch, Adds, Signal …", onclick: () => change((c) => {
+      const ph = (c.enc.phases || [])[1] || (c.enc.phases || [])[0];
+      c.enc.abilities.push({ name: "Ansage", spell4_id: null, first_ms: 5000, target: "self", ...(ph ? { phases: [ph.id] } : {}), actions: [{ yell: "Text" }], provenance: "guess", basis: "" });
+      S.item = { type: "ability", idx: c.enc.abilities.length - 1 };
+    }) }, "+ Ereignis"),
     researchPicker(c)));
   return card;
 }
