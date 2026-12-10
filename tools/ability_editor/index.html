@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bezgelor Fähigkeiten-Editor</title>
+<style>
+:root {
+  --bg: #12151b; --panel: #1a1f27; --panel2: #212834; --line: #2e3745; --text: #d9dee7; --dim: #8b95a5;
+  --accent: #4fb3ff; --warn: #ffb547; --err: #ff6b6b; --ok: #5fd38d; --tele: #ff5a3c;
+  --p0: #24314a; --p1: #2f2a44; --p2: #2a3b33; --p3: #3d2f2a; --p4: #2a3a40;
+  font-family: system-ui, "Segoe UI", sans-serif; font-size: 14px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header h1 { font-size: 16px; margin: 0 12px 0 0; font-weight: 600; }
+button, select, input, textarea { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; }
+button { padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: #1f4f7a; border-color: #2f6fa5; }
+button.danger:hover { border-color: var(--err); color: var(--err); }
+button:disabled { opacity: .4; cursor: default; }
+input, select { padding: 3px 6px; }
+input[type=number] { width: 110px; }
+input.wide, textarea { width: 100%; }
+textarea { padding: 4px 6px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; resize: vertical; }
+#status { color: var(--dim); margin-left: auto; font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button.on { background: #1f4f7a; }
+#app { flex: 1; display: flex; min-height: 0; }
+aside { width: 290px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+aside .search { padding: 8px; border-bottom: 1px solid var(--line); }
+aside .search input { width: 100%; }
+#tree { overflow: auto; flex: 1; padding: 4px 0 20px; }
+.inst { padding: 6px 10px 2px; color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; user-select: none; }
+.inst.dirty::after { content: " ●"; color: var(--warn); }
+.enc { padding: 3px 10px 3px 18px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.enc:hover { background: var(--panel2); }
+.enc.sel { background: #1f4f7a; }
+.enc .mark { display: inline-block; width: 16px; color: var(--dim); }
+.enc .kind { color: var(--dim); font-size: 11px; margin-left: 4px; }
+.sub { padding: 2px 10px 2px 18px; color: var(--dim); font-size: 12px; cursor: pointer; }
+main { flex: 1; overflow: auto; padding: 14px 18px 60px; min-width: 0; }
+.empty { color: var(--dim); max-width: 720px; line-height: 1.55; }
+.empty code, .hint code { background: var(--panel2); padding: 1px 4px; border-radius: 3px; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+h3 { font-size: 14px; margin: 18px 0 8px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.meta { color: var(--dim); font-size: 12px; margin-bottom: 8px; }
+.banner { background: #3a2f17; border: 1px solid #6b5420; color: #f3d9a0; padding: 6px 10px; border-radius: 4px; margin: 6px 0; font-size: 13px; }
+.banner.info { background: #172a3a; border-color: #23506f; color: #b9dcf5; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
+.cols { display: grid; grid-template-columns: minmax(330px, 1fr) minmax(420px, 1.4fr); gap: 12px; align-items: start; }
+@media (max-width: 1300px) { .cols { grid-template-columns: 1fr; } }
+.row { display: flex; align-items: center; gap: 8px; margin: 5px 0; flex-wrap: wrap; }
+.row > label.k { width: 150px; color: var(--dim); font-size: 13px; flex: none; }
+.row .unit { color: var(--dim); font-size: 12px; }
+.key { color: #6c7686; font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+.dv { display: inline-flex; gap: 4px; align-items: center; }
+.dv small { color: var(--dim); }
+.list .item { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 4px; cursor: pointer; border: 1px solid transparent; }
+.list .item:hover { background: var(--panel2); }
+.list .item.sel { border-color: var(--accent); background: #18324a; }
+.list .item .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list .item .d { color: var(--dim); font-size: 12px; white-space: nowrap; }
+.pill { font-size: 11px; padding: 0 6px; border-radius: 9px; background: var(--panel2); color: var(--dim); border: 1px solid var(--line); }
+.pill.v { color: #e7a6ff; border-color: #6b3f80; }
+.pill.h { color: #ffcf87; border-color: #7a5b25; }
+.pill.e { color: var(--err); border-color: #7a2f2f; }
+.tools { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.actions .act { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 4px 0; align-items: start; }
+.actions .act textarea { min-height: 30px; }
+.actions .act .sum { grid-column: 1 / -1; color: var(--dim); font-size: 12px; margin-top: -2px; }
+.bad { border-color: var(--err) !important; }
+.problems li { margin: 2px 0; }
+.problems .e { color: var(--err); } .problems .w { color: var(--warn); }
+.tl-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin-bottom: 12px; }
+.tl-ctl { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; color: var(--dim); font-size: 13px; flex-wrap: wrap; }
+svg text { fill: var(--text); font-size: 11px; font-family: system-ui, sans-serif; }
+svg .dim { fill: var(--dim); }
+.tele-box { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+.tele-box svg { background: #0e1116; border: 1px solid var(--line); border-radius: 6px; }
+.tele-list { font-size: 12px; color: var(--dim); line-height: 1.5; min-width: 200px; flex: 1; }
+.tele-list b { color: var(--text); font-weight: 500; }
+pre.json { background: #0e1116; border: 1px solid var(--line); padding: 10px; border-radius: 6px; overflow: auto; max-height: 70vh; font-size: 12px; }
+.tabs { display: flex; gap: 2px; margin: 10px 0 12px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 6px 12px; color: var(--dim); }
+.tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+.hint { color: var(--dim); font-size: 12px; line-height: 1.5; }
+details summary { cursor: pointer; color: var(--dim); font-size: 13px; margin: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fähigkeiten-Editor</h1>
+  <button id="btnOpen" class="primary" title="Repo-Ordner (oder den instances-Ordner) wählen; Speichern schreibt dann direkt in die Dateien">Ordner öffnen…</button>
+  <button id="btnFiles" title="Einzelne Instanz-JSON-Dateien laden; Speichern lädt sie dann herunter">Dateien laden…</button>
+  <input type="file" id="fileInput" accept=".json" multiple hidden>
+  <button id="btnUndo" title="Rückgängig (Strg+Z)" disabled>↶</button>
+  <button id="btnRedo" title="Wiederholen (Strg+Y)" disabled>↷</button>
+  <button id="btnSave" disabled>Speichern</button>
+  <span class="seg" id="diffSeg" title="Welche Schwierigkeit Zeitleiste und Werte zeigen">
+    <button data-d="normal" class="on">Normal</button><button data-d="veteran">Veteran</button>
+  </span>
+  <span id="status">Keine Daten geladen</span>
+</header>
+<div id="app">
+  <aside>
+    <div class="search"><input id="search" placeholder="Boss, Kreatur-ID oder Instanz suchen…"></div>
+    <div id="tree"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<script>
+"use strict";
+// ============================================================================================
+// Bezgelor ability editor: edits the `script` blocks of the instance data
+// (apps/bezgelor_data/priv/data/instances/*.json, format BezgelorWorld.Script.EncounterSpec).
+// Everything runs in the browser; files are read and written through the File System Access
+// API (Chrome/Edge) or loaded/downloaded by hand.
+// ============================================================================================
+
+// ---------- JSON that keeps the file's own spelling --------------------------------------
+// The repository writes its JSON with Python's json.dump (indent 1 or 2). JavaScript's own
+// JSON.parse turns 80.0 into 80, which would rewrite every float on save; so numbers whose
+// text differs from JavaScript's spelling keep their text (class Num), and objects with
+// number-like keys keep their key order.
+class Num {
+  constructor(v, raw) { this.v = v; this.raw = raw; }
+  valueOf() { return this.v; }
+  toString() { return String(this.v); }
+  toJSON() { return this.v; }
+}
+const ORDER = Symbol("order");
+
+function parseJSON(text) {
+  let i = 0;
+  const ws = () => { while (i < text.length && " \t\r\n".includes(text[i])) i++; };
+  const fail = (m) => { throw new Error(`${m} bei Zeichen ${i}`); };
+  const numRe = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  function value() {
+    ws();
+    const c = text[i];
+    if (c === "{") {
+      i++; const o = {}; const keys = []; ws();
+      if (text[i] === "}") { i++; return o; }
+      for (;;) {
+        ws(); if (text[i] !== '"') fail("Schlüssel erwartet");
+        const k = str(); ws(); if (text[i] !== ":") fail("':' erwartet"); i++;
+        o[k] = value(); keys.push(k); ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "}") { i++; break; }
+        fail("',' oder '}' erwartet");
+      }
+      if (keys.some((k) => /^\d+$/.test(k))) o[ORDER] = keys;
+      return o;
+    }
+    if (c === "[") {
+      i++; const a = []; ws();
+      if (text[i] === "]") { i++; return a; }
+      for (;;) {
+        a.push(value()); ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "]") { i++; break; }
+        fail("',' oder ']' erwartet");
+      }
+      return a;
+    }
+    if (c === '"') return str();
+    if (text.startsWith("true", i)) { i += 4; return true; }
+    if (text.startsWith("false", i)) { i += 5; return false; }
+    if (text.startsWith("null", i)) { i += 4; return null; }
+    numRe.lastIndex = i;
+    const m = numRe.exec(text);
+    if (!m) fail("Wert erwartet");
+    i += m[0].length;
+    const v = Number(m[0]);
+    return String(v) === m[0] ? v : new Num(v, m[0]);
+  }
+  function str() {
+    const start = i; i++;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === "\\") { i += 2; continue; }
+      if (ch === '"') { i++; return JSON.parse(text.slice(start, i)); }
+      i++;
+    }
+    fail("Zeichenkette nicht beendet");
+  }
+  const v = value(); ws();
+  if (i < text.length) fail("Text nach dem Ende");
+  return v;
+}
+
+function keysOf(o) {
+  if (!o[ORDER]) return Object.keys(o);
+  const ord = o[ORDER].filter((k) => Object.prototype.hasOwnProperty.call(o, k));
+  return ord.concat(Object.keys(o).filter((k) => !ord.includes(k)));
+}
+function numText(v) {
+  if (v instanceof Num) return v.raw;
+  if (!Number.isFinite(v)) return "null";
+  return String(v).replace(/e([+-])(\d)$/, "e$10$2"); // Python writes 1e-05
+}
+// Python json.dumps(indent=n, ensure_ascii=False)
+function dump(v, ind, lvl = 0) {
+  if (v === null || v === undefined) return "null";
+  if (v instanceof Num || typeof v === "number") return numText(v);
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "string") return JSON.stringify(v);
+  const pad = " ".repeat(ind * (lvl + 1)), end = " ".repeat(ind * lvl);
+  if (Array.isArray(v)) {
+    if (!v.length) return "[]";
+    return "[\n" + v.map((x) => pad + dump(x, ind, lvl + 1)).join(",\n") + "\n" + end + "]";
+  }
+  const ks = keysOf(v).filter((k) => v[k] !== undefined);
+  if (!ks.length) return "{}";
+  return "{\n" + ks.map((k) => pad + JSON.stringify(k) + ": " + dump(v[k], ind, lvl + 1)).join(",\n") + "\n" + end + "}";
+}
+// One line, Python's default separators (for action fields)
+function dumpLine(v) {
+  if (v === null || v === undefined) return "null";
+  if (v instanceof Num || typeof v === "number") return numText(v);
+  if (typeof v !== "object") return dump(v, 0);
+  if (Array.isArray(v)) return "[" + v.map(dumpLine).join(", ") + "]";
+  return "{" + keysOf(v).filter((k) => v[k] !== undefined).map((k) => JSON.stringify(k) + ": " + dumpLine(v[k])).join(", ") + "}";
+}
+const clone = (v) => parseJSON(dumpLine(v));
+
+// ---------- state ---------------------------------------------------------------------------
+const S = {
+  files: [],          // {name, handle, text, data, indent, nl, roundtrip, dirty, generated}
+  dirHandle: null,
+  sel: null,          // {f, kind, inst, idx}
+  item: null,         // {type: "ability"|"phase", idx}
+  tab: "edit",
+  diff: "normal",
+  search: "",
+  fightMin: 6,
+  open: {},           // instance name -> expanded
+  undo: [], redo: [],
+  spells: new Map(),  // spell4 id -> research info from the instance files
+};
+const TARGETS = {
+  target: "aktuelles Ziel", self: "sich selbst", random_player: "zufälliger Spieler (40 m)",
+  random_other: "zufällig, nicht das Ziel", nearest: "nächster Spieler", farthest: "fernster Spieler",
+  all_players: "alle Spieler (nur Hazard)",
+};
+const PROV = ["derived", "reference", "guess"];
+const ACTION_TEMPLATES = {
+  cast: { cast: 0, target: "target" },
+  say: { say: "Text" },
+  yell: { yell: "Text" },
+  emote: { emote: 0 },
+  spawn: { spawn: 0, count: 1, radius: new Num(5, "5.0"), tag: "adds", attack: true },
+  despawn: { despawn: "adds" },
+  signal: { signal: "map", name: "boss_engaged" },
+  set_phase_after: { set_phase_after: 10000, phase: 2 },
+  flags: { flags: { invulnerable: true } },
+  interrupt_armor: { interrupt_armor: 2 },
+  threat_reset: { threat_reset: true },
+  damage_scale: { damage_scale: new Num(1.5, "1.5") },
+  public_event: { public_event: "advance", event: 0, objective: 0, amount: 1 },
+  fixate: { fixate: "adds", target: "random_player", ms: 15000 },
+  hurt: { hurt: "players", amount: 1000 },
+  push: { push: "players", to: [new Num(0, "0.0"), new Num(0, "0.0"), new Num(0, "0.0")] },
+};
+const ACTION_HELP = {
+  cast: "zaubert einen Spell4", say: "sagt Text (oder Text-ID / Liste)", yell: "ruft Text", emote: "Emote-ID",
+  spawn: "beschwört Kreaturen (Creature2) um sich herum", despawn: "entfernt Kreaturen eines Tags oder sich selbst",
+  signal: "Signal an Karten-Skripte", set_phase_after: "wechselt nach ms in eine Phase (Zwischenphase)",
+  flags: "Flags: invulnerable / passive / stationary", interrupt_armor: "setzt Unterbrechungsrüstung",
+  threat_reset: "Bedrohung zurücksetzen", damage_scale: "Schadensfaktor (absolut, z. B. weiches Enrage)",
+  public_event: "Public Event voranbringen / abschließen", fixate: "Beschworene eines Tags fixieren einen Spieler",
+  hurt: "fester Schaden an Spielern", push: "Spieler an Position schieben",
+};
+
+// ---------- helpers -----------------------------------------------------------------------
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "class") e.className = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k === "value") e.value = v;
+    else if (k === "checked" || k === "selected" || k === "disabled") e[k] = !!v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const svgNS = "http://www.w3.org/2000/svg";
+function s(tag, attrs, ...kids) {
+  const e = document.createElementNS(svgNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return e;
+}
+const isDiffMap = (x) => x && typeof x === "object" && !Array.isArray(x) && !(x instanceof Num) &&
+  Object.keys(x).length > 0 && Object.keys(x).every((k) => k === "normal" || k === "veteran");
+const rv = (x, d = S.diff) => (isDiffMap(x) ? (x[d] !== undefined ? x[d] : x.normal) : x);
+const num = (x) => (x === null || x === undefined || x === "" ? null : Number(x));
+const inDiff = (o, d = S.diff) => !o || o.difficulty === undefined || o.difficulty === d || (Array.isArray(o.difficulty) && o.difficulty.includes(d));
+const fmtMs = (ms) => { if (ms == null) return "–"; const t = Math.round(ms / 100) / 10; return t >= 60 ? `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}` : `${t} s`; };
+function numFromInput(text, prev, float) {
+  text = String(text).trim().replace(",", ".");
+  if (text === "") return undefined;
+  const v = Number(text);
+  if (!Number.isFinite(v)) return prev;
+  const prevFloat = prev instanceof Num ? /[.eE]/.test(prev.raw) : (typeof prev === "number" && !Number.isInteger(prev));
+  if (Number.isInteger(v) && (prevFloat || float || /\./.test(text))) return new Num(v, v + ".0");
+  return v;
+}
+function setStatus(t) { document.getElementById("status").textContent = t; }
+
+// ---------- loading -----------------------------------------------------------------------
+function addFile(name, text, handle) {
+  let data;
+  try { data = parseJSON(text); } catch (e) { console.warn(name, e); return `${name}: ${e.message}`; }
+  if (!data || typeof data !== "object" || !/^bezgelor\.instance/.test(data.schema || "")) return null;
+  const m = /^\{\n( +)"/.exec(text);
+  const indent = m ? m[1].length : 1;
+  const nl = text.endsWith("\n");
+  const roundtrip = dump(data, indent) + (nl ? "\n" : "") === text;
+  const f = { name, handle, text, data, indent, nl, roundtrip, dirty: false, generated: data.generated_by || data.meta?.generated_by || null };
+  const old = S.files.findIndex((x) => x.name === name);
+  if (old >= 0) S.files[old] = f; else S.files.push(f);
+  return null;
+}
+function indexSpells() {
+  S.spells.clear();
+  for (const f of S.files) for (const e of encountersOf(f)) {
+    for (const list of [e.obj.abilities, e.obj.adds && e.obj.adds.flatMap?.((a) => a.abilities || [])]) {
+      if (!Array.isArray(list)) continue;
+      for (const a of list) {
+        if (!a || typeof a.spell4_id !== "number") continue;
+        if (!S.spells.has(a.spell4_id) || (a.telegraphs && !S.spells.get(a.spell4_id).telegraphs))
+          S.spells.set(a.spell4_id, { ...a, from: `${f.name} · ${e.label}` });
+      }
+    }
+  }
+}
+async function openFolder() {
+  if (!window.showDirectoryPicker) { alert("Dieser Browser kann keine Ordner öffnen (Chrome oder Edge nehmen) – oder „Dateien laden“ benutzen."); return; }
+  let dir;
+  try { dir = await window.showDirectoryPicker({ mode: "readwrite", id: "bezgelor" }); } catch { return; }
+  const paths = [[], ["instances"], ["data", "instances"], ["priv", "data", "instances"], ["apps", "bezgelor_data", "priv", "data", "instances"], ["bezgelor_data", "priv", "data", "instances"]];
+  let found = null;
+  for (const p of paths) {
+    try {
+      let d = dir;
+      for (const seg of p) d = await d.getDirectoryHandle(seg);
+      let hit = false;
+      for await (const [n, hd] of d.entries()) if (hd.kind === "file" && n.endsWith(".json")) { hit = true; break; }
+      if (hit) { found = d; if (p.length) break; }
+      if (found && p.length === 0) {
+        // the folder itself has JSON; still prefer a deeper instances folder when there is one
+      }
+    } catch { /* not there */ }
+  }
+  if (!found) { alert("Kein instances-Ordner gefunden. Den Bezgelor-Repo-Ordner oder apps/bezgelor_data/priv/data/instances wählen."); return; }
+  S.files = []; S.dirHandle = found; S.undo = []; S.redo = [];
+  const errors = [];
+  const entries = [];
+  for await (const [n, hd] of found.entries()) if (hd.kind === "file" && n.endsWith(".json")) entries.push([n, hd]);
+  entries.sort((a, b) => a[0].localeCompare(b[0]));
+  for (const [n, hd] of entries) {
+    const text = await (await hd.getFile()).text();
+    const err = addFile(n, text, hd); if (err) errors.push(err);
+  }
+  afterLoad(errors);
+}
+async function loadFiles(list) {
+  const errors = [];
+  for (const file of list) { const err = addFile(file.name, await file.text(), null); if (err) errors.push(err); }
+  afterLoad(errors);
+}
+function afterLoad(errors) {
+  indexSpells();
+  const n = S.files.reduce((a, f) => a + encountersOf(f).filter((e) => e.obj.script).length, 0);
+  setStatus(`${S.files.length} Dateien, ${n} Skripte, ${S.spells.size} Zauber mit Infos` + (S.dirHandle ? " · Speichern schreibt direkt" : " · Speichern lädt herunter"));
+  if (errors.length) alert("Nicht lesbar:\n" + errors.join("\n"));
+  S.sel = null; S.item = null;
+  render();
+}
+
+// ---------- model access ------------------------------------------------------------------
+function encountersOf(f) {
+  const d = f.data, out = [];
+  const add = (arr, kind, inst) => (Array.isArray(arr) ? arr : []).forEach((e, idx) => {
+    if (e && typeof e === "object") out.push({ f, obj: e, kind, inst, idx, label: e.name || e.id || `#${idx}` });
+  });
+  if (Array.isArray(d.instances)) d.instances.forEach((inst, ii) => add(inst.encounters, "encounters", ii));
+  add(d.encounters, "encounters", null);
+  add(d.units, "units", null);
+  add(d.trash, "trash", null);
+  return out;
+}
+function cur() {
+  if (!S.sel) return null;
+  const f = S.files[S.sel.f]; if (!f) return null;
+  const e = encountersOf(f).find((x) => x.kind === S.sel.kind && x.inst === S.sel.inst && x.idx === S.sel.idx);
+  if (!e) return null;
+  const inst = e.inst != null ? f.data.instances[e.inst] : f.data;
+  return { ...e, instName: inst.name || f.name, script: e.obj.script, enc: e.obj.script?.encounter };
+}
+function instanceTitle(f) {
+  if (Array.isArray(f.data.instances)) return f.data.name || "World Bosses";
+  return f.data.name || f.name;
+}
+
+// every change goes through here: snapshot for undo, mark the file dirty, redraw
+function change(fn, keepItem = true) {
+  const c = cur(); if (!c) return;
+  const f = c.f;
+  S.undo.push({ fi: S.files.indexOf(f), text: dump(f.data, f.indent), dirty: f.dirty, sel: { ...S.sel }, item: S.item && { ...S.item } });
+  if (S.undo.length > 200) S.undo.shift();
+  S.redo = [];
+  fn(c);
+  f.dirty = dump(f.data, f.indent) + (f.nl ? "\n" : "") !== f.text;
+  if (!keepItem) S.item = null;
+  render();
+}
+function undoRedo(from, to) {
+  const st = from.pop(); if (!st) return;
+  const f = S.files[st.fi];
+  to.push({ fi: st.fi, text: dump(f.data, f.indent), dirty: f.dirty, sel: S.sel && { ...S.sel }, item: S.item && { ...S.item } });
+  f.data = parseJSON(st.text); f.dirty = st.dirty;
+  f.dirty = dump(f.data, f.indent) + (f.nl ? "\n" : "") !== f.text;
+  S.sel = st.sel; S.item = st.item;
+  indexSpells(); render();
+}
+
+// ---------- saving ------------------------------------------------------------------------
+async function save() {
+  const dirty = S.files.filter((f) => f.dirty);
+  if (!dirty.length) return;
+  const problems = dirty.flatMap((f) => encountersOf(f).filter((e) => e.obj.script).flatMap((e) => validate(e.obj.script).filter((p) => p.lvl === "e").map((p) => `${e.label}: ${p.msg}`)));
+  if (problems.length && !confirm(`Es gibt ${problems.length} Fehler:\n\n${problems.slice(0, 12).join("\n")}${problems.length > 12 ? "\n…" : ""}\n\nTrotzdem speichern?`)) return;
+  const reformat = dirty.filter((f) => !f.roundtrip);
+  if (reformat.length && !confirm(`Diese Dateien sind nicht im üblichen Python-Format und werden beim Speichern ganz neu formatiert (großer Diff):\n${reformat.map((f) => f.name).join("\n")}\n\nTrotzdem?`)) return;
+  for (const f of dirty) {
+    const text = dump(f.data, f.indent) + (f.nl ? "\n" : "");
+    if (f.handle) {
+      try {
+        if ((await f.handle.queryPermission?.({ mode: "readwrite" })) !== "granted") await f.handle.requestPermission?.({ mode: "readwrite" });
+        const w = await f.handle.createWritable(); await w.write(text); await w.close();
+      } catch (e) { alert(`${f.name}: ${e.message}`); continue; }
+    } else {
+      const a = h("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: f.name });
+      document.body.append(a); a.click(); a.remove();
+    }
+    f.text = text; f.dirty = false; f.roundtrip = true;
+  }
+  setStatus(`${dirty.length} Datei(en) gespeichert ${new Date().toLocaleTimeString()}`);
+  render();
+}
+
+// ---------- validation (mirrors EncounterSpec) ----------------------------------------------
+function validate(script) {
+  const P = [];
+  const err = (msg) => P.push({ lvl: "e", msg }), warn = (msg) => P.push({ lvl: "w", msg });
+  if (!script || typeof script !== "object") return P;
+  if (!PROV.includes(script.provenance)) warn("Skript: provenance fehlt (derived/reference/guess)");
+  if (!script.basis) warn("Skript: basis (Begründung) fehlt");
+  const enc = script.encounter;
+  if (!enc) { err("encounter-Block fehlt"); return P; }
+  const phases = Array.isArray(enc.phases) ? enc.phases : [];
+  const ids = new Set(phases.map((p) => String(p.id)));
+  phases.forEach((p, i) => {
+    if (p.id == null) err(`Phase ${i + 1}: id fehlt`);
+    for (const d of ["normal", "veteran"]) {
+      const hb = num(rv(p.health_below, d));
+      if (hb != null && hb > 100) err(`Phase ${p.id}: health_below über 100`);
+    }
+  });
+  if (phases.length && num(rv(phases[0].health_below)) !== 100 && phases[0].health_below !== undefined) warn("Erste Phase sollte health_below 100 haben (sie gilt ab dem Pull)");
+  const abilities = Array.isArray(enc.abilities) ? enc.abilities : [];
+  abilities.forEach((a, i) => {
+    const n = a.name || `Fähigkeit ${i + 1}`;
+    if (!a.name) warn(`${n}: name fehlt`);
+    if (a.spell4_id === undefined) err(`${n}: spell4_id fehlt (null, wenn nur Aktionen)`);
+    if (a.spell4_id === null && !(a.actions && a.actions.length)) warn(`${n}: kein Zauber und keine Aktionen – tut nichts`);
+    if (a.first_ms === undefined) err(`${n}: first_ms fehlt`);
+    if (a.target && !TARGETS[a.target]) err(`${n}: unbekanntes Ziel "${a.target}"`);
+    if (a.target === "all_players" && !a.hazard) err(`${n}: all_players geht nur mit hazard`);
+    if (Array.isArray(a.phases)) for (const p of a.phases) if (!ids.has(String(p))) err(`${n}: Phase ${p} gibt es nicht`);
+    if (!PROV.includes(a.provenance)) warn(`${n}: provenance fehlt`);
+    if (!a.basis) warn(`${n}: basis fehlt`);
+    if (a.hazard && !a.hazard.creature) err(`${n}: hazard.creature fehlt`);
+    for (const d of ["normal", "veteran"]) {
+      const ev = num(rv(a.every_ms, d));
+      if (ev != null && ev < 500) warn(`${n}: every_ms ${ev} ist sehr kurz`);
+    }
+    (a.actions || []).forEach((x, j) => checkAction(x, `${n}, Aktion ${j + 1}`, err));
+  });
+  for (const k of ["on_aggro", "on_reset", "on_death"]) (enc[k] || []).forEach((x, j) => checkAction(x, `${k} ${j + 1}`, err));
+  phases.forEach((p) => (p.on_enter || []).forEach((x, j) => checkAction(x, `Phase ${p.id} on_enter ${j + 1}`, err)));
+  if (enc.enrage) (enc.enrage.actions || []).forEach((x, j) => checkAction(x, `Enrage ${j + 1}`, err));
+  return P;
+}
+function checkAction(a, where, err) {
+  if (!a || typeof a !== "object" || Array.isArray(a)) return err(`${where}: keine Aktion`);
+  const verb = Object.keys(ACTION_TEMPLATES).find((v) => v in a);
+  if (!verb) err(`${where}: unbekannte Aktion (${Object.keys(a).join(", ")})`);
+  if ("cast" in a && a.target && !TARGETS[a.target]) err(`${where}: unbekanntes Ziel "${a.target}"`);
+  if ("signal" in a && typeof a.signal === "string" && !a.name) err(`${where}: signal braucht name`);
+}
+
+// ---------- timeline simulation (mirrors Script.Encounter) ----------------------------------
+// The health is taken to fall evenly over the fight; a phase is entered once when the health
+// reaches its health_below. On entry the abilities of the new phase that were not active in
+// the old one start their timers (first_ms), the others keep running; the old ones stop.
+function simulate(enc, diff, durMs) {
+  const phases = (Array.isArray(enc.phases) && enc.phases.length ? enc.phases : [{ id: 1, health_below: 100 }])
+    .filter((p) => inDiff(p, diff));
+  const segs = [];
+  if (phases.length) {
+    // events: health thresholds (health falls evenly) and set_phase_after timers of on_enter
+    const entered = new Set();
+    const health = phases.slice(1).map((p) => ({ p, hb: num(rv(p.health_below, diff)) })).filter((x) => x.hb != null && x.hb >= 0);
+    let timers = [];
+    const enter = (p, t) => {
+      entered.add(String(p.id)); segs.push({ id: p.id, start: t });
+      timers = [];
+      for (const a of p.on_enter || []) if (a && a.set_phase_after != null) {
+        const target = phases.find((q) => String(q.id) === String(a.phase));
+        if (target) timers.push({ t: t + Number(a.set_phase_after), p: target });
+      }
+    };
+    enter(phases[0], 0);
+    let hpT = 0;
+    for (let guard = 0; guard < 50; guard++) {
+      const pend = health.filter((x) => !entered.has(String(x.p.id)));
+      const nextHp = pend.length ? Math.max(hpT, Math.min(...pend.map((x) => (100 - x.hb) / 100 * durMs))) : Infinity;
+      const nextTm = timers.filter((x) => !entered.has(String(x.p.id))).sort((a, b) => a.t - b.t)[0];
+      const tT = nextTm ? nextTm.t : Infinity;
+      if (Math.min(nextHp, tT) >= durMs) break;
+      if (tT <= nextHp) { enter(nextTm.p, tT); continue; }
+      hpT = nextHp;
+      const hp = 100 - (nextHp / durMs) * 100;
+      const reached = pend.filter((x) => x.hb >= hp - 1e-6);
+      if (!reached.length) break;
+      const deepest = reached.reduce((a, b) => (b.hb < a.hb ? b : a));
+      reached.forEach((x) => x.hb >= deepest.hb && x !== deepest && entered.add(String(x.p.id)));
+      enter(deepest.p, nextHp);
+    }
+  }
+  segs.forEach((sg, i) => (sg.end = i + 1 < segs.length ? segs[i + 1].start : durMs));
+  const active = (a, pid) => !Array.isArray(a.phases) || a.phases.map(String).includes(String(pid));
+  const rows = [];
+  (enc.abilities || []).forEach((a, idx) => {
+    if (!inDiff(a, diff)) return;
+    const first = num(rv(a.first_ms, diff)) ?? 0, every = num(rv(a.every_ms, diff)), jit = num(rv(a.jitter_ms, diff)) || 0;
+    const burst = a.burst && num(a.burst.count) > 1 ? { n: num(a.burst.count), every: num(a.burst.every_ms) || 0 } : null;
+    const casts = [];
+    let next = null;
+    segs.forEach((sg, si) => {
+      const on = active(a, sg.id), wasOn = si > 0 && active(a, segs[si - 1].id);
+      if (!on) { next = null; return; }
+      if (!wasOn || next === null && si === 0) next = sg.start + first;
+      while (next !== null && next < sg.end) {
+        casts.push({ t: next, main: true });
+        if (burst) for (let k = 1; k < burst.n; k++) { const bt = next + k * burst.every; if (bt < durMs) casts.push({ t: bt, main: false }); }
+        next = every ? next + every : Infinity;
+        if (next === Infinity) { next = Infinity; break; }
+      }
+    });
+    rows.push({ a, idx, casts, jit });
+  });
+  const enrage = enc.enrage && num(rv(enc.enrage.after_ms, diff));
+  return { segs, rows, enrage };
+}
+
+// ---------- telegraph drawing ---------------------------------------------------------------
+function normTele(t) {
+  const shapeMap = { rect: "rectangle", "cross?": "cross", "aura?": "unknown", 6: "unknown", long_cone: "longcone" };
+  let shape = t.shape; shape = shapeMap[shape] || shape;
+  const p = (t.params || []).map(Number);
+  const off = t.offset || t.offset_xz || [0, 0];
+  const rot = Number(t.rotation_deg ?? t.rotation ?? 0);
+  const time = t.time_ms || (t.start_ms != null || t.end_ms != null ? [t.start_ms || 0, t.end_ms || 0] : null);
+  return { id: t.telegraph_damage_id, shape, p, off: off.map(Number), rot, time, raw: t.shape };
+}
+function teleReach(t) {
+  const [p0 = 0, p1 = 0, p2 = 0] = t.p;
+  const r = { circle: p0, ring: p1, square: Math.hypot(p0, p2), rectangle: Math.hypot(p0, p2), cone: p1, longcone: p1, pie: p1, cross: p2 / 2 + p0 }[t.shape] ?? p0;
+  return r + Math.hypot(t.off[0], t.off[1]);
+}
+function sector(r0, r1, deg) {
+  const a = Math.min(deg, 359.9) * Math.PI / 360;
+  const pt = (r, ang) => [r * Math.sin(ang), -r * Math.cos(ang)];
+  const [x1, y1] = pt(r1, -a), [x2, y2] = pt(r1, a), large = deg > 180 ? 1 : 0;
+  if (r0 <= 0) return `M0 0 L${x1} ${y1} A${r1} ${r1} 0 ${large} 1 ${x2} ${y2} Z`;
+  const [x3, y3] = pt(r0, a), [x4, y4] = pt(r0, -a);
+  return `M${x4} ${y4} L${x1} ${y1} A${r1} ${r1} 0 ${large} 1 ${x2} ${y2} L${x3} ${y3} A${r0} ${r0} 0 ${large} 0 ${x4} ${y4} Z`;
+}
+function teleShape(t, color) {
+  const [p0 = 0, p1 = 0, p2 = 0, , p4 = 0] = t.p;
+  const st = { fill: color, "fill-opacity": 0.28, stroke: color, "stroke-width": 0.35 };
+  let el;
+  switch (t.shape) {
+    case "circle": el = s("circle", { cx: 0, cy: 0, r: p0, ...st }); break;
+    case "ring": el = s("path", { d: `M${-p1} 0 A${p1} ${p1} 0 1 0 ${p1} 0 A${p1} ${p1} 0 1 0 ${-p1} 0 Z M${-p0} 0 A${p0} ${p0} 0 1 1 ${p0} 0 A${p0} ${p0} 0 1 1 ${-p0} 0 Z`, "fill-rule": "evenodd", ...st }); break;
+    case "square": el = s("rect", { x: -p0, y: -p2, width: 2 * p0, height: 2 * p2, ...st }); break;
+    case "rectangle": el = s("rect", { x: -p0, y: -p2, width: 2 * p0, height: p2, ...st }); break;
+    case "cone": case "longcone":
+      el = p2 > 0 ? s("path", { d: sector(p0, p1, p2), ...st }) : s("rect", { x: -(p4 || 1) / 2, y: -p1, width: p4 || 1, height: p1, ...st }); break;
+    case "pie": el = s("path", { d: sector(0, p1, p2), ...st }); break;
+    case "cross": el = s("g", {}, s("rect", { x: -p0 / 2, y: -p2 / 2, width: p0, height: p2, ...st }), s("rect", { x: -p2 / 2, y: -p0 / 2, width: p2, height: p0, ...st })); break;
+    default: el = s("circle", { cx: 0, cy: 0, r: p0 || 2, ...st, "stroke-dasharray": "1 1", "fill-opacity": 0.1 });
+  }
+  // offset: x to the right, z forward (forward is up); rotation turns the shape on its spot
+  return s("g", { transform: `translate(${t.off[0]} ${-t.off[1]}) rotate(${t.rot})` }, el);
+}
+function teleSvg(teles, size = 260) {
+  const reach = Math.max(10, ...teles.map(teleReach));
+  const R = Math.ceil(reach / 5) * 5 + 2;
+  const svg = s("svg", { width: size, height: size, viewBox: `${-R} ${-R} ${2 * R} ${2 * R}` });
+  const step = R > 60 ? 20 : R > 25 ? 10 : 5;
+  for (let r = step; r < R; r += step) svg.append(s("circle", { cx: 0, cy: 0, r, fill: "none", stroke: "#2a3240", "stroke-width": R / 260 }));
+  svg.append(s("line", { x1: -R, y1: 0, x2: R, y2: 0, stroke: "#2a3240", "stroke-width": R / 260 }), s("line", { x1: 0, y1: -R, x2: 0, y2: R, stroke: "#2a3240", "stroke-width": R / 260 }));
+  const colors = ["#ff5a3c", "#ffb547", "#4fb3ff", "#c77dff", "#5fd38d"];
+  teles.forEach((t, i) => svg.append(teleShape(t, colors[i % colors.length])));
+  const b = R / 40;
+  svg.append(s("path", { d: `M0 ${-2.2 * b} L${1.4 * b} ${1.4 * b} L0 ${0.6 * b} L${-1.4 * b} ${1.4 * b} Z`, fill: "#fff" }));
+  svg.append(s("text", { x: -R + R / 30, y: R - R / 30, style: `font-size:${R / 14}px`, class: "dim" }, `Ringe: ${step} m`));
+  return svg;
+}
+
+// ---------- rendering -----------------------------------------------------------------------
+function render() {
+  renderTree(); renderMain();
+  document.getElementById("btnSave").disabled = !S.files.some((f) => f.dirty);
+  document.getElementById("btnSave").textContent = S.files.some((f) => f.dirty) ? `Speichern (${S.files.filter((f) => f.dirty).length})` : "Speichern";
+  document.getElementById("btnUndo").disabled = !S.undo.length;
+  document.getElementById("btnRedo").disabled = !S.redo.length;
+  document.querySelectorAll("#diffSeg button").forEach((b) => b.classList.toggle("on", b.dataset.d === S.diff));
+}
+
+function renderTree() {
+  const tree = document.getElementById("tree"); tree.innerHTML = "";
+  const q = S.search.trim().toLowerCase();
+  for (const [fi, f] of S.files.entries()) {
+    const encs = encountersOf(f);
+    if (!encs.length) continue;
+    const title = instanceTitle(f);
+    const match = (e) => !q || title.toLowerCase().includes(q) || String(e.label).toLowerCase().includes(q) || JSON.stringify(e.obj.creature_id ?? "").includes(q);
+    const shown = encs.filter(match);
+    if (!shown.length) continue;
+    const open = q || S.open[f.name] || (S.sel && S.sel.f === fi);
+    tree.append(h("div", { class: "inst" + (f.dirty ? " dirty" : ""), onclick: () => { S.open[f.name] = !open; renderTree(); } }, (open ? "▾ " : "▸ ") + title));
+    if (!open) continue;
+    const groups = { encounters: [], units: [], trash: [] };
+    shown.forEach((e) => groups[e.kind].push(e));
+    const line = (e) => {
+      const sc = e.obj.script;
+      const mark = sc ? (sc.module ? "⚙" : "●") : "○";
+      const sel = S.sel && S.sel.f === fi && S.sel.kind === e.kind && S.sel.inst === e.inst && S.sel.idx === e.idx;
+      return h("div", { class: "enc" + (sel ? " sel" : ""), title: sc ? (sc.module ? `Skript + eigenes Elixir-Modul ${sc.module}` : "Daten-Skript") : "noch kein Skript",
+        onclick: () => { S.sel = { f: fi, kind: e.kind, inst: e.inst, idx: e.idx }; S.item = null; S.tab = "edit"; render(); } },
+        h("span", { class: "mark" }, mark), e.label, e.inst != null ? h("span", { class: "kind" }, f.data.instances[e.inst].name !== e.label ? f.data.instances[e.inst].name : "") : null);
+    };
+    groups.encounters.forEach((e) => tree.append(line(e)));
+    for (const k of ["units", "trash"]) {
+      if (!groups[k].length) continue;
+      const key = f.name + ":" + k;
+      const o = q || S.open[key] || (S.sel && S.sel.f === fi && S.sel.kind === k);
+      tree.append(h("div", { class: "sub", onclick: () => { S.open[key] = !o; renderTree(); } }, `${o ? "▾" : "▸"} ${k === "trash" ? "Trash" : "Einheiten"} (${groups[k].length})`));
+      if (o) groups[k].forEach((e) => tree.append(line(e)));
+    }
+  }
+}
+
+function renderMain() {
+  const main = document.getElementById("main"); main.innerHTML = "";
+  if (!S.files.length) { main.append(welcome()); return; }
+  const c = cur();
+  if (!c) { main.append(h("div", { class: "empty" }, h("p", {}, "Links einen Boss wählen. ● = Daten-Skript, ⚙ = Skript mit eigenem Elixir-Modul, ○ = noch kein Skript."))); return; }
+  main.append(h("h2", {}, c.label), h("div", { class: "meta" },
+    `${c.instName} · ${c.f.name} · ${{ encounters: "Boss", units: "Einheit", trash: "Trash" }[c.kind]} · Kreatur ${creatureText(c.obj.creature_id)}`));
+  if (c.f.generated) main.append(h("div", { class: "banner" }, "Diese Datei wird erzeugt von: ", h("code", {}, String(c.f.generated).slice(0, 160)),
+    ". Wenn das Skript dort neu läuft, überschreibt es Handänderungen – die Änderung dann auch im Generator nachziehen."));
+  if (!c.script) {
+    main.append(h("div", { class: "card" }, h("p", {}, "Dieser Eintrag hat noch kein Skript. Ohne Skript kämpft die Kreatur mit ihrer Standard-KI."),
+      h("button", { class: "primary", onclick: () => change((c) => { c.obj.script = newScript(c.obj); }) }, "Skript anlegen")));
+    main.append(researchCard(c));
+    return;
+  }
+  if (c.script.module) main.append(h("div", { class: "banner info" }, "Eigenes Elixir-Modul: ", h("code", {}, `BezgelorWorld.Scripts.${c.script.module}`), " (", h("code", {}, modulePath(c.script.module)),
+    "). Das Modul liest die Werte hier, kann aber eigene Mechaniken dazu programmieren – nicht alles, was dort passiert, ist hier sichtbar."));
+  const probs = validate(c.script);
+  const tabs = h("div", { class: "tabs" },
+    [["edit", "Bearbeiten"], ["events", "Ereignisse & Werte"], ["json", "JSON"], ["check", `Prüfung${probs.length ? ` (${probs.length})` : ""}`]].map(([k, l]) =>
+      h("button", { class: S.tab === k ? "on" : "", onclick: () => { S.tab = k; renderMain(); } }, l)));
+  main.append(tabs);
+  if (S.tab === "edit") { main.append(timeline(c)); main.append(h("div", { class: "cols" }, h("div", {}, abilityList(c), phaseList(c)), h("div", {}, detail(c)))); }
+  if (S.tab === "events") main.append(encounterSettings(c));
+  if (S.tab === "json") main.append(jsonView(c));
+  if (S.tab === "check") main.append(checkView(probs));
+}
+function creatureText(id) { return isDiffMap(id) ? Object.entries(id).map(([d, v]) => `${v} (${d})`).join(", ") : String(id ?? "–"); }
+function modulePath(mod) {
+  const snake = (x) => x.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/([A-Z])([A-Z][a-z])/g, "$1_$2").toLowerCase();
+  return "apps/bezgelor_world/lib/bezgelor_world/scripts/" + mod.split(".").map(snake).join("/") + ".ex";
+}
+function newScript(obj) {
+  return {
+    provenance: "guess", basis: "",
+    encounter: {
+      leash_range: new Num(60, "60.0"), auto_attack: true, interrupt_armor: 2,
+      phases: [{ id: 1, health_below: 100 }],
+      abilities: (obj.abilities || []).filter((a) => typeof a.spell4_id === "number" && !/auto-attack/i.test(a.client_description || "")).slice(0, 3).map((a, i) => ({
+        name: a.name, spell4_id: a.spell4_id, first_ms: 6000 + 4000 * i, every_ms: 20000, jitter_ms: 2000, target: "target", provenance: "guess", basis: "",
+      })),
+    },
+  };
+}
+function welcome() {
+  return h("div", { class: "empty" },
+    h("h2", {}, "Bezgelor Fähigkeiten-Editor"),
+    h("p", {}, "Bearbeitet die Boss- und Trash-Skripte des Servers: wann welche Fähigkeit kommt, Phasen nach Lebens-%, Ziele, Hazards, Adds, Sprüche, Enrage und Werte je Schwierigkeit. Heraus kommt genau das JSON, das der Server liest (",
+      h("code", {}, "apps/bezgelor_data/priv/data/instances/*.json"), ", Format ", h("code", {}, "BezgelorWorld.Script.EncounterSpec"), ")."),
+    h("p", {}, h("b", {}, "Ordner öffnen…"), " (Chrome/Edge): den Bezgelor-Repo-Ordner wählen. Dann schreibt „Speichern“ direkt in die Dateien, und ", h("code", {}, "git diff"), " zeigt genau deine Änderung – Zahlenformat und Einrückung bleiben wie im Repo."),
+    h("p", {}, h("b", {}, "Dateien laden…"), ": einzelne Instanz-Dateien laden; „Speichern“ lädt die geänderten Dateien dann herunter."),
+    h("p", {}, "Danach im laufenden Server (iex): ", h("code", {}, "BezgelorData.Instances.reload(); BezgelorWorld.Script.Registry.reload()"), " und die Instanz neu betreten – oder den Server neu starten."));
+}
+
+// timeline
+function timeline(c) {
+  const enc = c.enc, dur = S.fightMin * 60000;
+  const sim = simulate(enc, S.diff, dur);
+  const wrap = h("div", { class: "tl-wrap" });
+  wrap.append(h("div", { class: "tl-ctl" },
+    h("span", {}, "Zeitleiste ", h("b", {}, S.diff === "veteran" ? "Veteran" : "Normal")),
+    h("label", {}, "Kampfdauer ", h("input", { type: "number", min: 1, max: 30, value: S.fightMin, style: "width:60px", onchange: (e) => { S.fightMin = Math.max(1, Number(e.target.value) || 6); renderMain(); } }), " min"),
+    h("span", {}, "Leben fällt gleichmäßig; Phasen nach health_below oder set_phase_after. Balken = Wirkzeit, Schatten = Zufallsstreuung (jitter). Was ein Elixir-Modul zusätzlich tut, fehlt hier.")));
+  const L = 190, W = Math.max(760, Math.min(1600, dur / 400)), rowH = 22, top = 22;
+  const H = top + Math.max(1, sim.rows.length) * rowH + 8;
+  const x = (t) => L + (t / dur) * W;
+  const svg = s("svg", { width: L + W + 10, height: H });
+  const pcol = ["var(--p0)", "var(--p1)", "var(--p2)", "var(--p3)", "var(--p4)"];
+  sim.segs.forEach((sg, i) => {
+    svg.append(s("rect", { x: x(sg.start), y: 0, width: Math.max(1, x(sg.end) - x(sg.start)), height: H, fill: pcol[i % pcol.length] }));
+    const ph = (enc.phases || []).find((p) => p.id === sg.id);
+    const wide = x(sg.end) - x(sg.start) > 110;
+    svg.append(s("text", { x: x(sg.start) + 4, y: 13 }, s("title", {}, `Phase ${sg.id} ab ${fmtMs(sg.start)}`), (wide ? "Phase " : "") + sg.id + (wide && ph && num(rv(ph.health_below)) > 0 ? ` (<${rv(ph.health_below)} %)` : "")));
+  });
+  const tick = dur > 600000 ? 60000 : 30000;
+  for (let t = 0; t <= dur; t += tick) svg.append(s("line", { x1: x(t), y1: top - 4, x2: x(t), y2: H, stroke: "#3a4454", "stroke-width": 0.5 }), s("text", { x: x(t) + 2, y: H - 2, class: "dim" }, fmtMs(t)));
+  sim.rows.forEach((r, ri) => {
+    const y = top + ri * rowH;
+    const sel = S.item && S.item.type === "ability" && S.item.idx === r.idx;
+    const g = s("g", { style: "cursor:pointer", onclick: () => { S.item = { type: "ability", idx: r.idx }; renderMain(); } });
+    g.append(s("rect", { x: 0, y, width: L + W, height: rowH, fill: sel ? "#1f4f7a55" : "transparent" }));
+    g.append(s("text", { x: 6, y: y + 15 }, (r.a.hazard ? "⚠ " : "") + String(r.a.name || "(ohne Namen)").slice(0, 26)));
+    const sp = S.spells.get(num(rv(r.a.spell4_id)));
+    const castMs = sp ? (num(sp.cast_ms) || 0) + (num(sp.channel_max_ms) || 0) : 0;
+    for (const cst of r.casts) {
+      if (r.jit && cst.main) g.append(s("rect", { x: x(cst.t - r.jit), y: y + 4, width: Math.max(1, x(cst.t + r.jit) - x(cst.t - r.jit)), height: rowH - 8, fill: "#ffffff14" }));
+      if (castMs) g.append(s("rect", { x: x(cst.t), y: y + 8, width: Math.max(2, x(cst.t + castMs) - x(cst.t)), height: 6, fill: "#4fb3ff88" }));
+      g.append(s("path", { d: `M${x(cst.t)} ${y + 5} l4 6 l-4 6 l-4 -6 Z`, fill: cst.main ? (r.a.hazard ? "#ffb547" : "#ff5a3c") : "#ff5a3c99" }));
+    }
+    svg.append(g);
+  });
+  if (sim.enrage != null && sim.enrage <= dur) svg.append(s("line", { x1: x(sim.enrage), y1: 0, x2: x(sim.enrage), y2: H, stroke: "var(--err)", "stroke-width": 2 }), s("text", { x: x(sim.enrage) + 4, y: H - 14, style: "fill:var(--err)" }, "Enrage"));
+  wrap.append(svg);
+  if (!sim.rows.length) wrap.append(h("div", { class: "hint" }, "Keine Fähigkeiten in dieser Schwierigkeit."));
+  return wrap;
+}
+
+function abilityList(c) {
+  const enc = c.enc; enc.abilities = enc.abilities || [];
+  const card = h("div", { class: "card list" }, h("h3", { style: "margin-top:0" }, `Fähigkeiten (${enc.abilities.length})`));
+  enc.abilities.forEach((a, i) => {
+    const sel = S.item && S.item.type === "ability" && S.item.idx === i;
+    const ev = rv(a.every_ms);
+    card.append(h("div", { class: "item" + (sel ? " sel" : ""), style: inDiff(a) ? "" : "opacity:.45", onclick: () => { S.item = { type: "ability", idx: i }; renderMain(); } },
+      h("span", { class: "n" }, a.name || "(ohne Namen)"),
+      a.difficulty ? h("span", { class: "pill v" }, String(a.difficulty)) : null,
+      a.hazard ? h("span", { class: "pill h" }, "Hazard") : null,
+      Array.isArray(a.phases) ? h("span", { class: "pill" }, "Ph. " + a.phases.join(", ")) : null,
+      h("span", { class: "d" }, `${fmtMs(num(rv(a.first_ms)))} / ${ev == null ? "einmal" : "alle " + fmtMs(num(ev))}`)));
+  });
+  card.append(h("div", { class: "tools" },
+    h("button", { onclick: () => change((c) => { c.enc.abilities.push({ name: "Neue Fähigkeit", spell4_id: null, first_ms: 8000, every_ms: 20000, jitter_ms: 2000, target: "target", provenance: "guess", basis: "" }); S.item = { type: "ability", idx: c.enc.abilities.length - 1 }; }) }, "+ Fähigkeit"),
+    researchPicker(c)));
+  return card;
+}
+// add an ability from the boss's researched spell list
+function researchPicker(c) {
+  const list = (c.obj.abilities || []).filter((a) => typeof a.spell4_id === "number");
+  if (!list.length) return null;
+  const sel = h("select", { style: "max-width:100%", onchange: (e) => {
+    const a = list[Number(e.target.value)]; if (!a) return;
+    change((c) => { c.enc.abilities.push({ name: a.name, spell4_id: a.spell4_id, first_ms: 8000, every_ms: 20000, jitter_ms: 2000, target: "target", provenance: "guess", basis: `derived (Spell4 ${a.spell4_id}${a.client_description ? ` "${a.client_description}"` : ""}) / guess (cadence)` }); S.item = { type: "ability", idx: c.enc.abilities.length - 1 }; });
+  } }, h("option", { value: "" }, "+ aus Boss-Zaubern…"), list.map((a, i) => h("option", { value: i }, `${a.name} (${a.spell4_id})`)));
+  return sel;
+}
+
+function phaseList(c) {
+  const enc = c.enc; enc.phases = enc.phases || [];
+  const card = h("div", { class: "card list" }, h("h3", { style: "margin-top:0" }, `Phasen (${enc.phases.length})`));
+  enc.phases.forEach((p, i) => {
+    const sel = S.item && S.item.type === "phase" && S.item.idx === i;
+    card.append(h("div", { class: "item" + (sel ? " sel" : ""), style: inDiff(p) ? "" : "opacity:.45", onclick: () => { S.item = { type: "phase", idx: i }; renderMain(); } },
+      h("span", { class: "n" }, `Phase ${p.id}`),
+      p.difficulty ? h("span", { class: "pill v" }, String(p.difficulty)) : null,
+      (p.on_enter || []).length ? h("span", { class: "pill" }, `${p.on_enter.length} Aktion(en)`) : null,
+      h("span", { class: "d" }, num(rv(p.health_below)) != null && num(rv(p.health_below)) >= 0 ? `unter ${rv(p.health_below)} %` : "nur per Signal/Timer")));
+  });
+  card.append(h("div", { class: "tools" }, h("button", { onclick: () => change((c) => {
+    const ids = c.enc.phases.map((p) => Number(p.id) || 0); const last = c.enc.phases[c.enc.phases.length - 1];
+    c.enc.phases.push({ id: (ids.length ? Math.max(...ids) : 0) + 1, health_below: last ? Math.max(0, Number(rv(last.health_below) ?? 100) - 25) : 100 });
+    S.item = { type: "phase", idx: c.enc.phases.length - 1 };
+  }) }, "+ Phase")));
+  return card;
+}
+
+// ---- generic field editors ----
+// A field whose value may be one value or {"normal": x, "veteran": y}.
+function field(obj, key, label, opts = {}) {
+  const type = opts.type || "number";
+  const v = obj[key];
+  const input = (val, set) => {
+    if (type === "number") return h("input", { type: "text", inputmode: "decimal", value: val == null ? "" : String(val), placeholder: opts.placeholder || "", style: "width:110px",
+      onchange: (e) => change(() => set(numFromInput(e.target.value, val, opts.float))) });
+    if (type === "text") return h("input", { type: "text", class: opts.wide ? "wide" : "", value: val ?? "", placeholder: opts.placeholder || "", onchange: (e) => change(() => set(e.target.value === "" && opts.optional ? undefined : e.target.value)) });
+    if (type === "nullable") return h("input", { type: "text", value: val === null ? "" : (val ?? ""), placeholder: "leer = kein Zauber", style: "width:110px", onchange: (e) => change(() => set(e.target.value.trim() === "" ? null : numFromInput(e.target.value, val))) });
+    if (type === "id") return h("input", { type: "text", value: val ?? "", style: "width:110px", onchange: (e) => change(() => { const t = e.target.value.trim(); set(t === "" ? val : /^-?\d+$/.test(t) ? Number(t) : t); }) });
+    if (type === "bool") return h("input", { type: "checkbox", checked: !!val, onchange: (e) => change(() => set(e.target.checked ? true : (opts.keepFalse ? false : undefined))) });
+    if (type === "select") return h("select", { onchange: (e) => change(() => set(e.target.value === "" ? undefined : e.target.value)) },
+      opts.optional ? h("option", { value: "" }, "–") : null, Object.entries(opts.options).map(([k, l]) => h("option", { value: k, selected: val === k }, l)));
+  };
+  const row = h("div", { class: "row" }, h("label", { class: "k" }, label, h("br"), h("span", { class: "key" }, key)));
+  if (opts.diff !== false && isDiffMap(v)) {
+    row.append(h("span", { class: "dv" }, h("small", {}, "N"), input(v.normal, (x) => { v.normal = x; if (x === undefined) delete v.normal; }),
+      h("small", {}, "V"), input(v.veteran, (x) => { v.veteran = x; if (x === undefined) delete v.veteran; })),
+      h("button", { title: "für beide Schwierigkeiten gleich", onclick: () => change(() => { obj[key] = v.normal; }) }, "="));
+  } else {
+    row.append(input(v, (x) => { if (x === undefined) delete obj[key]; else obj[key] = x; }));
+    if (opts.diff !== false && type !== "bool" && type !== "select") row.append(h("button", { title: "Normal und Veteran getrennt einstellen", onclick: () => change(() => { obj[key] = { normal: v ?? null, veteran: v ?? null }; }) }, "N/V"));
+  }
+  if (opts.unit) row.append(h("span", { class: "unit" }, opts.unit));
+  if (opts.after) row.append(opts.after);
+  return row;
+}
+function provBasis(obj) {
+  return [field(obj, "provenance", "Herkunft", { type: "select", options: { derived: "derived (aus Client-Daten)", reference: "reference (Quelle/Guide)", guess: "guess (geschätzt)" }, optional: true, diff: false }),
+    h("div", { class: "row" }, h("label", { class: "k" }, "Begründung", h("br"), h("span", { class: "key" }, "basis")),
+      h("textarea", { rows: 2, style: "flex:1", onchange: (e) => change(() => { obj.basis = e.target.value; }) }, obj.basis || ""))];
+}
+function rawEditor(obj, onReplace, title = "Rohdaten (JSON) bearbeiten") {
+  const ta = h("textarea", { rows: 10 }, dump(obj, 1));
+  const btn = h("button", { onclick: () => {
+    try { const v = parseJSON(ta.value); change(() => onReplace(v)); } catch (e) { ta.classList.add("bad"); alert(e.message); }
+  } }, "Übernehmen");
+  return h("details", {}, h("summary", {}, title), ta, h("div", { class: "tools" }, btn));
+}
+function actionsEditor(owner, key, label) {
+  const list = Array.isArray(owner[key]) ? owner[key] : [];
+  const box = h("div", { class: "actions" }, h("div", { class: "row" }, h("label", { class: "k" }, label, h("br"), h("span", { class: "key" }, key))));
+  list.forEach((a, i) => {
+    const verb = Object.keys(ACTION_TEMPLATES).find((v) => a && typeof a === "object" && v in a);
+    const ta = h("textarea", { rows: 1, onchange: (e) => {
+      try { const v = parseJSON(e.target.value); change(() => { list[i] = v; }); } catch (err) { e.target.classList.add("bad"); e.target.title = err.message; }
+    } }, dumpLine(a));
+    box.append(h("div", { class: "act" }, ta, h("span", {},
+      h("button", { title: "nach oben", disabled: i === 0, onclick: () => change(() => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; }) }, "↑"),
+      h("button", { class: "danger", title: "entfernen", onclick: () => change(() => { list.splice(i, 1); if (!list.length) delete owner[key]; }) }, "✕")),
+      h("div", { class: "sum" }, verb ? `${verb}: ${ACTION_HELP[verb]}` : "unbekannte Aktion")));
+  });
+  box.append(h("div", { class: "tools" }, h("select", { onchange: (e) => {
+    const v = e.target.value; if (!v) return;
+    change(() => { if (!Array.isArray(owner[key])) owner[key] = []; owner[key].push(clone(ACTION_TEMPLATES[v])); });
+  } }, h("option", { value: "" }, "+ Aktion…"), Object.keys(ACTION_TEMPLATES).map((k) => h("option", { value: k }, `${k} – ${ACTION_HELP[k]}`)))));
+  return box;
+}
+
+// ---- detail panel ----
+function detail(c) {
+  if (!S.item) return h("div", { class: "card hint" }, "Eine Fähigkeit oder Phase anklicken (links oder in der Zeitleiste), um sie zu bearbeiten.");
+  if (S.item.type === "ability") {
+    const a = c.enc.abilities[S.item.idx]; if (!a) return h("div");
+    return abilityDetail(c, a, S.item.idx);
+  }
+  const p = c.enc.phases[S.item.idx]; if (!p) return h("div");
+  return phaseDetail(c, p, S.item.idx);
+}
+function abilityDetail(c, a, idx) {
+  const list = c.enc.abilities;
+  const card = h("div", { class: "card" });
+  card.append(h("h3", { style: "margin-top:0" }, a.name || "Fähigkeit"));
+  card.append(field(a, "name", "Name", { type: "text", diff: false, wide: true }));
+  card.append(field(a, "spell4_id", "Zauber (Spell4)", { type: "nullable" }));
+  if (a.veteran_spell4_id !== undefined) card.append(field(a, "veteran_spell4_id", "Veteran-Zauber", { type: "nullable", diff: false }));
+  card.append(field(a, "target", "Ziel", { type: "select", options: TARGETS, diff: false }));
+  card.append(field(a, "first_ms", "Erster Einsatz", { unit: "ms nach Pull/Phasenbeginn" }));
+  card.append(field(a, "every_ms", "Wiederholen alle", { unit: "ms (leer = nur einmal)" }));
+  card.append(field(a, "jitter_ms", "Zufallsstreuung", { unit: "± ms" }));
+  // phases
+  const ids = (c.enc.phases || []).map((p) => p.id);
+  const ph = h("div", { class: "row" }, h("label", { class: "k" }, "Aktiv in Phasen", h("br"), h("span", { class: "key" }, "phases")));
+  ids.forEach((id) => ph.append(h("label", {}, h("input", { type: "checkbox", checked: Array.isArray(a.phases) && a.phases.map(String).includes(String(id)), onchange: (e) => change(() => {
+    let cur = Array.isArray(a.phases) ? a.phases.slice() : [];
+    if (e.target.checked) cur.push(id); else cur = cur.filter((x) => String(x) !== String(id));
+    cur.sort((x, y) => ids.indexOf(x) - ids.indexOf(y));
+    if (cur.length) a.phases = cur; else delete a.phases;
+  }) }), ` ${id}`)));
+  ph.append(h("span", { class: "unit" }, Array.isArray(a.phases) ? "" : "(keine Haken = alle Phasen)"));
+  card.append(ph);
+  card.append(field(a, "difficulty", "Nur in", { type: "select", options: { normal: "nur Normal", veteran: "nur Veteran" }, optional: true, diff: false }));
+  card.append(field(a, "while_casting", "Auch während Wirken", { type: "bool", diff: false }));
+  // hazard
+  const hz = h("div", { class: "row" }, h("label", { class: "k" }, "Hazard", h("br"), h("span", { class: "key" }, "hazard")),
+    h("input", { type: "checkbox", checked: !!a.hazard, onchange: (e) => change(() => { if (e.target.checked) a.hazard = { creature: 0, linger_ms: 3000 }; else delete a.hazard; }) }),
+    h("span", { class: "unit" }, "eine Hilfskreatur erscheint am Ziel und wirkt den Zauber dort"));
+  card.append(hz);
+  if (a.hazard) {
+    const sub = h("div", { style: "margin-left:20px" });
+    sub.append(field(a.hazard, "creature", "Kreatur (Creature2)"), field(a.hazard, "linger_ms", "Bleibt", { unit: "ms" }), field(a.hazard, "damage_scale", "Schadensfaktor", { float: true }));
+    card.append(sub);
+  }
+  // burst
+  card.append(h("div", { class: "row" }, h("label", { class: "k" }, "Salve", h("br"), h("span", { class: "key" }, "burst")),
+    h("input", { type: "checkbox", checked: !!a.burst, onchange: (e) => change(() => { if (e.target.checked) a.burst = { count: 3, every_ms: 2000 }; else delete a.burst; }) }),
+    h("span", { class: "unit" }, "mehrfach hintereinander, jedes Mal neu gezielt")));
+  if (a.burst) card.append(h("div", { style: "margin-left:20px" }, field(a.burst, "count", "Anzahl", { diff: false }), field(a.burst, "every_ms", "Abstand", { unit: "ms", diff: false })));
+  card.append(actionsEditor(a, "actions", "Aktionen dabei"));
+  provBasis(a).forEach((x) => card.append(x));
+  const known = new Set(["name", "spell4_id", "veteran_spell4_id", "target", "first_ms", "every_ms", "jitter_ms", "phases", "difficulty", "while_casting", "hazard", "burst", "actions", "provenance", "basis"]);
+  const extra = Object.keys(a).filter((k) => !known.has(k));
+  if (extra.length) card.append(h("div", { class: "hint" }, "Weitere Felder (im Rohdaten-Editor): ", extra.join(", ")));
+  card.append(rawEditor(a, (v) => { list[idx] = v; }));
+  card.append(h("div", { class: "tools" },
+    h("button", { disabled: idx === 0, onclick: () => change(() => { [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]]; S.item.idx = idx - 1; }) }, "↑ nach oben"),
+    h("button", { disabled: idx === list.length - 1, onclick: () => change(() => { [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]]; S.item.idx = idx + 1; }) }, "↓ nach unten"),
+    h("button", { onclick: () => change(() => { list.splice(idx + 1, 0, clone(a)); S.item.idx = idx + 1; }) }, "Duplizieren"),
+    h("button", { class: "danger", onclick: () => { if (confirm(`„${a.name}“ löschen?`)) change(() => { list.splice(idx, 1); }, false); } }, "Löschen")));
+  return h("div", {}, card, spellCard(a));
+}
+function spellCard(a) {
+  const ids = [...new Set(["normal", "veteran"].map((d) => num(rv(a.spell4_id, d))).filter((x) => x != null))];
+  if (a.veteran_spell4_id) ids.push(num(a.veteran_spell4_id));
+  if (a.hazard) ids.length || ids.push(null);
+  const card = h("div", { class: "card" }, h("h3", { style: "margin-top:0" }, "Zauber-Info"));
+  if (!ids.length) { card.append(h("div", { class: "hint" }, "Kein Zauber – die Fähigkeit führt nur ihre Aktionen aus.")); return card; }
+  for (const id of ids) {
+    if (id == null) continue;
+    const sp = S.spells.get(id);
+    card.append(h("div", { class: "row" }, h("b", {}, `Spell4 ${id}`), sp ? h("span", {}, sp.name) : h("span", { class: "unit" }, "keine Infos in den Instanzdateien")));
+    if (!sp) continue;
+    card.append(h("div", { class: "hint" },
+      sp.client_description ? h("div", {}, h("code", {}, sp.client_description)) : null,
+      h("div", {}, `Wirkzeit ${fmtMs(num(sp.cast_ms) || 0)}`, sp.channel_max_ms ? `, kanalisiert bis ${fmtMs(num(sp.channel_max_ms))}` : "", sp.cooldown_ms ? `, Abklingzeit ${fmtMs(num(sp.cooldown_ms))}` : "",
+        Array.isArray(sp.range) ? `, Reichweite ${sp.range.map(Number).join("–")} m` : ""),
+      h("div", {}, `Quelle: ${sp.from}`)));
+    const teles = (sp.telegraphs || []).map(normTele);
+    if (teles.length) {
+      const legend = h("div", { class: "tele-list" }, teles.map((t, i) => h("div", {}, h("b", {}, `#${i + 1} ${t.shape === "unknown" ? `Form ${t.raw}?` : t.shape}`), ` ${t.p.filter((x, j) => j < 3 || x).join(" / ")}`,
+        t.off[0] || t.off[1] ? ` · Versatz ${t.off.join("/")}` : "", t.rot ? ` · ${t.rot}°` : "", t.time ? ` · ${t.time[0]}–${t.time[1]} ms` : "", t.id ? h("span", { class: "key" }, ` TD ${t.id}`) : "")));
+      card.append(h("div", { class: "tele-box" }, teleSvg(teles), legend));
+      card.append(h("div", { class: "hint" }, a.hazard ? "Hazard: der Telegraf liegt auf dem Spieler (an der Hilfskreatur), nicht am Boss." : "Draufsicht, Boss in der Mitte, Blick nach oben. Telegraf-Formen liest der Client aus seinen eigenen Tabellen; hier nur zur Ansicht."));
+    } else card.append(h("div", { class: "hint" }, "kein Telegraf"));
+  }
+  return card;
+}
+function phaseDetail(c, p, idx) {
+  const list = c.enc.phases;
+  const card = h("div", { class: "card" }, h("h3", { style: "margin-top:0" }, `Phase ${p.id}`));
+  card.append(h("div", { class: "row" }, h("label", { class: "k" }, "Nummer / Name", h("br"), h("span", { class: "key" }, "id")),
+    h("input", { type: "text", value: p.id ?? "", style: "width:110px", onchange: (e) => change(() => {
+      const t = e.target.value.trim(); if (t === "") return;
+      const nid = /^-?\d+$/.test(t) ? Number(t) : t, old = p.id;
+      p.id = nid;
+      for (const a of c.enc.abilities || []) if (Array.isArray(a.phases)) a.phases = a.phases.map((x) => (String(x) === String(old) ? nid : x));
+    }) }), h("span", { class: "unit" }, "Fähigkeiten, die auf die alte ID zeigen, werden mit umbenannt")));
+  card.append(field(p, "health_below", "Beginnt unter", { unit: "% Leben (erste Phase: 100; -1 = nur per Signal oder set_phase_after)" }));
+  card.append(field(p, "difficulty", "Nur in", { type: "select", options: { normal: "nur Normal", veteran: "nur Veteran" }, optional: true, diff: false }));
+  card.append(actionsEditor(p, "on_enter", "Beim Eintritt"));
+  provBasis(p).forEach((x) => card.append(x));
+  card.append(rawEditor(p, (v) => { list[idx] = v; }));
+  card.append(h("div", { class: "tools" }, h("button", { class: "danger", disabled: list.length <= 1, onclick: () => {
+    if (confirm(`Phase ${p.id} löschen?`)) change(() => {
+      list.splice(idx, 1);
+      for (const a of c.enc.abilities || []) if (Array.isArray(a.phases)) { a.phases = a.phases.filter((x) => String(x) !== String(p.id)); if (!a.phases.length) delete a.phases; }
+    }, false);
+  } }, "Löschen")));
+  const users = (c.enc.abilities || []).filter((a) => !Array.isArray(a.phases) || a.phases.map(String).includes(String(p.id)));
+  card.append(h("div", { class: "hint" }, `Aktiv in dieser Phase: ${users.map((a) => a.name).join(", ") || "–"}`));
+  return card;
+}
+
+function encounterSettings(c) {
+  const enc = c.enc, sc = c.script;
+  const wrap = h("div", { class: "cols" });
+  const left = h("div", {}), right = h("div", {});
+  const k1 = h("div", { class: "card" }, h("h3", { style: "margin-top:0" }, "Kampf"));
+  k1.append(field(enc, "leash_range", "Leine", { unit: "m – zurücksetzen, wenn weiter weg", float: true, diff: false }));
+  k1.append(field(enc, "aggro_range", "Aggro-Reichweite", { unit: "m", float: true, diff: false }));
+  k1.append(field(enc, "interrupt_armor", "Unterbrechungsrüstung", { unit: "-1 = nie unterbrechbar" }));
+  k1.append(field(enc, "moo_spell", "MoO-Zauber", { unit: "Spell4 bei durchbrochener Rüstung" }));
+  const aa = enc.auto_attack;
+  k1.append(h("div", { class: "row" }, h("label", { class: "k" }, "Auto-Angriff", h("br"), h("span", { class: "key" }, "auto_attack")),
+    h("input", { type: "text", value: Array.isArray(aa) ? aa.join(", ") : (aa === undefined ? "" : String(aa)), placeholder: "true, false oder Spell4-IDs", onchange: (e) => change(() => {
+      const t = e.target.value.trim();
+      if (t === "") delete enc.auto_attack; else if (t === "true") enc.auto_attack = true; else if (t === "false") enc.auto_attack = false;
+      else enc.auto_attack = t.split(/[ ,;]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+    }) }), h("span", { class: "unit" }, "true / false / Liste von Spell4-IDs")));
+  k1.append(field(enc, "stationary", "Bewegt sich nicht", { type: "bool", diff: false }));
+  k1.append(field(enc, "aggressive", "Greift auch Neutrale an", { type: "bool", diff: false }));
+  k1.append(field(enc, "despawn_on_reset", "Verschwindet beim Wipe", { type: "bool", diff: false }));
+  k1.append(h("div", { class: "row" }, h("label", { class: "k" }, "Passive Zauber", h("br"), h("span", { class: "key" }, "passives")),
+    h("input", { type: "text", value: (enc.passives || []).join(", "), placeholder: "Spell4-IDs", onchange: (e) => change(() => {
+      const l = e.target.value.split(/[ ,;]+/).filter(Boolean).map(Number).filter(Number.isFinite); if (l.length) enc.passives = l; else delete enc.passives;
+    }) })));
+  left.append(k1);
+  const tu = h("div", { class: "card" }, h("h3", { style: "margin-top:0" }, "Werte je Schwierigkeit (tuning)"));
+  for (const d of ["normal", "veteran"]) {
+    const t = enc.tuning && enc.tuning[d];
+    tu.append(h("div", { class: "row" }, h("b", { style: "width:80px" }, d === "normal" ? "Normal" : "Veteran"),
+      h("span", { class: "unit" }, "Leben"), h("input", { type: "text", value: t?.health ?? "", style: "width:110px", onchange: (e) => change(() => setTuning(enc, d, "health", numFromInput(e.target.value, t?.health))) }),
+      h("span", { class: "unit" }, "Schadensfaktor"), h("input", { type: "text", value: t?.damage_scale ?? "", style: "width:80px", onchange: (e) => change(() => setTuning(enc, d, "damage_scale", numFromInput(e.target.value, t?.damage_scale, true))) })));
+  }
+  tu.append(h("div", { class: "hint" }, "Schadensfaktor 1.0 = Retail-Schaden. Der Server nutzt im Normalmodus oft 0.08 (Krücke für den Bot-Simulator, Issue #169)."));
+  left.append(tu);
+  const en = h("div", { class: "card" }, h("h3", { style: "margin-top:0" }, "Enrage"));
+  en.append(h("div", { class: "row" }, h("label", { class: "k" }, "Enrage", h("br"), h("span", { class: "key" }, "enrage")),
+    h("input", { type: "checkbox", checked: !!enc.enrage, onchange: (e) => change(() => { if (e.target.checked) enc.enrage = { after_ms: 480000, actions: [{ damage_scale: new Num(5, "5.0") }] }; else delete enc.enrage; }) })));
+  if (enc.enrage) { en.append(field(enc.enrage, "after_ms", "Nach", { unit: "ms" })); en.append(actionsEditor(enc.enrage, "actions", "Dann")); }
+  left.append(en);
+  const sk = h("div", { class: "card" }, h("h3", { style: "margin-top:0" }, "Skript"));
+  provBasis(sc).forEach((x) => sk.append(x));
+  sk.append(h("div", { class: "row" }, h("label", { class: "k" }, "Elixir-Modul", h("br"), h("span", { class: "key" }, "module")),
+    h("input", { type: "text", value: sc.module || "", placeholder: "leer = Standard-Ablauf", onchange: (e) => change(() => { if (e.target.value.trim()) sc.module = e.target.value.trim(); else delete sc.module; }) })));
+  left.append(sk);
+  const ev = h("div", { class: "card" }, h("h3", { style: "margin-top:0" }, "Ereignisse"));
+  ev.append(actionsEditor(enc, "on_aggro", "Beim Pull"), actionsEditor(enc, "on_reset", "Beim Wipe/Reset"), actionsEditor(enc, "on_death", "Beim Tod"));
+  if (enc.on_spawn !== undefined) ev.append(actionsEditor(enc, "on_spawn", "Beim Erscheinen"));
+  right.append(ev);
+  const known = new Set(["leash_range", "aggro_range", "interrupt_armor", "moo_spell", "auto_attack", "stationary", "aggressive", "despawn_on_reset", "passives", "tuning", "enrage", "on_aggro", "on_reset", "on_death", "on_spawn", "abilities", "phases"]);
+  const extra = Object.keys(enc).filter((k) => !known.has(k));
+  right.append(h("div", { class: "card" }, h("h3", { style: "margin-top:0" }, "Weitere Felder"),
+    h("div", { class: "hint" }, extra.length ? `Im Rohdaten-Editor: ${extra.join(", ")}` : "keine"),
+    rawEditor(enc, (v) => { sc.encounter = v; }, "encounter-Block als JSON bearbeiten"),
+    rawEditor(sc, (v) => { c.obj.script = v; }, "ganzen script-Block als JSON bearbeiten")));
+  wrap.append(left, right);
+  return wrap;
+}
+function setTuning(enc, d, k, v) {
+  enc.tuning = enc.tuning || {};
+  enc.tuning[d] = enc.tuning[d] || {};
+  if (v === undefined) delete enc.tuning[d][k]; else enc.tuning[d][k] = v;
+  if (!Object.keys(enc.tuning[d]).length) delete enc.tuning[d];
+  if (!Object.keys(enc.tuning).length) delete enc.tuning;
+}
+
+function jsonView(c) {
+  const text = `"script": ` + dump(c.script, c.f.indent, 0);
+  const pre = h("pre", { class: "json" }, text);
+  return h("div", {},
+    h("div", { class: "tools", style: "margin-bottom:8px" },
+      h("button", { onclick: async () => { await navigator.clipboard.writeText(text); setStatus("JSON kopiert"); } }, "Kopieren"),
+      h("span", { class: "hint" }, c.f.dirty ? "Datei hat ungespeicherte Änderungen." : "Datei unverändert.")),
+    pre, diffSummary(c.f));
+}
+function diffSummary(f) {
+  if (!f.dirty) return null;
+  const a = f.text.split("\n"), b = (dump(f.data, f.indent) + (f.nl ? "\n" : "")).split("\n");
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  let ja = a.length - 1, jb = b.length - 1; while (ja >= i && jb >= i && a[ja] === b[jb]) { ja--; jb--; }
+  const out = [];
+  for (let k = Math.max(0, i - 2); k < i; k++) out.push("  " + a[k]);
+  for (let k = i; k <= ja; k++) out.push("- " + a[k]);
+  for (let k = i; k <= jb; k++) out.push("+ " + b[k]);
+  const cut = out.length > 200 ? out.slice(0, 200).concat(["  …"]) : out;
+  return h("div", {}, h("h3", {}, `Änderung in ${f.name} (Zeile ${i + 1})`), h("pre", { class: "json" }, cut.join("\n")));
+}
+function checkView(probs) {
+  if (!probs.length) return h("div", { class: "card" }, "Keine Probleme gefunden.");
+  return h("div", { class: "card" }, h("ul", { class: "problems" }, probs.map((p) => h("li", { class: p.lvl }, (p.lvl === "e" ? "Fehler: " : "Hinweis: ") + p.msg))));
+}
+function researchCard(c) {
+  const list = (c.obj.abilities || []);
+  if (!list.length) return h("div");
+  return h("div", { class: "card" }, h("h3", { style: "margin-top:0" }, "Bekannte Zauber dieser Kreatur"), h("ul", {}, list.map((a) => h("li", {}, `${a.name} – Spell4 ${a.spell4_id}`))));
+}
+
+// ---------- wiring --------------------------------------------------------------------------
+document.getElementById("btnOpen").onclick = openFolder;
+document.getElementById("btnFiles").onclick = () => document.getElementById("fileInput").click();
+document.getElementById("fileInput").onchange = (e) => { S.dirHandle = null; loadFiles([...e.target.files]); e.target.value = ""; };
+document.getElementById("btnSave").onclick = save;
+document.getElementById("btnUndo").onclick = () => undoRedo(S.undo, S.redo);
+document.getElementById("btnRedo").onclick = () => undoRedo(S.redo, S.undo);
+document.getElementById("search").oninput = (e) => { S.search = e.target.value; renderTree(); };
+document.querySelectorAll("#diffSeg button").forEach((b) => (b.onclick = () => { S.diff = b.dataset.d; render(); }));
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+  if (e.key === "z") { e.preventDefault(); undoRedo(S.undo, S.redo); }
+  if (e.key === "y") { e.preventDefault(); undoRedo(S.redo, S.undo); }
+  if (e.key === "s") { e.preventDefault(); save(); }
+});
+window.addEventListener("beforeunload", (e) => { if (S.files.some((f) => f.dirty)) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("dragover", (e) => e.preventDefault());
+document.addEventListener("drop", (e) => { e.preventDefault(); const fl = [...e.dataTransfer.files].filter((f) => f.name.endsWith(".json")); if (fl.length) { S.dirHandle = null; loadFiles(fl); } });
+render();
+</script>
+</body>
+</html>
