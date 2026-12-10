@@ -715,15 +715,82 @@ function renderMain() {
     "). Das Modul liest die Werte hier, kann aber eigene Mechaniken dazu programmieren – nicht alles, was dort passiert, ist hier sichtbar."));
   const probs = validate(c.script);
   const tabs = h("div", { class: "tabs" },
-    [["edit", "Bearbeiten"], ["events", "Ereignisse & Werte"], ["json", "JSON"], ["check", `Prüfung${probs.length ? ` (${probs.length})` : ""}`]].map(([k, l]) =>
+    [["edit", "Bearbeiten"], ["events", "Ereignisse & Werte"], ...(c.script.module ? [["code", "Elixir-Modul"]] : []), ["json", "JSON"], ["check", `Prüfung${probs.length ? ` (${probs.length})` : ""}`]].map(([k, l]) =>
       h("button", { class: S.tab === k ? "on" : "", onclick: () => { S.tab = k; renderMain(); } }, l)));
   main.append(tabs);
   if (S.tab === "edit") { main.append(timeline(c)); main.append(h("div", { class: "cols" }, h("div", {}, abilityList(c), phaseList(c)), h("div", {}, detail(c)))); }
   if (S.tab === "events") main.append(encounterSettings(c));
+  if (S.tab === "code") main.append(codeView(c));
   if (S.tab === "json") main.append(jsonView(c));
   if (S.tab === "check") main.append(checkView(probs));
 }
 function creatureText(id) { return isDiffMap(id) ? Object.entries(id).map(([d, v]) => `${v} (${d})`).join(", ") : String(id ?? "–"); }
+// ---- Elixir module (only with serve.py) ----
+const CODE = { files: {}, where: {} };   // rel path -> {text, orig, folder}
+function moduleRel(mod) { return modulePath(mod).replace("apps/bezgelor_world/lib/bezgelor_world/scripts/", ""); }
+function codeView(c) {
+  const box = h("div");
+  if (!S.server) {
+    box.append(h("div", { class: "card" }, "Code bearbeiten geht nur, wenn der Editor über ", h("code", {}, "python3 -I tools/ability_editor/serve.py"),
+      " läuft (der Browser allein darf keine Dateien außerhalb des gewählten Ordners schreiben). Pfad: ", h("code", {}, modulePath(c.script.module))));
+    return box;
+  }
+  const mod = c.script.module;
+  if (!(mod in CODE.where)) {
+    box.append(h("div", { class: "hint" }, "suche Modul …"));
+    fetch("api/find/" + mod, { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).then((j) => { CODE.where[mod] = j.path || moduleRel(mod); renderMain(); });
+    return box;
+  }
+  const main = CODE.where[mod];
+  if (CODE.forMod !== mod) { CODE.forMod = mod; CODE.cur = main; CODE.scrolled = false; }
+  if (!CODE.cur || !CODE.cur.startsWith(main.split("/").slice(0, -1).join("/") + "/") && CODE.cur !== main) CODE.cur = main;
+  const rel = CODE.cur;
+  const f = CODE.files[rel];
+  if (!f) {
+    box.append(h("div", { class: "hint" }, "lade ", rel, " …"));
+    fetch("api/module/" + rel, { cache: "no-store" }).then((r) => r.json()).then((j) => {
+      if (j.text == null) { CODE.files[rel] = { error: `Datei nicht gefunden (${rel})` }; } else CODE.files[rel] = { text: j.text, orig: j.text, folder: j.folder };
+      renderMain();
+    });
+    return box;
+  }
+  if (f.error) { box.append(h("div", { class: "banner" }, f.error)); return box; }
+  const dirty = f.text !== f.orig;
+  const ta = h("textarea", { rows: 34, spellcheck: "false", style: "font-size:13px;line-height:1.45;tab-size:2;white-space:pre", oninput: (e) => {
+    f.text = e.target.value; saveBtn.disabled = f.text === f.orig; state.textContent = f.text === f.orig ? "unverändert" : "ungespeichert";
+  }, onkeydown: (e) => {
+    if (e.key === "Tab") { e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText("  ", a, t.selectionEnd, "end"); t.dispatchEvent(new Event("input")); }
+    if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); saveCode(rel); }
+  } }, f.text);
+  const saveBtn = h("button", { class: "primary", disabled: !dirty, onclick: () => saveCode(rel) }, "Code speichern");
+  const state = h("span", { class: "hint" }, dirty ? "ungespeichert" : "unverändert");
+  box.append(h("div", { class: "tools", style: "margin-bottom:8px;align-items:center" },
+    h("select", { onchange: (e) => { CODE.cur = e.target.value; renderMain(); } }, (f.folder || [rel]).map((x) => h("option", { value: x, selected: x === rel }, x + (CODE.files[x] && CODE.files[x].text !== CODE.files[x].orig ? " ●" : "")))),
+    saveBtn,
+    h("button", { disabled: !dirty, onclick: () => { if (confirm("Änderungen an dieser Datei verwerfen?")) { f.text = f.orig; renderMain(); } } }, "Verwerfen"),
+    h("button", { onclick: () => { delete CODE.files[rel]; renderMain(); } }, "Neu laden"),
+    state));
+  box.append(ta);
+  if (rel === main && !CODE.scrolled) {
+    CODE.scrolled = true;
+    const at = f.text.search(new RegExp("defmodule\\s+BezgelorWorld\\.Scripts\\." + mod.replace(/\./g, "\\.") + "\\s+do"));
+    if (at > 0) requestAnimationFrame(() => { const line = f.text.slice(0, at).split("\n").length - 1; ta.scrollTop = line * 13 * 1.45; ta.setSelectionRange(at, at); });
+  }
+  box.append(h("div", { class: "hint", style: "margin-top:8px" },
+    "Danach im laufenden Server (iex) ", h("code", {}, "recompile()"), " eingeben und die Instanz neu betreten. Zeigt ", h("code", {}, "recompile()"),
+    " einen Fehler, steht dort Datei und Zeile; den Fehler beheben oder mit „Verwerfen“ bzw. ", h("code", {}, "git checkout -- " + modulePath(c.script.module).replace(/[^/]+$/, "")), " zurück.",
+    " Im Modul gibt es Werte, die aus dem JSON gelesen werden (", h("code", {}, "spec"), ", z. B. der cycle-Block) – die besser im Editor ändern."));
+  return box;
+}
+async function saveCode(rel) {
+  const f = CODE.files[rel]; if (!f) return;
+  try {
+    const r = await fetch("api/module/" + rel, { method: "PUT", headers: { "Content-Type": "text/plain; charset=utf-8" }, body: f.text });
+    if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+    f.orig = f.text; setStatus(`${rel} gespeichert ${new Date().toLocaleTimeString()} – jetzt recompile() im Server`);
+  } catch (e) { alert(`${rel}: ${e.message}`); }
+  renderMain();
+}
 function modulePath(mod) {
   const snake = (x) => x.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/([A-Z])([A-Z][a-z])/g, "$1_$2").toLowerCase();
   return "apps/bezgelor_world/lib/bezgelor_world/scripts/" + mod.split(".").map(snake).join("/") + ".ex";
@@ -1131,7 +1198,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "y") { e.preventDefault(); undoRedo(S.redo, S.undo); }
   if (e.key === "s") { e.preventDefault(); save(); }
 });
-window.addEventListener("beforeunload", (e) => { if (S.files.some((f) => f.dirty)) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", (e) => { if (S.files.some((f) => f.dirty) || Object.values(CODE.files).some((f) => f.text !== f.orig)) { e.preventDefault(); e.returnValue = ""; } });
 document.addEventListener("dragover", (e) => e.preventDefault());
 document.addEventListener("drop", (e) => { e.preventDefault(); const fl = [...e.dataTransfer.files].filter((f) => f.name.endsWith(".json")); if (fl.length) { S.dirHandle = null; S.server = null; loadFiles(fl); } });
 render();

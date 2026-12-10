@@ -21,6 +21,18 @@ NAME = re.compile(r"^[A-Za-z0-9_.-]+\.json$")
 MAX_BODY = 64 * 1024 * 1024
 
 
+SCRIPTS = REPO / "apps" / "bezgelor_world" / "lib" / "bezgelor_world" / "scripts"
+MODULE_PATH = re.compile(r"^[a-z0-9_]+(/[a-z0-9_]+)*\.ex$")
+
+
+def module_file(rel: str):
+    """A file under the world's scripts folder, by its path there (`protogames_academy/cycle.ex`)."""
+    if not MODULE_PATH.match(rel):
+        return None
+    path = (SCRIPTS / rel).resolve()
+    return path if SCRIPTS.resolve() in path.parents else None
+
+
 def make_handler(data_dir: Path):
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -58,9 +70,35 @@ def make_handler(data_dir: Path):
                 path = self.file_for(self.path[len("/api/file/"):])
                 if path and path.is_file():
                     return self.send(200, path.read_bytes())
+            if self.path.startswith("/api/find/"):
+                # the file that defines BezgelorWorld.Scripts.<name>
+                name = self.path[len("/api/find/"):]
+                if re.match(r"^[A-Za-z0-9_.]+$", name):
+                    pat = re.compile(r"^\s*defmodule\s+BezgelorWorld\.Scripts\." + re.escape(name) + r"\s+do\b", re.M)
+                    for p in sorted(SCRIPTS.rglob("*.ex")):
+                        if pat.search(p.read_text(encoding="utf-8", errors="replace")):
+                            return self.send(200, json.dumps({"path": str(p.relative_to(SCRIPTS))}))
+                return self.send(404, '{"error": "not found"}')
+            if self.path.startswith("/api/module/"):
+                # the file and the other .ex files of its folder
+                path = module_file(self.path[len("/api/module/"):])
+                if path and path.is_file():
+                    folder = sorted(str(p.relative_to(SCRIPTS)) for p in path.parent.glob("*.ex"))
+                    return self.send(200, json.dumps({"text": path.read_text(encoding="utf-8"), "folder": folder}))
+                return self.send(404, json.dumps({"error": "not found", "scripts": str(SCRIPTS)}))
             self.send(404, '{"error": "not found"}')
 
         def do_PUT(self):
+            if self.path.startswith("/api/module/") and self.same_origin():
+                path = module_file(self.path[len("/api/module/"):])
+                length = int(self.headers.get("Content-Length") or 0)
+                if not path or not path.is_file() or length <= 0 or length > MAX_BODY:
+                    return self.send(400, '{"error": "bad request"}')
+                body = self.rfile.read(length)
+                tmp = path.with_suffix(".ex.tmp")
+                tmp.write_bytes(body)
+                os.replace(tmp, path)
+                return self.send(200, '{"ok": true}')
             if not self.path.startswith("/api/file/") or not self.same_origin():
                 return self.send(403, '{"error": "forbidden"}')
             path = self.file_for(self.path[len("/api/file/"):])

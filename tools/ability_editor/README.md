@@ -47,6 +47,11 @@ Without it, **Dateien laden…** (or dropping the files on the page) works in an
 New abilities and scripts start as `provenance: "guess"` with an empty `basis`; the **Prüfung** tab
 lists what is missing before a save.
 
+With `serve.py`, a boss with an encounter module also gets an **Elixir-Modul** tab: the module's
+source and the other files of its folder, editable and saved in place. Run `recompile()` in the
+server's `iex` afterwards. The server writes only `.ex` files under
+`apps/bezgelor_world/lib/bezgelor_world/scripts/`.
+
 ## What it shows
 
 * A timeline of the fight for the chosen difficulty. Health is taken to fall evenly over the chosen
