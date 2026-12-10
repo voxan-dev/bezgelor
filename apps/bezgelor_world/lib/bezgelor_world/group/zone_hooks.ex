@@ -103,6 +103,7 @@ defmodule BezgelorWorld.Group.ZoneHooks do
     %{
       name: Map.get(character, :name) || "",
       faction: Map.get(character, :faction_id) || 0,
+      game_modes: Map.get(character, :game_modes) || [],
       race: Map.get(character, :race) || 0,
       class: Map.get(character, :class) || 0,
       sex: Map.get(character, :sex) || 0,

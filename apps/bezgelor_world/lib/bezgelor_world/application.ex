@@ -38,6 +38,10 @@ defmodule BezgelorWorld.Application do
     BezgelorWorld.InstanceGuard.enforce!()
     # The testing server's joke store section: say whether it is on (production refuses it).
     BezgelorWorld.Storefront.Jokes.announce()
+    # The live events (holidays) that are on.
+    BezgelorWorld.LiveEvents.announce()
+    # The game modes it offers: each described in config/game_modes.exs (BezgelorWorld.GameModes).
+    BezgelorWorld.GameModes.check!()
     # Register world handlers with packet registry before starting supervision tree
     # This breaks the compile-time dependency from protocol to world layer
     BezgelorWorld.HandlerRegistration.register_all()

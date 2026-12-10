@@ -45,6 +45,13 @@ defmodule BezgelorProtocol.Handler.LogoutConfirmHandler do
     end
   end
 
+  @doc """
+  The server ends the session without a request (a game mode ended the character's run, a
+  hardcore death: `BezgelorWorld.GameModes`): the player leaves the world and the client returns to
+  character select, as after a confirmed logout.
+  """
+  def force(state), do: finish(state)
+
   defp finish(state) do
     Logger.info("Player logout confirmed")
     state = put_in(state.session_data[:logout], nil)

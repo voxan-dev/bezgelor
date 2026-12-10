@@ -167,6 +167,9 @@ defmodule BezgelorWorld.Trade.Server do
       not target.alive? -> {:refuse, :target_not_allowed_to_trade, :target_dead}
       target.in_combat? -> {:refuse, :target_not_allowed_to_trade, :target_combat}
       me.faction != target.faction -> {:refuse, :target_not_allowed_to_trade, :faction}
+      # Game modes may keep their characters apart (BezgelorWorld.GameModes, e.g. Hardcore).
+      not BezgelorWorld.GameModes.allowed?(:trade, me, target) ->
+        {:refuse, :target_not_allowed_to_trade, :game_mode}
       ignoring?(target.character_id, a.character_id) -> {:refuse, :target_not_allowed_to_trade, :ignoring}
       true -> {:ok, target}
     end

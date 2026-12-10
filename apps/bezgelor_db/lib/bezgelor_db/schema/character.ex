@@ -76,6 +76,10 @@ defmodule BezgelorDb.Schema.Character do
           rental_mount_spell: integer() | nil,
           rental_mount_until: DateTime.t() | nil,
           stuck_ready_at: DateTime.t() | nil,
+          game_modes: [String.t()],
+          mode_ended_at: DateTime.t() | nil,
+          mode_ended_by: String.t() | nil,
+          mode_data: map(),
           last_online: DateTime.t() | nil,
           deleted_at: DateTime.t() | nil,
           original_name: String.t() | nil,
@@ -146,6 +150,14 @@ defmodule BezgelorDb.Schema.Character do
     # BezgelorWorld.Guild.Manager)
     field :guild_affiliation, :integer
 
+    # Game modes (BezgelorWorld.GameModes): the rule sets the character chose ("hardcore", ...),
+    # when one of them ended its run and which, and each mode's own record. Set only through
+    # BezgelorDb.Characters (join_game_mode/2, end_mode_run/3, restore_mode_run/1), never cast.
+    field :game_modes, {:array, :string}, default: []
+    field :mode_ended_at, :utc_datetime
+    field :mode_ended_by, :string
+    field :mode_data, :map, default: %{}
+
     # Timestamps
     field :last_online, :utc_datetime
     field :deleted_at, :utc_datetime
@@ -184,6 +196,13 @@ defmodule BezgelorDb.Schema.Character do
                     :rotation_x, :rotation_y, :rotation_z,
                     :world_id, :world_zone_id])
   end
+
+  @doc """
+  Did one of the character's game modes end its run (a hardcore death)? It stays in the list.
+  """
+  @spec mode_ended?(map()) :: boolean()
+  def mode_ended?(%{mode_ended_at: %DateTime{}}), do: true
+  def mode_ended?(_character), do: false
 
   @doc """
   Changeset for soft-deleting a character.

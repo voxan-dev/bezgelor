@@ -201,10 +201,24 @@ defmodule BezgelorWorld.Zone.DuelHooks do
       not EntityId.player?(attacker) -> {:ok, health}
       # Members of opposite teams of a running battleground (Zone.PvpHooks).
       BezgelorWorld.Zone.PvpHooks.hit_allowed?(state, victim, attacker) -> {:ok, health}
+      # Two characters open to player combat through a game mode (BezgelorWorld.GameModes).
+      open_pvp?(state, victim, attacker) -> {:ok, health}
       Duels.opponent(ds, victim) != attacker -> :drop
       health <= 0 and Duels.lethal_duel_blow?(ds, victim, attacker) -> {:defeated, 1}
       true -> {:ok, health}
     end
+  end
+
+  defp open_pvp?(state, victim, attacker) do
+    unit = fn guid ->
+      character = (state.player_info[guid] || %{})[:character]
+
+      character
+      |> BezgelorWorld.GameModes.unit_fields()
+      |> Map.put(:type, :player)
+    end
+
+    BezgelorWorld.GameModes.hostile?(unit.(victim), unit.(attacker))
   end
 
   @doc "`winner` brought `loser` to 1 HP."

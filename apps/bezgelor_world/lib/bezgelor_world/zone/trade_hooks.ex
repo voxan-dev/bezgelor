@@ -10,7 +10,7 @@ defmodule BezgelorWorld.Zone.TradeHooks do
 
   @doc """
   The traders' state: `guid => %{character_id, name, faction, level, position,
-  alive?, in_combat?, connection}`. A guid that isn't a player here is absent.
+  alive?, in_combat?, connection, game_modes}`. A guid that isn't a player here is absent.
   """
   @spec probe(map(), [non_neg_integer()]) :: %{non_neg_integer() => map()}
   def probe(state, guids) do
@@ -24,6 +24,7 @@ defmodule BezgelorWorld.Zone.TradeHooks do
          name: Map.get(character, :name) || "Unknown",
          faction: Map.get(character, :faction_id),
          level: Map.get(character, :level),
+         game_modes: Map.get(character, :game_modes) || [],
          position: entity.position,
          alive?: info[:ghost] == nil and (entity.health || 0) > 0,
          in_combat?: MapSet.member?(Map.get(state, :players_in_combat, MapSet.new()), guid),

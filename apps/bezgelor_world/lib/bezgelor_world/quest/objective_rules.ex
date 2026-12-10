@@ -207,25 +207,51 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # An objective with neither `data` nor a TargetGroup names its unit only in its text
   # ("Perform a /drink before the $(creature=65412) ...", 18573, a repeat of 18564 with the
   # group dropped): the creature in the text is the target.
-  defp text_names?(%{id: objective_id} = objective, creature_id) do
+  defp text_names?(%{id: _} = objective, creature_id) do
     Map.get(objective, :data, 0) in [0, nil] and Map.get(objective, :target_group, 0) in [0, nil] and
-      case Store.get_quest_objective(objective_id) do
-        {:ok, row} ->
-          Enum.any?([:localizedTextIdFull, :localizedTextIdShort], fn key ->
-            case BezgelorData.get_text(Map.get(row, key) || 0) do
-              {:ok, text} when is_binary(text) ->
-                Enum.any?(Regex.scan(~r/\$[mp]?\(creature=(\d+)\)/, text), fn [_, id] ->
-                  String.to_integer(id) == creature_id
-                end)
+      text_creature?(objective, creature_id, ~r/\$[mp]?\(creature=(\d+)\)/)
+  end
 
-              _ ->
-                false
-            end
-          end)
+  defp text_names?(_objective, _creature_id), do: false
 
-        _ ->
-          false
-      end
+  # A VirtualCollect (32) with no TargetGroup and no unit the client ties to it names where its
+  # virtual item comes from only in its text: "Jump through $m(creature=58900) to charge the
+  # $(creature=58867)" (Tresayne's Late Arrival 7759), "Collect $vitem=1173 by killing
+  # $(creature=27743)" (18496). `data` is the virtual item, not a unit. Using or killing the
+  # creature the text names counts, except where that unit drops the item as loot (`looted?/1`:
+  # the loot is the progress).
+  defp virtual_text_names?(objective, creature_id),
+    do: not looted?(objective) and creature_id in virtual_collect_text_units(objective)
+
+  @doc """
+  The creatures a VirtualCollect (32) objective with no TargetGroup names in its text, where its
+  virtual item comes from (`$(creature=N)`, `$m(creature=N)`, `$creature=N`); `[]` for any other
+  objective.
+  """
+  @spec virtual_collect_text_units(map()) :: [non_neg_integer()]
+  def virtual_collect_text_units(%{id: _, type: @virtual_collect} = objective) do
+    if Map.get(objective, :target_group, 0) in [0, nil],
+      do: text_units(objective, ~r/\$[mp]?\(?creature=(\d+)/),
+      else: []
+  end
+
+  def virtual_collect_text_units(_objective), do: []
+
+  defp text_creature?(objective, creature_id, pattern),
+    do: creature_id in text_units(objective, pattern)
+
+  defp text_units(%{id: objective_id}, pattern) do
+    case Store.get_quest_objective(objective_id) do
+      {:ok, row} ->
+        for key <- [:localizedTextIdFull, :localizedTextIdShort],
+            {:ok, text} when is_binary(text) <- [BezgelorData.get_text(Map.get(row, key) || 0)],
+            [_, id] <- Regex.scan(pattern, text),
+            uniq: true,
+            do: String.to_integer(id)
+
+      _ ->
+        []
+    end
   end
 
   @doc "Is `objective` one that an emote credits (its text names an emote, `emote_matches?/4`)?"
@@ -801,7 +827,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
         data == creature_id or in_group?.(data) or in_group?.(tg)
 
       {:kill, @virtual_collect} ->
-        in_group?.(tg)
+        in_group?.(tg) or virtual_text_names?(objective, creature_id)
 
       # data 0 + TargetGroup: escort/kill/talk targets as often as objects. A step that says to
       # defeat its own unit counts that unit's kill (`defeat_step?/1`).
@@ -829,7 +855,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
       # (A looted objective's unit drops the item instead: the loot counts, not the use.)
       {:activate, @virtual_collect} ->
-        in_group?.(tg) or (anim_stand_in?(objective, creature_id) and not looted?(objective))
+        in_group?.(tg) or (anim_stand_in?(objective, creature_id) and not looted?(objective)) or
+          virtual_text_names?(objective, creature_id)
 
       {:activate, @gather_resource} ->
         data == creature_id
@@ -1375,6 +1402,30 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   def store_item_names(_objective), do: []
 
+  @doc """
+  The Item2 ids a `store` objective sends the player to buy: the items of the In-Game Store offers named
+  as the objective's text quotes them (`store_item_names/1`) that redeeming completes it
+  (`redeem_matches?/2`). Title: Smart Shopper (offer 875) is Item2 86245 for Learning to Shop's 21267.
+  """
+  @spec store_items(map()) :: [non_neg_integer()]
+  def store_items(objective) do
+    case store_item_names(objective) do
+      [] ->
+        []
+
+      names ->
+        for offer <- BezgelorWorld.Storefront.Catalog.offers(),
+            offer.name in names,
+            %{account_item_id: account_item} <- offer.items,
+            {:ok, %{item2Id: item_id}} when is_integer(item_id) and item_id > 0 <- [
+              Store.get(:account_items, account_item)
+            ],
+            redeem_matches?(objective, item_id),
+            uniq: true,
+            do: item_id
+    end
+  end
+
   # -- equip: the objective's own text names the item to equip -------------------------------
 
   @equip_text ~r/^\s*Equip the \$\(item=(\d+)\)/
@@ -1502,19 +1553,38 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   Whether `position` in world `world_id` is inside one of the objective's map
   markers: within the WorldLocation2 radius (at least #{@min_radius}, since most
   markers are points with radius 1) horizontally, and within its
-  maxVerticalDistance (or the radius, at least #{@min_height}) vertically.
+  maxVerticalDistance (or the radius, at least #{@min_height}) vertically; or
+  inside one of its designed columns (`Quest.DesignedAreas`: the ground under a
+  marker in the air).
   """
-  def at_location?(objective, world_id, {x, y, z}) do
-    Enum.any?(Map.get(objective, :locations, []), fn id ->
-      case Store.get_world_location(id) do
-        {:ok, %{worldId: ^world_id} = l} ->
-          radius = max(l.radius || 0.0, @min_radius)
-          vertical = Map.get(l, :maxVerticalDistance) || 0.0
-          height = if vertical > 0, do: vertical, else: max(radius, @min_height)
+  def at_location?(objective, world_id, {x, y, z} = position) do
+    in_column?(objective, world_id, position) or
+      Enum.any?(Map.get(objective, :locations, []), fn id ->
+        case Store.get_world_location(id) do
+          {:ok, %{worldId: ^world_id} = l} ->
+            radius = max(l.radius || 0.0, @min_radius)
+            vertical = Map.get(l, :maxVerticalDistance) || 0.0
+            height = if vertical > 0, do: vertical, else: max(radius, @min_height)
 
+            dx = x - l.position0
+            dz = z - l.position2
+            dx * dx + dz * dz <= radius * radius and abs(y - l.position1) <= height
+
+          _ ->
+            false
+        end
+      end)
+  end
+
+  defp in_column?(objective, world_id, {x, y, z}) do
+    Enum.any?(Map.get(objective, :columns, []), fn column ->
+      case Store.get_world_location(column.world_location) do
+        {:ok, %{worldId: ^world_id} = l} ->
           dx = x - l.position0
           dz = z - l.position2
-          dx * dx + dz * dz <= radius * radius and abs(y - l.position1) <= height
+
+          dx * dx + dz * dz <= column.radius * column.radius and y <= l.position1 and
+            l.position1 - y <= column.depth
 
         _ ->
           false

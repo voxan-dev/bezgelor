@@ -421,6 +421,14 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
            &system/1
          ), state}
 
+      # Game modes (BezgelorWorld.GameModes.Chat): the list, a mode, choosing one;
+      # `/c hardcore` is short for `/c mode hardcore`. A GM's restore is `/c death restore`.
+      ["mode" | args] ->
+        BezgelorWorld.GameModes.Chat.run(args, state)
+
+      ["hardcore" | args] ->
+        BezgelorWorld.GameModes.Chat.hardcore(args, state)
+
       # Out of the instance you are in, at once (BezgelorWorld.Instances.Leave).
       ["leave" | args] ->
         BezgelorWorld.Instances.Leave.run(args, state)
@@ -527,6 +535,14 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["creature", "attack", id] ->
         creature_attack(id, state)
 
+      # How creatures turn to their target on this server: sweep or snap (BezgelorWorld.Zone.CreatureTurn).
+      ["creature", "turn" | args] ->
+        {Enum.flat_map(BezgelorWorld.Zone.CreatureTurn.run(args, state.session_data), &system/1), state}
+
+      # Whether a creature's tether places its anchor object (BezgelorWorld.Zone.TetherAnchors).
+      ["creature", "tether" | args] ->
+        {Enum.flat_map(BezgelorWorld.Zone.TetherAnchors.run(args, state.session_data), &system/1), state}
+
       ["path" | args] ->
         path(args, state)
 
@@ -539,6 +555,26 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             state.session_data[:entity_guid]
           )
         )
+
+      # Live events (holidays) on and off (BezgelorWorld.LiveEvents.Commands).
+      ["holiday" | args] ->
+        reply(state, BezgelorWorld.LiveEvents.Commands.run(args, state.session_data))
+
+      ["place" | args] ->
+        reply(
+          state,
+          BezgelorWorld.Script.Commands.place(args, zone(state), state.session_data[:entity_guid])
+        )
+
+      ["scene" | args] ->
+        case BezgelorWorld.Script.Commands.scene(
+               args,
+               zone(state),
+               state.session_data[:entity_guid]
+             ) do
+          nil -> {[], state}
+          text -> reply(state, text)
+        end
 
       ["event" | args] ->
         reply(
@@ -599,7 +635,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "/c quest add|prep|complete|finish|reset|info <id or title> | /c quest step <id or title> <step> | /c quest list | /c quest setup <id or title> [reset] [level [n]] [prep|add] [go|next] | " <>
             "/c character xp <amount> | /c character level <level> | " <>
             "/c character resource <vital> <amount> | /c item add <id> [quantity] | /c item fill [free] | /c item clear-filler | " <>
-            "/c currency character add credits <amount> | /c path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
+            "/c currency character add credits|coldcash <amount> | /c path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
             "activate <path> | unlock <path>] | /c mount unlock|summon <spell4Id> | /c mount dismount | " <>
             "/c achievement grant|revoke|progress|info|list | /c title add|revoke|set|clear|all|none|list | " <>
             "/c reputation add|set|reset|list | " <>
@@ -609,6 +645,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "/c script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
             "/c loot pinata [nodisplay|unit|notify|faction] [copper]|pinata kill|pinatas [on|off] | " <>
             "/c event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
+            "/c holiday [<id> on|off|auto] | " <>
             "/c challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
             "/c guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|forcerename|disband|leader <name>] | " <>
             "/c bank [buyslot|slots <n>|give <id> [n]] | " <>
@@ -625,7 +662,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "/c tradeskill [info]|learn <id> [dropId]|xp <id> <xp>|schematic <id>|satchel <itemId> <count>|" <>
             "points <id> <n>|cooldown|vouchers <n>|salvage <itemId> | " <>
             "/c events debug on|off [hours]|debug <name> on|off [hours]|debug global on|off|status | " <>
-            "/c creature attack <spell4Id> (0 restores it)"
+            "/c creature attack <spell4Id> (0 restores it) | /c creature turn [sweep|snap]"
         )
 
       [] ->
@@ -826,20 +863,27 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     end)
   end
 
-  defp currency(["character", "add", type, amount], state) when type in ["credits", "1"] do
+  # The character currencies the command adds: name => {CurrencyType id, column}.
+  @character_currencies %{"credits" => {1, :gold}, "1" => {1, :gold}, "coldcash" => {9, :cold_cash}, "9" => {9, :cold_cash}}
+  @currency_usage "Usage: /c currency character add credits|coldcash <amount>"
+
+  defp currency(["character", "add", type, amount], state) when is_map_key(@character_currencies, type) do
+    {type_id, field} = @character_currencies[type]
+
     with {n, ""} when n > 0 <- Integer.parse(amount),
          character_id when is_integer(character_id) <- state.session_data[:character_id],
-         {:ok, currency} <- BezgelorDb.Inventory.modify_currency(character_id, :gold, n) do
-      BezgelorWorld.EconomyEvents.currency(character_id, 1, n, currency.gold, :gm)
-      update = ServerCombatReward.currency(1, currency.gold)
-      {[{:server_combat_reward, encode(update)}] ++ system("Added #{n} credits."), state}
+         {:ok, currency} <- BezgelorDb.Inventory.modify_currency(character_id, field, n) do
+      total = Map.fetch!(currency, field)
+      BezgelorWorld.EconomyEvents.currency(character_id, type_id, n, total, :gm)
+      update = ServerCombatReward.currency(type_id, total)
+      name = if field == :gold, do: "credits", else: "ColdCash"
+      {[{:server_combat_reward, encode(update)}] ++ system("Added #{n} #{name}."), state}
     else
-      _ -> reply(state, "Usage: /c currency character add credits <amount>")
+      _ -> reply(state, @currency_usage)
     end
   end
 
-  defp currency(_args, state),
-    do: reply(state, "Usage: /c currency character add credits <amount>")
+  defp currency(_args, state), do: reply(state, @currency_usage)
 
   # Mounts (no NexusForever command): unlock a mount spell as its UnlockMount
   # item would, cast it, or get off. E.g. 2823 "[PMOUNT] Summon Spell - Ground

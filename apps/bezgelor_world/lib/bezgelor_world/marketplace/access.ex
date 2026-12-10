@@ -54,12 +54,15 @@ defmodule BezgelorWorld.Marketplace.Access do
 
   @doc """
   The player interacts with unit `unit_id` for a window of `kind`: it must be
-  a broker of that kind in the zone within reach. `{:ok, session}` with
-  `:market_unit`, or `{:error, reason}`.
+  a broker of that kind in the zone within reach, and the character's game modes must allow it
+  (`BezgelorWorld.GameModes.allow/3` `:market`, e.g. not Hardcore). `{:ok, session}` with
+  `:market_unit`, or `{:error, reason}` (`{:error, {:game_mode, line}}` for a mode's refusal).
   """
-  @spec open(map(), :commodity | :auction, non_neg_integer()) :: {:ok, map()} | {:error, atom()}
+  @spec open(map(), :commodity | :auction, non_neg_integer()) ::
+          {:ok, map()} | {:error, atom() | {:game_mode, String.t()}}
   def open(session, kind, unit_id) do
-    with {:ok, unit} <- unit(session, unit_id),
+    with :ok <- mode_allows(session[:character]),
+         {:ok, unit} <- unit(session, unit_id),
          true <- broker?(kind, unit.creature_id) || {:error, :not_a_broker},
          true <- Interaction.in_range?(session, unit.position) || {:error, :too_far} do
       Logger.debug("[Marketplace] #{session[:character_name]} opened the #{kind} window at unit #{unit_id}")
@@ -71,6 +74,13 @@ defmodule BezgelorWorld.Marketplace.Access do
       })
 
       {:ok, Map.put(session, :market_unit, {kind, unit_id})}
+    end
+  end
+
+  defp mode_allows(character) do
+    case BezgelorWorld.GameModes.allow(:market, character) do
+      :ok -> :ok
+      {:deny, line} -> {:error, {:game_mode, line}}
     end
   end
 

@@ -43,7 +43,7 @@ defmodule BezgelorWorld.Zone.DeathHooks do
   }
 
   alias BezgelorCore.Entity
-  alias BezgelorWorld.{Death, HoloCrypt, Stuck}
+  alias BezgelorWorld.{Death, GameModes, HoloCrypt, Stuck}
   alias BezgelorWorld.Ability.Wallet
   alias BezgelorWorld.Zone.PublicEvents
 
@@ -65,70 +65,256 @@ defmodule BezgelorWorld.Zone.DeathHooks do
 
   # -- dying ----------------------------------------------------------------------
 
-  @doc "Player `guid` died; it controls ghost unit `ghost_guid`, 0 when it stays its corpse (the default)."
-  @spec died(map(), non_neg_integer(), non_neg_integer()) :: map()
-  def died(state, guid, ghost_guid) do
+  @doc """
+  Player `guid` died, to `attacker` (a unit guid, or nil); it controls ghost unit `ghost_guid`,
+  0 when it stays its corpse (the default). A death that a game mode says ends the character's
+  run (`BezgelorWorld.GameModes.death/1`, a hardcore death) ends it; any other opens the dialog,
+  and may cost experience (`BezgelorWorld.GameModes.death_xp_loss/2`).
+  """
+  @spec died(map(), non_neg_integer(), non_neg_integer(), non_neg_integer() | nil) :: map()
+  def died(state, guid, ghost_guid, attacker \\ nil) do
+    # A GM's kill (`admin/5` `:kill`) marks the player first; the mark is for this death only.
+    gm? = match?(%{gm_death: true}, state.player_info[guid])
+
+    state =
+      if gm?,
+        do: put_in(state.player_info[guid], Map.delete(state.player_info[guid], :gm_death)),
+        else: state
+
     case state.player_info[guid] do
       %{character: character} = info ->
         way_out? = Map.get(info, :stuck_death) == true
         place = Death.place(state.zone_id)
-        values = Death.values()
-        now = now()
-        cooldown_left = cooldown_left(character, place)
-        countdown = if place == :pvp, do: 0, else: values.countdown_ms
-        force_ms = if place == :pvp, do: 0, else: values.force_rez_ms
+        killer = killer(state, attacker)
+        entity = state.entities[guid]
 
-        cost =
-          if place == :open and not way_out?,
-            do: Death.wake_here_cost(Map.get(character, :level, 1)),
-            else: 0
-
-        token = make_ref()
-
-        if force_ms > 0, do: Process.send_after(self(), {:death, {:force, guid, token}}, force_ms)
-
-        record = %{
+        death = %{
+          character: character,
+          name: character_name(info),
+          level: (entity && entity.level) || Map.get(character, :level, 1),
+          world_id: state.zone_id,
+          world_zone_id: (entity && entity.zone_id) || Map.get(character, :world_zone_id),
           place: place,
-          ghost_guid: ghost_guid,
-          options:
-            if(way_out?,
-              do: Death.way_out_options(place),
-              else: Death.options(place, cooldown_left, false)
-            ),
-          way_out: way_out?,
-          countdown_until: now + countdown,
-          force_at: if(force_ms > 0, do: now + force_ms),
-          token: token,
-          cost: cost,
-          caster_request: nil
+          way_out?: way_out?,
+          gm?: gm?,
+          killer_type: killer.type,
+          killer_name: killer.name,
+          killer_creature_id: killer.creature_id
         }
 
-        state = put_record(state, guid, record)
-        send_show(state, guid, record, cooldown_left)
+        case GameModes.death(death) do
+          {:end_run, mode, record} ->
+            run_ended(state, guid, info, ghost_guid, death, mode, record)
 
-        if place != :pvp and is_integer(Map.get(character, :id)) do
-          cid = character.id
-          Task.start(fn -> safely(fn -> BezgelorWorld.Tutorials.send_tutorial(cid, @death_tutorial) end) end)
+          :normal ->
+            state
+            |> ordinary_died(guid, info, place, way_out?, ghost_guid)
+            |> lose_xp(guid, GameModes.death_xp_loss(character, death))
         end
-
-        Logger.info(
-          "[Death] #{character_name(info)} died in world #{state.zone_id} (#{place}); options 0x#{Integer.to_string(record.options, 16)}, " <>
-            "countdown #{countdown} ms, Wake Here #{cost} copper, cooldown #{cooldown_left} ms, auto-release #{force_ms} ms",
-          character_id: Map.get(character, :id)
-        )
-
-        :telemetry.execute([:bezgelor, :death, :died], %{count: 1}, %{
-          world_id: state.zone_id,
-          place: place,
-          mode: Death.mode()
-        })
-
-        state
 
       _ ->
         state
     end
   end
+
+  defp ordinary_died(state, guid, info, place, way_out?, ghost_guid) do
+    character = info.character
+    values = Death.values()
+    now = now()
+    cooldown_left = cooldown_left(character, place)
+    countdown = if place == :pvp, do: 0, else: values.countdown_ms
+    force_ms = if place == :pvp, do: 0, else: values.force_rez_ms
+
+    cost =
+      if place == :open and not way_out?,
+        do: Death.wake_here_cost(Map.get(character, :level, 1)),
+        else: 0
+
+    token = make_ref()
+
+    if force_ms > 0, do: Process.send_after(self(), {:death, {:force, guid, token}}, force_ms)
+
+    record = %{
+      place: place,
+      ghost_guid: ghost_guid,
+      options:
+        if(way_out?,
+          do: Death.way_out_options(place),
+          else: Death.options(place, cooldown_left, false)
+        ),
+      way_out: way_out?,
+      countdown_until: now + countdown,
+      force_at: if(force_ms > 0, do: now + force_ms),
+      token: token,
+      cost: cost,
+      caster_request: nil
+    }
+
+    state = put_record(state, guid, record)
+    send_show(state, guid, record, cooldown_left)
+
+    if place != :pvp and is_integer(Map.get(character, :id)) do
+      cid = character.id
+
+      Task.start(fn ->
+        safely(fn -> BezgelorWorld.Tutorials.send_tutorial(cid, @death_tutorial) end)
+      end)
+    end
+
+    Logger.info(
+      "[Death] #{character_name(info)} died in world #{state.zone_id} (#{place}); options 0x#{Integer.to_string(record.options, 16)}, " <>
+        "countdown #{countdown} ms, Wake Here #{cost} copper, cooldown #{cooldown_left} ms, auto-release #{force_ms} ms",
+      character_id: Map.get(character, :id)
+    )
+
+    :telemetry.execute([:bezgelor, :death, :died], %{count: 1}, %{
+      world_id: state.zone_id,
+      place: place,
+      mode: Death.mode()
+    })
+
+    state
+  end
+
+  # -- experience lost to a death (BezgelorWorld.GameModes) ------------------------------------
+
+  defp lose_xp(state, _guid, fraction) when fraction <= 0, do: state
+
+  defp lose_xp(state, guid, fraction) do
+    case state.player_info[guid] do
+      %{character: _} = info ->
+        {info, lost} = BezgelorWorld.Zone.PlayerQuests.lose_xp(info, fraction)
+
+        if lost > 0 and is_pid(info[:connection]) do
+          for {opcode, payload} <-
+                BezgelorWorld.PlayerCommands.packets(["You lost #{lost} experience."]),
+              do: Connection.send_packet(info.connection, opcode, payload)
+        end
+
+        put_in(state.player_info[guid], info)
+
+      _ ->
+        state
+    end
+  end
+
+  # -- a death that ends the run (BezgelorWorld.GameModes, a hardcore death) ---------------------
+
+  # No way back: the record offers nothing (no button, no auto-release, no resurrection from
+  # another player). The run ends now in the database, so a disconnect changes nothing; the
+  # realm hears of it; after the mode's delay the player returns to character select.
+  defp run_ended(state, guid, info, ghost_guid, death, mode, mode_record) do
+    character = info.character
+    token = make_ref()
+    delay = mode.logout_delay_ms
+    id = Atom.to_string(mode.id)
+
+    record = %{
+      place: death.place,
+      ghost_guid: ghost_guid,
+      options: 0,
+      way_out: false,
+      run_ended: mode.id,
+      countdown_until: now(),
+      force_at: nil,
+      token: token,
+      cost: 0,
+      caster_request: nil
+    }
+
+    state = put_record(state, guid, record)
+
+    ended =
+      if is_integer(Map.get(character, :id)),
+        do: safely(fn -> BezgelorDb.Characters.end_mode_run(character.id, id, mode_record) end)
+
+    state =
+      update_character(
+        state,
+        guid,
+        &Map.merge(&1, %{mode_ended_at: ended_at(ended), mode_ended_by: id})
+      )
+
+    with %{connection: connection} when is_pid(connection) <- info do
+      for {opcode, payload} <- BezgelorWorld.PlayerCommands.packets([GameModes.farewell(mode)]),
+          do: Connection.send_packet(connection, opcode, payload)
+    end
+
+    Process.send_after(self(), {:death, {:run_ended_logout, guid, token}}, delay)
+
+    if mode.announce do
+      text =
+        GameModes.announcement(
+          mode,
+          Map.put(death, :place_name, place_name(state.zone_id, death.world_zone_id))
+        )
+
+      Task.start(fn ->
+        safely(fn -> BezgelorWorld.Portal.broadcast_system_message(text, :medium) end)
+      end)
+    end
+
+    Logger.info(
+      "[GameModes] #{death.name}'s #{id} run ended at level #{death.level} in world #{state.zone_id} (#{death.place}), " <>
+        "killer #{inspect(death.killer_name || death.killer_type)}; stored: #{inspect(ended)}",
+      character_id: Map.get(character, :id)
+    )
+
+    :telemetry.execute([:bezgelor, :game_mode, :run_ended], %{count: 1}, %{
+      mode: mode.id,
+      world_id: state.zone_id,
+      level: death.level,
+      place: death.place
+    })
+
+    state
+  end
+
+  # A GM revives a character whose run just ended, before it left: the run goes on.
+  defp run_restored(state, guid, info) do
+    if is_integer(cid(info)),
+      do: safely(fn -> BezgelorDb.Characters.restore_mode_run(cid(info)) end)
+
+    Logger.info("[GameModes] GM: #{character_name(info)} revived; the run goes on")
+    update_character(state, guid, &Map.merge(&1, %{mode_ended_at: nil, mode_ended_by: nil}))
+  end
+
+  defp ended_at({:ok, %DateTime{} = at}), do: at
+  defp ended_at(_), do: DateTime.utc_now() |> DateTime.truncate(:second)
+
+  # Who dealt the last blow: its kind, name and creature id (each may be nil).
+  # Players are in the zone's entities, creatures in its creature table (`Zone.Creatures`).
+  defp killer(state, attacker) when is_integer(attacker) do
+    case state.entities[attacker] || creature_entity(state, attacker) do
+      %Entity{type: :player, name: name} ->
+        %{type: :player, name: name, creature_id: nil}
+
+      %Entity{creature_id: creature_id, name: name} ->
+        name =
+          if is_binary(name) and name != "",
+            do: name,
+            else: safely(fn -> BezgelorWorld.BugReport.Context.creature_name(creature_id) end)
+
+        %{type: :creature, name: name, creature_id: creature_id}
+
+      _ ->
+        %{type: nil, name: nil, creature_id: nil}
+    end
+  end
+
+  defp killer(_state, _attacker), do: %{type: nil, name: nil, creature_id: nil}
+
+  defp creature_entity(%{zone_creatures: %{creatures: creatures}}, guid) do
+    case creatures[guid] do
+      %{entity: %Entity{} = entity} -> entity
+      _ -> nil
+    end
+  end
+
+  defp creature_entity(_state, _guid), do: nil
+
+  defp place_name(world_id, zone_id),
+    do: safely(fn -> BezgelorWorld.BugReport.Context.world_name(world_id, zone_id) end)
 
   # -- choosing ---------------------------------------------------------------------
 
@@ -139,6 +325,10 @@ defmodule BezgelorWorld.Zone.DeathHooks do
   @spec resurrect(map(), non_neg_integer(), non_neg_integer() | atom(), revive()) :: map()
   def resurrect(state, guid, rez_type, revive) do
     case {state.player_info[guid], record(state, guid)} do
+      # A character whose run ended has no way back (`run_ended/7`).
+      {_, %{run_ended: _}} ->
+        state
+
       {%{ghost: %{}} = info, %{} = record} ->
         option = if is_atom(rez_type), do: rez_type, else: Death.option(rez_type)
         cooldown_left = cooldown_left(info.character, record.place)
@@ -303,6 +493,18 @@ defmodule BezgelorWorld.Zone.DeathHooks do
     end
   end
 
+  # The time of a character whose run ended is up: back to character select (the connection's
+  # `{:force_logout, reason}`), unless a GM revived it meanwhile (the record is gone).
+  def info(state, {:run_ended_logout, guid, token}, _revive) do
+    with %{token: ^token, run_ended: mode_id} <- record(state, guid),
+         %{connection: connection} = info when is_pid(connection) <- state.player_info[guid] do
+      Logger.info("[GameModes] #{character_name(info)}: back to character select")
+      send(connection, {:force_logout, {:game_mode, mode_id}})
+    end
+
+    state
+  end
+
   def info(state, _msg, _revive), do: state
 
   # -- another player's resurrection -------------------------------------------------------
@@ -338,7 +540,8 @@ defmodule BezgelorWorld.Zone.DeathHooks do
   def rez_request(state, target, caster, fraction, spell_id \\ 0) do
     with %{ghost: %{}} = info <- state.player_info[target],
          %{caster_request: nil} = record <- record(state, target),
-         false <- Map.get(record, :way_out, false) do
+         false <- Map.get(record, :way_out, false),
+         false <- Map.has_key?(record, :run_ended) do
       options = Bitwise.bor(record.options, Death.flag(:caster))
       record = %{record | options: options, caster_request: %{caster: caster, fraction: fraction}}
       state = put_record(state, target, record)
@@ -383,15 +586,21 @@ defmodule BezgelorWorld.Zone.DeathHooks do
       {:status, info} ->
         {{:ok, status(state, guid, info)}, state}
 
-      {:kill, %{ghost: nil}} ->
+      {:kill, %{ghost: nil} = info} ->
         Logger.info("[Death] GM: #{character_name(info_of(state, guid))} killed")
+        # A GM's kill never ends a run (`died/4` reads and clears the mark).
+        state = put_in(state.player_info[guid], Map.put(info, :gm_death, true))
         {{:ok, :killed}, kill.(state)}
 
       {:kill, _} ->
         {{:error, :already_dead}, state}
 
-      {:revive, %{ghost: %{}}} ->
+      {:revive, %{ghost: %{}} = info} ->
         record = record(state, guid) || %{place: Death.place(state.zone_id)}
+
+        state =
+          if Map.has_key?(record, :run_ended), do: run_restored(state, guid, info), else: state
+
         {{:ok, :revived}, finish(state, guid, record, :gm, revive, 1.0, %{})}
 
       {:revive, _} ->

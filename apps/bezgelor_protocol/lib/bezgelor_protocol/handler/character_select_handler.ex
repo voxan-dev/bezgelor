@@ -21,7 +21,8 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
   alias BezgelorDb.Characters
   alias BezgelorCore.Zone
 
-  @compile {:no_warn_undefined, [BezgelorWorld.Instances, BezgelorWorld.Vendor]}
+  @compile {:no_warn_undefined,
+            [BezgelorWorld.GameModes, BezgelorWorld.Instances, BezgelorWorld.Vendor]}
 
   require Logger
 
@@ -56,7 +57,10 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
 
     this_realm_id = BezgelorCore.Realm.id()
 
-    case Characters.get_character(account_id, character_id) do
+    character = Characters.get_character(account_id, character_id)
+    mode_ended? = character != nil and not BezgelorWorld.GameModes.enter?(character)
+
+    case character do
       nil ->
         Logger.warning(
           "Character #{character_id} not found or doesn't belong to account #{account_id}"
@@ -70,6 +74,16 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
         Logger.warning(
           "Character #{character_id} of account #{account_id} belongs to realm #{realm_id}, " <>
             "not this realm (#{this_realm_id})"
+        )
+
+        refuse(state)
+
+      %{} = character when mode_ended? ->
+        # A character whose run a game mode ended (a hardcore death, BezgelorWorld.GameModes)
+        # stays in the list, where its player can delete it, but cannot enter the world while
+        # the mode is on.
+        Logger.info(
+          "Character '#{character.name}' (#{character.id}): its #{character.mode_ended_by} run has ended; select refused"
         )
 
         refuse(state)

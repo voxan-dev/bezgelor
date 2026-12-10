@@ -46,7 +46,8 @@ defmodule BezgelorWorld.Zone.Mounts do
     ServerEntityCommand,
     ServerEntityCreate,
     ServerEntityFaction,
-    ServerMovementControl
+    ServerMovementControl,
+    ServerMovementControlRemove
   }
 
   alias BezgelorWorld.Zone.Vehicles
@@ -81,8 +82,22 @@ defmodule BezgelorWorld.Zone.Mounts do
 
   @type outbound :: [{:player | :all | :others, struct()}]
 
-  @doc "Spells cast on the pilot when its mount is summoned (NexusForever)."
-  def riding_spells, do: @riding_spells
+  @doc """
+  Spells cast on the pilot when its mount is summoned (NexusForever): the riding skill and mount
+  sprint, and the Riding Skill passives the character learned (`learned`, Spell4 ids an AddSpell
+  taught it: the Advanced and Expert Riding Licenses' 75441 and 75442) that modify the
+  MountSpeedMultiplier.
+  """
+  def riding_spells(learned \\ []),
+    do: @riding_spells ++ Enum.filter(learned, &mount_speed_spell?/1)
+
+  @doc "Is `spell4_id` a spell whose UnitPropertyModifier changes the MountSpeedMultiplier (191)?"
+  def mount_speed_spell?(spell4_id) do
+    Enum.any?(
+      Store.get_spell4_effects(spell4_id),
+      &(Map.get(&1, :effectType) == 0x0B and Map.get(&1, :dataBits00) == @mount_speed_multiplier)
+    )
+  end
 
   @doc "The MountSpeedMultiplier property the riding spells modify."
   def mount_speed_property, do: @mount_speed_multiplier
@@ -142,6 +157,19 @@ defmodule BezgelorWorld.Zone.Mounts do
   VehicleEntity.PassengerRemove: the last passenger leaving removes the
   vehicle). With `dismounted_by_damage: true`, a CombatLogMount (dismounted)
   entry tells everyone.
+
+  With `control_back: false` the pilot is not given its own unit to move: a
+  taxi flight has taken movement control (TaxiFlight's
+  ServerMovementControlRemove) and seats the player next. A client that moves
+  its unit ignores the server's SetPlatform onto the taxi, so the taxi would
+  fly off without it. That earlier ServerMovementControlRemove reached the
+  mount, the unit the client moved then: the client clears the "control
+  granted" flag (+0xd54) of its controlled unit only (WildStar64 0x14057a790).
+  The mount's destroy makes the pilot's own unit the controlled one again
+  (0x1403d965e) with its flag still set from before the ride, and the check
+  the client runs after each server command for a unit (0x1405b9140) then
+  takes control of it by itself. So a second ServerMovementControlRemove
+  follows the destroy, for the pilot's own unit now.
   """
   @spec dismount(mount(), keyword()) :: outbound()
   def dismount(mount, opts \\ []) do
@@ -151,6 +179,12 @@ defmodule BezgelorWorld.Zone.Mounts do
       if Keyword.get(opts, :dismounted_by_damage, false),
         do: [{:all, combat_log(mount, true)}],
         else: []
+
+    {control, control_taken} =
+      if Keyword.get(opts, :control_back, true),
+        do:
+          {[{:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}}], []},
+        else: {[], [{:player, %ServerMovementControlRemove{}}]}
 
     off_platform =
       {:all,
@@ -162,11 +196,7 @@ defmodule BezgelorWorld.Zone.Mounts do
        }}
 
     Vehicles.off_vehicle(mount.guid, player, off_platform) ++
-      [
-        {:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}},
-        Vehicles.destroy(mount.guid)
-      ] ++
-      log
+      control ++ [Vehicles.destroy(mount.guid)] ++ control_taken ++ log
   end
 
   @doc """
@@ -205,11 +235,12 @@ defmodule BezgelorWorld.Zone.Mounts do
   properties include while mounted (NexusForever applies them for good: its
   modifier removal is a TODO).
   """
-  @spec speed_auras(mount() | nil) :: [map()]
-  def speed_auras(nil), do: []
+  @spec speed_auras(mount() | nil, [non_neg_integer()]) :: [map()]
+  def speed_auras(mount, learned \\ [])
+  def speed_auras(nil, _learned), do: []
 
-  def speed_auras(_mount) do
-    for spell4_id <- @riding_spells,
+  def speed_auras(_mount, learned) do
+    for spell4_id <- riding_spells(learned),
         effect <- Store.get_spell4_effects(spell4_id),
         Map.get(effect, :effectType) == 0x0B,
         do: %{

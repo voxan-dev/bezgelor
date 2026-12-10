@@ -189,6 +189,10 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   def script_op(state, :fail, id, objective_id, effect),
     do: with_event(state, id, effect, &PublicEvent.fail(&1, objective_id, &2))
 
+  # An objective succeeds whatever it counts (`BezgelorWorld.Instances.BossStart`: a tester's start at a boss).
+  def script_op(state, :succeed, id, objective_id, effect),
+    do: with_event(state, id, effect, &PublicEvent.succeed(&1, objective_id, &2))
+
   def script_op(state, :complete, id, result, effect),
     do: with_event(state, id, effect, &PublicEvent.finish(&1, if(result == :failure, do: :failure, else: :success), &2))
 
@@ -366,6 +370,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   # Members within an objective's WorldLocation2 radius (ParticipantsInTriggerVolume).
   defp presence(state, event) do
     enter = Map.get(event.definition, :enter, [])
+    radii = Map.get(event.definition, :radii, %{})
 
     for {oid, %{status: :active, def: %{type: type, location: loc}}} <- event.objectives,
         type == :participants_in_trigger_volume or oid in enter,
@@ -373,7 +378,8 @@ defmodule BezgelorWorld.Zone.PublicEvents do
         {:ok, wl} <- [BezgelorData.get_world_location(loc)],
         into: %{} do
       center = {wl.position0, wl.position1, wl.position2}
-      r = max(wl.radius || 0.0, 5.0)
+      # (the definition's radius where it gives one, `radii`)
+      r = radii[oid] || max(wl.radius || 0.0, 5.0)
 
       {oid,
        Enum.count(event.members, fn {guid, _} ->

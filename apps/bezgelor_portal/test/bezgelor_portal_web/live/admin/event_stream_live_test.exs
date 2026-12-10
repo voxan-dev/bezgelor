@@ -101,8 +101,10 @@ defmodule BezgelorPortalWeb.Admin.EventStreamLiveTest do
       :ok = Postgres.write_rollups(Rollups.rows([{{minute, "world.online", :global, "", "players"}, 1, 3.0, 3.0, 3.0}]))
       :ok = Postgres.write_rollups(Rollups.rows([{{minute, "combat.cast", :global, "", "count"}, 12, 0}]))
       :ok = Postgres.write_rollups(Rollups.rows([{{minute, "zone.population", :zone, "22/1", "tick_p95_ms"}, 6, 30.0, 4.0, 9.5}]))
+      :ok = Postgres.write_rollups(Rollups.rows([{{minute, "zone.population", :zone, "51/1", "lateness_p95_ms"}, 6, 300.0, 10.0, 140.0}]))
 
       {:ok, view, html} = live(conn, ~p"/admin/insights")
+      assert has_element?(view, "#lateness", "51/1")
       assert html =~ "Insights"
       assert has_element?(view, "#quest-funnel", "4242")
       assert has_element?(view, "#zone-activity", "22")
@@ -113,6 +115,19 @@ defmodule BezgelorPortalWeb.Admin.EventStreamLiveTest do
 
       view |> form("#window-form", %{"window" => "month"}) |> render_change()
       assert_patch(view, ~p"/admin/insights?#{%{window: "month"}}")
+    end
+  end
+
+  describe "insights: client messages without a handler" do
+    test "lists what has no handler and drops what has gained one", %{conn: conn} do
+      # server_hello is a name no handler is ever registered for; client_encrypted has one.
+      write(:packet_unhandled, %{opcode: :server_hello, server: :world})
+      write(:packet_unhandled, %{opcode: :client_encrypted, server: :world})
+
+      {:ok, view, _html} = live(conn, ~p"/admin/insights")
+      assert has_element?(view, "#unhandled-messages", "server_hello")
+      assert has_element?(view, "#unhandled-messages", "0x0003")
+      refute has_element?(view, "#unhandled-messages", "client_encrypted")
     end
   end
 

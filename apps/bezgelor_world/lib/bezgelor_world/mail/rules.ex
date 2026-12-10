@@ -224,6 +224,9 @@ defmodule BezgelorWorld.Mail.Rules do
     * `:sell_credits` - each attached item's vendor sell price in credits
     * `:credits` - the sender's credits
     * `:recipient_mail_count`, `:blocked?`
+    * `:mode_refused?` - a game mode keeps the sender's and the recipient's items and credits
+      apart (`BezgelorWorld.GameModes.allow/3` `:mail_valuables`): text only, no items,
+      credits or COD
 
   `{:ok, %{speed, postage}}` or `{:error, reason}` with the `MailError` atom
   the client is told. Checks run in NexusForever's order, with the designed
@@ -239,6 +242,7 @@ defmodule BezgelorWorld.Mail.Rules do
          :ok <- check_recipient(facts.recipient, facts.sender_id),
          :ok <- check_not_blocked(facts[:blocked?]),
          :ok <- check_cod(req, attach?),
+         :ok <- check_mode(facts[:mode_refused?], attach? or req.credits > 0),
          :ok <- check_mailbox(attach? or req.credits > 0, facts.at_mailbox?),
          :ok <- check_items(items),
          :ok <- check_inbox(facts[:recipient_mail_count] || 0),
@@ -282,6 +286,10 @@ defmodule BezgelorWorld.Mail.Rules do
 
   defp check_not_blocked(true), do: {:error, :mail_squelched}
   defp check_not_blocked(_), do: :ok
+
+  # A game mode keeps items and credits apart (designed, BezgelorWorld.GameModes).
+  defp check_mode(true, true), do: {:error, :mail_cannot_send_attachments}
+  defp check_mode(_refused?, _valuable?), do: :ok
 
   # NexusForever: COD and a gift are exclusive; a COD needs an attachment.
   defp check_cod(%{cash_on_delivery: cod, credits: credits}, attach?) do

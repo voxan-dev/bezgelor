@@ -259,6 +259,88 @@ defmodule BezgelorDb.Characters do
   end
 
   @doc """
+  The character joins game mode `mode` (BezgelorWorld.GameModes). Only a character that does
+  not have it yet and whose run no mode has ended changes. `{:ok, character}` or
+  `{:error, :not_found}`.
+  """
+  @spec join_game_mode(integer(), String.t()) :: {:ok, Character.t()} | {:error, :not_found}
+  def join_game_mode(character_id, mode) when is_integer(character_id) and is_binary(mode) do
+    query =
+      from(c in Character,
+        where:
+          c.id == ^character_id and is_nil(c.mode_ended_at) and
+            not fragment("? = ANY(?)", ^mode, c.game_modes),
+        select: c
+      )
+
+    case Repo.update_all(query, push: [game_modes: mode], set: [updated_at: now()]) do
+      {1, [character]} -> {:ok, character}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Game mode `mode` ended the character's run (a hardcore death): it is marked ended, and
+  `record` (a map, the death's details) is kept in `mode_data` under the mode's id. Only a
+  character that has the mode and whose run has not ended changes, so a second call is a
+  no-op. `{:ok, ended_at}` or `{:error, :not_found}`.
+  """
+  @spec end_mode_run(integer(), String.t(), map()) :: {:ok, DateTime.t()} | {:error, :not_found}
+  def end_mode_run(character_id, mode, record)
+      when is_integer(character_id) and is_binary(mode) and is_map(record) do
+    at = now()
+
+    query =
+      from(c in Character,
+        where:
+          c.id == ^character_id and is_nil(c.mode_ended_at) and
+            fragment("? = ANY(?)", ^mode, c.game_modes),
+        update: [
+          set: [
+            mode_ended_at: ^at,
+            mode_ended_by: ^mode,
+            mode_data:
+              fragment(
+                "coalesce(?, '{}'::jsonb) || jsonb_build_object(?::text, ?::jsonb)",
+                c.mode_data,
+                ^mode,
+                type(^record, :map)
+              ),
+            updated_at: ^at
+          ]
+        ]
+      )
+
+    case Repo.update_all(query, []) do
+      {1, _} -> {:ok, at}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Bring back a character whose run a game mode ended (a GM's decision, for a death that was
+  not the player's fault). It keeps its modes and the mode's record. `{:ok, character}` or
+  `{:error, :not_found}` when its run has not ended.
+  """
+  @spec restore_mode_run(integer()) :: {:ok, Character.t()} | {:error, :not_found}
+  def restore_mode_run(character_id) when is_integer(character_id) do
+    query =
+      from(c in Character,
+        where: c.id == ^character_id and not is_nil(c.mode_ended_at),
+        select: c
+      )
+
+    case Repo.update_all(query,
+           set: [mode_ended_at: nil, mode_ended_by: nil, updated_at: now()]
+         ) do
+      {1, [character]} -> {:ok, character}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  defp now, do: DateTime.utc_now() |> DateTime.truncate(:second)
+
+  @doc """
   Update character position.
   """
   @spec update_position(Character.t(), map()) ::

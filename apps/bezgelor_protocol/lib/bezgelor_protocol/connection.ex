@@ -286,6 +286,22 @@ defmodule BezgelorProtocol.Connection do
     end
   end
 
+  # The server sends the player back to character select (a game mode ended the character's
+  # run, a hardcore death: BezgelorWorld.Zone.DeathHooks). Outside the world nothing happens.
+  def handle_info({:force_logout, reason}, state) do
+    if get_in(state.session_data, [:entity_guid]) != nil do
+      Logger.info("[Connection] forced logout (#{inspect(reason)})")
+
+      case BezgelorProtocol.Handler.LogoutConfirmHandler.force(state) do
+        {:reply_world_encrypted, opcode, payload, new_state} ->
+          do_send_encrypted_world_packet(new_state, opcode, payload)
+          {:noreply, new_state}
+      end
+    else
+      {:noreply, state}
+    end
+  end
+
   # The zone accepted the player's ClientDash (the cast started): its distance is allowed
   # (BezgelorProtocol.MovementCheck.dashed/1). A refused dash sends nothing.
   def handle_info({:dash_granted}, state) do
@@ -300,6 +316,35 @@ defmodule BezgelorProtocol.Connection do
       if state.session_data[:entity],
         do: BezgelorProtocol.Handler.MovementHandler.apply_movement(state, position, nil),
         else: state
+
+    {:noreply, state}
+  end
+
+  # The zone carried the player somewhere itself (a script's push: a launcher, an ejector, a
+  # transfer between rooms): the player's own client only follows a position while the server
+  # holds the unit's control (BezgelorProtocol.Teleport.carried/3).
+  def handle_info({:server_carried, position, opts}, state) do
+    {packets, state} = BezgelorProtocol.Teleport.carried(state, position, opts)
+
+    # A carry that flies lands when its time is over.
+    with %{ms: ms} <- state.session_data[:carry_flight],
+         do: Process.send_after(self(), {:server_carry_landed}, round(ms))
+
+    state =
+      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+        do_send_encrypted_world_packet(acc, opcode, payload)
+      end)
+
+    {:noreply, state}
+  end
+
+  def handle_info({:server_carry_landed}, state) do
+    {packets, state} = BezgelorProtocol.Teleport.landed(state)
+
+    state =
+      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+        do_send_encrypted_world_packet(acc, opcode, payload)
+      end)
 
     {:noreply, state}
   end
@@ -501,21 +546,17 @@ defmodule BezgelorProtocol.Connection do
     end
   end
 
-  # Movement for a creature this client no longer has (destroyed when it left
-  # view) is dropped: the creature AI can look up its viewers just before a view
-  # sync removes this connection, and the client reports commands for unknown
-  # units as "Unhandled network message".
+  # Movement for a creature this client was not sent (or no longer has: destroyed when it left view)
+  # is dropped: the creature AI can look up its viewers just before a view sync removes this
+  # connection, and the client fails the message for an unknown unit ("unknown <unit id>", then
+  # "Invalid or foreign Message Id"). No visible set (a teleport dropped it until the destination's
+  # view is sent, or the world was left) means no creature was sent: those are dropped too.
   defp stale_creature_command?(:server_entity_command, <<guid::little-32, _::bitstring>>, %{
          connection_type: :world,
          session_data: session_data
        }) do
-    case session_data[:visible_creatures] do
-      %MapSet{} = visible ->
-        BezgelorCore.EntityId.creature?(guid) and not MapSet.member?(visible, guid)
-
-      _ ->
-        false
-    end
+    BezgelorCore.EntityId.creature?(guid) and
+      not MapSet.member?(session_data[:visible_creatures] || MapSet.new(), guid)
   end
 
   defp stale_creature_command?(_opcode, _payload, _state), do: false
@@ -561,6 +602,7 @@ defmodule BezgelorProtocol.Connection do
   # message, ServerHello included, goes inside the encrypted ServerRealmEncrypted
   # wrapper - the client rejects anything else ("message from [id] without
   # wrapper", WildStar64+0x150cc). Auth/realm connections send plain frames.
+  # The one exception is the pong, which answer_ping/2 sends bare.
   defp deliver(%{connection_type: :world} = state, opcode, payload),
     do: do_send_encrypted_world_packet(state, opcode, payload)
 
@@ -831,6 +873,22 @@ defmodule BezgelorProtocol.Connection do
     end
   end
 
+  # The network layer's ping (0x0000) travels bare, never inside a wrapper, on the realm and
+  # the world connection alike. The client's frame reader takes a bare 0x0000 or 0x0001 before
+  # any game message, so neither meets the world connection's wrapper check (ReadMessageFrame
+  # 0x140331990). Its ping is a one-byte number below 20 (codec 0x14007b1d0, shared with the
+  # pong); the next ping goes out at most every 500 ms and only once the last one has been
+  # answered (0x140332dd0). The pong that answers it, also bare, carries the same byte; the
+  # client times the round trip from it for GameLib.GetLatency (0x140333790).
+  @ping 0x0000
+  @pong 0x0001
+
+  defp handle_packet(@ping, payload, state) do
+    BezgelorProtocol.RateLimit.guard(state, :state, fn state ->
+      {:ok, answer_ping(state, payload)}
+    end)
+  end
+
   defp handle_packet(opcode, payload, state) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -853,6 +911,16 @@ defmodule BezgelorProtocol.Connection do
 
         {:ok, state}
     end
+  end
+
+  defp answer_ping(state, <<sequence>>), do: do_send_packet(state, @pong, <<sequence>>)
+
+  defp answer_ping(state, payload) do
+    Logger.debug(
+      "[#{server_name(state.connection_type)}] Ping with a #{byte_size(payload)}-byte body, not answered"
+    )
+
+    state
   end
 
   # Wrapper opcodes that log inner content - suppress outer logging

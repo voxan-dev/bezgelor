@@ -159,12 +159,33 @@ config :bezgelor_world,
   # 2.0 = double). Designed, not retail (BezgelorWorld.Spell.DamageCalculator.creature_scaled/3).
   # CREATURE_DAMAGE_MULTIPLIER overrides it when the server starts (config/runtime.exs).
   creature_damage_multiplier: 1.0,
+  # A gathering tool's damage to its nodes, on top of the client's own per-tier figures (1.0 =
+  # the client's, BezgelorWorld.Harvest.Tools). GATHERING_TOOL_DAMAGE_MULTIPLIER overrides it
+  # when the server starts (config/runtime.exs).
+  gathering_tool_damage_multiplier: 1.0,
   # Groups and PvE group finder teams may hold both factions (docs/design/designed-values.md,
   # "Groups"). CROSS_FACTION_GROUPS overrides it when the server starts (config/runtime.exs).
   matching_cross_faction: true,
   # Unscripted creatures cast their listed abilities (creature_abilities.json) in a fight; false:
   # they only auto-attack. CREATURE_ABILITIES overrides it when the server starts (config/runtime.exs).
   creature_abilities: true,
+  # The blend bit of the SetRotationFaceUnit a creature is sent when it turns to its target
+  # (BezgelorWorld.Zone.CreatureTurn): false, the client snaps the turn in one frame (what 1.1.4
+  # sends); true, it sweeps it through the headings between over 0.5 s. Designed
+  # (docs/design/designed-values.md). CREATURE_TURN=sweep|snap overrides it at the start
+  # (config/runtime.exs); `/c creature turn sweep|snap` switches a running server.
+  creature_face_blend: false,
+  # An unscripted creature's Tether that names its anchor unit (Loftite Lob's Loftite Tether) places
+  # that unit where it lands, and the player is held to it and can destroy it
+  # (BezgelorWorld.Zone.TetherAnchors). false: the stopgap of 1.1.5, no creature casts such a tether.
+  # CREATURE_TETHER_ANCHORS overrides it at the start (config/runtime.exs); `/c creature tether
+  # anchors|stopgap` switches a running server.
+  creature_tether_anchors: true,
+  # Fall damage (BezgelorWorld.Zone.FallDamage): :off, :log (each fall is logged with what it would
+  # cost; nothing is taken) or :on (falls take health and a long one kills; each is logged).
+  # FALL_DAMAGE overrides it when the server starts (config/runtime.exs); a GM's /c death fall
+  # switches one server until it restarts.
+  fall_damage: :on,
   # A player's channeled cast sends no TelegraphPositions in its ServerSpellGo: the client draws
   # the channel's telegraph on the caster itself, and positions left a second, fixed telegraph
   # where the channel began. true: send them, as before (BezgelorWorld.Spell.Caster).
@@ -195,6 +216,9 @@ config :bezgelor_events,
   raw_ip_days: 30,
   partition_months_ahead: 2,
   maintenance: true
+
+# Game modes: their descriptions, and which the server offers (GAME_MODES).
+import_config "game_modes.exs"
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

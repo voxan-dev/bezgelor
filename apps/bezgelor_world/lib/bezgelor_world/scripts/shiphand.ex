@@ -37,7 +37,10 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       spell, from `start` until `stop` (Infestation's open vents: Bio Contamination);
     * `escort` - a creature that runs along a path, waits for the group and is met by waves on the way (Captain Hugo);
     * `guide` - the same walk for a creature the phase already spawned (`adopt`), which stays where it ends (Fragment Zero's
-      friendly Skeech leads the group to the ambush, the objective that starts the ambush counts the group there).
+      friendly Skeech leads the group to the ambush, the objective that starts the ambush counts the group there);
+    * `projections` - `[%{creature, at, yaw, start, stop}]`: a unit that stands at a WorldLocation2 from `start` until `stop`
+      (Fragment Zero's Life-Overseer projections, which the group follows from the ambush to each wing); one of each at a
+      time, and none is left when the event ends.
 
   Logging `[Shiphand]`; telemetry `[:bezgelor, :shiphand, :started | :finished | :wave | :escort]`; event stream `instance.completed`.
   """
@@ -278,13 +281,60 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     {guide_actions, guide} =
       escort_trigger(ctx, world, :guide, cfg["guide"], event, objective, status, s[:guide])
 
-    result = actions ++ aura_actions ++ holdout_actions ++ escort_actions ++ guide_actions
+    {projection_actions, standing} =
+      projections(ctx, world, cfg["projections"], event, objective, status, s[:projections])
+
+    result =
+      actions ++
+        aura_actions ++ holdout_actions ++ escort_actions ++ guide_actions ++ projection_actions
 
     if result == [] and waves == s[:waves] and escort == s[:escort] and guide == s[:guide],
       do: :ok,
       else:
         {result,
-         %{s | waves: waves, auras: auras, holdouts: holdouts, escort: escort, guide: guide}}
+         Map.merge(s, %{
+           waves: waves,
+           auras: auras,
+           holdouts: holdouts,
+           escort: escort,
+           guide: guide,
+           projections: standing
+         })}
+  end
+
+  # A projection stands at its place from its `start` until its `stop` (Fragment Zero's Life-Overseer projections, which the
+  # group follows from the ambush to each wing: the client shows each while its visibility prerequisite holds). It is put up
+  # once: an objective reports `active` again on every count it makes (each of the ambush's eight kills), and each report
+  # used to put up another copy on the same spot (retest A27, 1.1.4: "5 copies on top of each other"). `standing`: the
+  # creature ids of the projections up now.
+  defp projections(ctx, world, list, event, objective, status, standing) do
+    Enum.reduce(list || [], {[], standing || MapSet.new()}, fn p, {acc, standing} ->
+      id = p["creature"]
+      tag = {:projection, id}
+
+      cond do
+        trigger?(p["start"], event, objective, status) and not MapSet.member?(standing, id) ->
+          spawn =
+            {:spawn, creature(id, difficulty(ctx)), position(p["at"]),
+             %{tag: tag, aggro: false, yaw: (p["yaw"] || 0.0) / 1}
+             |> then(&if(p["faction"], do: Map.put(&1, :faction, p["faction"]), else: &1))
+             |> then(&if(l = level(world, ctx), do: Map.put(&1, :level, l), else: &1))}
+
+          {acc ++ [spawn], MapSet.put(standing, id)}
+
+        trigger?(p["stop"], event, objective, status) ->
+          {acc ++ [{:despawn, {:spawned, tag}}], MapSet.delete(standing, id)}
+
+        true ->
+          {acc, standing}
+      end
+    end)
+  end
+
+  # The event is over (done, failed or reset): no projection is left standing.
+  defp projections_down(world) do
+    for p <- config(world)["projections"] || [],
+        do: {:despawn, {:spawned, {:projection, p["creature"]}}}
   end
 
   defp trigger?(%{"event" => e, "objective" => o, "status" => st}, event, objective, status),
@@ -597,7 +647,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       zone_id: world
     )
 
-    [{:match, :finish, outcome}, {:cancel_timers}]
+    {projections_down(world) ++ [{:match, :finish, outcome}, {:cancel_timers}],
+     Map.put(s, :projections, MapSet.new())}
   end
 
   # -- the event script -----------------------------------------------------------------

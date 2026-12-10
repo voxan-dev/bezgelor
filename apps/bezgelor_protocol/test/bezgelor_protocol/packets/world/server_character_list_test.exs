@@ -76,6 +76,18 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterListTest do
       assert entry.world_zone_id == 50
     end
 
+    test "a character whose run a game mode ended is not locked: the client could not delete it" do
+      fallen =
+        db_character(
+          game_modes: ["hardcore"],
+          mode_ended_at: ~U[2026-12-06 12:00:00Z],
+          mode_ended_by: "hardcore"
+        )
+
+      [entry] = ServerCharacterList.from_characters([fallen]).characters
+      refute entry.is_locked
+    end
+
     test "honours the maximum number of characters" do
       assert ServerCharacterList.from_characters([], 24).max_characters == 24
     end

@@ -57,6 +57,23 @@ instances have a host who comments on your death.
 Battlegrounds keep their own rules: you come back with your team's next wave, or at once in an
 arena.
 
+## Hardcore and other game modes
+
+A server may offer game modes, which you choose for a new character (level 3 or lower) and keep for good.
+Type `/c mode` to see them, `/c mode <name>` to read about one and `/c mode <name> confirm` to choose it.
+
+In **Hardcore** you have one life. When a Hardcore character dies, there is no Wake Here and no
+resurrection: you read a farewell, everyone on the server hears of it, and after ten seconds you are back at
+character select. The character stays in your list, and you can delete it, but it cannot play again.
+Deaths in battlegrounds, arenas and duels, the death from the Stuck window and a game master's kill do not
+count. If a death was the server's fault, tell a game master: they can give the run back.
+
+Hardcore characters trade, group and send items or money by mail only with other Hardcore characters,
+and cannot use the Commodities Exchange or the Auction House. Plain letters and guilds are open to everyone.
+
+Every ten levels a Hardcore character receives a reward by mail: a bag at level 10, a decor item at 20, a
+housing FABkit at 30, a pet at 40 and a mount at 50.
+
 ## The numbers
 
 | | Gentle (now) | Original game |

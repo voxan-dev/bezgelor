@@ -99,6 +99,33 @@ defmodule BezgelorWorld.DeathRulesTest do
       refute HoloCrypt.checkpoint?(Enum.at(doc["objectives"], 2))
     end
 
+    test "instance: where the data places Holo-Crypts the dead wake in front of the nearest (Protogames Academy)" do
+      # The stations are placed and turned by hand on the client (`routes.holocrypts`), so they are read from the data:
+      # the first platform's, Gromka's platform's, the Seminar's and the Review Zone's.
+      %{"wake_m" => ahead, "stations" => stations} = BezgelorData.Instances.for_world(3173)["routes"]["holocrypts"]
+      assert length(stations) == 4
+      [first, second | _] = for %{"position" => [x, y, z], "yaw" => yaw} <- stations, do: {{x, y, z}, yaw}
+
+      # `wake_m` in front of the station, on its level, with its facing
+      woken_at = fn {{x, y, z}, yaw}, {wx, wy, wz}, {facing, _, _} ->
+        assert facing == yaw
+        assert wy == y
+        assert_in_delta :math.sqrt((wx - x) ** 2 + (wz - z) ** 2), ahead, 0.02
+        assert_in_delta wx, x - :math.sin(yaw) * ahead, 0.02
+        assert_in_delta wz, z - :math.cos(yaw) * ahead, 0.02
+      end
+
+      # dead beside Invulnotron's anchor: in front of the first platform's Holo-Crypt, whatever objectives succeeded
+      ctx = %{world_id: 3173, position: {-24_330.6, -974.09, -28_917.8}}
+      assert {:ok, %{position: at, rotation: rotation}, _} = HoloCrypt.instance(ctx, fn _ -> false end)
+      woken_at.(first, at, rotation)
+      assert {:ok, %{position: ^at}, _} = HoloCrypt.instance(ctx, fn _ -> true end)
+      # dead beside Gromka's anchor: in front of her platform's
+      gromka = %{ctx | position: {-24_424.6, -974.09, -28_788.1}}
+      assert {:ok, %{position: at, rotation: rotation}, _} = HoloCrypt.instance(gromka, fn _ -> false end)
+      woken_at.(second, at, rotation)
+    end
+
     test "the Holo-Crypt units of the world's spawns (Auroria has two in the retail capture)" do
       assert {:ok, _, "the Holo-Crypt"} = HoloCrypt.open_world(%{world_id: 22, position: {2290.0, -774.0, -2500.0}, faction_id: 167, terminals: []})
     end

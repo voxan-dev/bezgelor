@@ -98,7 +98,8 @@ defmodule BezgelorWorld.Mail do
       sell_credits: Enum.map(items, &sell_credits/1),
       credits: Map.get(DbInventory.money(cid), @credits, 0),
       recipient_mail_count: if(recipient, do: Db.count(recipient.id), else: 0),
-      blocked?: blocked?(recipient, cid)
+      blocked?: blocked?(recipient, cid),
+      mode_refused?: mode_refused?(recipient, cid)
     }
 
     case Rules.check_send(req, facts) do
@@ -229,6 +230,18 @@ defmodule BezgelorWorld.Mail do
       :error ->
         0
     end
+  end
+
+  # Game modes may keep their characters' items and credits apart (BezgelorWorld.GameModes).
+  defp mode_refused?(nil, _sender_id), do: false
+
+  defp mode_refused?(recipient, sender_id) do
+    BezgelorWorld.GameModes.any?() and
+      not BezgelorWorld.GameModes.allowed?(
+        :mail_valuables,
+        Characters.get_character(sender_id),
+        recipient
+      )
   end
 
   # Extension point for the ignore list (friends port): "recipient ignores sender".

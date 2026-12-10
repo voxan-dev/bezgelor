@@ -35,6 +35,8 @@ where the quest says they are, from the client's own tables:
   * path mission targets (Assassinate, Demolition, Rescue, SWAT, Explorer
     ActivateChecklist): the mission's own location rows (PathMission
     worldLocation2Id00-03);
+  * a creature none of these places, where Jabbithole's users saw it for that quest
+    (jabbithole_positions.json, tools/ground_truth/jabbithole_positions.py), provenance reference;
   * with neither: the quest giver's own spawn (labelled so). Above level 30 an objective
     with no marker first takes its QuestDirection's location, and no unit is guessed beside a
     giver when its quest has a place of its own in another world, when the giver stands outside
@@ -114,7 +116,10 @@ _zone_family = lambda zid: None   # set in main() once the zone tables are read
 # 8873 "Straining to be Heard" (Dominion, level 28, Illium; the audit for levels 26-30): Illium is a capital, not a
 # levelling zone, so a quest above UNGATED_LEVEL was never placed; its receiver 61415 had no spawn although its objective
 # markers (WorldLocation2 40027) are in world 22.
-EXTRA_QUESTS = {8873: 22}
+# 9645 "Rock 'Em Shock 'Em" (Exile, level 10, a Shade's Eve quest in Thayd; player reports 1181, 1272, 1402): its
+# Quest2 zone (WorldZone 1) is no levelling zone, so it was never in scope; its giver and receiver, the Game Facilitator
+# 65383, stood in no world, and its receiver location (WorldLocation2 47258) is in world 51.
+EXTRA_QUESTS = {8873: 22, 9645: 51}
 # Objectives at or below BAND_1_1_LEVEL with no map marker whose unit stands at the first location of the
 # objective's QuestDirection (the client's direction arrow), as above the band, instead of guessed round the quest
 # giver. Each is named after a review, since the rule for the whole band would move ten more 1.1 placements
@@ -137,6 +142,8 @@ PLACED_REPEATABLES = {
     # and an objective marker (WorldLocation2 19297).
     5837: 'Whitevale level 26 daily (Exile): three delivery objects 26429, 26667, 26668, objective marker 19297',
     9105: 'Whitevale level 26 daily (Dominion): the same objects, objective marker 19297',
+    # Production, 2026-12-06: 46 characters held it, none ever handed it in; nobody stood at the hand-in.
+    9645: "Rock 'Em Shock 'Em, Thayd level 10 (Shade's Eve): giver and receiver Game Facilitator 65383 at the receiver location 47258",
 }
 
 
@@ -165,6 +172,29 @@ ON_GROUND = 1.0                  # a marker this close to the terrain stands on 
 # Creatures of the Combat Training Room (an instanced map, #103): placed by its
 # instance definition, not in the open world.
 TRAINING_ROOM = {70966, 70967, 70968, 70975, 71382, 71386}
+
+
+def encounter_bosses():
+    """The Creature2 ids an instance names as a boss: its encounters' bosses (both difficulties, and `defeated_by`)
+    and its spawns with `role` "boss". The instance spawns them in its own map. A dungeon quest's objective to defeat
+    or activate one ("Wrathbone Must Fall", 9798: Wrathbone 67944, the last boss of Protogames Academy; quest 6837's
+    Rage Logic 32326 / 69099) has no map marker, and a guess round the quest giver put the boss in the open world
+    beside the recruiter (production reports 1077 and 1783), where he dropped the dungeon's loot. One rule, for every
+    objective role: such a boss is never guessed into the open world, and a kill of one is not listed unplaced."""
+    ids = set()
+    for f in sorted(os.listdir(DATA + 'instances')):
+        if not f.endswith('.json'):
+            continue
+        inst = json.load(open(DATA + 'instances/' + f))
+        for e in inst.get('encounters', []) or []:
+            c = e.get('creature_id')
+            ids.update(v for v in (c.values() if isinstance(c, dict) else [c]) if isinstance(v, int))
+            ids.update(v for v in (e.get('defeated_by') or []) if isinstance(v, int))
+        for sp in inst.get('spawns', []) or []:
+            if isinstance(sp, dict) and sp.get('role') == 'boss':
+                c = sp.get('creature_id')
+                ids.update(v for v in (c.values() if isinstance(c, dict) else [c]) if isinstance(v, int))
+    return ids
 
 # The entity type a unit is created as: Creature2 CreationTypeEnum, as the retail captures
 # carry it (in all 97,188 captured creature and object spawns each creation type is one
@@ -294,6 +324,7 @@ def main():
                     captured_creatures[z['world_id']].append(s['position'])
 
     any_spawned = set().union(*spawned_ids.values())
+    bosses = encounter_bosses()
 
     # How many live units the world data already has (captured live spawns), per creature:
     # the audit's `too_few_spawns` counts a creature's spawn places the same way, one per
@@ -515,7 +546,7 @@ def main():
     designed_ids = set()
     out = []
 
-    def place(world, cid, pos, zone, quest_id, role, label, respawn, repeat=False):
+    def place(world, cid, pos, zone, quest_id, role, label, respawn, repeat=False, provenance=None):
         # Never a second unit within a metre of any spawn the world already makes, of
         # whatever creature (a captured live spawn, or a designed unit this run): two
         # spawns in one place are one too many, and the two may be different creatures.
@@ -545,7 +576,7 @@ def main():
             # creature id is enough (BezgelorData.Names resolves it at load), and
             # `name` below is only the generator's filter for template rows.
             'basis': label,
-            'provenance': 'guess' if label.endswith(': guess') else 'derived',
+            'provenance': provenance or ('guess' if label.endswith(': guess') else 'derived'),
         })
         return True
 
@@ -744,7 +775,10 @@ def main():
                     if not mk and all(placed[(world, i)] for i in ids):
                         continue
                     if not mk:
-                        ids = [i for i in ids if not placed[(world, i)]]
+                        # An instance's boss (`encounter_bosses`) is spawned by the instance, never guessed into this world.
+                        ids = [i for i in ids if not placed[(world, i)] and i not in bosses]
+                        if not ids:
+                            continue
                     if not mk and q['conLevel'] > UNGATED_LEVEL and markers(o):
                         # The objective's markers are in another world: its units stand there (`place_missing_creatures`),
                         # or are listed unplaced when that world has no spawns (Farside, Arcterra); never round a giver here.
@@ -1031,6 +1065,8 @@ def main():
                     mk = freed_from_markers(q, o)
                 if not mk:
                     for cid in ids:
+                        if role == 'kill' and cid in bosses:
+                            continue  # stands in its instance
                         mark_unplaced(cid, role, qid, 'objective %d has no map marker in a world the server spawns' % o['ID'])
                     continue
                 count = max(o.get('count', 1), 1) if role != 'talk' else 1
@@ -1348,13 +1384,17 @@ def main():
 
     # Soldier holdouts whose beacon (the unit the player presses F on to start the
     # event) the captures lack: the beacon stands at the mission's location
-    # (PathMission target data: WorldLocation2 of the holdout), quest_id 0.
+    # (PathMission target data: WorldLocation2 of the holdout), quest_id 0. In any world
+    # the server spawns (Grimvault's Terrible Tremors 3224 and Disturbed Wildlife 2512 are in
+    # 1061), but not for a holdout with nothing to fight (no wave names a creature).
     holdouts = json.load(open(DATA + 'path_mission_targets.json')).get('holdouts', {})
     for mid in sorted(holdouts, key=int):
         h = holdouts[mid]
         world = h['location']['world']
         beacons = [b for b in h.get('beacons', []) if b in creatures]
-        if world not in WORLDS or not beacons or any(b in spawned_ids[world] for b in beacons):
+        if world not in spawn_worlds or not beacons or any(b in spawned_ids[world] for b in beacons):
+            continue
+        if not h.get('boss') and not any(n for wave in h.get('waves', []) for _cid, n in wave.get('spawns', [])):
             continue
         w = wl.get(h['location'].get('id', 0)) or {}
         center = tuple(h['location']['position'])
@@ -1406,6 +1446,25 @@ def main():
             place_on(locs[j % len(locs)]['worldId'], cid, locs, j, n, 0, 'kill' if m['pathMissionTypeEnum'] in (4, 7) else 'activate',
                      lambda w, mid=mid, row=row, n=n: 'path mission %d location WorldLocation2 %d (%s of %d)' % (mid, w['ID'], row.get('count'), n),
                      RESPAWN_MS if m['pathMissionTypeEnum'] in (4, 7) else 0)
+
+    # Soldier missions (Assassinate 4, Demolition 5, Rescue 6, SWAT 7) whose beacon (Creature2.pathMissionIdSoldier,
+    # the unit the player presses F on to take the mission) the captures lack: the beacon stands at the mission's
+    # first location (PathMission worldLocation2Id00), as the captured ones do (134 captured beacons: within 0.3 m
+    # of it for half, 1.0 m for nine in ten). Without a beacon the mission never starts.
+    soldier_missions = json.load(open(DATA + 'path_mission_targets.json')).get('soldier_missions', {})
+    for mid in sorted(soldier_missions, key=int):
+        m = path_mission_rows.get(int(mid))
+        w = wl.get((m or {}).get('worldLocation2Id00', 0))
+        beacons = [b for b in soldier_missions[mid].get('beacons', []) if b in creatures]
+        if not m or not w or w['worldId'] not in spawn_worlds or not beacons:
+            continue
+        episode = path_episodes.get(m.get('pathEpisodeId'))
+        if not episode or sweep_zone_family(episode.get('worldZoneId') or 0) is None:
+            continue
+        if any(b in spawned_ids[w['worldId']] or b in designed_ids for b in beacons):
+            continue
+        place_on(w['worldId'], beacons[0], [w], 0, 1, 0, 'beacon',
+                 'path mission %s beacon at the mission location (WorldLocation2 %d)' % (mid, w['ID']), 0)
 
     # Activation objectives need `count` distinct units (a unit counts once until it
     # respawns). The capture and the rules above may leave fewer live units than count;
@@ -1603,6 +1662,51 @@ def main():
                                      'reason': 'no quest direction in world %d leads to this %s' % (world, noun)})
 
     place_training_entrances()
+
+    # A creature none of the client's rows places, where Jabbithole's users saw it for that quest
+    # (jabbithole_positions.json, tools/ground_truth/jabbithole_positions.py: the median of its
+    # sightings in that world, all within the file's `spread`). Provenance reference.
+    def place_sighted():
+        path = DATA + 'jabbithole_positions.json'
+        if not os.path.exists(path):
+            return
+        doc = json.load(open(path))
+        sighted = {(e['creature_id'], e['quest_id']): e for e in doc['positions']}
+        still = []
+        for u in unplaced:
+            e = sighted.get((u['creature_id'], u['quest_id']))
+            if e and u['creature_id'] in creatures and place(
+                    e['world_id'], u['creature_id'], tuple(e['position']), 0, u['quest_id'], u['role'],
+                    "Jabbithole's database (its users' copy): the median of %d sightings of the creature in world %d, "
+                    'all within %d units (Jabbithole creature %s)' % (
+                        e['sightings'], e['world_id'], doc['spread'], ', '.join(map(str, e['jabbithole_creatures']))),
+                    RESPAWN_MS if u['role'] in ('kill', 'activate') else 0, provenance='reference'):
+                continue
+            still.append(u)
+        unplaced[:] = still
+
+    place_sighted()
+
+    # The objects a challenge counts (its reward pane's units) that the captures lack, at each place
+    # Jabbithole's users saw one (tools/ground_truth/jabbithole_challenge_units.py): the roses of
+    # Picking the Desert Rose 552, the shinies of Tunnel Vision 472, and the creatures a Combat challenge
+    # has its players fight (role kill). One spawn per sighting; they stand closer than NEARBY, so each
+    # is a repeat.
+    def place_challenge_units():
+        path = DATA + 'jabbithole_challenge_units.json'
+        if not os.path.exists(path):
+            return
+        for e in json.load(open(path))['units']:
+            if e['creature_id'] not in creatures:
+                continue
+            label = ("Jabbithole's database (its users' copy): a place its users saw this unit challenge %d counts "
+                     "(in its reward pane, or a Combat challenge's target) in world %d (Jabbithole creature %s)" % (
+                         e['challenge_id'], e['world_id'], ', '.join(map(str, e['jabbithole_creatures']))))
+            for pos in e['positions']:
+                place(e['world_id'], e['creature_id'], tuple(pos), 0, 0, e.get('role', 'activate'), label, RESPAWN_MS,
+                      repeat=True, provenance='reference')
+
+    place_challenge_units()
 
     # A receiver that only receives, placed at a hand-in where another receiver of the same
     # quest stands (one a later rule placed as the quest's giver): two copies of one NPC side

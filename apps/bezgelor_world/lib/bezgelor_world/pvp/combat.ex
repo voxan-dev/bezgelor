@@ -20,11 +20,17 @@ defmodule BezgelorWorld.Pvp.Combat do
   @offense 48
   @defense 49
 
-  @doc "May `caster` hurt `victim`? Both in a running match, on opposite teams."
+  @doc """
+  May `caster` hurt `victim`? Both in a running match, on opposite teams; or, outside a match,
+  both open to player combat through a game mode, of different factions
+  (`BezgelorWorld.GameModes.hostile?/2`).
+  """
   @spec hostile?(map(), map()) :: boolean()
   def hostile?(victim, caster) do
-    active?(victim) and active?(caster) and
-      Map.get(victim, :pvp_team) != Map.get(caster, :pvp_team)
+    (active?(victim) and active?(caster) and
+       Map.get(victim, :pvp_team) != Map.get(caster, :pvp_team)) or
+      (Map.get(victim, :pvp_team) == nil and Map.get(caster, :pvp_team) == nil and
+         BezgelorWorld.GameModes.hostile?(victim, caster))
   end
 
   @doc "Are the two in the same match on opposite teams (running or not)? Heals and buffs are refused across it."

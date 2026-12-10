@@ -60,6 +60,7 @@ Settings come from environment variables. The ones that matter for a server of y
 | `DISCORD_INVITE_URL` | unset | A Discord invite shown on the website; unset hides the Discord links |
 | `BEZGELOR_SITE_IMAGES_DIR` | `~/.local/share/bezgelor/site-images` | The website's pictures, if you have some, named as `docs/design/site-images.md` says; without them the pages show gradients |
 | `WRITE_BEHIND`, `WRITE_BEHIND_ASYNC_COMMIT` | on, on | How player progress is saved; see [Stopping the server](#stopping-the-server-and-what-a-crash-costs) |
+| `GAME_MODES` | unset (none) | The game modes the server offers, such as `hardcore`; see **Game modes** below |
 
 **The world's public address.** The client first logs in on port 6600, then the realm server tells it which
 address to find the world server on. That address is `WORLD_PUBLIC_ADDRESS`, and it is written into the realm
@@ -76,6 +77,21 @@ to the server's address *before* step 4. If you change it later, seed again:
 | 24000 | World server | Players (TCP) |
 | 4000 | The website: accounts, the admin pages | Players, or put a web server in front of it |
 | 5433 | PostgreSQL | Nobody: keep it on the machine |
+
+**Game modes.** A game mode is a rule set a player chooses for a new character with `/c mode <name> confirm`,
+such as Hardcore: one life. None is offered unless `GAME_MODES` names it (`GAME_MODES=hardcore`, or several
+separated by commas). Every mode is described in `config/game_modes.exs` as a list of building blocks: who may
+join, whether a death ends the run, which deaths count, trade, groups and mail only among the mode's characters,
+the exchange and auction house, an experience rate, experience lost on death, the highest item quality that can
+be equipped, open PvP and rewards for reaching a level. `BezgelorWorld.GameModes.Mode` lists every block and its
+default. The file carries commented examples (Slow, Death Toll, Common Gear, Warmonger, Self-Found): uncomment one
+and add its name to `GAME_MODES`. The world refuses to start when `GAME_MODES` names a mode the file does not
+describe, or a mode uses a setting it does not know. A release reads the file when it is built, so build again
+after a change.
+
+A character whose Hardcore run ended stays in its player's list and can be deleted, but cannot enter the world
+while the mode is offered; a game master gives the run back with `/c death restore <name>`. Stop offering a mode
+and its characters play as normal ones again, those whose run it ended included.
 
 ## 4. Create the database and start the servers
 

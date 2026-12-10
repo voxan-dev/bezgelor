@@ -94,6 +94,21 @@ case config_env() != :test && String.downcase(String.trim(System.get_env("CROSS_
   value -> raise "CROSS_FACTION_GROUPS is not true or false: #{inspect(value)}"
 end
 
+# GAME_MODES: the game modes characters may choose (BezgelorWorld.GameModes, `/c mode`), a
+# comma-separated list of ids described in config/game_modes.exs, such as `hardcore`. None unless
+# set; `none` turns them all off. The world refuses to start with an id it does not know.
+case config_env() != :test && String.downcase(String.trim(System.get_env("GAME_MODES", ""))) do
+  value when value in [false, ""] ->
+    :ok
+
+  "none" ->
+    config :bezgelor_world, :game_modes, enabled: []
+
+  value ->
+    ids = value |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
+    config :bezgelor_world, :game_modes, enabled: ids
+end
+
 # CREATURE_ABILITIES: whether unscripted creatures cast abilities besides their auto-attack
 # (BezgelorWorld.Zone.CreatureAbilityRotation). On unless set to false (or 0, off, no).
 case config_env() != :test && String.downcase(String.trim(System.get_env("CREATURE_ABILITIES", ""))) do
@@ -101,6 +116,34 @@ case config_env() != :test && String.downcase(String.trim(System.get_env("CREATU
   value when value in ~w(1 true on yes) -> config :bezgelor_world, creature_abilities: true
   value when value in ~w(0 false off no) -> config :bezgelor_world, creature_abilities: false
   value -> raise "CREATURE_ABILITIES is not true or false: #{inspect(value)}"
+end
+
+# CREATURE_TURN: how a creature's client turns it to the player it fights
+# (BezgelorWorld.Zone.CreatureTurn): snap (at once, the default) or sweep (through the headings
+# between, over half a second). Unset keeps config/config.exs's value; `/c creature turn sweep|snap`
+# switches a running server.
+case config_env() != :test && String.downcase(String.trim(System.get_env("CREATURE_TURN", ""))) do
+  value when value in [false, ""] -> :ok
+  "sweep" -> config :bezgelor_world, creature_face_blend: true
+  "snap" -> config :bezgelor_world, creature_face_blend: false
+  value -> raise "CREATURE_TURN is not sweep or snap: #{inspect(value)}"
+end
+
+# CREATURE_TETHER_ANCHORS: true (the default) places a creature's tether anchor object
+# (BezgelorWorld.Zone.TetherAnchors); false is the stopgap of 1.1.5 (no creature casts such a tether).
+# Unset keeps config/config.exs's value; `/c creature tether anchors|stopgap` switches a running server.
+case config_env() != :test && String.downcase(String.trim(System.get_env("CREATURE_TETHER_ANCHORS", ""))) do
+  value when value in [false, ""] -> :ok
+  value when value in ~w(1 true on yes) -> config :bezgelor_world, creature_tether_anchors: true
+  value when value in ~w(0 false off no) -> config :bezgelor_world, creature_tether_anchors: false
+  value -> raise "CREATURE_TETHER_ANCHORS is not true or false: #{inspect(value)}"
+end
+
+# FALL_DAMAGE: off, log or on (the default) (BezgelorWorld.Zone.FallDamage).
+case config_env() != :test && String.downcase(String.trim(System.get_env("FALL_DAMAGE", ""))) do
+  value when value in [false, ""] -> :ok
+  value when value in ~w(off log on) -> config :bezgelor_world, fall_damage: String.to_atom(value)
+  value -> raise "FALL_DAMAGE is not off, log or on: #{inspect(value)}"
 end
 
 # LOGOUT_COUNTDOWN_SECONDS: how long a logout outside a capital or a residence waits. Unset keeps
@@ -136,11 +179,35 @@ case config_env() != :test && String.trim(System.get_env("CREATURE_DAMAGE_MULTIP
     end
 end
 
+# GATHERING_TOOL_DAMAGE_MULTIPLIER: how much faster than the client's own figures a gathering
+# tool breaks its nodes (1.0 = as the client has it; BezgelorWorld.Harvest.Tools). The yield does
+# not change. Unset keeps config/config.exs's value.
+case config_env() != :test && String.trim(System.get_env("GATHERING_TOOL_DAMAGE_MULTIPLIER", "")) do
+  value when value in [false, ""] ->
+    :ok
+
+  value ->
+    case Float.parse(value) do
+      {x, ""} when x >= 0 ->
+        config :bezgelor_world, gathering_tool_damage_multiplier: x
+
+      _ ->
+        raise "GATHERING_TOOL_DAMAGE_MULTIPLIER is not a number: #{inspect(value)}"
+    end
+end
+
 # The joke "Play to Win" store section for the testing server: STOREFRONT_JOKES=1 shows it. It
 # never shows on production (INSTANCE_NAME=production, or a release without one), whatever this
 # says (BezgelorWorld.Storefront.Jokes).
 if System.get_env("STOREFRONT_JOKES") in ~w(1 true on yes) do
   config :bezgelor_world, storefront_jokes: true
+end
+
+# Live events (holidays) that are on (docs/design/live-events.md): LIVE_EVENTS, comma separated ids
+# of apps/bezgelor_data/priv/data/designed_live_events.json (`winterfest`). Unset, none.
+if live_events = System.get_env("LIVE_EVENTS") do
+  config :bezgelor_world,
+    live_events: live_events |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
 end
 
 # The server instance this node runs (docs/design/instances.md). INSTANCE_NAME labels it

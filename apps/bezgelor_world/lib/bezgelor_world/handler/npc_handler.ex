@@ -143,6 +143,12 @@ defmodule BezgelorWorld.Handler.NpcHandler do
          {:ok, session} <- Access.open(state.session_data, kind, unit_id) do
       %{state | session_data: session}
     else
+      {:error, {:game_mode, line}} ->
+        for {opcode, payload} <- BezgelorWorld.PlayerCommands.packets([line]),
+            do: send(self(), {:send_packet, opcode, payload})
+
+        %{state | session_data: Access.close(state.session_data)}
+
       {:error, reason} ->
         Logger.warning("[Marketplace] #{state.session_data[:character_name]} can't open unit #{unit_id}: #{reason}")
         %{state | session_data: Access.close(state.session_data)}

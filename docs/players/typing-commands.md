@@ -31,6 +31,8 @@ If the chat box is already open, type the whole line, `/c stuck`, and press Ente
 | `/c progress` | How far along the place you are in is ([how](how-complete-is-it.md)) |
 | `/c remember` | Tell us what you remember of the original game ([how](remembering-the-original.md)) |
 | `/c news` | What's new: your reports that are fixed and ready to check, and the latest release notes ([Field Kit](field-kit.md)) |
+| `/c mode` | The game modes this server offers, such as Hardcore (one life); `/c mode <name>` describes one, `/c mode <name> confirm` chooses it for a new character |
+| `/c hardcore` | Short for `/c mode hardcore`; `/c hardcore confirm` chooses it |
 | `/c` | A short list of these commands |
 
 Each one explains itself if you add `help`, for example `/c stuck help`.

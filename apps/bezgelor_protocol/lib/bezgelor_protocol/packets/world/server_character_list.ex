@@ -405,6 +405,9 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterList do
           # Use rotation_x as pitch (vertical rotation)
           pitch: Map.get(char, :rotation_x, 0.0) || 0.0,
           path: char.active_path || 0,
+          # Never set: the client refuses to delete a locked character, so a character whose
+          # run a game mode ended (BezgelorWorld.GameModes) is listed as usual and its select
+          # is refused.
           is_locked: false,
           requires_rename: false,
           # Gear visibility: set bit = visible, 0xFFFFFFFF = all visible

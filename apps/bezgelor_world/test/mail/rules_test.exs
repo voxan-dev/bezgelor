@@ -117,6 +117,17 @@ defmodule BezgelorWorld.Mail.RulesTest do
       assert {:error, :mail_squelched} = Rules.check_send(req(), facts(%{blocked?: true}))
     end
 
+    test "when a game mode keeps them apart: text goes, items and credits do not" do
+      split = facts(%{mode_refused?: true, items: [item(1)], sell_credits: [0]})
+      assert {:ok, _} = Rules.check_send(req(), facts(%{mode_refused?: true}))
+
+      assert {:error, :mail_cannot_send_attachments} =
+               Rules.check_send(req(%{item_guids: [1]}), split)
+
+      assert {:error, :mail_cannot_send_attachments} =
+               Rules.check_send(req(%{credits: 100}), facts(%{mode_refused?: true}))
+    end
+
     test "text: both parts needed, bounded, no control characters" do
       assert {:error, :mail_invalid_text} = Rules.check_send(req(%{subject: ""}), facts())
       assert {:error, :mail_invalid_text} = Rules.check_send(req(%{message: ""}), facts())
