@@ -88,6 +88,25 @@ pre.json { background: #0e1116; border: 1px solid var(--line); padding: 10px; bo
 .tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 6px 12px; color: var(--dim); }
 .tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
 .hint { color: var(--dim); font-size: 12px; line-height: 1.5; }
+.code-wrap { display: grid; grid-template-columns: 260px 1fr; gap: 12px; align-items: start; }
+@media (max-width: 1200px) { .code-wrap { grid-template-columns: 1fr; } }
+.outline { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px; max-height: 78vh; overflow: auto; font-size: 13px; }
+.outline .o { padding: 3px 6px; border-radius: 4px; cursor: pointer; }
+.outline .o:hover { background: var(--panel2); }
+.outline .o small { color: var(--dim); display: block; font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+.outline .o.mod { color: var(--accent); margin-top: 6px; font-weight: 600; }
+.outline .o.priv { color: var(--dim); }
+.ed { position: relative; height: 78vh; border: 1px solid var(--line); border-radius: 6px; background: #0e1116; overflow: hidden; display: flex; }
+.ed .gut { padding: 8px 6px; color: #4d5666; text-align: right; user-select: none; overflow: hidden; min-width: 48px; background: #0b0d11; border-right: 1px solid var(--line); }
+.ed .area { position: relative; flex: 1; overflow: hidden; }
+.ed pre, .ed textarea { position: absolute; inset: 0; margin: 0; padding: 8px 10px; border: 0; border-radius: 0; font: 13px/1.5 ui-monospace, Consolas, monospace; tab-size: 2; white-space: pre; overflow: auto; }
+.ed .gut { font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre; flex: none; }
+.ed pre { color: #c9d1dc; pointer-events: none; }
+.ed textarea { background: transparent; color: transparent; caret-color: #fff; resize: none; outline: none; }
+.ed textarea::selection { background: #2f6fa588; color: transparent; }
+.tk-c { color: #6a7687; font-style: italic; } .tk-s { color: #a5d6a7; } .tk-doc { color: #7f9b80; }
+.tk-a { color: #ffcb6b; } .tk-n { color: #f78c6c; } .tk-k { color: #c792ea; } .tk-at { color: #82aaff; } .tk-m { color: #4fd1c5; } .tk-f { color: #e6edf3; font-weight: 600; }
+.knobs .row label.k { width: 190px; }
 details summary { cursor: pointer; color: var(--dim); font-size: 13px; margin: 6px 0; }
 </style>
 </head>
@@ -756,12 +775,6 @@ function codeView(c) {
   }
   if (f.error) { box.append(h("div", { class: "banner" }, f.error)); return box; }
   const dirty = f.text !== f.orig;
-  const ta = h("textarea", { rows: 34, spellcheck: "false", style: "font-size:13px;line-height:1.45;tab-size:2;white-space:pre", oninput: (e) => {
-    f.text = e.target.value; saveBtn.disabled = f.text === f.orig; state.textContent = f.text === f.orig ? "unverändert" : "ungespeichert";
-  }, onkeydown: (e) => {
-    if (e.key === "Tab") { e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText("  ", a, t.selectionEnd, "end"); t.dispatchEvent(new Event("input")); }
-    if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); saveCode(rel); }
-  } }, f.text);
   const saveBtn = h("button", { class: "primary", disabled: !dirty, onclick: () => saveCode(rel) }, "Code speichern");
   const state = h("span", { class: "hint" }, dirty ? "ungespeichert" : "unverändert");
   box.append(h("div", { class: "tools", style: "margin-bottom:8px;align-items:center" },
@@ -770,17 +783,128 @@ function codeView(c) {
     h("button", { disabled: !dirty, onclick: () => { if (confirm("Änderungen an dieser Datei verwerfen?")) { f.text = f.orig; renderMain(); } } }, "Verwerfen"),
     h("button", { onclick: () => { delete CODE.files[rel]; renderMain(); } }, "Neu laden"),
     state));
-  box.append(ta);
+  const doc = moduleDoc(f.text);
+  if (doc) box.append(h("div", { class: "card hint", style: "white-space:pre-wrap;max-height:140px;overflow:auto" }, h("b", {}, "Was das Modul tut (aus seiner Beschreibung): "), doc));
+  const ed = codeEditor(f.text, (t) => { f.text = t; saveBtn.disabled = t === f.orig; state.textContent = t === f.orig ? "unverändert" : "ungespeichert"; refreshSide(); }, () => saveCode(rel));
+  const side = h("div");
+  const refreshSide = () => { side.replaceChildren(outlineView(f.text, ed), knobsView(f, ed)); };
+  refreshSide();
+  box.append(h("div", { class: "code-wrap" }, side, ed.el));
   if (rel === main && !CODE.scrolled) {
     CODE.scrolled = true;
     const at = f.text.search(new RegExp("defmodule\\s+BezgelorWorld\\.Scripts\\." + mod.replace(/\./g, "\\.") + "\\s+do"));
-    if (at > 0) requestAnimationFrame(() => { const line = f.text.slice(0, at).split("\n").length - 1; ta.scrollTop = line * 13 * 1.45; ta.setSelectionRange(at, at); });
+    if (at > 0) requestAnimationFrame(() => ed.goto(f.text.slice(0, at).split("\n").length - 1));
   }
   box.append(h("div", { class: "hint", style: "margin-top:8px" },
     "Danach im laufenden Server (iex) ", h("code", {}, "recompile()"), " eingeben und die Instanz neu betreten. Zeigt ", h("code", {}, "recompile()"),
     " einen Fehler, steht dort Datei und Zeile; den Fehler beheben oder mit „Verwerfen“ bzw. ", h("code", {}, "git checkout -- " + modulePath(c.script.module).replace(/[^/]+$/, "")), " zurück.",
     " Im Modul gibt es Werte, die aus dem JSON gelesen werden (", h("code", {}, "spec"), ", z. B. der cycle-Block) – die besser im Editor ändern."));
   return box;
+}
+const CALLBACKS = {
+  on_load: "Beim Laden des Skripts", on_enter_combat: "Kampfbeginn (Pull)", on_damaged: "Wenn er Schaden nimmt",
+  on_timer: "Wenn ein Timer abläuft", on_signal: "Wenn ein Signal kommt", on_evade: "Wipe / Zurücksetzen", on_death: "Wenn er stirbt",
+  on_unit_death: "Wenn eine andere Einheit stirbt", on_interrupted: "Wenn sein Zauber unterbrochen wird", on_cast_completed: "Wenn ein Zauber fertig ist",
+  on_add_to_map: "Wenn er in der Welt erscheint", on_enter_range: "Wenn ein Spieler in Reichweite kommt", on_activate: "Wenn ein Spieler ihn benutzt",
+  on_public_event_finish: "Wenn das Public Event endet", on_creature_spell: "Wenn eine Kreatur einen Zauber wirkt", on_spell_hit: "Wenn ein Zauber trifft",
+  on_exit_range: "Wenn ein Spieler die Reichweite verlässt", on_player_enter: "Wenn ein Spieler die Karte betritt", on_player_leave: "Wenn ein Spieler die Karte verlässt",
+};
+const SKIP_ATTR = new Set(["moduledoc", "doc", "spec", "impl", "type", "typep", "behaviour", "callback", "derive", "enforce_keys", "dialyzer", "compile", "deprecated", "since"]);
+function moduleDoc(text) {
+  const m = /@moduledoc\s+"""\n([\s\S]*?)"""/.exec(text);
+  if (!m) return "";
+  return m[1].split(/\n\s*\n/)[0].replace(/^\s+/gm, "").replace(/\n/g, " ").trim();
+}
+function outlineView(text, ed) {
+  const box = h("div", { class: "outline" }, h("div", { class: "hint", style: "margin-bottom:4px" }, "Ablauf – anklicken springt hin"));
+  const lines = text.split("\n");
+  let lastKey = null;
+  lines.forEach((ln, i) => {
+    let m;
+    if ((m = /^\s*defmodule\s+([\w.]+)/.exec(ln))) { box.append(h("div", { class: "o mod", onclick: () => ed.goto(i) }, m[1].replace("BezgelorWorld.Scripts.", ""))); lastKey = null; return; }
+    if (!(m = /^\s*(def|defp)\s+([a-z_][\w?!]*)\s*(?:\((.*))?/.exec(ln))) return;
+    const [, kind, name, args = ""] = m;
+    const first = (/^\s*(:[\w?!]+|"[^"]*")/.exec(args) || [])[1];
+    const key = kind + name + (first || "");
+    if (key === lastKey) return;   // further clauses of the same function
+    lastKey = key;
+    const label = CALLBACKS[name] ? CALLBACKS[name] + (first ? ` ${first}` : "") : kind === "defp" ? `Hilfsschritt ${name}` : `Funktion ${name}`;
+    box.append(h("div", { class: "o" + (kind === "defp" ? " priv" : ""), onclick: () => ed.goto(i) }, label, h("small", {}, `Zeile ${i + 1}: ${name}${first ? "(" + first : ""}`)));
+  });
+  return box;
+}
+// module attributes with a plain value (@first_ms 4000) as fields
+function knobsView(f, ed) {
+  const lines = f.text.split("\n");
+  const box = h("div", { class: "card knobs", style: "margin-top:12px" }, h("h3", { style: "margin-top:0" }, "Stellschrauben im Code"));
+  let n = 0;
+  lines.forEach((ln, i) => {
+    const m = /^(\s*)@([a-z_][\w]*)\s+(.+?)\s*$/.exec(ln);
+    if (!m || SKIP_ATTR.has(m[2])) return;
+    const val = m[3];
+    if (!/^(-?[\d_]+(\.\d+)?|:[\w?!]+|"[^"]*"|true|false|nil|\[[^\]]*\]|\{[^}]*\})(\s*#.*)?$/.test(val)) return;
+    n++;
+    const hint = /_ms$/.test(m[2]) ? "Millisekunden" : /_s$|_sec/.test(m[2]) ? "Sekunden" : /pct|share|scale|mult/.test(m[2]) ? "Anteil/Faktor" : "";
+    box.append(h("div", { class: "row" }, h("label", { class: "k", onclick: () => ed.goto(i), style: "cursor:pointer" }, m[2].replace(/_/g, " "), h("br"), h("span", { class: "key" }, `@${m[2]} · Zeile ${i + 1}`)),
+      h("input", { type: "text", value: val, style: "flex:1;font-family:ui-monospace,Consolas,monospace", onchange: (e) => {
+        const nl = f.text.split("\n"); nl[i] = `${m[1]}@${m[2]} ${e.target.value.trim()}`; ed.set(nl.join("\n"));
+      } }), hint ? h("span", { class: "unit" }, hint) : null));
+  });
+  if (!n) box.append(h("div", { class: "hint" }, "Keine einfachen Werte (@name wert) in dieser Datei. Viele Werte liest das Modul aus dem JSON – die stehen unter „Ereignisse & Werte“."));
+  else box.append(h("div", { class: "hint" }, "Ändern schreibt den Wert in den Code. Erst „Code speichern“, dann recompile()."));
+  return box;
+}
+// textarea over a highlighted <pre>, with line numbers
+function codeEditor(text, onChange, onSave) {
+  const gut = h("div", { class: "gut" });
+  const pre = h("pre");
+  const ta = h("textarea", { spellcheck: "false", wrap: "off" });
+  ta.value = text;
+  const el = h("div", { class: "ed" }, gut, h("div", { class: "area" }, pre, ta));
+  let lastLines = -1;
+  const paint = () => {
+    pre.innerHTML = highlightElixir(ta.value) + "\n";
+    const nlines = ta.value.split("\n").length;
+    if (nlines !== lastLines) { gut.textContent = Array.from({ length: nlines }, (_, i) => i + 1).join("\n"); lastLines = nlines; }
+    sync();
+  };
+  const sync = () => { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; gut.scrollTop = ta.scrollTop; };
+  let tmr;
+  ta.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(() => { paint(); onChange(ta.value); }, 60); });
+  ta.addEventListener("scroll", sync);
+  ta.addEventListener("keydown", (e) => {
+    if (e.key === "Tab") { e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); }
+    if (e.key === "Enter") { // keep the indent
+      const a = ta.selectionStart, lineStart = ta.value.lastIndexOf("\n", a - 1) + 1;
+      const ind = /^\s*/.exec(ta.value.slice(lineStart, a))[0];
+      e.preventDefault(); ta.setRangeText("\n" + ind, a, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input"));
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); onSave(); }
+  });
+  paint();
+  return {
+    el,
+    goto(line) {
+      const lh = parseFloat(getComputedStyle(ta).lineHeight) || 19.5;
+      ta.scrollTop = Math.max(0, (line - 3) * lh);
+      const pos = ta.value.split("\n").slice(0, line).join("\n").length + (line ? 1 : 0);
+      ta.focus({ preventScroll: true }); ta.setSelectionRange(pos, pos); sync();
+    },
+    set(t) { const st = ta.scrollTop; ta.value = t; paint(); ta.scrollTop = st; sync(); onChange(t); },
+  };
+}
+function highlightElixir(src) {
+  const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const re = /("""[\s\S]*?(?:"""|$))|(#[^\n]*)|("(?:[^"\\\n]|\\.)*"?)|(~[a-zA-Z](?:"(?:[^"\\]|\\.)*"|\[[^\]]*\]|\([^)]*\)|\{[^}]*\}))|(@[a-z_]\w*)|(:"[^"]*"|:[a-zA-Z_][\w?!]*|\b[a-z_][\w?!]*:(?!:))|(\b(?:defmodule|defp?|defmacrop?|defstruct|defdelegate|do|end|fn|case|cond|if|else|unless|when|with|for|in|and|or|not|alias|use|import|require|receive|after|try|rescue|catch|raise|true|false|nil)\b)|(\b[A-Z][\w]*(?:\.[A-Z][\w]*)*)|(\b\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?\b)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const cls = m[1] ? "tk-doc" : m[2] ? "tk-c" : m[3] || m[4] ? "tk-s" : m[5] ? "tk-at" : m[6] ? "tk-a" : m[7] ? "tk-k" : m[8] ? "tk-m" : "tk-n";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+    if (m[0].length === 0) re.lastIndex++;
+  }
+  return out + esc(src.slice(last));
 }
 async function saveCode(rel) {
   const f = CODE.files[rel]; if (!f) return;
