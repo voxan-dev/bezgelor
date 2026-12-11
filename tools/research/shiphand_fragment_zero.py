@@ -243,6 +243,8 @@ b.extra['shiphand'] = {
 # objective's WorldLocation2, raised by the part of the ring model below its origin (5.6 m at scale 1: the mesh of
 # PRP_Quest_SymbolicItems_AOIRing_000, display 30327, as Protogames Academy's ring), as an entity type 10 unit.
 RING_LIFT = 5.6
+# Ground heights measured in game where the anchor lies under the ground (creature: y).
+RING_FLOOR = {68006: -767.6}
 
 
 def objective_rings():
@@ -263,7 +265,15 @@ def objective_rings():
                     'basis': ('Creature2 %d "%s" (scale %s) has visibility prerequisite %d: shown while objective %d "%s" is active (derived: Prerequisite type 118, Equal, value 1 = Active); '
                               'it stands on the objective\'s WorldLocation2 %d (derived), raised %.2f m so the whole ring shows (5.6 m x its scale, as Protogames Academy\'s ring of the same model: guess)')
                     % (c['ID'], c['description'], c['modelScale'], c['prerequisiteIdVisibility'], o['ID'], objective_text(o['ID']), o['worldLocation2Id'], round(RING_LIFT * c['modelScale'], 2))})
-    return sorted(out, key=lambda r: r['start']['objective'])
+    fixed = []
+    for r in out:
+        if r['creature'] in RING_FLOOR:
+            items = list(r.items())
+            k = [n for n, _ in items].index('lift') + 1
+            r = dict(items[:k] + [('floor', RING_FLOOR[r['creature']])] + items[k:])
+            r['basis'] += '; the ground under it is at %.2f, measured in game (the anchor lies lower)' % RING_FLOOR[r['creature']]
+        fixed.append(r)
+    return sorted(fixed, key=lambda r: r['start']['objective'])
 
 
 b.extra['shiphand']['rings'] = objective_rings()

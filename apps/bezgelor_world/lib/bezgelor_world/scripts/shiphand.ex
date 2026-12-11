@@ -48,7 +48,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       time, and none is left when the event ends;
     * `rings` - the same for an objective's ring (`%{creature, at, start, stop, lift, entity_type}`): the blue circle the client
       shows at a trigger-volume objective while the objective is active (the ring's Creature2 visibility prerequisite), raised
-      `lift` metres, as its model reaches below its origin (Fragment Zero's "Objective Ring - Shiphand Level 6" units).
+      `lift` metres, as its model reaches below its origin (Fragment Zero's "Objective Ring - Shiphand Level 6" units); `floor`, when
+      given, is the ground's height measured in game, used instead of the anchor's.
 
   Logging `[Shiphand]`; telemetry `[:bezgelor, :shiphand, :started | :finished | :wave | :escort]`; event stream `instance.completed`.
   """
@@ -325,7 +326,7 @@ defmodule BezgelorWorld.Scripts.Shiphand do
           {x, y, z} = position(p["at"])
 
           spawn =
-            {:spawn, creature(id, difficulty(ctx)), {x, y + (p["lift"] || 0.0), z},
+            {:spawn, creature(id, difficulty(ctx)), {x, (p["floor"] || y) + (p["lift"] || 0.0), z},
              %{tag: tag, aggro: false, yaw: (p["yaw"] || 0.0) / 1}
              |> then(&if(p["faction"], do: Map.put(&1, :faction, p["faction"]), else: &1))
              |> then(&if(p["entity_type"], do: Map.put(&1, :entity_type, p["entity_type"]), else: &1))

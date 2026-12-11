@@ -3902,6 +3902,7 @@
     "entity_type": 10,
     "at": 48711,
     "lift": 1.4,
+    "floor": -767.6,
     "start": {
      "event": 680,
      "objective": 4426,
@@ -3913,7 +3914,7 @@
      "status": "succeeded"
     },
     "provenance": "derived",
-    "basis": "Creature2 68006 \"Objective Ring - Shiphand Level 6 - XenoAirlockInitialObj [SH6-CBC] - STH\" (scale 0.25) has visibility prerequisite 35768: shown while objective 4426 \"Follow the $p(creature=67522) projections and continue the search for the missing crew\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 48711 (derived), raised 1.40 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess)"
+    "basis": "Creature2 68006 \"Objective Ring - Shiphand Level 6 - XenoAirlockInitialObj [SH6-CBC] - STH\" (scale 0.25) has visibility prerequisite 35768: shown while objective 4426 \"Follow the $p(creature=67522) projections and continue the search for the missing crew\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 48711 (derived), raised 1.40 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess); the ground under it is at -767.60, measured in game (the anchor lies lower)"
    },
    {
     "creature": 67973,
