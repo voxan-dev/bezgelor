@@ -3,71 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bezgelor Fähigkeiten-Editor</title>
+<title>Bezgelor Kampfeditor</title>
 <style>
 :root {
-  --bg: #12151b; --panel: #1a1f27; --panel2: #212834; --line: #2e3745; --text: #d9dee7; --dim: #8b95a5;
-  --accent: #4fb3ff; --warn: #ffb547; --err: #ff6b6b; --ok: #5fd38d; --tele: #ff5a3c;
-  --p0: #24314a; --p1: #2f2a44; --p2: #2a3b33; --p3: #3d2f2a; --p4: #2a3a40;
-  font-family: system-ui, "Segoe UI", sans-serif; font-size: 14px;
+  --bg: #121110; --panel: #181716; --panel2: #1f1e1c; --panel3: #2a2826; --line: #34312d; --line-soft: #24221f;
+  --text: #ebe7de; --text2: #c2bdb2; --dim: #8d877c;
+  --accent: #6ec3e6; --accent-soft: rgba(110,195,230,.14); --brand: #f6c234; --warm: #e0a24a; --violet: #a48cff;
+  --warn: #e0a24a; --err: #f0645a; --ok: #7cc97a; --tele: #f0645a;
+  --p0: #1d2a30; --p1: #272335; --p2: #22302a; --p3: #33281f; --p4: #222e33;
+  --r: 2px;
+  --head: "WS Header", "Bahnschrift SemiCondensed", "Bahnschrift", "Arial Narrow", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif; font-size: 14px; line-height: 1.45;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
-header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-header h1 { font-size: 16px; margin: 0 12px 0 0; font-weight: 600; }
-button, select, input, textarea { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; }
-button { padding: 4px 10px; cursor: pointer; }
-button:hover { border-color: var(--accent); }
-button.primary { background: #1f4f7a; border-color: #2f6fa5; }
+header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; min-height: 52px; background: #0c0b0a; border-bottom: 1px solid var(--line); flex-wrap: nowrap; }
+header > * { flex: none; }
+header h1 { display: flex; align-items: center; gap: .5rem; margin: 0 14px 0 0; color: var(--brand); font: 600 1.45rem var(--head); white-space: nowrap; }
+header h1 svg { width: 24px; height: 24px; flex: none; } header h1 path { fill: var(--brand); } header h1 .in { fill: #0c0b0a; }
+header h1 .lt { display: grid; line-height: 1; }
+header h1 .lt small { font: 400 .68rem "Segoe UI", "Noto Sans", system-ui, sans-serif; color: var(--dim); margin-top: .2rem; }
+header .sep { width: 1px; align-self: stretch; margin: 12px 4px; background: var(--line); }
+button, select, input, textarea { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r); }
+button { padding: 4px 11px; cursor: pointer; }
+button:hover { border-color: var(--dim); background: var(--panel3); }
+button.primary { background: var(--brand); border-color: var(--brand); color: #1a1405; font-weight: 600; }
+button.primary:hover { background: #ffd257; border-color: #ffd257; }
 button.danger:hover { border-color: var(--err); color: var(--err); }
 button:disabled { opacity: .4; cursor: default; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 input, select { padding: 3px 6px; }
 input[type=number] { width: 110px; }
+input[type=range] { accent-color: var(--brand); }
+input[type=checkbox] { accent-color: var(--brand); }
 input.wide, textarea { width: 100%; }
-textarea { padding: 4px 6px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; resize: vertical; }
-#status { color: var(--dim); margin-left: auto; font-size: 13px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
-.seg button { border: 0; border-radius: 0; }
-.seg button.on { background: #1f4f7a; }
+textarea { padding: 4px 6px; font-family: var(--mono); font-size: 12px; resize: vertical; }
+#status { color: var(--dim); margin-left: auto; font-size: 13px; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.seg button { border: 0; border-radius: 0; font-family: var(--head); letter-spacing: .03em; color: var(--dim); background: var(--panel2); }
+.seg button.on { background: var(--panel3); color: var(--brand); box-shadow: inset 0 -2px 0 var(--brand); }
 #app { flex: 1; display: flex; min-height: 0; }
 aside { width: 290px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
-aside .search { padding: 8px; border-bottom: 1px solid var(--line); }
+aside .search { padding: 8px; border-bottom: 1px solid var(--line-soft); }
 aside .search input { width: 100%; }
 #tree { overflow: auto; flex: 1; padding: 4px 0 20px; }
-.inst { padding: 6px 10px 2px; color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; user-select: none; }
-.inst.dirty::after { content: " ●"; color: var(--warn); }
-.enc { padding: 3px 10px 3px 18px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.enc:hover { background: var(--panel2); }
-.enc.sel { background: #1f4f7a; }
+.inst { padding: 10px 10px 3px; color: var(--dim); font: 600 12px var(--head); text-transform: uppercase; letter-spacing: .08em; cursor: pointer; user-select: none; }
+.inst:hover { color: var(--text2); }
+.inst.dirty::after { content: " ●"; color: var(--brand); }
+.enc { padding: 3px 10px 3px 16px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 2px solid transparent; color: var(--text2); }
+.enc:hover { background: var(--panel2); color: var(--text); }
+.enc.sel { background: var(--panel3); border-left-color: var(--brand); color: var(--text); }
 .enc .mark { display: inline-block; width: 16px; color: var(--dim); }
 .enc .kind { color: var(--dim); font-size: 11px; margin-left: 4px; }
 .sub { padding: 2px 10px 2px 18px; color: var(--dim); font-size: 12px; cursor: pointer; }
-main { flex: 1; overflow: auto; padding: 14px 18px 60px; min-width: 0; }
-.empty { color: var(--dim); max-width: 720px; line-height: 1.55; }
-.empty code, .hint code { background: var(--panel2); padding: 1px 4px; border-radius: 3px; }
-h2 { font-size: 18px; margin: 0 0 4px; }
-h3 { font-size: 14px; margin: 18px 0 8px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+main { flex: 1; overflow: auto; padding: 16px 22px 60px; min-width: 0; }
+a { color: var(--accent); }
+.empty { color: var(--text2); max-width: 760px; line-height: 1.6; }
+.empty h2 { color: var(--brand); }
+.empty code, .hint code { background: var(--panel2); padding: 1px 4px; border-radius: var(--r); color: var(--text); }
+h2 { font: 400 1.7rem/1.15 var(--head); margin: 0 0 4px; letter-spacing: .01em; }
+h3 { font: 600 13px var(--head); margin: 20px 0 8px; color: var(--text2); text-transform: uppercase; letter-spacing: .1em; padding-bottom: 5px; border-bottom: 1px solid var(--line-soft); }
 .meta { color: var(--dim); font-size: 12px; margin-bottom: 8px; }
-.banner { background: #3a2f17; border: 1px solid #6b5420; color: #f3d9a0; padding: 6px 10px; border-radius: 4px; margin: 6px 0; font-size: 13px; }
-.banner.info { background: #172a3a; border-color: #23506f; color: #b9dcf5; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
-.cols { display: grid; grid-template-columns: minmax(330px, 1fr) minmax(420px, 1.4fr); gap: 12px; align-items: start; }
+.banner { background: rgba(224,162,74,.08); border: 0; border-left: 2px solid var(--warm); color: #ecd2a6; padding: 6px 10px; border-radius: 0; margin: 6px 0; font-size: 13px; }
+.banner.info { background: var(--accent-soft); border-left-color: var(--accent); color: #c4e5f3; }
+.card { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 0 4px; margin-bottom: 14px; }
+.cols { display: grid; grid-template-columns: minmax(330px, 1fr) minmax(420px, 1.4fr); gap: 28px; align-items: start; }
 @media (max-width: 1300px) { .cols { grid-template-columns: 1fr; } }
 .row { display: flex; align-items: center; gap: 8px; margin: 5px 0; flex-wrap: wrap; }
 .row > label.k { width: 150px; color: var(--dim); font-size: 13px; flex: none; }
 .row .unit { color: var(--dim); font-size: 12px; }
-.key { color: #6c7686; font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+.key { color: #6d675d; font-family: var(--mono); font-size: 11px; }
 .dv { display: inline-flex; gap: 4px; align-items: center; }
 .dv small { color: var(--dim); }
-.list .item { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 4px; cursor: pointer; border: 1px solid transparent; }
+.list .item { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 0; cursor: pointer; border-left: 2px solid transparent; }
 .list .item:hover { background: var(--panel2); }
-.list .item.sel { border-color: var(--accent); background: #18324a; }
+.list .item.sel { border-left-color: var(--brand); background: var(--panel3); }
 .list .item .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list .item .d { color: var(--dim); font-size: 12px; white-space: nowrap; }
-.pill { font-size: 11px; padding: 0 6px; border-radius: 9px; background: var(--panel2); color: var(--dim); border: 1px solid var(--line); }
-.pill.v { color: #e7a6ff; border-color: #6b3f80; }
-.pill.h { color: #ffcf87; border-color: #7a5b25; }
-.pill.e { color: var(--err); border-color: #7a2f2f; }
+.pill { font-size: 11px; padding: 0 6px; border-radius: var(--r); background: var(--panel2); color: var(--dim); border: 1px solid var(--line); }
+.pill.v { color: var(--violet); border-color: #4b3f7a; }
+.pill.h { color: var(--warm); border-color: #6b4e25; }
+.pill.e { color: var(--err); border-color: #6e2f2a; }
 .tools { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .actions .act { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 4px 0; align-items: start; }
 .actions .act textarea { min-height: 30px; }
@@ -75,44 +93,46 @@ h3 { font-size: 14px; margin: 18px 0 8px; color: var(--accent); text-transform: 
 .bad { border-color: var(--err) !important; }
 .problems li { margin: 2px 0; }
 .problems .e { color: var(--err); } .problems .w { color: var(--warn); }
-.tl-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin-bottom: 12px; }
+.tl-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 8px; margin-bottom: 14px; }
 .tl-ctl { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; color: var(--dim); font-size: 13px; flex-wrap: wrap; }
-svg text { fill: var(--text); font-size: 11px; font-family: system-ui, sans-serif; }
+svg text { fill: var(--text); font-size: 11px; font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif; }
 svg .dim { fill: var(--dim); }
 .tele-box { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
-.tele-box svg { background: #0e1116; border: 1px solid var(--line); border-radius: 6px; }
+.tele-box svg { background: #0c0b0a; border: 1px solid var(--line-soft); border-radius: var(--r); }
 .tele-list { font-size: 12px; color: var(--dim); line-height: 1.5; min-width: 200px; flex: 1; }
 .tele-list b { color: var(--text); font-weight: 500; }
-pre.json { background: #0e1116; border: 1px solid var(--line); padding: 10px; border-radius: 6px; overflow: auto; max-height: 70vh; font-size: 12px; }
-.tabs { display: flex; gap: 2px; margin: 10px 0 12px; border-bottom: 1px solid var(--line); }
-.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 6px 12px; color: var(--dim); }
-.tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+pre.json { background: #0c0b0a; border: 1px solid var(--line-soft); padding: 10px; border-radius: var(--r); overflow: auto; max-height: 70vh; font-size: 12px; font-family: var(--mono); }
+.tabs { display: flex; gap: 2px; margin: 12px 0 14px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 7px 14px 6px; color: var(--dim); font: 400 15px var(--head); letter-spacing: .03em; }
+.tabs button:hover { color: var(--text); background: none; }
+.tabs button.on { color: var(--text); border-bottom-color: var(--brand); }
 .hint { color: var(--dim); font-size: 12px; line-height: 1.5; }
-.code-wrap { display: grid; grid-template-columns: 260px 1fr; gap: 12px; align-items: start; }
+.code-wrap { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
 @media (max-width: 1200px) { .code-wrap { grid-template-columns: 1fr; } }
-.outline { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px; max-height: 78vh; overflow: auto; font-size: 13px; }
-.outline .o { padding: 3px 6px; border-radius: 4px; cursor: pointer; }
-.outline .o:hover { background: var(--panel2); }
-.outline .o small { color: var(--dim); display: block; font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
-.outline .o.mod { color: var(--accent); margin-top: 6px; font-weight: 600; }
+.outline { background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 8px; max-height: 78vh; overflow: auto; font-size: 13px; }
+.outline .o { padding: 3px 6px; border-radius: 0; cursor: pointer; border-left: 2px solid transparent; }
+.outline .o:hover { background: var(--panel2); border-left-color: var(--accent); }
+.outline .o small { color: var(--dim); display: block; font-family: var(--mono); font-size: 11px; }
+.outline .o.mod { color: var(--brand); margin-top: 6px; font: 600 13px var(--head); letter-spacing: .04em; }
 .outline .o.priv { color: var(--dim); }
-.ed { position: relative; height: 78vh; border: 1px solid var(--line); border-radius: 6px; background: #0e1116; overflow: hidden; display: flex; }
-.ed .gut { padding: 8px 6px; color: #4d5666; text-align: right; user-select: none; overflow: hidden; min-width: 48px; background: #0b0d11; border-right: 1px solid var(--line); }
+.ed { position: relative; height: 78vh; border: 1px solid var(--line-soft); border-radius: var(--r); background: #0c0b0a; overflow: hidden; display: flex; }
+.ed .gut { padding: 8px 6px; color: #5a554d; text-align: right; user-select: none; overflow: hidden; min-width: 48px; background: #090807; border-right: 1px solid var(--line-soft); }
 .ed .area { position: relative; flex: 1; overflow: hidden; }
-.ed pre, .ed textarea { position: absolute; inset: 0; margin: 0; padding: 8px 10px; border: 0; border-radius: 0; font: 13px/1.5 ui-monospace, Consolas, monospace; tab-size: 2; white-space: pre; overflow: auto; }
-.ed .gut { font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre; flex: none; }
-.ed pre { color: #c9d1dc; pointer-events: none; }
-.ed textarea { background: transparent; color: transparent; caret-color: #fff; resize: none; outline: none; }
-.ed textarea::selection { background: #2f6fa588; color: transparent; }
-.tk-c { color: #6a7687; font-style: italic; } .tk-s { color: #a5d6a7; } .tk-doc { color: #7f9b80; }
-.tk-a { color: #ffcb6b; } .tk-n { color: #f78c6c; } .tk-k { color: #c792ea; } .tk-at { color: #82aaff; } .tk-m { color: #4fd1c5; } .tk-f { color: #e6edf3; font-weight: 600; }
+.ed pre, .ed textarea { position: absolute; inset: 0; margin: 0; padding: 8px 10px; border: 0; border-radius: 0; font: 13px/1.5 var(--mono); tab-size: 2; white-space: pre; overflow: auto; }
+.ed .gut { font: 13px/1.5 var(--mono); white-space: pre; flex: none; }
+.ed pre { color: #d6d1c6; pointer-events: none; }
+.ed textarea { background: transparent; color: transparent; caret-color: var(--brand); resize: none; outline: none; box-shadow: none; }
+.ed textarea::selection { background: rgba(110,195,230,.3); color: transparent; }
+.tk-c { color: #7a7368; font-style: italic; } .tk-s { color: #a9cf8c; } .tk-doc { color: #8c9a7a; }
+.tk-a { color: #f6c234; } .tk-n { color: #e8956a; } .tk-k { color: #b99cff; } .tk-at { color: #6ec3e6; } .tk-m { color: #74d0b8; } .tk-f { color: #f4f0e6; font-weight: 600; }
 .knobs .row label.k { width: 190px; }
 details summary { cursor: pointer; color: var(--dim); font-size: 13px; margin: 6px 0; }
+.lang button { font-size: 12px; padding: 3px 8px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Fähigkeiten-Editor</h1>
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13z" /><path class="in" d="M16 8 23 12v8l-7 4-7-4v-8z" /></svg><span class="lt"><span>Kampfeditor</span><small>Bezgelor</small></span></h1>
   <button id="btnOpen" class="primary" title="Repo-Ordner (oder den instances-Ordner) wählen; Speichern schreibt dann direkt in die Dateien">Ordner öffnen…</button>
   <button id="btnFiles" title="Einzelne Instanz-JSON-Dateien laden; Speichern lädt sie dann herunter">Dateien laden…</button>
   <input type="file" id="fileInput" accept=".json" multiple hidden>
@@ -123,6 +143,7 @@ details summary { cursor: pointer; color: var(--dim); font-size: 13px; margin: 6
     <button data-d="normal" class="on">Normal</button><button data-d="veteran">Veteran</button>
   </span>
   <span id="status">Keine Daten geladen</span>
+  <span class="seg lang" id="langSeg" title="Sprache"><button data-lang="de">DE</button><button data-lang="en">EN</button></span>
 </header>
 <div id="app">
   <aside>
@@ -133,6 +154,230 @@ details summary { cursor: pointer; color: var(--dim); font-size: 13px; margin: 6
 </div>
 <script>
 "use strict";
+// ---------- language (German original, English alternative) --------------------------------
+// The page is written in German. In English mode every text node, title and placeholder that
+// enters the page is looked up in EN (whole text) or EN_RE (patterns with numbers or names);
+// the German original is kept, so switching back needs no re-render. Code, JSON and the
+// values in inputs are never touched.
+const EN = {
+  "Fähigkeiten-Editor": "Ability Editor", "Kampfeditor": "Fight Editor", "Bezgelor Kampfeditor": "Bezgelor Fight Editor",
+  "Ordner öffnen…": "Open folder…", "Dateien laden…": "Load files…", "Speichern": "Save", "Normal": "Normal", "Veteran": "Veteran",
+  "Keine Daten geladen": "No data loaded", "Boss, Kreatur-ID oder Instanz suchen…": "Search boss, creature ID or instance…",
+  "Repo-Ordner (oder den instances-Ordner) wählen; Speichern schreibt dann direkt in die Dateien": "Pick the repository folder (or the instances folder); Save then writes straight into the files",
+  "Einzelne Instanz-JSON-Dateien laden; Speichern lädt sie dann herunter": "Load single instance JSON files; Save then downloads them",
+  "Rückgängig (Strg+Z)": "Undo (Ctrl+Z)", "Wiederholen (Strg+Y)": "Redo (Ctrl+Y)",
+  "Welche Schwierigkeit Zeitleiste und Werte zeigen": "Which difficulty the timeline and values show",
+  "Sprache": "Language",
+  // targets and actions
+  "aktuelles Ziel": "current target", "sich selbst": "itself", "zufälliger Spieler (40 m)": "random player (40 m)",
+  "zufällig, nicht das Ziel": "random, not the target", "nächster Spieler": "nearest player", "fernster Spieler": "farthest player",
+  "alle Spieler (nur Hazard)": "all players (hazard only)", "Text": "Text",
+  "zaubert einen Spell4": "casts a Spell4", "sagt Text (oder Text-ID / Liste)": "says text (or text ID / list)", "ruft Text": "yells text",
+  "Emote-ID": "emote ID", "beschwört Kreaturen (Creature2) um sich herum": "summons creatures (Creature2) around itself",
+  "entfernt Kreaturen eines Tags oder sich selbst": "removes the creatures of a tag, or itself", "Signal an Karten-Skripte": "signal to map scripts",
+  "wechselt nach ms in eine Phase (Zwischenphase)": "switches to a phase after ms (intermission)",
+  "Flags: invulnerable / passive / stationary": "flags: invulnerable / passive / stationary", "setzt Unterbrechungsrüstung": "sets interrupt armor",
+  "Bedrohung zurücksetzen": "resets threat", "Schadensfaktor (absolut, z. B. weiches Enrage)": "damage factor (absolute, e.g. soft enrage)",
+  "Public Event voranbringen / abschließen": "advances / completes a public event", "Beschworene eines Tags fixieren einen Spieler": "summons of a tag fixate on a player",
+  "fester Schaden an Spielern": "fixed damage to players", "Spieler an Position schieben": "pushes players to a position",
+  // loading and saving
+  "Dieser Browser kann keine Ordner öffnen (Chrome oder Edge nehmen) – oder „Dateien laden“ benutzen.": "This browser cannot open folders (use Chrome or Edge), or use “Load files”.",
+  "Kein instances-Ordner gefunden. Den Bezgelor-Repo-Ordner oder apps/bezgelor_data/priv/data/instances wählen.": "No instances folder found. Pick the Bezgelor repository folder or apps/bezgelor_data/priv/data/instances.",
+  "JSON kopiert": "JSON copied",
+  // validation
+  "Skript: provenance fehlt (derived/reference/guess)": "Script: provenance missing (derived/reference/guess)",
+  "Skript: basis (Begründung) fehlt": "Script: basis (reason) missing", "encounter-Block fehlt": "encounter block missing",
+  "Erste Phase sollte health_below 100 haben (sie gilt ab dem Pull)": "The first phase should have health_below 100 (it applies from the pull)",
+  // tree and main
+  "Daten-Skript": "data script", "noch kein Skript": "no script yet",
+  "Links einen Boss wählen. ● = Daten-Skript, ⚙ = Skript mit eigenem Elixir-Modul, ○ = noch kein Skript.": "Pick a boss on the left. ● = data script, ⚙ = script with its own Elixir module, ○ = no script yet.",
+  "Diese Datei wird erzeugt von: ": "This file is generated by: ",
+  ". Wenn das Skript dort neu läuft, überschreibt es Handänderungen – die Änderung dann auch im Generator nachziehen.": ". When that script runs again it overwrites hand edits, so carry the change over to the generator too.",
+  "Dieser Eintrag hat noch kein Skript. Ohne Skript kämpft die Kreatur mit ihrer Standard-KI.": "This entry has no script yet. Without one the creature fights with its standard AI.",
+  "Skript anlegen": "Create script", "Eigenes Elixir-Modul: ": "Own Elixir module: ",
+  "). Das Modul liest die Werte hier, kann aber eigene Mechaniken dazu programmieren – nicht alles, was dort passiert, ist hier sichtbar.": "). The module reads the values here but can program mechanics of its own; not everything it does is visible here.",
+  "Bearbeiten": "Edit", "Ereignisse & Werte": "Events & values", "Elixir-Modul": "Elixir module", "JSON": "JSON", "Prüfung": "Check",
+  // code tab
+  "Code bearbeiten geht nur, wenn der Editor über ": "Editing code only works when the editor runs through ",
+  " läuft (der Browser allein darf keine Dateien außerhalb des gewählten Ordners schreiben). Pfad: ": " (the browser alone may not write files outside the chosen folder). Path: ",
+  "suche Modul …": "looking for module…", "Code speichern": "Save code", "unverändert": "unchanged",
+  "Änderungen an dieser Datei verwerfen?": "Discard the changes to this file?", "Verwerfen": "Discard", "Neu laden": "Reload",
+  "Was das Modul tut (aus seiner Beschreibung): ": "What the module does (from its description): ",
+  "Danach im laufenden Server (iex) ": "Then, in the running server (iex), enter ",
+  " eingeben und die Instanz neu betreten. Zeigt ": " and enter the instance again. If ",
+  " einen Fehler, steht dort Datei und Zeile; den Fehler beheben oder mit „Verwerfen“ bzw. ": " shows an error, it names the file and line; fix it, or go back with “Discard” or ",
+  " zurück.": ".",
+  " Im Modul gibt es Werte, die aus dem JSON gelesen werden (": " The module also reads values from the JSON (",
+  ", z. B. der cycle-Block) – die besser im Editor ändern.": ", for example the cycle block); change those in the editor instead.",
+  "Beim Laden des Skripts": "When the script loads", "Kampfbeginn (Pull)": "Fight starts (pull)", "Wenn er Schaden nimmt": "When it takes damage",
+  "Wenn ein Timer abläuft": "When a timer fires", "Wenn ein Signal kommt": "When a signal arrives", "Wipe / Zurücksetzen": "Wipe / reset",
+  "Wenn er stirbt": "When it dies", "Wenn eine andere Einheit stirbt": "When another unit dies", "Wenn sein Zauber unterbrochen wird": "When its cast is interrupted",
+  "Wenn ein Zauber fertig ist": "When a cast finishes", "Wenn er in der Welt erscheint": "When it appears in the world",
+  "Wenn ein Spieler in Reichweite kommt": "When a player comes in range", "Wenn ein Spieler ihn benutzt": "When a player uses it",
+  "Wenn das Public Event endet": "When the public event ends", "Wenn eine Kreatur einen Zauber wirkt": "When a creature casts a spell",
+  "Wenn ein Zauber trifft": "When a spell hits", "Wenn ein Spieler die Reichweite verlässt": "When a player leaves range",
+  "Wenn ein Spieler die Karte betritt": "When a player enters the map", "Wenn ein Spieler die Karte verlässt": "When a player leaves the map",
+  "Ablauf – anklicken springt hin": "Outline (click to jump)", "Stellschrauben im Code": "Settings in the code",
+  "Millisekunden": "milliseconds", "Sekunden": "seconds", "Anteil/Faktor": "share/factor",
+  "Keine einfachen Werte (@name wert) in dieser Datei. Viele Werte liest das Modul aus dem JSON – die stehen unter „Ereignisse & Werte“.": "No simple values (@name value) in this file. The module reads many values from the JSON; they are under “Events & values”.",
+  "Ändern schreibt den Wert in den Code. Erst „Code speichern“, dann recompile().": "A change writes the value into the code. First “Save code”, then recompile().",
+  // start page
+  "Bearbeitet die Boss- und Trash-Skripte des Servers: wann welche Fähigkeit kommt, Phasen nach Lebens-%, Ziele, Hazards, Adds, Sprüche, Enrage und Werte je Schwierigkeit. Heraus kommt genau das JSON, das der Server liest (": "Edits the server's boss and trash scripts: when each ability comes, phases by health %, targets, hazards, adds, lines, enrage and values per difficulty. The result is exactly the JSON the server reads (",
+  ", Format ": ", format ",
+  " (Chrome/Edge): den Bezgelor-Repo-Ordner wählen. Dann schreibt „Speichern“ direkt in die Dateien, und ": " (Chrome/Edge): pick the Bezgelor repository folder. Save then writes straight into the files, and ",
+  " zeigt genau deine Änderung – Zahlenformat und Einrückung bleiben wie im Repo.": " shows exactly your change; number format and indentation stay as in the repository.",
+  "Linux, WSL oder Firefox: ": "Linux, WSL or Firefox: ", "im Repo ": "in the repository, start ", " starten und ": " and open ",
+  " öffnen. Dann lädt und speichert der Editor direkt im Repo.": ". The editor then loads and saves directly in the repository.",
+  ": einzelne Instanz-Dateien laden; „Speichern“ lädt die geänderten Dateien dann herunter.": ": load single instance files; Save then downloads the changed files.",
+  "Danach im laufenden Server (iex): ": "Then, in the running server (iex): ",
+  " und die Instanz neu betreten – oder den Server neu starten.": " and enter the instance again, or restart the server.",
+  // timeline and lists
+  "Zeitleiste ": "Timeline ", "Zeitleiste": "Timeline", "Kampfdauer ": "Fight length ", " min": " min",
+  "Leben fällt gleichmäßig; Phasen nach health_below oder set_phase_after. Balken = Wirkzeit, Schatten = Zufallsstreuung (jitter). Was ein Elixir-Modul zusätzlich tut, fehlt hier.": "Health falls evenly; phases by health_below or set_phase_after. Bar = cast time, shade = random spread (jitter). What an Elixir module adds is not shown here.",
+  "Phase ": "Phase ", "(ohne Namen)": "(no name)", "Enrage": "Enrage", "Keine Fähigkeiten in dieser Schwierigkeit.": "No abilities in this difficulty.",
+  "Hazard": "Hazard", "Ph. ": "Ph. ", "einmal": "once", "Neue Fähigkeit": "New ability", "+ Fähigkeit": "+ Ability",
+  "einmal nach X ms in einer Phase: Spruch, Adds, Signal …": "once, X ms into a phase: a line, adds, a signal…", "Ansage": "Announcement",
+  "+ Ereignis": "+ Event", "+ aus Boss-Zaubern…": "+ from boss spells…", "nur per Signal/Timer": "only by signal/timer", "+ Phase": "+ Phase",
+  // ability detail
+  "leer = kein Zauber": "empty = no spell", "für beide Schwierigkeiten gleich": "same for both difficulties",
+  "Normal und Veteran getrennt einstellen": "set Normal and Veteran separately", "Herkunft": "Provenance",
+  "derived (aus Client-Daten)": "derived (from client data)", "reference (Quelle/Guide)": "reference (source/guide)", "guess (geschätzt)": "guess (estimated)",
+  "Begründung": "Basis", "Rohdaten (JSON) bearbeiten": "Edit raw data (JSON)", "Übernehmen": "Apply", "nach oben": "move up",
+  "unbekannte Aktion": "unknown action", "+ Aktion…": "+ Action…",
+  "Eine Fähigkeit oder Phase anklicken (links oder in der Zeitleiste), um sie zu bearbeiten.": "Click an ability or phase (in the list or on the timeline) to edit it.",
+  "Fähigkeit": "Ability", "Name": "Name", "Zauber (Spell4)": "Spell (Spell4)", "Veteran-Zauber": "Veteran spell", "Ziel": "Target",
+  "Erster Einsatz": "First use", "ms nach Pull/Phasenbeginn": "ms after pull/phase start", "Wiederholen alle": "Repeat every",
+  "ms (leer = nur einmal)": "ms (empty = once only)", "Zufallsstreuung": "Random spread", "± ms": "± ms", "Aktiv in Phasen": "Active in phases",
+  "(keine Haken = alle Phasen)": "(no ticks = all phases)", "Nur in": "Only in", "nur Normal": "Normal only", "nur Veteran": "Veteran only",
+  "Auch während Wirken": "Also while casting", "eine Hilfskreatur erscheint am Ziel und wirkt den Zauber dort": "a helper creature appears at the target and casts the spell there",
+  "Kreatur (Creature2)": "Creature (Creature2)", "Bleibt": "Stays", "Schadensfaktor": "Damage factor", "Salve": "Burst",
+  "mehrfach hintereinander, jedes Mal neu gezielt": "several times in a row, re-targeted each time", "Anzahl": "Count", "Abstand": "Interval",
+  "Aktionen dabei": "Actions with it", "Weitere Felder (im Rohdaten-Editor): ": "Other fields (in the raw data editor): ",
+  "↑ nach oben": "↑ up", "↓ nach unten": "↓ down", "Duplizieren": "Duplicate", "Löschen": "Delete", "Zauber-Info": "Spell info",
+  "Kein Zauber – die Fähigkeit führt nur ihre Aktionen aus.": "No spell: the ability only runs its actions.",
+  "keine Infos in den Instanzdateien": "no details in the instance files",
+  "Hazard: der Telegraf liegt auf dem Spieler (an der Hilfskreatur), nicht am Boss.": "Hazard: the telegraph lies on the player (at the helper creature), not at the boss.",
+  "Draufsicht, Boss in der Mitte, Blick nach oben. Telegraf-Formen liest der Client aus seinen eigenen Tabellen; hier nur zur Ansicht.": "Top view, boss in the centre, facing up. The client reads telegraph shapes from its own tables; shown here for reference only.",
+  "kein Telegraf": "no telegraph", "Kreatur": "Creature", "Boss": "Boss", "Einheit": "Unit", "Trash": "Trash",
+  // phase detail
+  "Nummer / Name": "Number / name", "Fähigkeiten, die auf die alte ID zeigen, werden mit umbenannt": "Abilities that point to the old ID are renamed with it",
+  "Beginnt unter": "Starts below", "% Leben (erste Phase: 100; -1 = nur per Signal oder set_phase_after)": "% health (first phase: 100; -1 = only by signal or set_phase_after)",
+  "Beim Eintritt": "On entry",
+  // events and values
+  "Kampf": "Fight", "Leine": "Leash", "m – zurücksetzen, wenn weiter weg": "m (resets when farther away)", "Aggro-Reichweite": "Aggro range",
+  "Unterbrechungsrüstung": "Interrupt armor", "-1 = nie unterbrechbar": "-1 = never interruptible", "MoO-Zauber": "MoO spell",
+  "Spell4 bei durchbrochener Rüstung": "Spell4 when the armor is broken", "Auto-Angriff": "Auto attack", "true, false oder Spell4-IDs": "true, false or Spell4 IDs",
+  "true / false / Liste von Spell4-IDs": "true / false / list of Spell4 IDs", "Bewegt sich nicht": "Does not move", "Greift auch Neutrale an": "Also attacks neutrals",
+  "Verschwindet beim Wipe": "Despawns on wipe", "Passive Zauber": "Passive spells", "Spell4-IDs": "Spell4 IDs",
+  "Werte je Schwierigkeit (tuning)": "Values per difficulty (tuning)", "Leben": "Health",
+  "Schadensfaktor 1.0 = Retail-Schaden. Der Server nutzt im Normalmodus oft 0.08 (Krücke für den Bot-Simulator, Issue #169).": "Damage factor 1.0 = retail damage. In normal mode the server often uses 0.08 (a workaround for the bot simulator, issue #169).",
+  "Nach": "After", "Dann": "Then", "Skript": "Script", "leer = Standard-Ablauf": "empty = default flow", "Ereignisse": "Events",
+  "Beim Pull": "On pull", "Beim Wipe/Reset": "On wipe/reset", "Beim Tod": "On death", "Beim Erscheinen": "On spawn", "Weitere Felder": "Other fields",
+  "encounter-Block als JSON bearbeiten": "Edit the encounter block as JSON", "ganzen script-Block als JSON bearbeiten": "Edit the whole script block as JSON",
+  "Kopieren": "Copy", "Datei hat ungespeicherte Änderungen.": "The file has unsaved changes.", "Datei unverändert.": "File unchanged.",
+  "Keine Probleme gefunden.": "No problems found.", "Bekannte Zauber dieser Kreatur": "Known spells of this creature",
+  "keine": "none", "Objekt – im Rohdaten-Editor ändern": "object; change it in the raw data editor", "Versatz": "Offset", "Fehler: ": "Error: ", "Hinweis: ": "Note: ", "Aktion": "Action", "Aktionen": "Actions",
+};
+const EN_RE = [
+  [/^(\d+) Dateien, (\d+) Skripte, (\d+) Zauber mit Infos/, "$1 files, $2 scripts, $3 spells with details"],
+  [/ · Speichern schreibt nach (.+)$/, " · Save writes to $1"], [/ · Speichern schreibt direkt$/, " · Save writes directly"],
+  [/ · Speichern lädt herunter$/, " · Save downloads"],
+  [/^Nicht lesbar:\n/, "Could not read:\n"],
+  [/^Es gibt (\d+) Fehler:([\s\S]*)\n\nTrotzdem speichern\?$/, "There are $1 errors:$2\n\nSave anyway?"],
+  [/^Diese Dateien sind nicht im üblichen Python-Format und werden beim Speichern ganz neu formatiert \(großer Diff\):([\s\S]*)\n\nTrotzdem\?$/, "These files are not in the usual Python format and will be reformatted on save (large diff):$1\n\nContinue?"],
+  [/^(\d+) Datei\(en\) gespeichert (.+)$/, "$1 file(s) saved $2"],
+  [/^(.+) gespeichert (.+) – jetzt recompile\(\) im Server$/, "$1 saved $2; now run recompile() in the server"],
+  [/^Phase (.+): id fehlt$/, "Phase $1: id missing"], [/^Phase (.+): health_below über 100$/, "Phase $1: health_below above 100"],
+  [/^Fähigkeit (\d+)/, "Ability $1"],
+  [/: name fehlt$/, ": name missing"], [/: spell4_id fehlt \(null, wenn nur Aktionen\)$/, ": spell4_id missing (null if actions only)"],
+  [/: kein Zauber und keine Aktionen – tut nichts$/, ": no spell and no actions, does nothing"],
+  [/: unbekanntes Ziel "(.*)"$/, ': unknown target "$1"'], [/: all_players geht nur mit hazard$/, ": all_players only works with hazard"],
+  [/: Phase (.+) gibt es nicht$/, ": phase $1 does not exist"], [/: provenance fehlt$/, ": provenance missing"], [/: basis fehlt$/, ": basis missing"],
+  [/: every_ms (.+) ist sehr kurz$/, ": every_ms $1 is very short"], [/: keine Aktion$/, ": no action"],
+  [/: unbekannte Aktion \((.*)\)$/, ": unknown action ($1)"], [/: signal braucht name$/, ": signal needs a name"],
+  [/^Phase (.+) on_enter (\d+)/, "Phase $1 on_enter $2"],
+  [/^Skript \+ eigenes Elixir-Modul (.+)$/, "script + own Elixir module $1"],
+  [/^Prüfung \((\d+)\)$/, "Check ($1)"],
+  [/^lade (.+)$/, "loading $1"], [/^Datei nicht gefunden \((.+)\)$/, "File not found ($1)"],
+  [/^Zeile (\d+): /, "Line $1: "], [/ · Zeile (\d+)$/, " · line $1"],
+  [/^Ringe: (.+)$/, "Rings: $1"], [/^Phase (.+) ab (.+)$/, "Phase $1 from $2"],
+  [/^Fähigkeiten \((\d+)\)$/, "Abilities ($1)"], [/^Phasen \((\d+)\)$/, "Phases ($1)"],
+  [/^(.+) \/ einmal$/, "$1 / once"], [/^(.+) \/ alle (.+)$/, "$1 / every $2"], [/^alle (.+)$/, "every $1"],
+  [/^unter (.+) %$/, "below $1 %"],
+  [/^„(.*)“ löschen\?$/, "Delete “$1”?"], [/^Phase (.+) löschen\?$/, "Delete phase $1?"],
+  [/^Wirkzeit (.+)$/, "Cast time $1"], [/^, kanalisiert bis (.+)$/, ", channelled up to $1"], [/^, Abklingzeit (.+)$/, ", cooldown $1"],
+  [/^, Reichweite (.+)$/, ", range $1"], [/^Quelle: (.+)$/, "Source: $1"],
+  [/^Aktiv in dieser Phase: (.*)$/, "Active in this phase: $1"],
+  [/^Änderung in (.+) \(Zeile (\d+)\)$/, "Change in $1 (line $2)"],
+  [/^(\d+) Aktion\(en\)$/, "$1 action(s)"],
+  [/ · Einheit · Kreatur /, " · Unit · Creature "], [/ · (Boss|Trash) · Kreatur /, " · $1 · Creature "], [/^Im Rohdaten-Editor: /, "In the raw data editor: "],
+  [/Wert erwartet/, "value expected"], [/Zeichenkette nicht beendet/, "unterminated string"], [/Text nach dem Ende/, "text after the end"],
+  [/Schlüssel erwartet/, "key expected"], [/'(.+)' oder '(.+)' erwartet/, "'$1' or '$2' expected"], [/'(.)' erwartet/, "'$1' expected"],
+  [/ bei Zeichen (\d+)$/, " at character $1"],
+];
+const I18N = {
+  lang: localStorage.getItem("bezgelor.editor.lang") || (/^de\b/i.test(navigator.language || "") ? "de" : "en"),
+  orig: new WeakMap(),
+};
+function tr(t) { return I18N.lang === "en" ? toEn(t) : t; }
+function toEn(t) {
+  if (typeof t !== "string" || !t.trim()) return t;
+  const lead = t.match(/^\s*/)[0], tail = t.match(/\s*$/)[0];
+  if (EN[t] !== undefined) return EN[t];
+  const core = t.slice(lead.length, t.length - tail.length);
+  if (EN[core] !== undefined) return lead + EN[core] + tail;
+  const pre = core.match(/^([a-z0-9_]+)( – |: )([\s\S]+)$/);
+  if (pre && EN[pre[3]] !== undefined) return lead + pre[1] + pre[2] + EN[pre[3]] + tail;
+  const suf = core.match(/^(.+?) (:\S+|\(.*\))$/);
+  if (suf && EN[suf[1]] !== undefined) return lead + EN[suf[1]] + " " + suf[2] + tail;
+  let out = t, hit = false;
+  for (const [re, rep] of EN_RE) if (re.test(out)) { out = out.replace(re, rep); hit = true; }
+  return hit ? out : t;
+}
+const I18N_SKIP = "textarea, pre, code, .ed, .key, script, style, [data-raw]";
+const I18N_ATTRS = ["title", "placeholder", "aria-label"];
+function trNode(n) {
+  if (n.nodeType === 3) {
+    const p = n.parentElement;
+    if (!p || p.closest(I18N_SKIP)) return;
+    let o = I18N.orig.get(n);
+    if (o === undefined || (n.data !== o && n.data !== toEn(o))) { o = n.data; I18N.orig.set(n, o); }
+    const want = I18N.lang === "en" ? tr(o) : o;
+    if (n.data !== want) n.data = want;
+    return;
+  }
+  if (n.nodeType !== 1 || n.closest(I18N_SKIP)) return;
+  for (const a of I18N_ATTRS) if (n.hasAttribute(a)) {
+    const key = "data-de-" + a;
+    let o = n.getAttribute(key);
+    const cur = n.getAttribute(a);
+    if (o === null || (cur !== o && cur !== toEn(o))) { o = cur; n.setAttribute(key, o); }
+    const want = I18N.lang === "en" ? tr(o) : o;
+    if (cur !== want) n.setAttribute(a, want);
+  }
+  for (const c of n.childNodes) trNode(c);
+}
+const i18nObserver = new MutationObserver((list) => {
+  for (const m of list) {
+    if (m.type === "characterData") trNode(m.target);
+    else if (m.type === "attributes") trNode(m.target);
+    else for (const n of m.addedNodes) trNode(n);
+  }
+});
+function setLang(lang) {
+  I18N.lang = lang; localStorage.setItem("bezgelor.editor.lang", lang);
+  document.documentElement.lang = lang;
+  document.title = lang === "en" ? "Bezgelor Fight Editor" : "Bezgelor Kampfeditor";
+  i18nObserver.disconnect();
+  trNode(document.body);
+  i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
+  document.querySelectorAll("#langSeg button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+}
+{ const a = window.alert.bind(window), c = window.confirm.bind(window);
+  window.alert = (t) => a(tr(String(t))); window.confirm = (t) => c(tr(String(t))); }
+setLang(I18N.lang);
+document.querySelectorAll("#langSeg button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
 // ============================================================================================
 // Bezgelor ability editor: edits the `script` blocks of the instance data
 // (apps/bezgelor_data/priv/data/instances/*.json, format BezgelorWorld.Script.EncounterSpec).
@@ -335,7 +580,7 @@ function numFromInput(text, prev, float) {
   if (Number.isInteger(v) && (prevFloat || float || /\./.test(text))) return new Num(v, v + ".0");
   return v;
 }
-function setStatus(t) { document.getElementById("status").textContent = t; }
+function setStatus(t) { const e = document.getElementById("status"); e.textContent = t; e.title = t; }
 
 // ---------- loading -----------------------------------------------------------------------
 function addFile(name, text, handle) {
@@ -661,9 +906,9 @@ function teleSvg(teles, size = 260) {
   const R = Math.ceil(reach / 5) * 5 + 2;
   const svg = s("svg", { width: size, height: size, viewBox: `${-R} ${-R} ${2 * R} ${2 * R}` });
   const step = R > 60 ? 20 : R > 25 ? 10 : 5;
-  for (let r = step; r < R; r += step) svg.append(s("circle", { cx: 0, cy: 0, r, fill: "none", stroke: "#2a3240", "stroke-width": R / 260 }));
-  svg.append(s("line", { x1: -R, y1: 0, x2: R, y2: 0, stroke: "#2a3240", "stroke-width": R / 260 }), s("line", { x1: 0, y1: -R, x2: 0, y2: R, stroke: "#2a3240", "stroke-width": R / 260 }));
-  const colors = ["#ff5a3c", "#ffb547", "#4fb3ff", "#c77dff", "#5fd38d"];
+  for (let r = step; r < R; r += step) svg.append(s("circle", { cx: 0, cy: 0, r, fill: "none", stroke: "#2a2826", "stroke-width": R / 260 }));
+  svg.append(s("line", { x1: -R, y1: 0, x2: R, y2: 0, stroke: "#2a2826", "stroke-width": R / 260 }), s("line", { x1: 0, y1: -R, x2: 0, y2: R, stroke: "#2a2826", "stroke-width": R / 260 }));
+  const colors = ["#f0645a", "#e0a24a", "#6ec3e6", "#a48cff", "#7cc97a"];
   teles.forEach((t, i) => svg.append(teleShape(t, colors[i % colors.length])));
   const b = R / 40;
   svg.append(s("path", { d: `M0 ${-2.2 * b} L${1.4 * b} ${1.4 * b} L0 ${0.6 * b} L${-1.4 * b} ${1.4 * b} Z`, fill: "#fff" }));
@@ -933,7 +1178,7 @@ function newScript(obj) {
 }
 function welcome() {
   return h("div", { class: "empty" },
-    h("h2", {}, "Bezgelor Fähigkeiten-Editor"),
+    h("h2", {}, "Bezgelor Kampfeditor"),
     h("p", {}, "Bearbeitet die Boss- und Trash-Skripte des Servers: wann welche Fähigkeit kommt, Phasen nach Lebens-%, Ziele, Hazards, Adds, Sprüche, Enrage und Werte je Schwierigkeit. Heraus kommt genau das JSON, das der Server liest (",
       h("code", {}, "apps/bezgelor_data/priv/data/instances/*.json"), ", Format ", h("code", {}, "BezgelorWorld.Script.EncounterSpec"), ")."),
     h("p", {}, h("b", {}, "Ordner öffnen…"), " (Chrome/Edge): den Bezgelor-Repo-Ordner wählen. Dann schreibt „Speichern“ direkt in die Dateien, und ", h("code", {}, "git diff"), " zeigt genau deine Änderung – Zahlenformat und Einrückung bleiben wie im Repo."),
@@ -963,19 +1208,19 @@ function timeline(c) {
     svg.append(s("text", { x: x(sg.start) + 4, y: 13 }, s("title", {}, `Phase ${sg.id} ab ${fmtMs(sg.start)}`), (wide ? "Phase " : "") + sg.id + (wide && ph && num(rv(ph.health_below)) > 0 ? ` (<${rv(ph.health_below)} %)` : "")));
   });
   const tick = dur > 600000 ? 60000 : 30000;
-  for (let t = 0; t <= dur; t += tick) svg.append(s("line", { x1: x(t), y1: top - 4, x2: x(t), y2: H, stroke: "#3a4454", "stroke-width": 0.5 }), s("text", { x: x(t) + 2, y: H - 2, class: "dim" }, fmtMs(t)));
+  for (let t = 0; t <= dur; t += tick) svg.append(s("line", { x1: x(t), y1: top - 4, x2: x(t), y2: H, stroke: "#3a3631", "stroke-width": 0.5 }), s("text", { x: x(t) + 2, y: H - 2, class: "dim" }, fmtMs(t)));
   sim.rows.forEach((r, ri) => {
     const y = top + ri * rowH;
     const sel = S.item && S.item.type === "ability" && S.item.idx === r.idx;
     const g = s("g", { style: "cursor:pointer", onclick: () => { S.item = { type: "ability", idx: r.idx }; renderMain(); } });
-    g.append(s("rect", { x: 0, y, width: L + W, height: rowH, fill: sel ? "#1f4f7a55" : "transparent" }));
+    g.append(s("rect", { x: 0, y, width: L + W, height: rowH, fill: sel ? "#f6c2341a" : "transparent" }));
     g.append(s("text", { x: 6, y: y + 15 }, (r.a.hazard ? "⚠ " : "") + String(r.a.name || "(ohne Namen)").slice(0, 26)));
     const sp = S.spells.get(num(rv(r.a.spell4_id)));
     const castMs = sp ? (num(sp.cast_ms) || 0) + (num(sp.channel_max_ms) || 0) : 0;
     for (const cst of r.casts) {
       if (r.jit && cst.main) g.append(s("rect", { x: x(cst.t - r.jit), y: y + 4, width: Math.max(1, x(cst.t + r.jit) - x(cst.t - r.jit)), height: rowH - 8, fill: "#ffffff14" }));
-      if (castMs) g.append(s("rect", { x: x(cst.t), y: y + 8, width: Math.max(2, x(cst.t + castMs) - x(cst.t)), height: 6, fill: "#4fb3ff88" }));
-      g.append(s("path", { d: `M${x(cst.t)} ${y + 5} l4 6 l-4 6 l-4 -6 Z`, fill: cst.main ? (r.a.hazard ? "#ffb547" : "#ff5a3c") : "#ff5a3c99" }));
+      if (castMs) g.append(s("rect", { x: x(cst.t), y: y + 8, width: Math.max(2, x(cst.t + castMs) - x(cst.t)), height: 6, fill: "#6ec3e688" }));
+      g.append(s("path", { d: `M${x(cst.t)} ${y + 5} l4 6 l-4 6 l-4 -6 Z`, fill: cst.main ? (r.a.hazard ? "#e0a24a" : "#f0645a") : "#f0645a99" }));
     }
     svg.append(g);
   });
@@ -1223,11 +1468,13 @@ function encounterSettings(c) {
   k1.append(field(enc, "moo_spell", "MoO-Zauber", { unit: "Spell4 bei durchbrochener Rüstung" }));
   const aa = enc.auto_attack;
   k1.append(h("div", { class: "row" }, h("label", { class: "k" }, "Auto-Angriff", h("br"), h("span", { class: "key" }, "auto_attack")),
-    h("input", { type: "text", value: Array.isArray(aa) ? aa.join(", ") : (aa === undefined ? "" : String(aa)), placeholder: "true, false oder Spell4-IDs", onchange: (e) => change(() => {
+    aa && typeof aa === "object" && !Array.isArray(aa) && !(aa instanceof Num)
+      ? [h("input", { type: "text", value: dumpLine(aa), readonly: true, style: "opacity:.7" }), h("span", { class: "unit" }, "Objekt – im Rohdaten-Editor ändern")]
+      : [h("input", { type: "text", value: Array.isArray(aa) ? aa.join(", ") : (aa === undefined ? "" : String(aa)), placeholder: "true, false oder Spell4-IDs", onchange: (e) => change(() => {
       const t = e.target.value.trim();
       if (t === "") delete enc.auto_attack; else if (t === "true") enc.auto_attack = true; else if (t === "false") enc.auto_attack = false;
       else enc.auto_attack = t.split(/[ ,;]+/).filter(Boolean).map(Number).filter(Number.isFinite);
-    }) }), h("span", { class: "unit" }, "true / false / Liste von Spell4-IDs")));
+    }) }), h("span", { class: "unit" }, "true / false / Liste von Spell4-IDs")]));
   k1.append(field(enc, "stationary", "Bewegt sich nicht", { type: "bool", diff: false }));
   k1.append(field(enc, "aggressive", "Greift auch Neutrale an", { type: "bool", diff: false }));
   k1.append(field(enc, "despawn_on_reset", "Verschwindet beim Wipe", { type: "bool", diff: false }));

@@ -63,6 +63,10 @@ server's `iex` afterwards. The server writes only `.ex` files under
   Telegraph shapes follow `BezgelorCore.Telegraph`. The client draws telegraphs from its own tables,
   so the drawing is for reference only.
 
+The page is in German or English; the DE/EN switch in the header changes it and is remembered in the
+browser. Without a saved choice it follows the browser's language. Data, code and JSON are never
+translated.
+
 ## Files and formatting
 
 The editor keeps the files' own formatting: Python `json.dump` style with the file's indent, number
