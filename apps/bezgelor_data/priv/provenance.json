@@ -30,6 +30,12 @@
   "instances"
  ],
  "records": {
+  "creature_pre_fight_look.json": {
+   "area": "Combat and classes: Creature visual effects",
+   "sections": [
+    "creatures"
+   ]
+  },
   "designed_live_events.json": {
    "area": "Open world and spawns: Live events",
    "sections": [

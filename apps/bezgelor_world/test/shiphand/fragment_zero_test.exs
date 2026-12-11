@@ -17,6 +17,17 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
   defp zone, do: shiphand_zone(FragmentZero, FragmentZero.Event, @event)
   defp map_hook(zone, hook, args), do: trigger(zone, "FragmentZero", hook, args)
 
+  # Every packet within `ms` from now (the surface's hordes keep the zone talking, so it is never quiet for long).
+  defp packets_within(ms), do: packets_until(System.monotonic_time(:millisecond) + ms)
+
+  defp packets_until(deadline) do
+    receive do
+      {:sent, op, data, _verdict} -> [{op, data} | packets_until(deadline)]
+    after
+      max(deadline - System.monotonic_time(:millisecond), 0) -> []
+    end
+  end
+
   describe "the data" do
     test "the instance document is valid and every definition names known objectives" do
       doc = Instances.for_world(@world)
@@ -473,6 +484,33 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert script_errors(zone) == []
       # the trap goes when its root is over
       assert eventually(fn -> count_of(zone, 68_969) == 0 end, 10_000), "the Bone Trap stays"
+    end
+
+    # (creature_pre_fight_look.json: the barrier and the green glow are his look before the fight)
+    test "the Life-Overseer loses his barrier and green glow when the fight begins" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_663), id: 7_701)
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      flush()
+      activity(zone, {:activate, @event, 4430})
+      assert eventually(fn -> count_of(zone, 67_522) == 1 end, 10_000), "no Life-Overseer"
+      [lo] = creatures_of(zone, 67_522, wl(48_663), 50.0)
+      guid = lo.entity.guid
+
+      damage(zone, guid, player, 1)
+      sent = packets_within(1_500)
+      assert {:server_unit_entered_combat, <<guid::little-32, 1::8>>} in sent
+
+      removed =
+        for {:server_spell_visual_effect_remove_list, <<n::little-32, ids::binary>>} <- sent,
+            do: {n, for(<<h::little-32 <- ids>>, do: h)}
+
+      [{:server_spell_visual_effect_remove_list, expected}] =
+        BezgelorProtocol.CreatureView.visual_effects_remove_packet(guid, 67_522)
+
+      assert removed != [], "his effects were not taken off"
+      assert {:server_spell_visual_effect_remove_list, expected} in sent
+      assert script_errors(zone) == []
     end
 
     test "a smashed Xenobite egg lets a hatchling out, which attacks" do
