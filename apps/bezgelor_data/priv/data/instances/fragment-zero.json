@@ -4012,7 +4012,7 @@
    "spell": 78327,
    "repeat_ms": 250,
    "radius": 15.0,
-   "speed": 1.5,
+   "speed": 2.25,
    "step": 5.0,
    "points": [
     [
@@ -4102,7 +4102,7 @@
     "status": "succeeded"
    },
    "provenance": "guess",
-   "basis": "Fragment Zero's defence lasers: Spell4 78327 \"Fragment Zero - Defense Lasers\" (endless, a proxy every 250 ms to 78328 \"Eldan Security Beam\", derived) and Creature2 68092 \"Eldan Security Beam Projector\" / 68960 \"Eldan Security Beam Projector XL\" (derived). In retail the beams are up on the surface once the first wing is done and in the Biomatics Chamber, and all go when the three Facility Defense Control Panels of objective 4635 are off; they wander slowly, not straight, within about 30 m; Lola warns of them (a player's recollection and screenshots; retail video https://youtu.be/G-dOgSF8KkU?t=450). The eleven points (seven on the surface, four in the chamber) and the two XL projectors' places on the ground are measured in game; the XL projectors' height (30 m up), that a projector unit walks each beam's ground point and holds 78327 on itself, the pace (1.5 m/s, legs of up to 5 m) and the 15 m circle are guesses"
+   "basis": "Fragment Zero's defence lasers: Spell4 78327 \"Fragment Zero - Defense Lasers\" (endless, a proxy every 250 ms to 78328 \"Eldan Security Beam\", derived) and Creature2 68092 \"Eldan Security Beam Projector\" / 68960 \"Eldan Security Beam Projector XL\" (derived). In retail the beams are up on the surface once the first wing is done and in the Biomatics Chamber, and all go when the three Facility Defense Control Panels of objective 4635 are off; they wander slowly, not straight, within about 30 m; Lola warns of them (a player's recollection and screenshots; retail video https://youtu.be/G-dOgSF8KkU?t=450). The eleven points (seven on the surface, four in the chamber) and the two XL projectors' places on the ground are measured in game; the XL projectors' height (30 m up), that a projector unit walks each beam's ground point and holds 78327 on itself, the pace (2.25 m/s: 1.5 m/s was too slow in game; legs of up to 5 m) and the 15 m circle are guesses"
   },
   "escort": {
    "creature": {
