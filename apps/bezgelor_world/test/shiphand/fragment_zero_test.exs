@@ -20,6 +20,33 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
   # Every packet within `ms` from now (the surface's hordes keep the zone talking, so it is never quiet for long).
   defp packets_within(ms), do: packets_until(System.monotonic_time(:millisecond) + ms)
 
+  # ServerEntityVisualUpdate: {unit, [{slot, display, colour set, dye}]}
+  defp visual_update(data) do
+    alias BezgelorProtocol.PacketReader, as: R
+    {:ok, unit, r} = R.read_uint32(R.new(data))
+
+    r =
+      Enum.reduce([5, 2, 18, 17, 15], r, fn n, r ->
+        {:ok, _, r} = R.read_bits(r, n)
+        r
+      end)
+
+    {:ok, _, r} = R.read_uint32(r)
+    {:ok, _, r} = R.read_bits(r, 1)
+    {:ok, count, r} = R.read_uint32(r)
+
+    {visuals, _} =
+      Enum.map_reduce(List.duplicate(nil, count), r, fn _, r ->
+        {:ok, slot, r} = R.read_bits(r, 7)
+        {:ok, display, r} = R.read_bits(r, 15)
+        {:ok, colour, r} = R.read_bits(r, 14)
+        {:ok, dye, r} = R.read_uint32(r)
+        {{slot, display, colour, dye}, r}
+      end)
+
+    {unit, visuals}
+  end
+
   defp packets_until(deadline) do
     receive do
       {:sent, op, data, _verdict} -> [{op, data} | packets_until(deadline)]
@@ -460,6 +487,23 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
   end
 
   describe "Level 2: what else the mission does" do
+    # (Spell4 77905 / 78215: DisguiseOutfit, Creature2OutfitInfo 9286 = ItemDisplay 3038 AMR_Helm_ShipHand_Bubble_Head, whose
+    # Item2Type 186 is ArmorHead, ItemSlot 3)
+    test "the space helmet is seen: the player's visuals carry the bubble helmet in the head slot" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      assert_action(zone, {:apply_aura, ^player, 78_215})
+
+      updates =
+        for {:server_entity_visual_update, data} <- packets_within(1_500),
+            {unit, visuals} = visual_update(data),
+            unit == player,
+            do: visuals
+
+      assert updates != [], "no visual update for the player"
+      assert Enum.any?(updates, &({3, 3_038, 0, 0} in &1)), "visuals sent: #{inspect(updates)}"
+    end
+
     test "a player who joins gets Fragment Zero's low gravity and a space helmet" do
       zone = zone()
       player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)

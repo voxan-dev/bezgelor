@@ -103,8 +103,11 @@ defmodule BezgelorWorld.EquipmentRefresh do
   end
 
   defp broadcast_visuals(state, guid, character) do
-    {:ok, writer} =
-      ServerEntityVisualUpdate.write(visual_update(guid, character), PacketWriter.new())
+    # (a DisguiseOutfit the player wears stays over the gear: Zone.OutfitAuras)
+    update = visual_update(guid, character)
+    update = %{update | item_visuals: BezgelorWorld.Zone.OutfitAuras.overlay(update.item_visuals, state.player_info[guid])}
+
+    {:ok, writer} = ServerEntityVisualUpdate.write(update, PacketWriter.new())
 
     payload = PacketWriter.to_binary(writer)
 

@@ -2525,7 +2525,7 @@ defmodule BezgelorWorld.Zone.Instance do
     # Players see each other zone-wide: describe the newcomer to the others and
     # the others to the newcomer, from their current (authoritative) entities.
     if others != [] do
-      case player_create_packet(entity, character) do
+      case player_create_packet(entity, character, info) do
         {:ok, data} ->
           Enum.each(others, fn {_guid, other} ->
             Connection.send_packet(other.connection, :server_entity_create, data)
@@ -2537,7 +2537,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
       Enum.each(others, fn {guid, other} ->
         with %Entity{} = other_entity <- Map.get(state.entities, guid),
-             {:ok, data} <- player_create_packet(other_entity, other.character) do
+             {:ok, data} <- player_create_packet(other_entity, other.character, other) do
           Connection.send_packet(connection, :server_entity_create, data)
 
           # One already in stealth stays stealthed for the newcomer (the client takes the state
@@ -3481,8 +3481,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # ServerEntityCreate for a player as other players see it, at its current position.
   # A dead one is created dead (health 0), so a player who arrives later sees the
-  # corpse lying, not standing.
-  defp player_create_packet(entity, character) do
+  # corpse lying, not standing. A DisguiseOutfit it wears is worn in the create too (Zone.OutfitAuras).
+  defp player_create_packet(entity, character, info) do
     packet =
       character
       |> ServerEntityCreate.from_character(%{
@@ -3493,6 +3493,7 @@ defmodule BezgelorWorld.Zone.Instance do
         dead: entity.health == 0
       })
       |> Map.put(:group_id, GroupHooks.group_id(character))
+      |> Map.update!(:visible_items, &BezgelorWorld.Zone.OutfitAuras.overlay(&1, info))
 
     {:ok, writer} = ServerEntityCreate.write(packet, PacketWriter.new())
     {:ok, PacketWriter.to_binary(writer)}
@@ -4962,6 +4963,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
     # A Subdue drops the weapon; the last one gone gives it back (Zone.SubdueHooks).
     state = SubdueHooks.aura_events(state, guid, Map.get(changes, :events, []), subdue_ops())
+    # A DisguiseOutfit came or went: the zone sees the player's visuals again (Zone.OutfitAuras).
+    state = BezgelorWorld.Zone.OutfitAuras.aura_events(state, guid, Map.get(changes, :events, []))
     # A creature's Tether that ended takes its placed anchor away (Zone.TetherAnchors).
     state = TetherAnchors.aura_events(state, guid, Map.get(changes, :events, []))
 
