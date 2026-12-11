@@ -635,7 +635,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
           creatures_of(zone, 68_812, {0.0, 0.0, 0.0}, 100_000.0)
 
       damage(zone, egg.entity.guid, player_guid(), 100_000_000)
-      assert eventually(fn -> count_of(zone, 68_811) + count_of(zone, 68_812) == 30 end, 10_000)
+      assert eventually(fn -> alive_of(zone, 68_811) + alive_of(zone, 68_812) == 30 end, 10_000)
       Process.sleep(500)
       assert count_of(zone, 69_134) == 0
       assert script_errors(zone) == []
