@@ -45,7 +45,10 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       friendly Skeech leads the group to the ambush, the objective that starts the ambush counts the group there);
     * `projections` - `[%{creature, at, yaw, start, stop}]`: a unit that stands at a WorldLocation2 from `start` until `stop`
       (Fragment Zero's Life-Overseer projections, which the group follows from the ambush to each wing); one of each at a
-      time, and none is left when the event ends.
+      time, and none is left when the event ends;
+    * `rings` - the same for an objective's ring (`%{creature, at, start, stop, lift, entity_type}`): the blue circle the client
+      shows at a trigger-volume objective while the objective is active (the ring's Creature2 visibility prerequisite), raised
+      `lift` metres, as its model reaches below its origin (Fragment Zero's "Objective Ring - Shiphand Level 6" units).
 
   Logging `[Shiphand]`; telemetry `[:bezgelor, :shiphand, :started | :finished | :wave | :escort]`; event stream `instance.completed`.
   """
@@ -287,7 +290,7 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       escort_trigger(ctx, world, :guide, cfg["guide"], event, objective, status, s[:guide])
 
     {projection_actions, standing} =
-      projections(ctx, world, cfg["projections"], event, objective, status, s[:projections])
+      projections(ctx, world, standing_units(cfg), event, objective, status, s[:projections])
 
     result =
       actions ++
@@ -319,10 +322,13 @@ defmodule BezgelorWorld.Scripts.Shiphand do
 
       cond do
         trigger?(p["start"], event, objective, status) and not MapSet.member?(standing, id) ->
+          {x, y, z} = position(p["at"])
+
           spawn =
-            {:spawn, creature(id, difficulty(ctx)), position(p["at"]),
+            {:spawn, creature(id, difficulty(ctx)), {x, y + (p["lift"] || 0.0), z},
              %{tag: tag, aggro: false, yaw: (p["yaw"] || 0.0) / 1}
              |> then(&if(p["faction"], do: Map.put(&1, :faction, p["faction"]), else: &1))
+             |> then(&if(p["entity_type"], do: Map.put(&1, :entity_type, p["entity_type"]), else: &1))
              |> then(&if(l = level(world, ctx), do: Map.put(&1, :level, l), else: &1))}
 
           {acc ++ [spawn], MapSet.put(standing, id)}
@@ -336,11 +342,14 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     end)
   end
 
-  # The event is over (done, failed or reset): no projection is left standing.
+  # The event is over (done, failed or reset): no projection or ring is left standing.
   defp projections_down(world) do
-    for p <- config(world)["projections"] || [],
+    for p <- standing_units(config(world)),
         do: {:despawn, {:spawned, {:projection, p["creature"]}}}
   end
+
+  # The projections and the objectives' rings: units that stand at a place from a start until a stop.
+  defp standing_units(cfg), do: (cfg["projections"] || []) ++ (cfg["rings"] || [])
 
   defp trigger?(%{"event" => e, "objective" => o, "status" => st}, event, objective, status),
     do: e == event and o == objective and st == to_string(status)

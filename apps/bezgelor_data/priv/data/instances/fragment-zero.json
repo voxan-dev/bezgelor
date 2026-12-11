@@ -3856,6 +3856,122 @@
     "basis": "Creature2 69060 \"Life-Overseer\" (Holo Projection OUTSIDEPELL, faction 219) has visibility prerequisite 36628: shown once objective 4417 (Project \"Matron\") has succeeded and while 4444 (the Life-Overseer) has not (derived: Prerequisite type 118, PublicEventObjective status; both conditions). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: outside the Pell wing (the Life-Overseer's Creche). It stands on 4430's anchor 48713 (zone 4633, the Creche: derived), the place 4430 asks the group to reach; it stands on the projector pedestal on the way to the Creche (the pedestal left over, facing south toward the wing at z -6480), measured in game (position and facing), which is the pedestal the retail screenshots show the projection on: which of the three measured pedestals belongs to which wing is a guess from where each wing lies, and the anchor 48713 alone put it beside the pedestal"
    }
   ],
+  "rings": [
+   {
+    "creature": 68035,
+    "faction": 219,
+    "entity_type": 10,
+    "at": 48521,
+    "lift": 2.24,
+    "start": {
+     "event": 680,
+     "objective": 4421,
+     "status": "active"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4421,
+     "status": "succeeded"
+    },
+    "provenance": "derived",
+    "basis": "Creature2 68035 \"Objective Ring - Shiphand Level 6 - [SH6-CBC] - RLU\" (scale 0.4) has visibility prerequisite 35731: shown while objective 4421 \"Search inside the Incubation Complex for $(creature=67966)\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 48521 (derived), raised 2.24 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess)"
+   },
+   {
+    "creature": 67998,
+    "faction": 219,
+    "entity_type": 10,
+    "at": 49225,
+    "lift": 2.52,
+    "start": {
+     "event": 680,
+     "objective": 4422,
+     "status": "active"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4422,
+     "status": "succeeded"
+    },
+    "provenance": "derived",
+    "basis": "Creature2 67998 \"Objective Ring - Shiphand Level 6 - Skeech Ambush [SH6-CBC] - STH\" (scale 0.45) has visibility prerequisite 35766: shown while objective 4422 \"Follow the friendly Skeech and find out if it knows anything about the missing crew\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 49225 (derived), raised 2.52 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess)"
+   },
+   {
+    "creature": 68006,
+    "faction": 219,
+    "entity_type": 10,
+    "at": 48711,
+    "lift": 1.4,
+    "start": {
+     "event": 680,
+     "objective": 4426,
+     "status": "active"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4426,
+     "status": "succeeded"
+    },
+    "provenance": "derived",
+    "basis": "Creature2 68006 \"Objective Ring - Shiphand Level 6 - XenoAirlockInitialObj [SH6-CBC] - STH\" (scale 0.25) has visibility prerequisite 35768: shown while objective 4426 \"Follow the $p(creature=67522) projections and continue the search for the missing crew\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 48711 (derived), raised 1.40 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess)"
+   },
+   {
+    "creature": 67973,
+    "faction": 219,
+    "entity_type": 10,
+    "at": 48717,
+    "lift": 1.4,
+    "start": {
+     "event": 680,
+     "objective": 4427,
+     "status": "active"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4427,
+     "status": "succeeded"
+    },
+    "provenance": "derived",
+    "basis": "Creature2 67973 \"Objective Ring - Shiphand Level 6 - [SH6-CBC] - RLU\" (scale 0.25) has visibility prerequisite 35798: shown while objective 4427 \"Return to the airlock of the Incubation Complex\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 48717 (derived), raised 1.40 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess)"
+   },
+   {
+    "creature": 68007,
+    "faction": 219,
+    "entity_type": 10,
+    "at": 48712,
+    "lift": 1.4,
+    "start": {
+     "event": 680,
+     "objective": 4429,
+     "status": "active"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4429,
+     "status": "succeeded"
+    },
+    "provenance": "derived",
+    "basis": "Creature2 68007 \"Objective Ring - Shiphand Level 6 - GronyxAirlockInitialObj [SH6-CBC] - STH\" (scale 0.25) has visibility prerequisite 35769: shown while objective 4429 \"Follow the $p(creature=67522) projections and continue the search for the missing crew\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 48712 (derived), raised 1.40 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess)"
+   },
+   {
+    "creature": 68008,
+    "faction": 219,
+    "entity_type": 10,
+    "at": 48713,
+    "lift": 1.4,
+    "start": {
+     "event": 680,
+     "objective": 4430,
+     "status": "active"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4430,
+     "status": "succeeded"
+    },
+    "provenance": "derived",
+    "basis": "Creature2 68008 \"Objective Ring - Shiphand Level 6 - PellAirlockInitialObj [SH6-CBC] - STH\" (scale 0.25) has visibility prerequisite 35770: shown while objective 4430 \"Follow the $p(creature=67522) projections and search for $(creature=67961)\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 48713 (derived), raised 1.40 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess)"
+   }
+  ],
   "escort": {
    "creature": {
     "normal": 68860,

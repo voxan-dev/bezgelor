@@ -238,6 +238,36 @@ b.extra['shiphand'] = {
               'as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the optional objective 4431 "Collect Cargo Crates" and its ten crates come when the first wing is done '
               '(phase 4, active:4429), not from the start (a player\'s recollection of retail: guess); the rest of the block is described on each entry')}
 
+# The objectives' rings: the client's "Objective Ring - Shiphand Level 6" units, each shown while one trigger-volume objective is
+# active (its visibility prerequisite: Prerequisite type 118, Equal, value 1 = Active, on the objective). Each stands on its
+# objective's WorldLocation2, raised by the part of the ring model below its origin (5.6 m at scale 1: the mesh of
+# PRP_Quest_SymbolicItems_AOIRing_000, display 30327, as Protogames Academy's ring), as an entity type 10 unit.
+RING_LIFT = 5.6
+
+
+def objective_rings():
+    objectives = {o['ID']: o for o in T['PublicEventObjective'] if o['publicEventId'] == EV}
+    out = []
+    for c in T['Creature2']:
+        if not (c['description'] or '').startswith('Objective Ring - Shiphand Level 6'):
+            continue
+        p = row('Prerequisite', c['prerequisiteIdVisibility'])
+        if not p or p['prerequisiteTypeId0'] != 118 or p['objectId0'] not in objectives or not objectives[p['objectId0']]['worldLocation2Id']:
+            continue  # (68036 "Return to Surface" names objective 4428, which is no objective of the event)
+        o = objectives[p['objectId0']]
+        out.append({'creature': c['ID'], 'faction': c['factionId'], 'entity_type': 10, 'at': o['worldLocation2Id'],
+                    'lift': round(RING_LIFT * c['modelScale'], 2),
+                    'start': {'event': EV, 'objective': o['ID'], 'status': 'active'},
+                    'stop': {'event': EV, 'objective': o['ID'], 'status': 'succeeded'},
+                    'provenance': 'derived',
+                    'basis': ('Creature2 %d "%s" (scale %s) has visibility prerequisite %d: shown while objective %d "%s" is active (derived: Prerequisite type 118, Equal, value 1 = Active); '
+                              'it stands on the objective\'s WorldLocation2 %d (derived), raised %.2f m so the whole ring shows (5.6 m x its scale, as Protogames Academy\'s ring of the same model: guess)')
+                    % (c['ID'], c['description'], c['modelScale'], c['prerequisiteIdVisibility'], o['ID'], objective_text(o['ID']), o['worldLocation2Id'], round(RING_LIFT * c['modelScale'], 2))})
+    return sorted(out, key=lambda r: r['start']['objective'])
+
+
+b.extra['shiphand']['rings'] = objective_rings()
+
 b.trash = [
     K.trash('skeech_shaman', 'S-346 "Shaman"', ids(67520), 's-346-shaman-277', level=6),
     K.trash('skeech_fighter', 'F-628 "Fighter"', ids(67518), 'f-628-fighter-277', level=6),

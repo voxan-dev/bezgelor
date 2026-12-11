@@ -486,6 +486,36 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert eventually(fn -> count_of(zone, 68_969) == 0 end, 10_000), "the Bone Trap stays"
     end
 
+    # (the client's "Objective Ring - Shiphand Level 6" units: each one's visibility prerequisite is one objective being active)
+    test "the trigger-volume objectives have their rings while they are active" do
+      rings = Instances.for_world(@world)["shiphand"]["rings"]
+
+      assert Enum.map(rings, &{&1["start"]["objective"], &1["creature"], &1["at"]}) ==
+               [{4421, 68_035, 48_521}, {4422, 67_998, 49_225}, {4426, 68_006, 48_711}, {4427, 67_973, 48_717}, {4429, 68_007, 48_712}, {4430, 68_008, 48_713}]
+
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      assert count_of(zone, 67_998) == 0
+
+      # the friendly Skeech's step: its ring stands at the ambush, an entity type 10 unit raised over the anchor
+      move(zone, player, wl(48_709))
+      await_status(zone, @event, 4422, :active)
+      assert eventually(fn -> count_of(zone, 67_998) == 1 end, 3_000), "no ring at the ambush"
+      [ring] = creatures_of(zone, 67_998, wl(49_225), 10.0)
+      {_, ay, _} = wl(49_225)
+      {_, ry, _} = ring.entity.position
+      assert_in_delta ry - ay, 2.52, 0.01
+      assert ring.spawn_def[:entity_type] == 10
+
+      # done, it goes; the next one is not up before its objective is
+      move(zone, player, wl(49_225))
+      await_status(zone, @event, 4422, :succeeded)
+      assert eventually(fn -> count_of(zone, 67_998) == 0 end, 3_000), "the ring stays"
+      assert count_of(zone, 68_006) == 0
+      assert script_errors(zone) == []
+    end
+
     # (creature_pre_fight_look.json: the barrier and the green glow are his look before the fight)
     test "the Life-Overseer loses his barrier and green glow when the fight begins" do
       zone = zone()
