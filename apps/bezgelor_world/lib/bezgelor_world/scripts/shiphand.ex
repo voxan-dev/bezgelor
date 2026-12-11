@@ -825,7 +825,10 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     {x, y, z} = player.position
 
     [
-      {:spawn, t["creature"], {x, y + (t["lift"] || 0.0), z}, [tag: tag] ++ if(t["faction"], do: [faction: t["faction"]], else: [])},
+      # birth: the client plays the trap's OnBirth action (Creature2ActionSet 3852, "OnBirth - Trap Sping": Default_Birth),
+      # the trap snapping shut, only when the unit is created with UseDefaultBirthSequence
+      {:spawn, t["creature"], {x, y + (t["lift"] || 0.0), z},
+       [tag: tag, birth: true] ++ if(t["faction"], do: [faction: t["faction"]], else: [])},
       {:apply_aura, player.guid, t["spell"], {:spawned, tag}},
       {:timer, {:trap_gone, tag}, t["linger_ms"] || 6_500}
     ]
