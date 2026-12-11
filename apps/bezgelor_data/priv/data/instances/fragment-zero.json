@@ -1796,13 +1796,13 @@
    "name": "Prototype Alpha",
    "position": [
     9455.15,
-    -790.86,
+    -788.2,
     -6142.98
    ],
    "yaw": 79.0,
    "phase": 3,
    "provenance": "derived",
-   "basis": "Objective 4423 at WorldLocation2 49360 (derived); TargetGroup 12269 = Creature2 67526 / 69672 (derived)",
+   "basis": "Objective 4423 at WorldLocation2 49360 (derived); TargetGroup 12269 = Creature2 67526 / 69672 (derived); the height is the floor measured in game (the anchor lies 2.66 m under it)",
    "faction1": 248,
    "faction2": 248,
    "role": "boss",
@@ -1838,13 +1838,13 @@
    "name": "Prototype Delta",
    "position": [
     9468.93,
-    -776.34,
+    -772.4,
     -6051.68
    ],
    "yaw": 102.1,
    "phase": 3,
    "provenance": "derived",
-   "basis": "Objective 4450 at WorldLocation2 49359 (derived); TargetGroup 12271 = Creature2 67528 / 69674 (derived)",
+   "basis": "Objective 4450 at WorldLocation2 49359 (derived); TargetGroup 12271 = Creature2 67528 / 69674 (derived); the height is the floor measured in game (the anchor lies 3.94 m under it)",
    "faction1": 248,
    "faction2": 248,
    "role": "boss",
