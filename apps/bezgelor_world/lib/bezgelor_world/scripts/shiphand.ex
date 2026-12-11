@@ -54,8 +54,9 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       given, is the ground's height measured in game, used instead of the anchor's;
     * `beams` - `%{creature, spell, repeat_ms, radius, speed, step, points, sources, projector, start, stop}`: from `start` until `stop`
       a unit of `creature` stands at each of `points` and holds `spell` on itself (one cast held on, its last execution again
-      every `repeat_ms`), and wanders slowly and at random (`speed` m/s, legs of up to `step` m) within `radius` m of its
-      point; `sources` (`[%{creature, at, yaw}]`) are units that only stand where the beams come from; `projector`
+      every `repeat_ms`), and wanders slowly and at random (`speed` m/s): with `tracks` (one list of ground points per
+      point) from one point of its track to another at least `step` m away, else in legs of up to `step` m within `radius` m
+      of its point; `sources` (`[%{creature, at, yaw}]`) are units that only stand where the beams come from; `projector`
       (`%{creature, height}`) is a unit that floats `height` m above each beam and follows it, from which the client draws
       the laser itself (its Creature2ActionSet) (Fragment Zero's defence lasers, which the three panels of objective 4635
       switch off).
@@ -434,8 +435,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     end
   end
 
-  # A beam's next leg: a short way in a random direction from where it is, kept within `radius` of its point (a leg that
-  # would leave the circle aims at a random spot inside it instead); the next step comes when the leg is walked.
+  # A beam's next leg: to a random point of its `track` when it has one, else a short way within `radius` of its point; the
+  # next step comes when the leg is walked.
   defp beam_step(ctx, world, i) do
     s = Context.state(ctx) || %{}
 
@@ -444,21 +445,12 @@ defmodule BezgelorWorld.Scripts.Shiphand do
          point when is_list(point) <- Enum.at(b["points"] || [], i),
          [guid | _] <- Context.spawned(ctx, {:beam, i}),
          %{position: {x, y, z}} <- Context.creature(ctx, guid) do
-      {hx, hy, hz} = position(point)
-      radius = (b["radius"] || 15.0) / 1
-      step = (b["step"] || 5.0) / 1
       speed = (b["speed"] || 1.5) / 1
-      a = :rand.uniform() * 2 * :math.pi()
-      d = step * (0.5 + :rand.uniform() / 2)
-      {nx, nz} = {x + d * :math.cos(a), z + d * :math.sin(a)}
 
-      {nx, nz} =
-        if :math.sqrt((nx - hx) * (nx - hx) + (nz - hz) * (nz - hz)) <= radius do
-          {nx, nz}
-        else
-          a = :rand.uniform() * 2 * :math.pi()
-          r = radius * 0.8 * :math.sqrt(:rand.uniform())
-          {hx + r * :math.cos(a), hz + r * :math.sin(a)}
+      {nx, hy, nz} =
+        case Enum.at(b["tracks"] || [], i) do
+          [_ | _] = track -> track_step(track, {x, z}, (b["step"] || 5.0) / 1)
+          _ -> circle_step(point, b, {x, z})
         end
 
       walked = :math.sqrt((nx - x) * (nx - x) + (nz - z) * (nz - z))
@@ -475,6 +467,33 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     else
       _ -> :ok
     end
+  end
+
+  # Within `radius` of the point: a short way in a random direction (a leg that would leave the circle aims at a random spot
+  # inside it instead).
+  defp circle_step(point, b, {x, z}) do
+    {hx, hy, hz} = position(point)
+    radius = (b["radius"] || 15.0) / 1
+    step = (b["step"] || 5.0) / 1
+    a = :rand.uniform() * 2 * :math.pi()
+    d = step * (0.5 + :rand.uniform() / 2)
+    {nx, nz} = {x + d * :math.cos(a), z + d * :math.sin(a)}
+
+    if :math.sqrt((nx - hx) * (nx - hx) + (nz - hz) * (nz - hz)) <= radius do
+      {nx, hy, nz}
+    else
+      a = :rand.uniform() * 2 * :math.pi()
+      r = radius * 0.8 * :math.sqrt(:rand.uniform())
+      {hx + r * :math.cos(a), hy, hz + r * :math.sin(a)}
+    end
+  end
+
+  # Along its track (the ground points where the beam was seen): to a random one of them at least `step` m away, so the beam
+  # roams the whole of the ground it covered in retail, at the height of that point.
+  defp track_step(track, {x, z}, step) do
+    points = Enum.map(track, &position/1)
+    away = Enum.filter(points, fn {px, _, pz} -> :math.sqrt((px - x) * (px - x) + (pz - z) * (pz - z)) >= step end)
+    Enum.random(if away == [], do: points, else: away)
   end
 
   defp above({x, y, z}, projector), do: {x, y + (projector["height"] || 18.0) / 1, z}
