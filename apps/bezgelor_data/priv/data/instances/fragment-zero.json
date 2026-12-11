@@ -3784,8 +3784,12 @@
    {
     "creature": 69058,
     "faction": 219,
-    "at": 48711,
-    "yaw": 72.6,
+    "at": [
+     9747.32,
+     -769.07,
+     -6081.8
+    ],
+    "yaw": -83.71,
     "start": {
      "event": 680,
      "objective": 4425,
@@ -3797,13 +3801,17 @@
      "status": "succeeded"
     },
     "provenance": "guess",
-    "basis": "Creature2 69058 \"Life-Overseer\" (Holo Projection OUTSIDEXENO, faction 219) has visibility prerequisite 36626: shown once objective 4425 (the ambush) has succeeded and while 4426 has not (derived: Prerequisite type 118, PublicEventObjective status; both conditions). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: outside the Xenobyte wing (the Incubation Complex). It stands on 4426's anchor 48711 (zone 4625, the Incubation Complex: derived), the place 4426 asks the group to reach; on the anchor itself and facing the ambush are guesses"
+    "basis": "Creature2 69058 \"Life-Overseer\" (Holo Projection OUTSIDEXENO, faction 219) has visibility prerequisite 36626: shown once objective 4425 (the ambush) has succeeded and while 4426 has not (derived: Prerequisite type 118, PublicEventObjective status; both conditions). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: outside the Xenobyte wing (the Incubation Complex). It stands on 4426's anchor 48711 (zone 4625, the Incubation Complex: derived), the place 4426 asks the group to reach; it stands on the projector pedestal outside the Incubation Complex (the westward pedestal, toward the wing at x 9400), measured in game (position and facing), which is the pedestal the retail screenshots show the projection on: which of the three measured pedestals belongs to which wing is a guess from where each wing lies, and the anchor 48711 alone put it beside the pedestal"
    },
    {
     "creature": 69059,
     "faction": 219,
-    "at": 48712,
-    "yaw": -87.4,
+    "at": [
+     10062.82,
+     -765.96,
+     -6131.3
+    ],
+    "yaw": 98.92,
     "start": {
      "event": 680,
      "objective": 4427,
@@ -3815,13 +3823,17 @@
      "status": "succeeded"
     },
     "provenance": "guess",
-    "basis": "Creature2 69059 \"Life-Overseer\" (Holo Projection OUTSIDEGRONYX, faction 219) has visibility prerequisite 36627: shown once objective 4427 (back at the Incubation airlock) has succeeded and while 4417 (Project \"Matron\") has not (derived: Prerequisite type 118, PublicEventObjective status; both conditions). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: outside the Gronyx wing (the Biomatics Chamber). It stands on 4429's anchor 48712 (zone 4630, the Biomatics Chamber: derived), the place 4429 asks the group to reach; on the anchor itself and facing the Incubation Complex are guesses"
+    "basis": "Creature2 69059 \"Life-Overseer\" (Holo Projection OUTSIDEGRONYX, faction 219) has visibility prerequisite 36627: shown once objective 4427 (back at the Incubation airlock) has succeeded and while 4417 (Project \"Matron\") has not (derived: Prerequisite type 118, PublicEventObjective status; both conditions). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: outside the Gronyx wing (the Biomatics Chamber). It stands on 4429's anchor 48712 (zone 4630, the Biomatics Chamber: derived), the place 4429 asks the group to reach; it stands on the projector pedestal outside the Biomatics Chamber (the eastward pedestal, toward the wing at x 10200 to 10470), measured in game (position and facing), which is the pedestal the retail screenshots show the projection on: which of the three measured pedestals belongs to which wing is a guess from where each wing lies, and the anchor 48712 alone put it beside the pedestal"
    },
    {
     "creature": 69060,
     "faction": 219,
-    "at": 48713,
-    "yaw": 56.0,
+    "at": [
+     9849.89,
+     -779.64,
+     -6103.77
+    ],
+    "yaw": -142.02,
     "start": {
      "event": 680,
      "objective": 4417,
@@ -3833,7 +3845,7 @@
      "status": "succeeded"
     },
     "provenance": "guess",
-    "basis": "Creature2 69060 \"Life-Overseer\" (Holo Projection OUTSIDEPELL, faction 219) has visibility prerequisite 36628: shown once objective 4417 (Project \"Matron\") has succeeded and while 4444 (the Life-Overseer) has not (derived: Prerequisite type 118, PublicEventObjective status; both conditions). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: outside the Pell wing (the Life-Overseer's Creche). It stands on 4430's anchor 48713 (zone 4633, the Creche: derived), the place 4430 asks the group to reach; on the anchor itself and facing the Biomatics Chamber are guesses"
+    "basis": "Creature2 69060 \"Life-Overseer\" (Holo Projection OUTSIDEPELL, faction 219) has visibility prerequisite 36628: shown once objective 4417 (Project \"Matron\") has succeeded and while 4444 (the Life-Overseer) has not (derived: Prerequisite type 118, PublicEventObjective status; both conditions). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: outside the Pell wing (the Life-Overseer's Creche). It stands on 4430's anchor 48713 (zone 4633, the Creche: derived), the place 4430 asks the group to reach; it stands on the projector pedestal on the way to the Creche (the pedestal left over, facing south toward the wing at z -6480), measured in game (position and facing), which is the pedestal the retail screenshots show the projection on: which of the three measured pedestals belongs to which wing is a guess from where each wing lies, and the anchor 48713 alone put it beside the pedestal"
    }
   ],
   "escort": {

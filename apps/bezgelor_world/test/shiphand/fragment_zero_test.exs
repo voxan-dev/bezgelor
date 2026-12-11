@@ -286,9 +286,9 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
 
       assert shown == %{
                69_061 => {49_225, 4425, "active", 4426},
-               69_058 => {48_711, 4425, "succeeded", 4426},
-               69_059 => {48_712, 4427, "succeeded", 4417},
-               69_060 => {48_713, 4417, "succeeded", 4444}
+               69_058 => {[9747.32, -769.07, -6081.8], 4425, "succeeded", 4426},
+               69_059 => {[10062.82, -765.96, -6131.3], 4427, "succeeded", 4417},
+               69_060 => {[9849.89, -779.64, -6103.77], 4417, "succeeded", 4444}
              }
 
       for p <- projections do
@@ -320,8 +320,8 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert eventually(fn -> shown.() == [69_061, 69_058] end, 10_000),
              "after the ambush: #{inspect(shown.())}"
 
-      assert [_] = creatures_of(zone, 69_058, wl(48_711), 3.0),
-             "the projection waits outside the Incubation Complex"
+      assert [_] = creatures_of(zone, 69_058, {9747.32, -769.07, -6081.8}, 3.0),
+             "the projection waits on its pedestal outside the Incubation Complex"
 
       move(zone, player, wl(48_711))
       await_status(zone, @event, 4426, :succeeded)
@@ -333,7 +333,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert eventually(fn -> shown.() == [69_059] end, 10_000),
              "out of the Incubation Complex: #{inspect(shown.())}"
 
-      assert [_] = creatures_of(zone, 69_059, wl(48_712), 3.0)
+      assert [_] = creatures_of(zone, 69_059, {10062.82, -765.96, -6131.3}, 3.0)
 
       for id <- [4429, 4420, 4417], do: advance(zone, @event, id)
       await_status(zone, @event, 4417, :succeeded)
@@ -341,7 +341,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert eventually(fn -> shown.() == [69_060] end, 10_000),
              "Matron defeated: #{inspect(shown.())}"
 
-      assert [_] = creatures_of(zone, 69_060, wl(48_713), 3.0)
+      assert [_] = creatures_of(zone, 69_060, {9849.89, -779.64, -6103.77}, 3.0)
 
       for id <- [4432, 4418, 4430, 4443, 4444], do: advance(zone, @event, id)
       await_status(zone, @event, 4444, :succeeded)
