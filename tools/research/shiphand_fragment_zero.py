@@ -278,6 +278,107 @@ def objective_rings():
 
 b.extra['shiphand']['rings'] = objective_rings()
 
+# The defence lasers (measured in game; see the basis). Kept in the order of the instance document's shiphand block.
+BEAMS = {
+ "creature": 68092,
+ "spell": 78327,
+ "repeat_ms": 250,
+ "radius": 15.0,
+ "speed": 1.5,
+ "step": 5.0,
+ "points": [
+  [
+   9883.05,
+   -781.36,
+   -6001.4
+  ],
+  [
+   9882.96,
+   -783.15,
+   -6076.13
+  ],
+  [
+   9926.68,
+   -783.33,
+   -6121.75
+  ],
+  [
+   9983.11,
+   -780.67,
+   -6120.48
+  ],
+  [
+   9861.48,
+   -781.04,
+   -6220.97
+  ],
+  [
+   9805.47,
+   -780.81,
+   -6086.17
+  ],
+  [
+   9802.11,
+   -770.99,
+   -6223.61
+  ],
+  [
+   10213.32,
+   -821.33,
+   -6170.46
+  ],
+  [
+   10234.65,
+   -820.11,
+   -6146.42
+  ],
+  [
+   10272.71,
+   -824.02,
+   -6142.82
+  ],
+  [
+   10431.89,
+   -841.06,
+   -6177.2
+  ]
+ ],
+ "sources": [
+  {
+   "creature": 68960,
+   "at": [
+    9948.08,
+    -743.24,
+    -6074.38
+   ],
+   "yaw": 88.8
+  },
+  {
+   "creature": 68960,
+   "at": [
+    9781.65,
+    -739.82,
+    -6146.89
+   ],
+   "yaw": -163.57
+  }
+ ],
+ "start": {
+  "event": 680,
+  "objective": 4429,
+  "status": "active"
+ },
+ "stop": {
+  "event": 680,
+  "objective": 4635,
+  "status": "succeeded"
+ },
+ "provenance": "guess",
+ "basis": "Fragment Zero's defence lasers: Spell4 78327 \"Fragment Zero - Defense Lasers\" (endless, a proxy every 250 ms to 78328 \"Eldan Security Beam\", derived) and Creature2 68092 \"Eldan Security Beam Projector\" / 68960 \"Eldan Security Beam Projector XL\" (derived). In retail the beams are up on the surface once the first wing is done and in the Biomatics Chamber, and all go when the three Facility Defense Control Panels of objective 4635 are off; they wander slowly, not straight, within about 30 m; Lola warns of them (a player's recollection and screenshots; retail video https://youtu.be/G-dOgSF8KkU?t=450). The eleven points (seven on the surface, four in the chamber) and the two XL projectors' places on the ground are measured in game; the XL projectors' height (30 m up), that a projector unit walks each beam's ground point and holds 78327 on itself, the pace (1.5 m/s, legs of up to 5 m) and the 15 m circle are guesses"
+}
+_sh = b.extra['shiphand']
+b.extra['shiphand'] = {k: v for k, v in list(_sh.items())[:list(_sh).index('escort')]} | {'beams': BEAMS} | {k: v for k, v in list(_sh.items())[list(_sh).index('escort'):]}
+
 b.trash = [
     K.trash('skeech_shaman', 'S-346 "Shaman"', ids(67520), 's-346-shaman-277', level=6),
     K.trash('skeech_fighter', 'F-628 "Fighter"', ids(67518), 'f-628-fighter-277', level=6),

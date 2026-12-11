@@ -49,7 +49,12 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     * `rings` - the same for an objective's ring (`%{creature, at, start, stop, lift, entity_type}`): the blue circle the client
       shows at a trigger-volume objective while the objective is active (the ring's Creature2 visibility prerequisite), raised
       `lift` metres, as its model reaches below its origin (Fragment Zero's "Objective Ring - Shiphand Level 6" units); `floor`, when
-      given, is the ground's height measured in game, used instead of the anchor's.
+      given, is the ground's height measured in game, used instead of the anchor's;
+    * `beams` - `%{creature, spell, repeat_ms, radius, speed, step, points, sources, start, stop}`: from `start` until `stop`
+      a unit of `creature` stands at each of `points` and holds `spell` on itself (one cast held on, its last execution again
+      every `repeat_ms`), and wanders slowly and at random (`speed` m/s, legs of up to `step` m) within `radius` m of its
+      point; `sources` (`[%{creature, at, yaw}]`) are units that only stand where the beams come from (Fragment Zero's
+      defence lasers, which the three panels of objective 4635 switch off).
 
   Logging `[Shiphand]`; telemetry `[:bezgelor, :shiphand, :started | :finished | :wave | :escort]`; event stream `instance.completed`.
   """
@@ -293,9 +298,12 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     {projection_actions, standing} =
       projections(ctx, world, standing_units(cfg), event, objective, status, s[:projections])
 
+    {beam_actions, beams} = beams(ctx, world, cfg["beams"], event, objective, status, s[:beams])
+
     result =
       actions ++
-        aura_actions ++ holdout_actions ++ escort_actions ++ guide_actions ++ projection_actions
+        aura_actions ++
+        holdout_actions ++ escort_actions ++ guide_actions ++ projection_actions ++ beam_actions
 
     if result == [] and waves == s[:waves] and escort == s[:escort] and guide == s[:guide],
       do: :ok,
@@ -307,7 +315,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
            holdouts: holdouts,
            escort: escort,
            guide: guide,
-           projections: standing
+           projections: standing,
+           beams: beams
          })}
   end
 
@@ -349,6 +358,93 @@ defmodule BezgelorWorld.Scripts.Shiphand do
         do: {:despawn, {:spawned, {:projection, p["creature"]}}}
   end
 
+  # -- beams ----------------------------------------------------------------------------
+
+  # The defence beams (`beams`): from their `start` a unit at each point holds the beam spell on itself and wanders about the
+  # point; at their `stop` they all go. `running`: whether they are up.
+  defp beams(_ctx, _world, nil, _event, _objective, _status, state), do: {[], state}
+
+  defp beams(ctx, world, b, event, objective, status, state) do
+    running = match?(%{running: true}, state)
+
+    cond do
+      trigger?(b["start"], event, objective, status) and not running ->
+        level = level(world, ctx)
+        opts = fn tag, yaw -> %{tag: tag, aggro: false, yaw: yaw / 1} |> then(&if(level, do: Map.put(&1, :level, level), else: &1)) end
+
+        sources =
+          for {src, k} <- Enum.with_index(b["sources"] || []),
+              do: {:spawn, src["creature"], position(src["at"]), opts.({:beam_source, k}, src["yaw"] || 0.0)}
+
+        movers =
+          for {point, i} <- Enum.with_index(b["points"] || []), tag = {:beam, i}, action <- [
+                {:spawn, b["creature"], position(point), opts.(tag, 0.0)},
+                {:set_flags, {:spawned, tag},
+                 %{passive: true, stationary: true, untargetable: true, invulnerable: true}},
+                {:cast, {:spawned, tag}, b["spell"], :self, [repeat_ms: b["repeat_ms"] || 250]},
+                {:timer, {:beam, i}, 1_000 + 250 * i}
+              ],
+              do: action
+
+        {sources ++ movers, %{running: true}}
+
+      trigger?(b["stop"], event, objective, status) and running ->
+        {beams_down(world), %{running: false}}
+
+      true ->
+        {[], state}
+    end
+  end
+
+  defp beams_down(world) do
+    case config(world)["beams"] do
+      %{} = b ->
+        for(i <- 0..(length(b["points"] || []) - 1)//1,
+            action <- [{:cancel_timer, {:beam, i}}, {:despawn, {:spawned, {:beam, i}}}],
+            do: action) ++
+          for {_src, k} <- Enum.with_index(b["sources"] || []), do: {:despawn, {:spawned, {:beam_source, k}}}
+
+      _ ->
+        []
+    end
+  end
+
+  # A beam's next leg: a short way in a random direction from where it is, kept within `radius` of its point (a leg that
+  # would leave the circle aims at a random spot inside it instead); the next step comes when the leg is walked.
+  defp beam_step(ctx, world, i) do
+    s = Context.state(ctx) || %{}
+
+    with %{running: true} <- s[:beams],
+         %{} = b <- config(world)["beams"],
+         point when is_list(point) <- Enum.at(b["points"] || [], i),
+         [guid | _] <- Context.spawned(ctx, {:beam, i}),
+         %{position: {x, y, z}} <- Context.creature(ctx, guid) do
+      {hx, hy, hz} = position(point)
+      radius = (b["radius"] || 15.0) / 1
+      step = (b["step"] || 5.0) / 1
+      speed = (b["speed"] || 1.5) / 1
+      a = :rand.uniform() * 2 * :math.pi()
+      d = step * (0.5 + :rand.uniform() / 2)
+      {nx, nz} = {x + d * :math.cos(a), z + d * :math.sin(a)}
+
+      {nx, nz} =
+        if :math.sqrt((nx - hx) * (nx - hx) + (nz - hz) * (nz - hz)) <= radius do
+          {nx, nz}
+        else
+          a = :rand.uniform() * 2 * :math.pi()
+          r = radius * 0.8 * :math.sqrt(:rand.uniform())
+          {hx + r * :math.cos(a), hz + r * :math.sin(a)}
+        end
+
+      walked = :math.sqrt((nx - x) * (nx - x) + (nz - z) * (nz - z))
+      ms = max(round(walked / speed * 1000), 500)
+      _ = y
+      {[{:move_to, {:spawned, {:beam, i}}, {nx, hy, nz}, speed}, {:timer, {:beam, i}, ms}], s}
+    else
+      _ -> :ok
+    end
+  end
+
   # The projections and the objectives' rings: units that stand at a place from a start until a stop.
   defp standing_units(cfg), do: (cfg["projections"] || []) ++ (cfg["rings"] || [])
 
@@ -361,6 +457,7 @@ defmodule BezgelorWorld.Scripts.Shiphand do
   def timer(ctx, world, {:wave, id}, _data), do: wave(ctx, world, id)
   def timer(ctx, world, {:aura, id}, _data), do: aura(ctx, world, id)
   def timer(ctx, world, {:holdout, id}, _data), do: holdout(ctx, world, id)
+  def timer(ctx, world, {:beam, i}, _data), do: beam_step(ctx, world, i)
 
   def timer(ctx, world, :escort, _data),
     do: escort_tick(ctx, world, :escort, config(world)["escort"])
@@ -662,7 +759,7 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       zone_id: world
     )
 
-    {projections_down(world) ++ [{:match, :finish, outcome}, {:cancel_timers}],
+    {projections_down(world) ++ beams_down(world) ++ [{:match, :finish, outcome}, {:cancel_timers}],
      Map.put(s, :projections, MapSet.new())}
   end
 

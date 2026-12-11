@@ -560,6 +560,26 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert script_errors(zone) == []
     end
 
+    # (shiphand beams: Spell4 78327 held by an Eldan Security Beam Projector at each measured point, until objective 4635)
+    test "the defence beams come with the Biomatics Chamber and go when the panels are off" do
+      beams = Instances.for_world(@world)["shiphand"]["beams"]
+      assert length(beams["points"]) == 11 and beams["spell"] == 78_327
+
+      zone = zone()
+      _player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      assert count_of(zone, 68_092) == 0
+
+      activity(zone, {:activate, @event, 4429})
+      assert eventually(fn -> count_of(zone, 68_092) == 11 and count_of(zone, 68_960) == 2 end, 10_000), "no beams"
+      assert_action(zone, {:cast, {:spawned, {:beam, 0}}, 78_327, :self, _})
+
+      advance(zone, @event, 4635, 3)
+      await_status(zone, @event, 4635, :succeeded)
+      assert eventually(fn -> count_of(zone, 68_092) == 0 and count_of(zone, 68_960) == 0 end, 10_000), "the beams stay"
+      assert script_errors(zone) == []
+    end
+
     # (creature_pre_fight_look.json: the barrier and the green glow are his look before the fight)
     test "the Life-Overseer loses his barrier and green glow when the fight begins" do
       zone = zone()
