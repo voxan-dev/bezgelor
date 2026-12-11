@@ -3805,24 +3805,6 @@
   },
   "projections": [
    {
-    "creature": 69061,
-    "faction": 219,
-    "at": 49225,
-    "yaw": -12.3,
-    "start": {
-     "event": 680,
-     "objective": 4425,
-     "status": "active"
-    },
-    "stop": {
-     "event": 680,
-     "objective": 4426,
-     "status": "succeeded"
-    },
-    "provenance": "guess",
-    "basis": "Creature2 69061 \"Life-Overseer\" (Holo Projection DURINGAMBUSH, faction 219) has visibility prerequisite 36625: shown while objective 4426 has not succeeded (derived: Prerequisite type 118, PublicEventObjective status; its only condition). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: during the ambush. It stands on the ambush anchor 49225 from the moment the ambush begins (the prerequisite would show it from the start of the event: shown with the ambush is a guess from its name) until the group reaches the Incubation Complex airlock (derived); the spot on the anchor and the facing toward where the group came from are guesses"
-   },
-   {
     "creature": 69058,
     "faction": 219,
     "at": [
@@ -4177,6 +4159,6 @@
    "basis": "Objective 4447 (derived); Creature2 68860 \"captain hugo - lvl 6 runner hugo\" (faction 466, veteran 69695) and 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (derived): Hugo runs from the Creche's door (49299) over the surface's anchors (48719, 49225, 49414, 50722) to the ship (48683), waits when nobody is within 45 m, and the Escape Skeech meet him at each anchor; the path and the waves are guesses"
   },
   "provenance": "guess",
-  "basis": "Fragment Zero's low gravity (\"Fragment Zero's gravity is significantly lower than that of Nexus\": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush \"You have stumbled into a trap!\" roots the group for 6 s (Spell4 76786, derived): a Creature2 68969 \"Fragment Zero Bone Trap - Skeech Ambush\" (derived) appears at each player when the ambush phase begins and casts it, as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the optional objective 4431 \"Collect Cargo Crates\" and its ten crates come when the first wing is done (phase 4, active:4429), not from the start (a player's recollection of retail: guess); so do the other optional objectives of the wings: 4448 \"Discover the two lost recordings\" and 4632 \"Smash Xenobite Eggs\" once the group is inside the Incubation Complex (4421 succeeded), 4635 \"Deactivate Fragment Zero's automated defenses\" once it is inside the Biomatics Chamber (when 4420 \"Search for Crewmate Syrus\" opens, beside it as in a retail screenshot) (a player's recollection of retail: guess); the rest of the block is described on each entry"
+  "basis": "Fragment Zero's low gravity (\"Fragment Zero's gravity is significantly lower than that of Nexus\": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush \"You have stumbled into a trap!\" roots the group for 6 s (Spell4 76786, derived): a Creature2 68969 \"Fragment Zero Bone Trap - Skeech Ambush\" (derived) appears at each player when the ambush phase begins and casts it, as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the optional objective 4431 \"Collect Cargo Crates\" and its ten crates come when the first wing is done (phase 4, active:4429), not from the start (a player's recollection of retail: guess); so do the other optional objectives of the wings: 4448 \"Discover the two lost recordings\" and 4632 \"Smash Xenobite Eggs\" once the group is inside the Incubation Complex (4421 succeeded), 4635 \"Deactivate Fragment Zero's automated defenses\" once it is inside the Biomatics Chamber (when 4420 \"Search for Crewmate Syrus\" opens, beside it as in a retail screenshot) (a player's recollection of retail: guess); the rest of the block is described on each entry; the client's ambush projection (Creature2 69061 DURINGAMBUSH) is not shown: in game it stood in the Bone Trap, where retail shows none (a player in game)"
  }
 }
