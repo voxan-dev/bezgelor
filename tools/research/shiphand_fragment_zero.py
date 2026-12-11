@@ -213,7 +213,7 @@ HORDE_KINDS = [ids(c) for c in SKEECH]
 PATH = [49299, 48719, 49225, 49414, 50722, 48683]
 b.extra['shiphand'] = {
     'join_auras': [77905, 78215],
-    'phase_traps': {'2': [{'creature': 68969, 'spell': 76786, 'linger_ms': 6500, 'lift': 1.5}]},
+    'phase_traps': {'2': [{'creature': 68969, 'spell': 76786, 'linger_ms': 6500, 'lift': 3.0}]},
     'phase_activates': {'3': [{'event': EV, 'objective': 4448}, {'event': EV, 'objective': 4632}],
                         '4': [{'event': EV, 'objective': 4431}, {'event': EV, 'objective': 4635}]},
     'death_spawns': [{
