@@ -66,6 +66,7 @@ for i, a in enumerate(SURFACE_PACKS):
 # the two lost recordings (objectives 4454 / 4455; creature 67967 "A Private Sanctum", 67968 "To-Do List"): Ohmna's in the Xenobyte wing, Lucent's in the Gronyx wing
 b.add(0, 67967, wl(48714), 0.0, basis='Objective 4454 "Find Ohmna\'s hidden recording" (TargetGroup 12276 = Creature2 67967 "JRNL - ohmna\'s recording - fragment zero") (derived); in the Incubation Complex on an unreferenced anchor (48714): a guess')
 b.add(0, 67968, wl(49233), 0.0, basis='Objective 4455 "Find Lucent\'s hidden recording" (TargetGroup 12279 = Creature2 67968 "JRNL - lucent\'s recording - fragment zero") (derived); in the Biomatics Chamber on an unreferenced anchor (49233): a guess')
+b.add(0, 70043, [9477.11, -783.97, -6141.09], 0.0, basis='Creature2 70043 "DATACUBE: Alien Deterrent" ("Datacube - Fragment Zero - Xenobite Wing", Datacube 812, faction 219) (derived); the Datacube row gives no place (worldLocation2Id 0): the place was measured in game by a player who found it there in retail (a player\'s recollection of retail)')
 # Freight Supervisor Lola, instance version: the giver of 10126 and the receiver of it and of the four "Lost in the Ring" quests,
 # at their Quest2 receiver location.
 b.add(0, 71762, wl(50722), facing(wl(50722), wl(48725)), name='Freight Supervisor Lola', prov='derived',

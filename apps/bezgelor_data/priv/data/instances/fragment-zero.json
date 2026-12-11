@@ -549,6 +549,22 @@
    "faction2": 219
   },
   {
+   "id": "p0-datacube-1",
+   "creature_id": 70043,
+   "name": "DATACUBE: Alien Deterrent",
+   "position": [
+    9477.11,
+    -783.97,
+    -6141.09
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 70043 \"DATACUBE: Alien Deterrent\" (\"Datacube - Fragment Zero - Xenobite Wing\", Datacube 812, faction 219) (derived); the Datacube row gives no place (worldLocation2Id 0): the place was measured in game by a player who found it there in retail (a player's recollection of retail)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
    "id": "p0-23",
    "creature_id": 67968,
    "name": "To-Do List",
