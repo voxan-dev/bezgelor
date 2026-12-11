@@ -9,6 +9,7 @@ WorldLocation2 anchors, the creatures (descriptions say `[SH6-CBC] Shiphand Six`
 the map. What the archived Jabbithole pages give: who is involved, their levels, health and the bosses' ability lists. What nobody has:
 where each creature stood and the order of the three wings; both are ours and labelled.
 """
+import re
 import os
 import sys
 
@@ -262,6 +263,47 @@ b.extra['shiphand'] = {
               'as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the optional objective 4431 "Collect Cargo Crates" and its ten crates come when the first wing is done '
               '(phase 4, active:4429), not from the start (a player\'s recollection of retail: guess); so do the other optional objectives of the wings: 4448 "Discover the two lost recordings" and 4632 "Smash Xenobite Eggs" once the group is inside the Incubation Complex (4421 succeeded), '
               '4635 "Deactivate Fragment Zero\'s automated defenses" once it is inside the Biomatics Chamber (when 4420 "Search for Crewmate Syrus" opens, beside it as in a retail screenshot) (a player\'s recollection of retail: guess); the rest of the block is described on each entry')}
+
+# The objectives' rings: the client's "Objective Ring - Shiphand Level 6" units, each shown while one trigger-volume objective is
+# active (its visibility prerequisite: Prerequisite type 118, Equal, value 1 = Active, on the objective). Each stands on its
+# objective's WorldLocation2, raised by the part of the ring model below its origin (5.6 m at scale 1: the mesh of
+# PRP_Quest_SymbolicItems_AOIRing_000, display 30327, as Protogames Academy's ring), as an entity type 10 unit.
+RING_LIFT = 5.6
+# Ground heights measured in game where the anchor lies under the ground (creature: y).
+RING_FLOOR = {68006: -767.6, 68008: -780.75}
+
+
+def objective_rings():
+    objectives = {o['ID']: o for o in T['PublicEventObjective'] if o['publicEventId'] == EV}
+    out = []
+    for c in T['Creature2']:
+        # (two of them are spelled "Shiphand_level6": 67976 and 67979, the Gronyx wing's)
+        if not re.match(r'Objective Ring - Shiphand[ _]level ?6', c['description'] or '', re.I):
+            continue
+        p = row('Prerequisite', c['prerequisiteIdVisibility'])
+        if not p or p['prerequisiteTypeId0'] != 118 or p['objectId0'] not in objectives or not objectives[p['objectId0']]['worldLocation2Id']:
+            continue  # (68036 "Return to Surface" names objective 4428, which is no objective of the event)
+        o = objectives[p['objectId0']]
+        out.append({'creature': c['ID'], 'faction': c['factionId'], 'entity_type': 10, 'at': o['worldLocation2Id'],
+                    'lift': round(RING_LIFT * c['modelScale'], 2),
+                    'start': {'event': EV, 'objective': o['ID'], 'status': 'active'},
+                    'stop': {'event': EV, 'objective': o['ID'], 'status': 'succeeded'},
+                    'provenance': 'derived',
+                    'basis': ('Creature2 %d "%s" (scale %s) has visibility prerequisite %d: shown while objective %d "%s" is active (derived: Prerequisite type 118, Equal, value 1 = Active); '
+                              'it stands on the objective\'s WorldLocation2 %d (derived), raised %.2f m so the whole ring shows (5.6 m x its scale, as Protogames Academy\'s ring of the same model: guess)')
+                    % (c['ID'], c['description'], c['modelScale'], c['prerequisiteIdVisibility'], o['ID'], objective_text(o['ID']), o['worldLocation2Id'], round(RING_LIFT * c['modelScale'], 2))})
+    fixed = []
+    for r in out:
+        if r['creature'] in RING_FLOOR:
+            items = list(r.items())
+            k = [n for n, _ in items].index('lift') + 1
+            r = dict(items[:k] + [('floor', RING_FLOOR[r['creature']])] + items[k:])
+            r['basis'] += '; the ground under it is at %.2f, measured in game (the anchor lies lower)' % RING_FLOOR[r['creature']]
+        fixed.append(r)
+    return sorted(fixed, key=lambda r: r['start']['objective'])
+
+
+b.extra['shiphand']['rings'] = objective_rings()
 
 b.trash = [
     K.trash('skeech_shaman', 'S-346 "Shaman"', ids(67520), 's-346-shaman-277', level=6),
