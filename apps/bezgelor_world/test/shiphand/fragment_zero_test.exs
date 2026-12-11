@@ -147,8 +147,9 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       panels = for {:spawn, 68_856, pos, _} <- Expedition.phase_actions(@world, 4), do: pos
       assert length(panels) == 3
 
-      for {anchor, pos} <- Enum.zip([49_354, 49_355, 49_356], panels) do
-        {ax, ay, az} = wl(anchor)
+      # (the third anchor lies in the wall: that panel stands where it was measured in game in front of it)
+      for {anchor, pos} <- Enum.zip([49_354, 49_355, {10_436.56, -844.6, -6_222.02}], panels) do
+        {ax, ay, az} = if is_tuple(anchor), do: anchor, else: wl(anchor)
         {x, y, z} = pos
         assert abs(x - ax) < 0.01 and abs(y - ay) < 0.01 and abs(z - az) < 0.01, "panel at #{inspect(pos)}, anchor #{anchor}"
       end
