@@ -565,6 +565,54 @@
    "faction2": 219
   },
   {
+   "id": "p0-datacube-2",
+   "creature_id": 70044,
+   "name": "DATACUBE: Nemesis Defense",
+   "position": [
+    10440.0,
+    -844.59,
+    -6220.0
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 70044 \"DATACUBE: Nemesis Defense\" (Datacube 813, \"Laser Wing\", faction 219) (derived); the place is the Jabbithole sighting (x, z; Datacube https://datacube.nexus/#/creatures/28201) and the height that of the floor nearby (measured in game at the third defence panel): a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-datacube-3",
+   "creature_id": 69056,
+   "name": "De-Hagification Progress Notes",
+   "position": [
+    10443.0,
+    -841.8,
+    -6173.0
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 69056 \"De-Hagification Progress Notes\" (Datacube volume 407, faction 219) (derived); the place is the Jabbithole sighting (x, z; Datacube https://datacube.nexus/#/creatures/28042) and the height that of the floor nearby (Crewmate Syrus' spot): a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-datacube-4",
+   "creature_id": 69057,
+   "name": "Travel Advisory - Ekose Shiphands Union",
+   "position": [
+    9831.0,
+    -765.9,
+    -5822.0
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 69057 \"Travel Advisory - Ekose Shiphands Union\" (Datacube volume 408, faction 219) (derived); the place is the Jabbithole sighting (x, z; Datacube https://datacube.nexus/#/creatures/28164) and the height that of the floor nearby (the surface spawns 30 m away): a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
    "id": "p0-23",
    "creature_id": 67968,
    "name": "To-Do List",
