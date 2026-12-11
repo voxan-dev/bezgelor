@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-11",
+    "title": "Farside's creatures",
+    "new": [
+      {
+        "text": "Farside now has its creatures, objects and gathering nodes, placed where players saw them in retail. Some quest givers and quest targets are still missing.",
+        "credit": "Community contribution"
+      }
+    ]
+  },
+  {
     "date": "2026-12-05",
     "title": "Creature abilities, cross-faction groups, the retail store, triggered AMPs, damage over time that ticks, ships from the capitals, and quest fixes",
     "version": "1.1.3",
