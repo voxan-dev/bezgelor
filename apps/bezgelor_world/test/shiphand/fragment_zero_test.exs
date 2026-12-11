@@ -208,7 +208,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
                10_000
              )
 
-      assert count_of(zone, 68_811) + count_of(zone, 68_812) == 30
+      assert count_of(zone, 68_811) + count_of(zone, 68_812) == 31
       move(zone, player, wl(48_711))
       await_status(zone, @event, 4426, :succeeded)
       move(zone, player, wl(48_521))
@@ -626,7 +626,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       await_status(zone, @event, 4425, :active)
       kill_all(zone, [67_999, 68_000])
       await_status(zone, @event, 4426, :active)
-      assert eventually(fn -> count_of(zone, 68_811) + count_of(zone, 68_812) == 30 end, 10_000)
+      assert eventually(fn -> count_of(zone, 68_811) + count_of(zone, 68_812) == 31 end, 10_000)
       assert count_of(zone, 69_134) == 0
 
       [egg | _] =

@@ -108,14 +108,13 @@ for k, a in enumerate(AMBUSH + [49298, 49393]):
 
 # Phase 3: the Incubation Complex (the Xenobyte wing).
 b.add(3, 67966, wl(48716), 0.0, basis='Objective 4424 "Search Crewmate Jo\'s corpse" (TargetGroup 12274 = Creature2 67966) at WorldLocation2 48716 (derived)')
-for k in range(10):
-    a = INCUBATION[k % len(INCUBATION)] if k < len(INCUBATION) else INCUBATION[k - len(INCUBATION)]
-    pts = ring(wl(a), 2.5, 3, 40.0 * k)
-    for j, p in enumerate(pts):
-        # level 1: the eggs' Creature2 rows have minLevel = maxLevel = 1 (derived); at the shiphand's level 6 they had
-        # ~680 health, retail about 70 (https://youtu.be/wUekYjjGdyI?t=197)
-        b.add(3, 68811 if (k + j) % 2 == 0 else 68812, p, 0.0, level=1, basis='Objective 4632 "Smash Xenobite Eggs inside the Incubation Complex" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, "Quest Object"); '
-              'three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess')
+# the eggs: 31 places measured in game by a player who walked the Incubation Complex after retail (Objective 4632 needs 30)
+EGGS = [[9596.2, -781.82, -6080.5, 130.91], [9587.36, -783.16, -6097.23, 43.99], [9586.18, -781.81, -6082.44, 150.75], [9588.75, -782.24, -6081.31, 150.75], [9581.56, -783.14, -6080.13, -178.14], [9575.79, -783.92, -6080.11, 133.96], [9573.56, -783.92, -6082.39, 138.44], [9570.85, -783.92, -6083.97, 146.49], [9567.55, -783.92, -6085.33, 139.33], [9542.87, -788.59, -6095.42, 16.8], [9538.44, -788.52, -6095.98, 4.93], [9528.53, -788.57, -6094.53, -4.02], [9532.27, -788.36, -6098.73, 0.01], [9498.24, -788.43, -6072.93, 120.64], [9483.41, -788.29, -6085.38, 68.05], [9469.62, -788.31, -6081.2, 79.46], [9474.46, -788.24, -6093.31, 8.96], [9453.08, -788.21, -6106.33, 48.13], [9467.16, -788.07, -6108.57, -38.71], [9465.17, -788.12, -6106.09, -38.71], [9470.72, -788.15, -6101.55, -74.86], [9455.32, -788.1, -6120.26, 55.53], [9419.44, -787.87, -6100.29, 47.47], [9413.39, -787.84, -6099.55, 34.27], [9397.18, -787.77, -6095.39, 74.69], [9390.92, -787.78, -6077.37, 96.55], [9390.73, -787.79, -6072.91, 101.47], [9390.72, -787.76, -6085.54, 70.36], [9396.33, -787.77, -6094.41, 44.85], [9460.82, -787.84, -6152.3, 2.77], [9452.7, -787.77, -6151.76, 5.01]]
+for k, (x, y, z, yaw) in enumerate(EGGS):
+    # level 1: the eggs' Creature2 rows have minLevel = maxLevel = 1 (derived); at the shiphand's level 6 they had
+    # ~680 health, retail about 70 (https://youtu.be/wUekYjjGdyI?t=197)
+    b.add(3, 68811 if k % 2 == 0 else 68812, [x, y, z], yaw, level=1, basis='Objective 4632 "Smash Xenobite Eggs inside the Incubation Complex" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, "Quest Object"); '
+          '31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player\'s recollection of retail; small or large alternating: guess)')
 for k, a in enumerate(INCUBATION[2:7]):
     pack(3, a, [67551, 67553, 67551][:2 + k % 2], 3.5, 'Xenobyte wing trash: Creature2 67551 "W-672 Crawler" / 67553 "C-249 Creeper" ("Deep Space Crawler / Creeper", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor %d is a guess')
 protos = [('alpha', 67526, 49360, 4423, 'Alpha'), ('beta', 67527, 48715, 4449, 'Beta'), ('delta', 67528, 49359, 4450, 'Delta')]
