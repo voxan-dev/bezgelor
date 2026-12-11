@@ -147,8 +147,8 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       panels = for {:spawn, 68_856, pos, _} <- Expedition.phase_actions(@world, 4), do: pos
       assert length(panels) == 3
 
-      # (the third anchor lies in the wall: that panel stands where it was measured in game in front of it)
-      for {anchor, pos} <- Enum.zip([49_354, 49_355, {10_436.56, -844.6, -6_222.02}], panels) do
+      # (the first and third stand where they were measured in game: the third's anchor lies in the wall)
+      for {anchor, pos} <- Enum.zip([{10_243.63, -825.47, -6_269.24}, 49_355, {10_436.56, -844.6, -6_222.02}], panels) do
         {ax, ay, az} = if is_tuple(anchor), do: anchor, else: wl(anchor)
         {x, y, z} = pos
         assert abs(x - ax) < 0.01 and abs(y - ay) < 0.01 and abs(z - az) < 0.01, "panel at #{inspect(pos)}, anchor #{anchor}"
@@ -156,7 +156,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
 
       doc = Instances.for_world(@world)
       yaws = for s <- doc["spawns"], s["creature_id"] == 68_856, do: s["yaw"]
-      assert yaws == [66.4, 83.8, 36.9]
+      assert yaws == [-54.73, 83.8, 36.9]
     end
 
     test "the veteran document spawns the veteran rows of the bosses" do
