@@ -958,14 +958,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9596.2,
-    -781.82,
-    -6080.5
+    9598.0,
+    -782.5,
+    -6079.0
    ],
    "yaw": 130.91,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -975,14 +975,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9587.36,
-    -783.16,
-    -6097.23
+    9586.0,
+    -783.5,
+    -6097.0
    ],
    "yaw": 43.99,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -992,14 +992,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9586.18,
-    -781.81,
-    -6082.44
+    9585.0,
+    -782.5,
+    -6080.0
    ],
    "yaw": 150.75,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1009,14 +1009,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9588.75,
-    -782.24,
-    -6081.31
+    9588.0,
+    -782.5,
+    -6080.0
    ],
    "yaw": 150.75,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1026,14 +1026,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9581.56,
-    -783.14,
-    -6080.13
+    9581.0,
+    -782.5,
+    -6079.0
    ],
    "yaw": -178.14,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1043,14 +1043,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9575.79,
-    -783.92,
-    -6080.11
+    9575.0,
+    -783.5,
+    -6080.0
    ],
    "yaw": 133.96,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1060,14 +1060,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9573.56,
-    -783.92,
-    -6082.39
+    9574.0,
+    -783.5,
+    -6082.0
    ],
    "yaw": 138.44,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1077,14 +1077,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9570.85,
-    -783.92,
-    -6083.97
+    9571.0,
+    -783.5,
+    -6083.0
    ],
    "yaw": 146.49,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1094,14 +1094,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9567.55,
-    -783.92,
-    -6085.33
+    9566.0,
+    -783.5,
+    -6085.0
    ],
    "yaw": 139.33,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1111,14 +1111,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9542.87,
-    -788.59,
-    -6095.42
+    9543.0,
+    -788.5,
+    -6096.0
    ],
    "yaw": 16.8,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1128,14 +1128,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9538.44,
-    -788.52,
-    -6095.98
+    9540.0,
+    -788.5,
+    -6095.0
    ],
    "yaw": 4.93,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1145,14 +1145,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9528.53,
-    -788.57,
-    -6094.53
+    9529.0,
+    -788.5,
+    -6096.0
    ],
    "yaw": -4.02,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1162,14 +1162,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9532.27,
-    -788.36,
-    -6098.73
+    9528.0,
+    -788.5,
+    -6099.0
    ],
    "yaw": 0.01,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1179,14 +1179,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9498.24,
-    -788.43,
-    -6072.93
+    9499.0,
+    -788.5,
+    -6073.0
    ],
    "yaw": 120.64,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1196,14 +1196,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9483.41,
-    -788.29,
-    -6085.38
+    9482.0,
+    -788.5,
+    -6084.0
    ],
    "yaw": 68.05,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1213,14 +1213,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9469.62,
-    -788.31,
-    -6081.2
+    9467.0,
+    -788.5,
+    -6081.0
    ],
    "yaw": 79.46,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1230,14 +1230,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9474.46,
-    -788.24,
-    -6093.31
+    9476.0,
+    -788.5,
+    -6092.0
    ],
    "yaw": 8.96,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1247,14 +1247,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9453.08,
-    -788.21,
-    -6106.33
+    9453.0,
+    -788.5,
+    -6105.0
    ],
    "yaw": 48.13,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1264,14 +1264,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9467.16,
-    -788.07,
-    -6108.57
+    9468.0,
+    -787.5,
+    -6109.0
    ],
    "yaw": -38.71,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1281,14 +1281,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9465.17,
-    -788.12,
-    -6106.09
+    9466.0,
+    -788.5,
+    -6107.0
    ],
    "yaw": -38.71,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1298,14 +1298,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9470.72,
-    -788.15,
-    -6101.55
+    9472.0,
+    -787.5,
+    -6103.0
    ],
    "yaw": -74.86,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1315,14 +1315,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9455.32,
-    -788.1,
-    -6120.26
+    9453.0,
+    -788.5,
+    -6121.0
    ],
    "yaw": 55.53,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1332,14 +1332,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9419.44,
-    -787.87,
-    -6100.29
+    9423.0,
+    -787.5,
+    -6100.0
    ],
    "yaw": 47.47,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1356,7 +1356,7 @@
    "yaw": 34.27,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1366,14 +1366,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9397.18,
-    -787.77,
-    -6095.39
+    9397.0,
+    -787.5,
+    -6095.0
    ],
    "yaw": 74.69,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1383,14 +1383,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9390.92,
-    -787.78,
-    -6077.37
+    9391.0,
+    -787.5,
+    -6077.0
    ],
    "yaw": 96.55,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1400,14 +1400,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9390.73,
-    -787.79,
-    -6072.91
+    9391.0,
+    -787.5,
+    -6073.0
    ],
    "yaw": 101.47,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1417,14 +1417,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9390.72,
-    -787.76,
-    -6085.54
+    9391.0,
+    -787.5,
+    -6084.0
    ],
    "yaw": 70.36,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1441,7 +1441,7 @@
    "yaw": 44.85,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1451,14 +1451,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9460.82,
-    -787.84,
-    -6152.3
+    9463.0,
+    -787.5,
+    -6152.0
    ],
    "yaw": 2.77,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1468,14 +1468,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9452.7,
-    -787.77,
-    -6151.76
+    9454.0,
+    -787.5,
+    -6151.0
    ],
    "yaw": 5.01,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (a player's recollection of retail); 29 of them moved onto the egg place the Jabbithole archive saw nearest, within 5 m (its coordinates table: retail sightings, x, y, z in whole metres, the height cut toward zero, so 0.5 m lower here; Datacube https://datacube.nexus/#/creatures/28247 and 28351; at most 4.3 m away), the other 2 keep the measured place (no free sighting within 5 m) (derived); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -4047,14 +4047,14 @@
    "creature_id": 69133,
    "name": "Xenobite Egg Small",
    "position": [
-    9399,
+    9399.0,
     -787.5,
-    -6080
+    -6080.0
    ],
    "yaw": -96.16,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) not taken by one of the 31 measured eggs of objective 4632 (none of them within 2.5 m), from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -4064,14 +4064,14 @@
    "creature_id": 69132,
    "name": "Xenobite Egg Large",
    "position": [
-    9423,
+    9426.0,
     -787.5,
-    -6100
+    -6099.0
    ],
    "yaw": -83.49,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) not taken by one of the 31 measured eggs of objective 4632 (none of them within 2.5 m), from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -4081,14 +4081,14 @@
    "creature_id": 69133,
    "name": "Xenobite Egg Small",
    "position": [
-    9426,
-    -787.5,
-    -6099
+    9438.0,
+    -785.5,
+    -6071.0
    ],
    "yaw": -103.47,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) not taken by one of the 31 measured eggs of objective 4632 (none of them within 2.5 m), from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -4098,14 +4098,14 @@
    "creature_id": 69132,
    "name": "Xenobite Egg Large",
    "position": [
-    9438,
-    -785.5,
-    -6071
+    9458.0,
+    -775.5,
+    -6046.0
    ],
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) not taken by one of the 31 measured eggs of objective 4632 (none of them within 2.5 m), from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -4115,14 +4115,14 @@
    "creature_id": 69133,
    "name": "Xenobite Egg Small",
    "position": [
-    9458,
-    -775.5,
-    -6046
+    9459.0,
+    -787.5,
+    -6151.0
    ],
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) not taken by one of the 31 measured eggs of objective 4632 (none of them within 2.5 m), from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -4132,14 +4132,14 @@
    "creature_id": 69132,
    "name": "Xenobite Egg Large",
    "position": [
-    9471,
+    9471.0,
     -770.5,
-    -6035
+    -6035.0
    ],
    "yaw": 71.57,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) not taken by one of the 31 measured eggs of objective 4632 (none of them within 2.5 m), from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -4149,14 +4149,14 @@
    "creature_id": 69133,
    "name": "Xenobite Egg Small",
    "position": [
-    9474,
+    9474.0,
     -770.5,
-    -6034
+    -6034.0
    ],
    "yaw": -108.43,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) not taken by one of the 31 measured eggs of objective 4632 (none of them within 2.5 m), from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -4166,14 +4166,14 @@
    "creature_id": 69132,
    "name": "Xenobite Egg Large",
    "position": [
-    9477,
+    9477.0,
     -772.5,
-    -6054
+    -6054.0
    ],
    "yaw": -43.62,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) not taken by one of the 31 measured eggs of objective 4632 (none of them within 2.5 m), from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -4183,31 +4183,14 @@
    "creature_id": 69133,
    "name": "Xenobite Egg Small",
    "position": [
-    9480,
+    9480.0,
     -771.5,
-    -6051
+    -6051.0
    ],
    "yaw": -104.66,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-64",
-   "creature_id": 69132,
-   "name": "Xenobite Egg Large",
-   "position": [
-    9528,
-    -788.5,
-    -6099
-   ],
-   "yaw": 63.02,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) not taken by one of the 31 measured eggs of objective 4632 (none of them within 2.5 m), from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -4587,7 +4570,7 @@
    "0": 47,
    "1": 1,
    "2": 8,
-   "3": 65,
+   "3": 64,
    "4": 52,
    "5": 37,
    "6": 1,
