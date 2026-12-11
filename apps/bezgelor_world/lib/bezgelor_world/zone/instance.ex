@@ -3741,7 +3741,7 @@ defmodule BezgelorWorld.Zone.Instance do
     with %{connection: connection} <- state.player_info[viewer],
          %{character: character} = info <- state.player_info[subject],
          %Entity{} = entity <- state.entities[subject],
-         {:ok, data} <- player_create_packet(entity, character) do
+         {:ok, data} <- player_create_packet(entity, character, info) do
       Connection.send_packet(connection, :server_entity_create, data)
 
       if PlayerAuras.stealthed?(info) do

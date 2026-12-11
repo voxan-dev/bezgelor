@@ -156,7 +156,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       for {anchor, pos} <- Enum.zip([{10_245.36, -824.38, -6_270.26}, 49_355, {10_437.25, -839.6, -6_220.31}], panels) do
         {ax, ay, az} = if is_tuple(anchor), do: anchor, else: wl(anchor)
         {x, y, z} = pos
-        assert abs(x - ax) < 0.01 and abs(y - ay) < 0.01 and abs(z - az) < 0.01, "panel at #{inspect(pos)}, anchor #{anchor}"
+        assert abs(x - ax) < 0.01 and abs(y - ay) < 0.01 and abs(z - az) < 0.01, "panel at #{inspect(pos)}, anchor #{inspect(anchor)}"
       end
 
       doc = Instances.for_world(@world)
@@ -637,9 +637,10 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert count_of(zone, 69_317) == 0
 
       activity(zone, {:activate, @event, 4429})
+      # (asked at once: the walking beams soon push the cast out of the script log's last 100 actions)
+      assert_action(zone, {:cast, {:spawned, {:beam, 0}}, 78_327, :self, _})
       assert eventually(fn -> count_of(zone, 69_317) == 13 and count_of(zone, 68_960) == 2 and count_of(zone, 32_601) == 13 end, 10_000),
              "no beams"
-      assert_action(zone, {:cast, {:spawned, {:beam, 0}}, 78_327, :self, _})
 
       # a beam walks to one of the ground points of its track
       track = for p <- hd(beams["tracks"]), do: List.to_tuple(Enum.map(p, &(&1 / 1)))
