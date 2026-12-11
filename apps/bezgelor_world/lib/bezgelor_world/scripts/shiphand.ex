@@ -25,8 +25,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       mission's own does;
     * `teleports` - `%{"2" => wl}`: the group is taken to a WorldLocation2 when a phase begins;
     * `phase_auras` - `%{"2" => [spell]}`: every player gets these auras when a phase begins;
-    * `phase_traps` - `%{"2" => [%{creature, spell, linger_ms}]}`: when a phase begins a unit of `creature` appears at every live
-      player and casts `spell` at them, and goes after `linger_ms` (Fragment Zero's Skeech ambush: a Bone Trap roots each player;
+    * `phase_traps` - `%{"2" => [%{creature, spell, linger_ms, lift}]}`: when a phase begins a unit of `creature` appears at every live
+      player (raised `lift` metres, as its model reaches below its origin) and casts `spell` at them, and goes after `linger_ms` (Fragment Zero's Skeech ambush: a Bone Trap roots each player;
       the root is a crowd control, which a player's cast on themselves does not land, `Spell.AuraEffects`);
     * `phase_activates` - `%{"4" => [%{event, objective}]}`: objectives a phase activates (an optional objective that is not one of the
       event's `bonus` ones from the start: Fragment Zero's Cargo Crates come when the first wing is done);
@@ -690,9 +690,10 @@ defmodule BezgelorWorld.Scripts.Shiphand do
 
   defp trap(t, player) do
     tag = {:trap, t["creature"], player.guid}
+    {x, y, z} = player.position
 
     [
-      {:spawn, t["creature"], player.position, [tag: tag] ++ if(t["faction"], do: [faction: t["faction"]], else: [])},
+      {:spawn, t["creature"], {x, y + (t["lift"] || 0.0), z}, [tag: tag] ++ if(t["faction"], do: [faction: t["faction"]], else: [])},
       {:apply_aura, player.guid, t["spell"], {:spawned, tag}},
       {:timer, {:trap_gone, tag}, t["linger_ms"] || 6_500}
     ]
