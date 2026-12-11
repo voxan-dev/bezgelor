@@ -84,10 +84,13 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
              |> Enum.reject(&(&1.creature_id in [67_965, 65_769]))
              |> Enum.all?(&(&1.entity_type == nil))
 
-      phase0 =
-        for {:spawn, 67_965, _, opts} <- Expedition.phase_actions(@world, 0), do: opts.entity_type
+      # (they come with their objective when the first wing is done: phase 4, not the start)
+      assert for({:spawn, 67_965, _, _} <- Expedition.phase_actions(@world, 0), do: 1) == []
 
-      assert phase0 == List.duplicate(8, 10)
+      phase4 =
+        for {:spawn, 67_965, _, opts} <- Expedition.phase_actions(@world, 4), do: opts.entity_type
+
+      assert phase4 == List.duplicate(8, 10)
     end
 
     test "the friendly Skeech that leads the group is the one phase 1 spawns, and it walks from its anchor to the ambush" do
@@ -134,10 +137,16 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert eventually(fn -> event(zone, @event) end, 3_000)
       assert %{status: :active} = objective(zone, @event, 4397)
 
-      for id <- [4416, 4431, 4448, 4632, 4635, 4690],
+      for id <- [4416, 4690],
           do: assert(%{status: :active} = objective(zone, @event, id))
 
+      # the wings' optional objectives come with their wing (phase 3: recordings, eggs; phase 4: crates, defences)
+      for id <- [4448, 4632, 4635], do: assert(%{status: :inactive} = objective(zone, @event, id))
+
       assert %{status: :inactive} = objective(zone, @event, 4422)
+      # the Cargo Crates and their objective come when the first wing is done (phase 4)
+      assert %{status: :inactive} = objective(zone, @event, 4431)
+      assert count_of(zone, 67_965) == 0
 
       # The first search is done by standing at its anchor; the friendly Skeech waits there (phase 1).
       move(zone, player, wl(48_709))
@@ -180,16 +189,18 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       move(zone, player, wl(48_717))
       await_status(zone, @event, 4427, :succeeded)
 
-      # The Biomatics Chamber (phase 4): Project "Matron", three panels, Crewmate Syrus.
+      # The Biomatics Chamber (phase 4): Project "Matron", three panels, Crewmate Syrus; the Cargo Crates on the surface.
       await_status(zone, @event, 4429, :active)
 
       assert eventually(
                fn ->
                  count_of(zone, 69_088) == 1 and count_of(zone, 68_856) == 3 and
-                   count_of(zone, 67_931) == 1
+                   count_of(zone, 67_931) == 1 and count_of(zone, 67_965) == 10
                end,
                10_000
              )
+
+      await_status(zone, @event, 4431, :active)
 
       move(zone, player, wl(48_712))
       await_status(zone, @event, 4429, :succeeded)

@@ -256,7 +256,10 @@ defmodule BezgelorWorld.E2E.ShiphandSessionTest do
   test "They Came from Fragment Zero!: a Cargo Crate is created as a CollectableUnit, and collecting it counts", ctx do
     {client, key, guid} = into(ctx, @fz)
     assert eventually(fn -> event_state(key, @event) end)
-    assert %{status: :active, count: 0} = objective(key, 4431)
+    # the crates and their objective come when the first wing is done (phase 4, which objective 4429 begins)
+    assert %{status: :inactive} = objective(key, 4431)
+    client = chat(client, "!event activate #{@event} 4429")
+    assert eventually(fn -> match?(%{status: :active, count: 0}, objective(key, 4431)) end), "objective 4431: #{inspect(objective(key, 4431))}"
 
     # The crate beside the arrival: the client is told it is a CollectableUnit (EntityType 8, the six bits after the
     # guid), the only kind its Collect activation acts on (WildStar64.exe 0x1403a6440).
