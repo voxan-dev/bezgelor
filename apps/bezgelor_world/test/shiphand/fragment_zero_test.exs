@@ -564,7 +564,8 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert script_errors(zone) == []
     end
 
-    # (shiphand beams: Spell4 78327 held by the beam itself, Creature2 69317, at each measured point, until objective 4635)
+    # (shiphand beams: Spell4 78327 held by the beam itself, Creature2 69317, at each measured point, with a projector 32601
+    # above each, until objective 4635)
     test "the defence beams come with the Biomatics Chamber and go when the panels are off" do
       beams = Instances.for_world(@world)["shiphand"]["beams"]
       assert length(beams["points"]) == 11 and beams["spell"] == 78_327
@@ -575,12 +576,14 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert count_of(zone, 69_317) == 0
 
       activity(zone, {:activate, @event, 4429})
-      assert eventually(fn -> count_of(zone, 69_317) == 11 and count_of(zone, 68_960) == 2 end, 10_000), "no beams"
+      assert eventually(fn -> count_of(zone, 69_317) == 11 and count_of(zone, 68_960) == 2 and count_of(zone, 32_601) == 11 end, 10_000),
+             "no beams"
       assert_action(zone, {:cast, {:spawned, {:beam, 0}}, 78_327, :self, _})
 
       advance(zone, @event, 4635, 3)
       await_status(zone, @event, 4635, :succeeded)
-      assert eventually(fn -> count_of(zone, 69_317) == 0 and count_of(zone, 68_960) == 0 end, 10_000), "the beams stay"
+      assert eventually(fn -> count_of(zone, 69_317) == 0 and count_of(zone, 68_960) == 0 and count_of(zone, 32_601) == 0 end, 10_000),
+             "the beams stay"
       assert script_errors(zone) == []
     end
 

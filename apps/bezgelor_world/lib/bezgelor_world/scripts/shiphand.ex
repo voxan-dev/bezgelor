@@ -52,11 +52,13 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       shows at a trigger-volume objective while the objective is active (the ring's Creature2 visibility prerequisite), raised
       `lift` metres, as its model reaches below its origin (Fragment Zero's "Objective Ring - Shiphand Level 6" units); `floor`, when
       given, is the ground's height measured in game, used instead of the anchor's;
-    * `beams` - `%{creature, spell, repeat_ms, radius, speed, step, points, sources, start, stop}`: from `start` until `stop`
+    * `beams` - `%{creature, spell, repeat_ms, radius, speed, step, points, sources, projector, start, stop}`: from `start` until `stop`
       a unit of `creature` stands at each of `points` and holds `spell` on itself (one cast held on, its last execution again
       every `repeat_ms`), and wanders slowly and at random (`speed` m/s, legs of up to `step` m) within `radius` m of its
-      point; `sources` (`[%{creature, at, yaw}]`) are units that only stand where the beams come from (Fragment Zero's
-      defence lasers, which the three panels of objective 4635 switch off).
+      point; `sources` (`[%{creature, at, yaw}]`) are units that only stand where the beams come from; `projector`
+      (`%{creature, height}`) is a unit that floats `height` m above each beam and follows it, from which the client draws
+      the laser itself (its Creature2ActionSet) (Fragment Zero's defence lasers, which the three panels of objective 4635
+      switch off).
 
   Logging `[Shiphand]`; telemetry `[:bezgelor, :shiphand, :started | :finished | :wave | :escort]`; event stream `instance.completed`.
   """
@@ -384,17 +386,32 @@ defmodule BezgelorWorld.Scripts.Shiphand do
           for {src, k} <- Enum.with_index(b["sources"] || []),
               do: {:spawn, src["creature"], position(src["at"]), opts.({:beam_source, k}, src["yaw"] || 0.0)}
 
+        flags = %{passive: true, stationary: true, untargetable: true, invulnerable: true}
+
         movers =
           for {point, i} <- Enum.with_index(b["points"] || []), tag = {:beam, i}, action <- [
                 {:spawn, b["creature"], position(point), opts.(tag, 0.0)},
-                {:set_flags, {:spawned, tag},
-                 %{passive: true, stationary: true, untargetable: true, invulnerable: true}},
+                {:set_flags, {:spawned, tag}, flags},
                 {:cast, {:spawned, tag}, b["spell"], :self, [repeat_ms: b["repeat_ms"] || 250]},
                 {:timer, {:beam, i}, 1_000 + 250 * i}
               ],
               do: action
 
-        {sources ++ movers, %{running: true}}
+        # The projector above each beam: the client draws the laser from it (its Creature2ActionSet), the server sends nothing.
+        projectors =
+          case b["projector"] do
+            %{"creature" => cid} = pr ->
+              for {point, i} <- Enum.with_index(b["points"] || []), tag = {:beam_projector, i}, action <- [
+                    {:spawn, cid, above(position(point), pr), opts.(tag, 0.0)},
+                    {:set_flags, {:spawned, tag}, flags}
+                  ],
+                  do: action
+
+            _ ->
+              []
+          end
+
+        {sources ++ movers ++ projectors, %{running: true}}
 
       trigger?(b["stop"], event, objective, status) and running ->
         {beams_down(world), %{running: false}}
@@ -408,7 +425,7 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     case config(world)["beams"] do
       %{} = b ->
         for(i <- 0..(length(b["points"] || []) - 1)//1,
-            action <- [{:cancel_timer, {:beam, i}}, {:despawn, {:spawned, {:beam, i}}}],
+            action <- [{:cancel_timer, {:beam, i}}, {:despawn, {:spawned, {:beam, i}}}, {:despawn, {:spawned, {:beam_projector, i}}}],
             do: action) ++
           for {_src, k} <- Enum.with_index(b["sources"] || []), do: {:despawn, {:spawned, {:beam_source, k}}}
 
@@ -447,11 +464,20 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       walked = :math.sqrt((nx - x) * (nx - x) + (nz - z) * (nz - z))
       ms = max(round(walked / speed * 1000), 500)
       _ = y
-      {[{:move_to, {:spawned, {:beam, i}}, {nx, hy, nz}, speed}, {:timer, {:beam, i}, ms}], s}
+
+      projector =
+        case b["projector"] do
+          %{} = pr -> [{:move_to, {:spawned, {:beam_projector, i}}, above({nx, hy, nz}, pr), speed}]
+          _ -> []
+        end
+
+      {[{:move_to, {:spawned, {:beam, i}}, {nx, hy, nz}, speed}] ++ projector ++ [{:timer, {:beam, i}, ms}], s}
     else
       _ -> :ok
     end
   end
+
+  defp above({x, y, z}, projector), do: {x, y + (projector["height"] || 18.0) / 1, z}
 
   # The projections and the objectives' rings: units that stand at a place from a start until a stop.
   defp standing_units(cfg), do: (cfg["projections"] || []) ++ (cfg["rings"] || [])
