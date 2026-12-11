@@ -5,6 +5,19 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-11: They Came from Fragment Zero! fixes
+
+### 🔧 Fixes
+
+- Fragment Zero: your space helmet now shows on your character while you are on the asteroid.
+- Fragment Zero: the Skeech ambush now catches each player in a Bone Trap that roots them for six seconds.
+- Fragment Zero: the three Facility Defense Control Panels in the Biomatics Chamber now stand where the objective's direction arrow points.
+- Fragment Zero: the Cargo Crates and their objective now appear once the Incubation Complex is done, not from the start.
+- Fragment Zero: the Life-Overseer loses his barrier and green glow when the fight begins.
+- Fragment Zero: the places you are asked to reach are marked with a blue ring while the step is active.
+- Fragment Zero: Prototypes Alpha and Delta no longer stand half in the floor.
+- Fragment Zero: the Life-Overseer's projections stand on their projector pedestals.
+
 ## 2026-12-09: 1.2.0: OmniBits from kills, Esper fixes, /c idea, less server work in busy places, Forgot password, and many quest fixes
 
 ### ✨ New Features
