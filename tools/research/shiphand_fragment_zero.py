@@ -246,7 +246,7 @@ b.extra['shiphand'] = {
 # PRP_Quest_SymbolicItems_AOIRing_000, display 30327, as Protogames Academy's ring), as an entity type 10 unit.
 RING_LIFT = 5.6
 # Ground heights measured in game where the anchor lies under the ground (creature: y).
-RING_FLOOR = {68006: -767.6}
+RING_FLOOR = {68006: -767.6, 68008: -780.75}
 
 
 def objective_rings():

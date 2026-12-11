@@ -3960,6 +3960,7 @@
     "entity_type": 10,
     "at": 48713,
     "lift": 1.4,
+    "floor": -780.75,
     "start": {
      "event": 680,
      "objective": 4430,
@@ -3971,7 +3972,7 @@
      "status": "succeeded"
     },
     "provenance": "derived",
-    "basis": "Creature2 68008 \"Objective Ring - Shiphand Level 6 - PellAirlockInitialObj [SH6-CBC] - STH\" (scale 0.25) has visibility prerequisite 35770: shown while objective 4430 \"Follow the $p(creature=67522) projections and search for $(creature=67961)\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 48713 (derived), raised 1.40 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess)"
+    "basis": "Creature2 68008 \"Objective Ring - Shiphand Level 6 - PellAirlockInitialObj [SH6-CBC] - STH\" (scale 0.25) has visibility prerequisite 35770: shown while objective 4430 \"Follow the $p(creature=67522) projections and search for $(creature=67961)\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 48713 (derived), raised 1.40 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess); the ground under it is at -780.75, measured in game (the anchor lies lower)"
    }
   ],
   "beams": {
