@@ -196,7 +196,7 @@ HORDE_KINDS = [ids(c) for c in SKEECH]
 PATH = [49299, 48719, 49225, 49414, 50722, 48683]
 b.extra['shiphand'] = {
     'join_auras': [77905, 78215],
-    'phase_auras': {'2': [76786]},
+    'phase_traps': {'2': [{'creature': 68969, 'spell': 76786, 'linger_ms': 6500}]},
     'death_spawns': [{
         'creatures': [68811, 68812, 69132, 69133], 'spawn': {'normal': 69134, 'veteran': 69671}, 'aggro': True,
         'provenance': 'guess',
@@ -218,7 +218,8 @@ b.extra['shiphand'] = {
     },
     'provenance': 'guess',
     'basis': ('Fragment Zero\'s low gravity ("Fragment Zero\'s gravity is significantly lower than that of Nexus": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush "You have stumbled into a trap!" '
-              'roots the group for 6 s (Spell4 76786, derived) when the ambush phase begins; the rest of the block is described on each entry')}
+              'roots the group for 6 s (Spell4 76786, derived): a Creature2 68969 "Fragment Zero Bone Trap - Skeech Ambush" (derived) appears at each player when the ambush phase begins and casts it, '
+              'as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the rest of the block is described on each entry')}
 
 b.trash = [
     K.trash('skeech_shaman', 'S-346 "Shaman"', ids(67520), 's-346-shaman-277', level=6),

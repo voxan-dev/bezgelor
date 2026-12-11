@@ -432,7 +432,8 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert_action(zone, {:apply_aura, ^player, 78_215})
     end
 
-    test "the ambush roots the group for 6 s when its phase begins, and the Skeech come out of the anchors round it" do
+    # (retail: https://youtu.be/bHhX3veSBsM?t=103; a player's own cast of the root would not land, it is a crowd control)
+    test "the ambush's Bone Trap appears at each player and roots them, and the Skeech come out of the anchors round it" do
       zone = zone()
       player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
       flush()
@@ -441,8 +442,13 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       await_status(zone, @event, 4422, :active)
       move(zone, player, wl(49_225))
       await_status(zone, @event, 4425, :active)
-      assert_action(zone, {:apply_aura, :players, 76_786})
+      assert eventually(fn -> count_of(zone, 68_969) == 1 end, 3_000), "no Bone Trap"
+      assert_action(zone, {:apply_aura, ^player, 76_786, {:spawned, {:trap, 68_969, ^player}}})
+      refute Enum.any?(actions(zone), &match?({_, {:apply_aura, :players, 76_786}}, &1))
       assert eventually(fn -> count_of(zone, 67_999) + count_of(zone, 68_000) == 8 end, 10_000)
+      assert script_errors(zone) == []
+      # the trap goes when its root is over
+      assert eventually(fn -> count_of(zone, 68_969) == 0 end, 10_000), "the Bone Trap stays"
     end
 
     test "a smashed Xenobite egg lets a hatchling out, which attacks" do

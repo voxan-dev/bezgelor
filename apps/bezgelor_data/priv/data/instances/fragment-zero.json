@@ -3666,9 +3666,13 @@
    77905,
    78215
   ],
-  "phase_auras": {
+  "phase_traps": {
    "2": [
-    76786
+    {
+     "creature": 68969,
+     "spell": 76786,
+     "linger_ms": 6500
+    }
    ]
   },
   "death_spawns": [
@@ -3901,6 +3905,6 @@
    "basis": "Objective 4447 (derived); Creature2 68860 \"captain hugo - lvl 6 runner hugo\" (faction 466, veteran 69695) and 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (derived): Hugo runs from the Creche's door (49299) over the surface's anchors (48719, 49225, 49414, 50722) to the ship (48683), waits when nobody is within 45 m, and the Escape Skeech meet him at each anchor; the path and the waves are guesses"
   },
   "provenance": "guess",
-  "basis": "Fragment Zero's low gravity (\"Fragment Zero's gravity is significantly lower than that of Nexus\": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush \"You have stumbled into a trap!\" roots the group for 6 s (Spell4 76786, derived) when the ambush phase begins; the rest of the block is described on each entry"
+  "basis": "Fragment Zero's low gravity (\"Fragment Zero's gravity is significantly lower than that of Nexus\": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush \"You have stumbled into a trap!\" roots the group for 6 s (Spell4 76786, derived): a Creature2 68969 \"Fragment Zero Bone Trap - Skeech Ambush\" (derived) appears at each player when the ambush phase begins and casts it, as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the rest of the block is described on each entry"
  }
 }
