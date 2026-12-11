@@ -945,14 +945,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9696.44,
-    -767.61,
-    -6095.56
+    9635.33,
+    -775.16,
+    -6090.9
    ],
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess; moved inside the complex (from the anchor in front of the Incubation Complex airlock ring, which is outside it: a player in game), around a deeper anchor (guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -962,14 +962,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9692.17,
-    -767.61,
-    -6096.31
+    9626.67,
+    -775.16,
+    -6090.9
    ],
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess; moved inside the complex (from the anchor in front of the Incubation Complex airlock ring, which is outside it: a player in game), around a deeper anchor (guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -979,14 +979,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9694.95,
-    -767.61,
-    -6099.63
+    9631.0,
+    -775.16,
+    -6098.4
    ],
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess; moved inside the complex (from the anchor in front of the Incubation Complex airlock ring, which is outside it: a player in game), around a deeper anchor (guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1353,14 +1353,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9697.02,
-    -767.61,
-    -6097.17
+    9523.6,
+    -788.7,
+    -6072.8
    ],
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess; moved inside the complex (from the anchor in front of the Incubation Complex airlock ring, which is outside it: a player in game), around a deeper anchor (guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1370,14 +1370,14 @@
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9693.27,
-    -767.61,
-    -6095.0
+    9518.84,
+    -788.7,
+    -6081.05
    ],
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess; moved inside the complex (from the anchor in front of the Incubation Complex airlock ring, which is outside it: a player in game), around a deeper anchor (guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -1387,14 +1387,14 @@
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9693.27,
-    -767.61,
-    -6099.34
+    9528.36,
+    -788.7,
+    -6081.05
    ],
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess; moved inside the complex (from the anchor in front of the Incubation Complex airlock ring, which is outside it: a player in game), around a deeper anchor (guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
