@@ -340,7 +340,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
   # (Creature2 69061 DURINGAMBUSH, 69058 OUTSIDEXENO, 69059 OUTSIDEGRONYX, 69060 OUTSIDEPELL) with a visibility
   # prerequisite on the event's objectives (36625-36628). Each stands while its condition holds.
   describe "the Life-Overseer's projections lead on after the ambush" do
-    test "the data: three projections (not the ambush's), each shown and hidden by the objectives of its visibility prerequisite" do
+    test "the data: four projections, each shown and hidden by the objectives of its visibility prerequisite" do
       projections = Instances.for_world(@world)["shiphand"]["projections"]
 
       shown =
@@ -351,6 +351,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
                {p["at"], p["start"]["objective"], p["start"]["status"], p["stop"]["objective"]}}
 
       assert shown == %{
+               69_061 => {[9894.12, -783.82, -6047.37], 4425, "active", 4426},
                69_058 => {[9747.32, -769.07, -6081.8], 4425, "succeeded", 4426},
                69_059 => {[10062.82, -765.96, -6131.3], 4427, "succeeded", 4417},
                69_060 => {[9849.89, -779.64, -6103.77], 4417, "succeeded", 4444}
@@ -376,13 +377,13 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       move(zone, player, wl(49_225))
       await_status(zone, @event, 4425, :active)
 
-      Process.sleep(1_000)
-      assert shown.() == [], "during the ambush: #{inspect(shown.())}"
+      assert eventually(fn -> shown.() == [69_061] end, 10_000),
+             "during the ambush: #{inspect(shown.())}"
 
       kill_all(zone, [67_999, 68_000])
       await_status(zone, @event, 4425, :succeeded)
 
-      assert eventually(fn -> shown.() == [69_058] end, 10_000),
+      assert eventually(fn -> shown.() == [69_061, 69_058] end, 10_000),
              "after the ambush: #{inspect(shown.())}"
 
       assert [_] = creatures_of(zone, 69_058, {9747.32, -769.07, -6081.8}, 3.0),
@@ -428,6 +429,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       await_status(zone, @event, 4422, :active)
       move(zone, player, wl(49_225))
       await_status(zone, @event, 4425, :active)
+      assert eventually(fn -> count_of(zone, 69_061) > 0 end, 10_000)
 
       ambushers = fn ->
         for id <- [67_999, 68_000],
@@ -444,8 +446,8 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
         assert eventually(fn -> length(ambushers.()) == 8 - n end, 5_000)
         assert eventually(fn -> objective(zone, @event, 4425).count == n end, 5_000)
 
-        assert count_of(zone, 69_058) == 0,
-               "after #{n} of the eight ambushers: #{count_of(zone, 69_058)} copies of the next projection"
+        assert count_of(zone, 69_061) == 1,
+               "after #{n} of the eight ambushers: #{count_of(zone, 69_061)} copies of the ambush projection"
       end
 
       [last] = ambushers.()
@@ -454,7 +456,8 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
 
       assert eventually(fn -> count_of(zone, 69_058) == 1 end, 10_000)
 
-      assert count_of(zone, 69_061) == 0, "the ambush projection stands"
+      assert count_of(zone, 69_061) == 1,
+             "the ambush projection: #{count_of(zone, 69_061)} copies"
 
       assert count_of(zone, 69_058) == 1,
              "the Incubation Complex projection: #{count_of(zone, 69_058)} copies"
@@ -478,14 +481,12 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       await_status(zone, @event, 4422, :active)
       move(zone, player, wl(49_225))
       await_status(zone, @event, 4425, :active)
-      kill_all(zone, [67_999, 68_000])
-      await_status(zone, @event, 4425, :succeeded)
-      assert eventually(fn -> count_of(zone, 69_058) == 1 end, 10_000)
+      assert eventually(fn -> count_of(zone, 69_061) == 1 end, 10_000)
 
       assert :ok = activity(zone, {:stop, @event, :failure})
 
-      assert eventually(fn -> count_of(zone, 69_058) == 0 end, 10_000),
-             "after the event failed: #{count_of(zone, 69_058)} projections still stand"
+      assert eventually(fn -> count_of(zone, 69_061) == 0 end, 10_000),
+             "after the event failed: #{count_of(zone, 69_061)} ambush projections still stand"
     end
   end
 
