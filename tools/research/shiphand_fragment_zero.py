@@ -135,9 +135,13 @@ for key, cid, a, obj, nm in protos:
 
 # Phase 4: the Biomatics Chamber (the Gronyx wing).
 b.add(4, 67931, wl(48726), 0.0, basis='Objective 4432 "Search Crewmate Syrus\' corpse" (TargetGroup 12264 = Creature2 67931) at WorldLocation2 48726 (derived)', prov='derived')
-pan = ring(wl(48726), 5.0, 3, 20.0)
-for k, p in enumerate(pan):
-    b.add(4, 68856, p, facing(p, wl(48726)), basis='Objective 4635 "Deactivate all of the Facility Defense Control Panels inside the Biomatics Chamber" (3, TargetGroup 12461 = Creature2 68856) at WorldLocation2 48726 (derived); three panels in a ring round the anchor is a guess')
+# The panels: objective 4635's QuestDirection 2346 points at exactly three places (and the wing's door 49230 from outside).
+PANELS = [49354, 49355, 49356]
+for a in PANELS:
+    p = wl(a)
+    b.add(4, 68856, p, facing(p, wl(48726)), basis='Objective 4635 "Deactivate all of the Facility Defense Control Panels inside the Biomatics Chamber" (3, TargetGroup 12461 = Creature2 68856) at WorldLocation2 48726 (derived); '
+          'its QuestDirection 2346 points at exactly three places, WorldLocation2 49354, 49355 and 49356 (with 49230, the wing\'s door, outside the chamber) (derived); '
+          'a panel on each of the three, facing the room\'s middle (48726), is our reading (guess)')
 b.add(4, 69088, wl(48723), facing(wl(48723), wl(48732)), basis='Objective 4417 "Defeat Project "Matron" inside the Biomatics Chamber" at WorldLocation2 48723 (derived); TargetGroup 12255 = Creature2 69088 / 69664 (derived)', prov='derived', role='boss', encounter='matron')
 for k, a in enumerate(BIOMATICS[:11]):
     kinds = [SKEECH[(k + j) % 4] for j in range(3)] + ([68883] if k % 3 == 0 else [])

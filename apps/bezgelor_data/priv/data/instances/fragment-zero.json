@@ -1871,14 +1871,14 @@
    "creature_id": 68856,
    "name": "Facility Defense Control Panel",
    "position": [
-    10479.51,
-    -841.77,
-    -6169.43
+    10246.37,
+    -823.91,
+    -6271.01
    ],
-   "yaw": -110.0,
+   "yaw": 66.4,
    "phase": 4,
    "provenance": "guess",
-   "basis": "Objective 4635 (3, TargetGroup 12461 = Creature2 68856) at WorldLocation2 48726 (derived); three panels in a ring round the anchor is a guess",
+   "basis": "Objective 4635 \"Deactivate all of the Facility Defense Control Panels inside the Biomatics Chamber\" (3, TargetGroup 12461 = Creature2 68856) at WorldLocation2 48726 (derived); its QuestDirection 2346 points at exactly three places, WorldLocation2 49354, 49355 and 49356 (with 49230, the wing's door, outside the chamber) (derived); a panel on each of the three, facing the room's middle (48726), is our reading (guess)",
    "faction1": 219,
    "faction2": 219
   },
@@ -1887,14 +1887,14 @@
    "creature_id": 68856,
    "name": "Facility Defense Control Panel",
    "position": [
-    10470.98,
-    -841.77,
-    -6167.93
+    10271.1,
+    -812.93,
+    -6193.35
    ],
-   "yaw": 130.0,
+   "yaw": 83.8,
    "phase": 4,
    "provenance": "guess",
-   "basis": "Objective 4635 (3, TargetGroup 12461 = Creature2 68856) at WorldLocation2 48726 (derived); three panels in a ring round the anchor is a guess",
+   "basis": "Objective 4635 \"Deactivate all of the Facility Defense Control Panels inside the Biomatics Chamber\" (3, TargetGroup 12461 = Creature2 68856) at WorldLocation2 48726 (derived); its QuestDirection 2346 points at exactly three places, WorldLocation2 49354, 49355 and 49356 (with 49230, the wing's door, outside the chamber) (derived); a panel on each of the three, facing the room's middle (48726), is our reading (guess)",
    "faction1": 219,
    "faction2": 219
   },
@@ -1903,14 +1903,14 @@
    "creature_id": 68856,
    "name": "Facility Defense Control Panel",
    "position": [
-    10473.94,
-    -841.77,
-    -6176.06
+    10435.65,
+    -842.91,
+    -6223.36
    ],
-   "yaw": 10.0,
+   "yaw": 36.9,
    "phase": 4,
    "provenance": "guess",
-   "basis": "Objective 4635 (3, TargetGroup 12461 = Creature2 68856) at WorldLocation2 48726 (derived); three panels in a ring round the anchor is a guess",
+   "basis": "Objective 4635 \"Deactivate all of the Facility Defense Control Panels inside the Biomatics Chamber\" (3, TargetGroup 12461 = Creature2 68856) at WorldLocation2 48726 (derived); its QuestDirection 2346 points at exactly three places, WorldLocation2 49354, 49355 and 49356 (with 49230, the wing's door, outside the chamber) (derived); a panel on each of the three, facing the room's middle (48726), is our reading (guess)",
    "faction1": 219,
    "faction2": 219
   },
