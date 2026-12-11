@@ -3091,6 +3091,1142 @@
    "basis": "Objective 4642 (talk, TargetGroup 12458 = Creature2 68854, completes the event) at WorldLocation2 48683 (derived)",
    "faction1": 466,
    "faction2": 466
+  },
+  {
+   "id": "p3-47",
+   "creature_id": {
+    "normal": 67999,
+    "veteran": 69681
+   },
+   "name": "R-163 \"Ambusher\"",
+   "position": [
+    9510,
+    -788.5,
+    -6079
+   ],
+   "yaw": -69.44,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (Space Skeech, faction 248) (derived); Jabbithole saw them inside the Incubation Complex as well as at the surface ambush (217 and 203 sightings, packed at 9500 to 9560, -6080); the place is one of the retail sightings of this creature in Incubation Complex from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28430; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-48",
+   "creature_id": {
+    "normal": 67999,
+    "veteran": 69681
+   },
+   "name": "R-163 \"Ambusher\"",
+   "position": [
+    9525,
+    -789.5,
+    -6080
+   ],
+   "yaw": 108.43,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (Space Skeech, faction 248) (derived); Jabbithole saw them inside the Incubation Complex as well as at the surface ambush (217 and 203 sightings, packed at 9500 to 9560, -6080); the place is one of the retail sightings of this creature in Incubation Complex from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28430; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-49",
+   "creature_id": {
+    "normal": 67999,
+    "veteran": 69681
+   },
+   "name": "R-163 \"Ambusher\"",
+   "position": [
+    9538,
+    -789.5,
+    -6082
+   ],
+   "yaw": -74.05,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (Space Skeech, faction 248) (derived); Jabbithole saw them inside the Incubation Complex as well as at the surface ambush (217 and 203 sightings, packed at 9500 to 9560, -6080); the place is one of the retail sightings of this creature in Incubation Complex from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28430; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-50",
+   "creature_id": {
+    "normal": 67999,
+    "veteran": 69681
+   },
+   "name": "R-163 \"Ambusher\"",
+   "position": [
+    9557,
+    -784.5,
+    -6087
+   ],
+   "yaw": 81.01,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (Space Skeech, faction 248) (derived); Jabbithole saw them inside the Incubation Complex as well as at the surface ambush (217 and 203 sightings, packed at 9500 to 9560, -6080); the place is one of the retail sightings of this creature in Incubation Complex from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28430; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-51",
+   "creature_id": {
+    "normal": 68000,
+    "veteran": 69682
+   },
+   "name": "T-271 \"Trapper\"",
+   "position": [
+    9528,
+    -789.5,
+    -6081
+   ],
+   "yaw": 90.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (Space Skeech, faction 248) (derived); Jabbithole saw them inside the Incubation Complex as well as at the surface ambush (217 and 203 sightings, packed at 9500 to 9560, -6080); the place is one of the retail sightings of this creature in Incubation Complex from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28439; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-52",
+   "creature_id": {
+    "normal": 68000,
+    "veteran": 69682
+   },
+   "name": "T-271 \"Trapper\"",
+   "position": [
+    9513,
+    -788.5,
+    -6078
+   ],
+   "yaw": -85.91,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (Space Skeech, faction 248) (derived); Jabbithole saw them inside the Incubation Complex as well as at the surface ambush (217 and 203 sightings, packed at 9500 to 9560, -6080); the place is one of the retail sightings of this creature in Incubation Complex from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28439; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-53",
+   "creature_id": {
+    "normal": 68000,
+    "veteran": 69682
+   },
+   "name": "T-271 \"Trapper\"",
+   "position": [
+    9541,
+    -789.5,
+    -6081
+   ],
+   "yaw": -108.43,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (Space Skeech, faction 248) (derived); Jabbithole saw them inside the Incubation Complex as well as at the surface ambush (217 and 203 sightings, packed at 9500 to 9560, -6080); the place is one of the retail sightings of this creature in Incubation Complex from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28439; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-54",
+   "creature_id": {
+    "normal": 68000,
+    "veteran": 69682
+   },
+   "name": "T-271 \"Trapper\"",
+   "position": [
+    9496,
+    -788.5,
+    -6080
+   ],
+   "yaw": 5.55,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (Space Skeech, faction 248) (derived); Jabbithole saw them inside the Incubation Complex as well as at the surface ambush (217 and 203 sightings, packed at 9500 to 9560, -6080); the place is one of the retail sightings of this creature in Incubation Complex from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28439; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-22",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    9643,
+    -817.5,
+    -6403
+   ],
+   "yaw": -128.66,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28203; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-23",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    9633,
+    -816.5,
+    -6419
+   ],
+   "yaw": -15.26,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28203; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-24",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    9703,
+    -817.5,
+    -6423
+   ],
+   "yaw": 143.13,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28203; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-25",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    9800,
+    -808.5,
+    -6394
+   ],
+   "yaw": -153.43,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28203; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-26",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    9706,
+    -817.5,
+    -6424
+   ],
+   "yaw": -123.69,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28461; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-27",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    9813,
+    -796.5,
+    -6370
+   ],
+   "yaw": 11.31,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28461; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-28",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    9647,
+    -817.5,
+    -6402
+   ],
+   "yaw": 180.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28461; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-29",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    9799,
+    -811.5,
+    -6400
+   ],
+   "yaw": -9.46,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28461; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-30",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    9703,
+    -816.5,
+    -6426
+   ],
+   "yaw": 56.31,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28101; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-31",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    9692,
+    -817.5,
+    -6417
+   ],
+   "yaw": -39.81,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28101; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-32",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    9636,
+    -816.5,
+    -6407
+   ],
+   "yaw": 63.43,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28101; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-33",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    9802,
+    -810.5,
+    -6398
+   ],
+   "yaw": -74.05,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28101; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-34",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    9640,
+    -817.5,
+    -6402
+   ],
+   "yaw": 158.96,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28017; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-35",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    9706,
+    -817.5,
+    -6427
+   ],
+   "yaw": -36.87,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28017; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-36",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    9660,
+    -816.5,
+    -6401
+   ],
+   "yaw": -98.13,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28017; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-37",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    9795,
+    -810.5,
+    -6398
+   ],
+   "yaw": 74.05,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Space Skeech, Creature2 67516 / 67518 / 67519 / 67520 (faction 248) (derived); Jabbithole saw them in the Creche mixed with the Probes and Detectors (some 1,000 sightings); that they come with the Pell wing (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28017; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-31",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9789,
+    -769.5,
+    -6229
+   ],
+   "yaw": 123.69,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28147; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-32",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9771,
+    -765.5,
+    -6200
+   ],
+   "yaw": 180.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28147; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-33",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9768,
+    -777.5,
+    -6087
+   ],
+   "yaw": 90.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28147; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-34",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9983,
+    -781.5,
+    -6114
+   ],
+   "yaw": -144.46,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28147; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-35",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9871,
+    -782.5,
+    -6072
+   ],
+   "yaw": 6.71,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28147; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-36",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9814,
+    -771.5,
+    -6222
+   ],
+   "yaw": -122.01,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28147; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-37",
+   "creature_id": {
+    "normal": 67553,
+    "veteran": 69668
+   },
+   "name": "C-249 \"Creeper\"",
+   "position": [
+    9868,
+    -782.5,
+    -6071
+   ],
+   "yaw": 61.19,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28707; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-38",
+   "creature_id": {
+    "normal": 67553,
+    "veteran": 69668
+   },
+   "name": "C-249 \"Creeper\"",
+   "position": [
+    9771,
+    -766.5,
+    -6203
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28707; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-39",
+   "creature_id": {
+    "normal": 67553,
+    "veteran": 69668
+   },
+   "name": "C-249 \"Creeper\"",
+   "position": [
+    9771,
+    -777.5,
+    -6087
+   ],
+   "yaw": -90.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28707; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-40",
+   "creature_id": {
+    "normal": 67553,
+    "veteran": 69668
+   },
+   "name": "C-249 \"Creeper\"",
+   "position": [
+    9792,
+    -769.5,
+    -6231
+   ],
+   "yaw": 69.44,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28707; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-41",
+   "creature_id": {
+    "normal": 67553,
+    "veteran": 69668
+   },
+   "name": "C-249 \"Creeper\"",
+   "position": [
+    9986,
+    -781.5,
+    -6115
+   ],
+   "yaw": -71.57,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28707; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-42",
+   "creature_id": {
+    "normal": 67553,
+    "veteran": 69668
+   },
+   "name": "C-249 \"Creeper\"",
+   "position": [
+    9803,
+    -770.5,
+    -6230
+   ],
+   "yaw": -75.96,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (faction 248) (derived); Jabbithole saw them on the surface too (2,047 and 375 sightings, the busiest packs at the Incubation Complex's entrance and in the south-west); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28707; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-43",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69794
+   },
+   "name": "X-825 \"Exploder\"",
+   "position": [
+    9787,
+    -780.5,
+    -6089
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 69794 \"X-825 Exploder\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row (the normal counterpart is the K-486 Striker 68883, \"Space Skeech Exploder\"), and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28527; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-44",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69794
+   },
+   "name": "X-825 \"Exploder\"",
+   "position": [
+    9822,
+    -773.5,
+    -6208
+   ],
+   "yaw": 71.57,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 69794 \"X-825 Exploder\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row (the normal counterpart is the K-486 Striker 68883, \"Space Skeech Exploder\"), and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28527; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-45",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69794
+   },
+   "name": "X-825 \"Exploder\"",
+   "position": [
+    9861,
+    -781.5,
+    -6220
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 69794 \"X-825 Exploder\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row (the normal counterpart is the K-486 Striker 68883, \"Space Skeech Exploder\"), and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28527; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-46",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69794
+   },
+   "name": "X-825 \"Exploder\"",
+   "position": [
+    9809,
+    -772.5,
+    -6209
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 69794 \"X-825 Exploder\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row (the normal counterpart is the K-486 Striker 68883, \"Space Skeech Exploder\"), and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28527; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-53",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69794
+   },
+   "name": "X-825 \"Exploder\"",
+   "position": [
+    10350,
+    -825.5,
+    -6102
+   ],
+   "yaw": 180.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Creature2 69794 \"X-825 Exploder\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row (the normal counterpart is the K-486 Striker 68883, \"Space Skeech Exploder\"), and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); that it comes with the Biomatics Chamber (phase 4) is a guess; the place is one of the retail sightings of this creature in Biomatics Chamber from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28083; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-54",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69794
+   },
+   "name": "X-825 \"Exploder\"",
+   "position": [
+    10219,
+    -815.5,
+    -6130
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Creature2 69794 \"X-825 Exploder\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row (the normal counterpart is the K-486 Striker 68883, \"Space Skeech Exploder\"), and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); that it comes with the Biomatics Chamber (phase 4) is a guess; the place is one of the retail sightings of this creature in Biomatics Chamber from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28083; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-55",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69794
+   },
+   "name": "X-825 \"Exploder\"",
+   "position": [
+    10350,
+    -825.5,
+    -6111
+   ],
+   "yaw": 35.54,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Creature2 69794 \"X-825 Exploder\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row (the normal counterpart is the K-486 Striker 68883, \"Space Skeech Exploder\"), and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); that it comes with the Biomatics Chamber (phase 4) is a guess; the place is one of the retail sightings of this creature in Biomatics Chamber from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28083; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-38",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69794
+   },
+   "name": "X-825 \"Exploder\"",
+   "position": [
+    9793,
+    -817.5,
+    -6416
+   ],
+   "yaw": -149.04,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Creature2 69794 \"X-825 Exploder\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row (the normal counterpart is the K-486 Striker 68883, \"Space Skeech Exploder\"), and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); that it comes with the Life-Overseer's Creche (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28082; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-39",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69794
+   },
+   "name": "X-825 \"Exploder\"",
+   "position": [
+    9674,
+    -817.5,
+    -6408
+   ],
+   "yaw": 109.98,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Creature2 69794 \"X-825 Exploder\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row (the normal counterpart is the K-486 Striker 68883, \"Space Skeech Exploder\"), and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); that it comes with the Life-Overseer's Creche (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28082; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-40",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69794
+   },
+   "name": "X-825 \"Exploder\"",
+   "position": [
+    9685,
+    -817.5,
+    -6412
+   ],
+   "yaw": 119.74,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Creature2 69794 \"X-825 Exploder\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row (the normal counterpart is the K-486 Striker 68883, \"Space Skeech Exploder\"), and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); that it comes with the Life-Overseer's Creche (phase 5) is a guess; the place is one of the retail sightings of this creature in Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28082; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-47",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69767
+   },
+   "name": "L-768 \"Looter\"",
+   "position": [
+    9900,
+    -782.5,
+    -6129
+   ],
+   "yaw": -123.69,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 69767 \"L-768 Looter\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row, and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/29623; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-48",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69767
+   },
+   "name": "L-768 \"Looter\"",
+   "position": [
+    9755,
+    -765.5,
+    -6179
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 69767 \"L-768 Looter\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row, and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/29623; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-49",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69767
+   },
+   "name": "L-768 \"Looter\"",
+   "position": [
+    9975,
+    -781.5,
+    -6120
+   ],
+   "yaw": 53.13,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 69767 \"L-768 Looter\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row, and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/29623; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-50",
+   "creature_id": {
+    "normal": null,
+    "veteran": 69767
+   },
+   "name": "L-768 \"Looter\"",
+   "position": [
+    9825,
+    -773.5,
+    -6207
+   ],
+   "yaw": -108.43,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 69767 \"L-768 Looter\" (Space Skeech, faction 248, level 50) (derived): the client has only this veteran row, and Jabbithole saw it only at level 50, so only the veteran document spawns it (derived); standing from the start (phase 0) is a guess; the place is one of the retail sightings of this creature in Expedition: Fragment Zero from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/29623; the sightings grouped into packs (12 m) and the busiest packs taken, one of a kind to a pack: a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-55",
+   "creature_id": 69133,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9399,
+    -787.5,
+    -6080
+   ],
+   "yaw": -96.16,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-56",
+   "creature_id": 69132,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9423,
+    -787.5,
+    -6100
+   ],
+   "yaw": -83.49,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-57",
+   "creature_id": 69133,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9426,
+    -787.5,
+    -6099
+   ],
+   "yaw": -103.47,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-58",
+   "creature_id": 69132,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9438,
+    -785.5,
+    -6071
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-59",
+   "creature_id": 69133,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9458,
+    -775.5,
+    -6046
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-60",
+   "creature_id": 69132,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9471,
+    -770.5,
+    -6035
+   ],
+   "yaw": 71.57,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-61",
+   "creature_id": 69133,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9474,
+    -770.5,
+    -6034
+   ],
+   "yaw": -108.43,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-62",
+   "creature_id": 69132,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9477,
+    -772.5,
+    -6054
+   ],
+   "yaw": -43.62,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-63",
+   "creature_id": 69133,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9480,
+    -771.5,
+    -6051
+   ],
+   "yaw": -104.66,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-64",
+   "creature_id": 69132,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9528,
+    -788.5,
+    -6099
+   ],
+   "yaw": 63.02,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Creature2 69132 / 69133 \"Xenobite Egg Large / Small - Fragment Zero - Spawns Xenobite\" (faction 248, level 1, no veteran row) (derived): the eggs a hatchling comes out of (death_spawns); the place is one of the egg places Jabbithole saw (Datacube https://datacube.nexus/#/creatures/28247 and 28351, both seen on each place, so small or large by chance) that is not one of the 31 measured eggs of objective 4632, from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here); that these are the hatching eggs is a guess (Jabbithole saw the W-671 Hatchlings, 194 sightings, in packs at the same places); small or large alternating: guess",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p0-51",
+   "creature_id": 70045,
+   "name": "DATACUBE: Unpleasant Surprise",
+   "position": [
+    9604,
+    -812.5,
+    -6483
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Creature2 70045 \"DATACUBE: Unpleasant Surprise\" (Datacube 814, faction 219) (derived); Jabbithole saw it as \"DATACUBE: Enhanced Skeech\", its name in an older client, linked to the same Datacube 814 (derived); the place is that one retail sighting in the Life-Overseer's Creche from the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here), Datacube https://datacube.nexus/#/creatures/28163 (derived)",
+   "faction1": 219,
+   "faction2": 219
   }
  ],
  "encounters": [
@@ -3448,12 +4584,12 @@
   "provenance": "guess",
   "basis": "Designed rooms (tools/research/fragment_zero.py): see public_event_expeditions.json phase_on",
   "counts": {
-   "0": 30,
+   "0": 47,
    "1": 1,
    "2": 8,
-   "3": 46,
+   "3": 65,
    "4": 52,
-   "5": 21,
+   "5": 37,
    "6": 1,
    "7": 1
   }

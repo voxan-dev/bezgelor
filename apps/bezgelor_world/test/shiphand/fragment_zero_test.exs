@@ -92,11 +92,16 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       eggs =
         for {:spawn, cid, _pos, opts} <- Expedition.phase_actions(@world, 3), cid in [68_811, 68_812], do: opts.level
 
-      assert length(eggs) == 30
+      assert length(eggs) == 31
       assert Enum.all?(eggs, &(&1 == 1))
 
+      # (and the eggs that hatch: Creature2 69132 / 69133, level 1 as well)
+      hatching = for {:spawn, cid, _pos, opts} <- Expedition.phase_actions(@world, 3), cid in [69_132, 69_133], do: opts.level
+      assert hatching != [] and Enum.all?(hatching, &(&1 == 1))
+
       # the rest of the phase keeps the instance's level
-      others = for {:spawn, cid, _pos, opts} <- Expedition.phase_actions(@world, 3), cid not in [68_811, 68_812], do: opts[:level]
+      others =
+        for {:spawn, cid, _pos, opts} <- Expedition.phase_actions(@world, 3), cid not in [68_811, 68_812, 69_132, 69_133], do: opts[:level]
       assert others != [] and Enum.all?(others, &(&1 == 6))
     end
 
@@ -157,6 +162,15 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       doc = Instances.for_world(@world)
       yaws = for s <- doc["spawns"], s["creature_id"] == 68_856, do: s["yaw"]
       assert yaws == [125.27, 83.8, -139.56]
+    end
+
+    test "the X-825 Exploders and L-768 Looters stand only in the veteran document (the client has no normal row)" do
+      normal = for p <- 0..7, {:spawn, id, _, _} <- Expedition.phase_actions(@world, p), do: id
+      veteran = for p <- 0..7, {:spawn, id, _, _} <- Expedition.phase_actions(@world, p, :veteran), do: id
+
+      assert 69_794 not in normal and 69_767 not in normal and nil not in normal
+      assert Enum.count(veteran, &(&1 == 69_794)) == 10
+      assert Enum.count(veteran, &(&1 == 69_767)) == 4
     end
 
     test "the veteran document spawns the veteran rows of the bosses" do
