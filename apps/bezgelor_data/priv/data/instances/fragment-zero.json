@@ -534,166 +534,6 @@
   },
   {
    "id": "p0-22",
-   "creature_id": 67965,
-   "name": "Cargo Crate",
-   "position": [
-    9888.97,
-    -782.96,
-    -6069.99
-   ],
-   "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48719 is a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p0-23",
-   "creature_id": 67965,
-   "name": "Cargo Crate",
-   "position": [
-    9885.62,
-    -783.05,
-    -6071.16
-   ],
-   "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49393 is a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p0-24",
-   "creature_id": 67965,
-   "name": "Cargo Crate",
-   "position": [
-    9931.31,
-    -779.09,
-    -6043.67
-   ],
-   "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49341 is a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p0-25",
-   "creature_id": 67965,
-   "name": "Cargo Crate",
-   "position": [
-    9894.96,
-    -783.44,
-    -6050.15
-   ],
-   "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49298 is a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p0-26",
-   "creature_id": 67965,
-   "name": "Cargo Crate",
-   "position": [
-    9844.13,
-    -779.43,
-    -6267.2
-   ],
-   "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48528 is a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p0-27",
-   "creature_id": 67965,
-   "name": "Cargo Crate",
-   "position": [
-    9868.74,
-    -765.5,
-    -5836.86
-   ],
-   "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49381 is a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p0-28",
-   "creature_id": 67965,
-   "name": "Cargo Crate",
-   "position": [
-    10088.16,
-    -769.03,
-    -6117.86
-   ],
-   "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48526 is a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p0-29",
-   "creature_id": 67965,
-   "name": "Cargo Crate",
-   "position": [
-    10057.1,
-    -769.29,
-    -6116.52
-   ],
-   "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48681 is a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p0-30",
-   "creature_id": 67965,
-   "name": "Cargo Crate",
-   "position": [
-    9979.95,
-    -740.11,
-    -6229.49
-   ],
-   "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49526 is a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p0-31",
-   "creature_id": 67965,
-   "name": "Cargo Crate",
-   "position": [
-    9846.66,
-    -779.5,
-    -6272.43
-   ],
-   "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49395 is a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p0-32",
    "creature_id": 67967,
    "name": "A Private Sanctum",
    "position": [
@@ -709,7 +549,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-33",
+   "id": "p0-23",
    "creature_id": 67968,
    "name": "To-Do List",
    "position": [
@@ -725,7 +565,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-34",
+   "id": "p0-24",
    "creature_id": 71762,
    "name": "Freight Supervisor Lola",
    "position": [
@@ -741,7 +581,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-35",
+   "id": "p0-25",
    "creature_id": 65769,
    "name": "Iris Door",
    "position": [
@@ -761,7 +601,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-36",
+   "id": "p0-26",
    "creature_id": 65769,
    "name": "Iris Door",
    "position": [
@@ -781,7 +621,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-37",
+   "id": "p0-27",
    "creature_id": 65769,
    "name": "Iris Door",
    "position": [
@@ -801,7 +641,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-38",
+   "id": "p0-28",
    "creature_id": 65769,
    "name": "Iris Door",
    "position": [
@@ -821,7 +661,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-39",
+   "id": "p0-29",
    "creature_id": 65769,
    "name": "Iris Door",
    "position": [
@@ -841,7 +681,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-40",
+   "id": "p0-30",
    "creature_id": 65769,
    "name": "Iris Door",
    "position": [
@@ -2639,6 +2479,166 @@
    "faction2": 248
   },
   {
+   "id": "p4-43",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9888.97,
+    -782.96,
+    -6069.99
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4431 \"Collect Cargo Crates located on the surface of Fragment Zero\" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48719 is a guess; that they appear with the objective when the first wing is done (phase 4) is a player's recollection of retail (guess)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-44",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9885.62,
+    -783.05,
+    -6071.16
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4431 \"Collect Cargo Crates located on the surface of Fragment Zero\" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49393 is a guess; that they appear with the objective when the first wing is done (phase 4) is a player's recollection of retail (guess)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-45",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9931.31,
+    -779.09,
+    -6043.67
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4431 \"Collect Cargo Crates located on the surface of Fragment Zero\" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49341 is a guess; that they appear with the objective when the first wing is done (phase 4) is a player's recollection of retail (guess)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-46",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9894.96,
+    -783.44,
+    -6050.15
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4431 \"Collect Cargo Crates located on the surface of Fragment Zero\" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49298 is a guess; that they appear with the objective when the first wing is done (phase 4) is a player's recollection of retail (guess)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-47",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9844.13,
+    -779.43,
+    -6267.2
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4431 \"Collect Cargo Crates located on the surface of Fragment Zero\" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48528 is a guess; that they appear with the objective when the first wing is done (phase 4) is a player's recollection of retail (guess)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-48",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9868.74,
+    -765.5,
+    -5836.86
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4431 \"Collect Cargo Crates located on the surface of Fragment Zero\" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49381 is a guess; that they appear with the objective when the first wing is done (phase 4) is a player's recollection of retail (guess)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-49",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    10088.16,
+    -769.03,
+    -6117.86
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4431 \"Collect Cargo Crates located on the surface of Fragment Zero\" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48526 is a guess; that they appear with the objective when the first wing is done (phase 4) is a player's recollection of retail (guess)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-50",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    10057.1,
+    -769.29,
+    -6116.52
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4431 \"Collect Cargo Crates located on the surface of Fragment Zero\" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48681 is a guess; that they appear with the objective when the first wing is done (phase 4) is a player's recollection of retail (guess)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-51",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9979.95,
+    -740.11,
+    -6229.49
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4431 \"Collect Cargo Crates located on the surface of Fragment Zero\" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49526 is a guess; that they appear with the objective when the first wing is done (phase 4) is a player's recollection of retail (guess)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-52",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9846.66,
+    -779.5,
+    -6272.43
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4431 \"Collect Cargo Crates located on the surface of Fragment Zero\" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49395 is a guess; that they appear with the objective when the first wing is done (phase 4) is a player's recollection of retail (guess)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
    "id": "p5-1",
    "creature_id": {
     "normal": 67522,
@@ -3367,11 +3367,11 @@
   "provenance": "guess",
   "basis": "Designed rooms (tools/research/fragment_zero.py): see public_event_expeditions.json phase_on",
   "counts": {
-   "0": 40,
+   "0": 30,
    "1": 1,
    "2": 8,
    "3": 46,
-   "4": 42,
+   "4": 52,
    "5": 21,
    "6": 1,
    "7": 1
@@ -3675,6 +3675,14 @@
     }
    ]
   },
+  "phase_activates": {
+   "4": [
+    {
+     "event": 680,
+     "objective": 4431
+    }
+   ]
+  },
   "death_spawns": [
    {
     "creatures": [
@@ -3917,6 +3925,6 @@
    "basis": "Objective 4447 (derived); Creature2 68860 \"captain hugo - lvl 6 runner hugo\" (faction 466, veteran 69695) and 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (derived): Hugo runs from the Creche's door (49299) over the surface's anchors (48719, 49225, 49414, 50722) to the ship (48683), waits when nobody is within 45 m, and the Escape Skeech meet him at each anchor; the path and the waves are guesses"
   },
   "provenance": "guess",
-  "basis": "Fragment Zero's low gravity (\"Fragment Zero's gravity is significantly lower than that of Nexus\": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush \"You have stumbled into a trap!\" roots the group for 6 s (Spell4 76786, derived): a Creature2 68969 \"Fragment Zero Bone Trap - Skeech Ambush\" (derived) appears at each player when the ambush phase begins and casts it, as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the rest of the block is described on each entry"
+  "basis": "Fragment Zero's low gravity (\"Fragment Zero's gravity is significantly lower than that of Nexus\": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush \"You have stumbled into a trap!\" roots the group for 6 s (Spell4 76786, derived): a Creature2 68969 \"Fragment Zero Bone Trap - Skeech Ambush\" (derived) appears at each player when the ambush phase begins and casts it, as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the optional objective 4431 \"Collect Cargo Crates\" and its ten crates come when the first wing is done (phase 4, active:4429), not from the start (a player's recollection of retail: guess); the rest of the block is described on each entry"
  }
 }

@@ -63,8 +63,6 @@ for i, a in enumerate(SURFACE_PACKS):
     kinds = [SKEECH[(i + k) % 4] for k in range(4)][:3 + (i % 2)]
     pack(0, a, kinds, 4.0, 'Objective 4416 "Eliminate the hordes of Skeech infesting the area" (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); '
          'a pack of Space Skeech at the unreferenced anchor %d (a client row near no objective) is a guess about what the row is for')
-for a in CRATES:
-    b.add(0, 67965, wl(a), 0.0, basis='Objective 4431 "Collect Cargo Crates located on the surface of Fragment Zero" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor %d is a guess' % a)
 # the two lost recordings (objectives 4454 / 4455; creature 67967 "A Private Sanctum", 67968 "To-Do List"): Ohmna's in the Xenobyte wing, Lucent's in the Gronyx wing
 b.add(0, 67967, wl(48714), 0.0, basis='Objective 4454 "Find Ohmna\'s hidden recording" (TargetGroup 12276 = Creature2 67967 "JRNL - ohmna\'s recording - fragment zero") (derived); in the Incubation Complex on an unreferenced anchor (48714): a guess')
 b.add(0, 67968, wl(49233), 0.0, basis='Objective 4455 "Find Lucent\'s hidden recording" (TargetGroup 12279 = Creature2 67968 "JRNL - lucent\'s recording - fragment zero") (derived); in the Biomatics Chamber on an unreferenced anchor (49233): a guess')
@@ -146,6 +144,11 @@ b.add(4, 69088, wl(48723), facing(wl(48723), wl(48732)), basis='Objective 4417 "
 for k, a in enumerate(BIOMATICS[:11]):
     kinds = [SKEECH[(k + j) % 4] for j in range(3)] + ([68883] if k % 3 == 0 else [])
     pack(4, a, kinds, 3.5, 'Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the "Exploder" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor %d is a guess')
+# The Cargo Crates on the surface: they appear with their objective when the first wing is done (phase 4), not from the start
+# (a player's recollection of retail; shiphand block phase_activates).
+for a in CRATES:
+    b.add(4, 67965, wl(a), 0.0, basis='Objective 4431 "Collect Cargo Crates located on the surface of Fragment Zero" (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor %d is a guess; '
+          'that they appear with the objective when the first wing is done (phase 4) is a player\'s recollection of retail (guess)' % a)
 
 # Phase 5: the Life-Overseer's Creche (the Pell wing).
 b.add(5, 67522, wl(48663), facing(wl(48663), wl(48682)), basis='Objective 4444 "Defeat the Life-Overseer inside the Life-Overseer\'s Creche" at WorldLocation2 48663 (r5) (derived); TargetGroup 12266 = Creature2 67522 / 69635 (derived)', prov='derived', role='boss', encounter='life_overseer', faction=248)
@@ -180,7 +183,7 @@ b.definition = definition(
     'the two optional wings is ours. The creature that completes each activation, talk or kill objective is read from the target groups (derived) or named in credit (guess). The gold medal needs every optional objective '
     'and the 30 minute timer 4690 (the veteran-only objectives 4584-4586, 4684, 4686 and 4693 are not built: the notes of the instance document)',
     SEQ, CREDIT, PHASE_ON,
-    bonus=[4416, 4431, 4448, 4632, 4635, 4690], hold=[],
+    bonus=[4416, 4448, 4632, 4635, 4690], hold=[],
     enter=[4397, 4421, 4420, 4443, 4447],
     counts={4397: 1, 4421: 1, 4420: 1, 4443: 1, 4445: 1, 4641: 1, 4642: 1, 4425: 8, 4447: 1},
     extra={'locations': {'4447': 48683},
@@ -209,6 +212,7 @@ PATH = [49299, 48719, 49225, 49414, 50722, 48683]
 b.extra['shiphand'] = {
     'join_auras': [77905, 78215],
     'phase_traps': {'2': [{'creature': 68969, 'spell': 76786, 'linger_ms': 6500}]},
+    'phase_activates': {'4': [{'event': EV, 'objective': 4431}]},
     'death_spawns': [{
         'creatures': [68811, 68812, 69132, 69133], 'spawn': {'normal': 69134, 'veteran': 69671}, 'aggro': True,
         'provenance': 'guess',
@@ -231,7 +235,8 @@ b.extra['shiphand'] = {
     'provenance': 'guess',
     'basis': ('Fragment Zero\'s low gravity ("Fragment Zero\'s gravity is significantly lower than that of Nexus": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush "You have stumbled into a trap!" '
               'roots the group for 6 s (Spell4 76786, derived): a Creature2 68969 "Fragment Zero Bone Trap - Skeech Ambush" (derived) appears at each player when the ambush phase begins and casts it, '
-              'as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the rest of the block is described on each entry')}
+              'as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the optional objective 4431 "Collect Cargo Crates" and its ten crates come when the first wing is done '
+              '(phase 4, active:4429), not from the start (a player\'s recollection of retail: guess); the rest of the block is described on each entry')}
 
 b.trash = [
     K.trash('skeech_shaman', 'S-346 "Shaman"', ids(67520), 's-346-shaman-277', level=6),

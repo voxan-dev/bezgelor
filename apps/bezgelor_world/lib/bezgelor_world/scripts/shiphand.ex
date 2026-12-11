@@ -28,6 +28,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     * `phase_traps` - `%{"2" => [%{creature, spell, linger_ms}]}`: when a phase begins a unit of `creature` appears at every live
       player and casts `spell` at them, and goes after `linger_ms` (Fragment Zero's Skeech ambush: a Bone Trap roots each player;
       the root is a crowd control, which a player's cast on themselves does not land, `Spell.AuraEffects`);
+    * `phase_activates` - `%{"4" => [%{event, objective}]}`: objectives a phase activates (an optional objective that is not one of the
+      event's `bonus` ones from the start: Fragment Zero's Cargo Crates come when the first wing is done);
     * `join_auras` - `[spell]`: a player who joins gets them (Fragment Zero's low gravity);
     * `death_spawns` - `[%{creatures, spawn, aggro}]`: what comes out of a creature that dies (the Xenobite eggs' hatchlings);
     * `waves` - `[%{id, creatures, sites, pack, every_ms, cap, start, stop, aggro}]`: a pack of creatures appears at a site every
@@ -658,7 +660,7 @@ defmodule BezgelorWorld.Scripts.Shiphand do
 
   @doc """
   The actions that begin a phase: its creatures (the instance document's spawns of that phase at the instance's difficulty,
-  `Scripts.Expedition.phase_actions/3`), the block's teleport and auras.
+  `Scripts.Expedition.phase_actions/3`), the block's teleport, auras, traps and the objectives it activates.
   """
   def phase(world, phase, ctx) do
     cfg = config(world)
@@ -668,7 +670,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       ((cfg["teleports"][key] && [{:teleport, :players, {:world_location, cfg["teleports"][key]}}]) ||
          []) ++
       for(spell <- cfg["phase_auras"][key] || [], do: {:apply_aura, :players, spell}) ++
-      traps(cfg["phase_traps"][key] || [], ctx)
+      traps(cfg["phase_traps"][key] || [], ctx) ++
+      for(a <- cfg["phase_activates"][key] || [], do: {:public_event, :activate, a["event"], a["objective"]})
   end
 
   # A trap unit at each live player, which casts its spell at that player and goes after `linger_ms`.
