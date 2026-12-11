@@ -219,10 +219,10 @@ b.extra['shiphand'] = {
         {'on': {'event': EV, 'objective': 4421, 'status': 'succeeded'}, 'activate': [{'event': EV, 'objective': 4448}, {'event': EV, 'objective': 4632}]},
         {'on': {'event': EV, 'objective': 4420, 'status': 'active'}, 'activate': [{'event': EV, 'objective': 4635}]}],
     'death_spawns': [{
-        'creatures': [68811, 68812, 69132, 69133], 'spawn': {'normal': 69134, 'veteran': 69671}, 'aggro': True,
+        'creatures': [69132, 69133], 'spawn': {'normal': 69134, 'veteran': 69671}, 'aggro': True,
         'provenance': 'guess',
         'basis': ('Creature2 69132 / 69133 are "Xenobite Egg ... - Fragment Zero - Spawns Xenobite" and 69134 "W-671 Hatchling" is described "Deep Space Crawler - Xenobite Egg Smash" (veteran 69671) (derived): a smashed egg lets a hatchling out; '
-                  'that it comes out of the egg that was smashed, and attacks, is a guess')}],
+                  'only those two eggs hatch (the plain Xenobite Eggs 68811 / 68812 of objective 4632 do not: a player in game, as in retail); that it comes out of the egg that was smashed, and attacks, is a guess')}],
     'waves': [{
         'id': 'hordes', 'creatures': HORDE_KINDS, 'sites': SURFACE_PACKS, 'pack': 3, 'cap': 12, 'radius': 4.0, 'every_ms': 25000, 'aggro': False,
         'start': 'load', 'stop': {'event': EV, 'objective': 4416, 'status': 'succeeded'},

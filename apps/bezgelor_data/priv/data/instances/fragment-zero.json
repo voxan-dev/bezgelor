@@ -3752,8 +3752,6 @@
   "death_spawns": [
    {
     "creatures": [
-     68811,
-     68812,
      69132,
      69133
     ],
@@ -3763,7 +3761,7 @@
     },
     "aggro": true,
     "provenance": "guess",
-    "basis": "Creature2 69132 / 69133 are \"Xenobite Egg ... - Fragment Zero - Spawns Xenobite\" and 69134 \"W-671 Hatchling\" is described \"Deep Space Crawler - Xenobite Egg Smash\" (veteran 69671) (derived): a smashed egg lets a hatchling out; that it comes out of the egg that was smashed, and attacks, is a guess"
+    "basis": "Creature2 69132 / 69133 are \"Xenobite Egg ... - Fragment Zero - Spawns Xenobite\" and 69134 \"W-671 Hatchling\" is described \"Deep Space Crawler - Xenobite Egg Smash\" (veteran 69671) (derived): a smashed egg lets a hatchling out; only those two eggs hatch (the plain Xenobite Eggs 68811 / 68812 of objective 4632 do not: a player in game, as in retail); that it comes out of the egg that was smashed, and attacks, is a guess"
    }
   ],
   "waves": [
