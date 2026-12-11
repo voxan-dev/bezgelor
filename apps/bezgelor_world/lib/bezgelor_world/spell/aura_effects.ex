@@ -330,16 +330,6 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     end
   end
 
-  # A periodic proxy with no end (until removed, no duration of its own or an endless one) on the units in its caster's
-  # telegraph (targetFlags 0x4), not on the caster itself.
-  defp held_area_proxy?(effect, t, caster) do
-    duration = Map.get(effect, :durationTime) || 0
-
-    t.unit.guid != caster.guid and Bitwise.band(Map.get(effect, :targetFlags) || 0, 0x4) != 0 and
-      (Map.get(effect, :tickTime) || 0) > 0 and Bitwise.band(Map.get(effect, :flags) || 0, @flag_until_removed) != 0 and
-      (duration == 0 or duration >= @endless_duration)
-  end
-
   defp run(@effect_proc, effect, effect_id, t, index, spell4, caster, acc) do
     proc = %{
       trigger: proc_trigger(Map.get(effect, :dataBits00, 0), spell4),
@@ -593,6 +583,16 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   end
 
   defp run(_type, _effect, _effect_id, _t, _index, _spell4, _caster, acc), do: acc
+
+  # A periodic proxy with no end (until removed, no duration of its own or an endless one) on the units in its caster's
+  # telegraph (targetFlags 0x4), not on the caster itself.
+  defp held_area_proxy?(effect, t, caster) do
+    duration = Map.get(effect, :durationTime) || 0
+
+    t.unit.guid != caster.guid and Bitwise.band(Map.get(effect, :targetFlags) || 0, 0x4) != 0 and
+      (Map.get(effect, :tickTime) || 0) > 0 and Bitwise.band(Map.get(effect, :flags) || 0, @flag_until_removed) != 0 and
+      (duration == 0 or duration >= @endless_duration)
+  end
 
   # -- helpers ------------------------------------------------------------------
 
