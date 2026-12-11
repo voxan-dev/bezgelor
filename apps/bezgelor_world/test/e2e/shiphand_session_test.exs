@@ -267,7 +267,9 @@ defmodule BezgelorWorld.E2E.ShiphandSessionTest do
     crate = eventually(fn -> Enum.find(Instance.creatures_in_range(key, @arrival_crate, 3_000.0), &(&1.entity.creature_id == 67_965)) end)
     assert crate, "no Cargo Crate on the surface"
     crate_guid = crate.entity.guid
-    {client, inbox} = TestClient.collect(client, 500)
+    # (walk over to it first: the client is told about units within its view range)
+    Instance.player_moved(key, guid, crate.entity.position, {0.0, 0.0, 0.0})
+    {client, inbox} = TestClient.collect(client, 1_000)
 
     types =
       for {:server_entity_create, <<^crate_guid::little-32, type_byte, _::binary>>} <- inbox,

@@ -637,8 +637,8 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert count_of(zone, 69_317) == 0
 
       activity(zone, {:activate, @event, 4429})
-      # (asked at once: the walking beams soon push the cast out of the script log's last 100 actions)
-      assert_action(zone, {:cast, {:spawned, {:beam, 0}}, 78_327, :self, _})
+      # (the last beam's: the script log keeps the last 100 actions, and the 13 beams and their projectors fill it)
+      assert_action(zone, {:cast, {:spawned, {:beam, 12}}, 78_327, :self, _})
       assert eventually(fn -> count_of(zone, 69_317) == 13 and count_of(zone, 68_960) == 2 and count_of(zone, 32_601) == 13 end, 10_000),
              "no beams"
 
