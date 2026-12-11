@@ -101,6 +101,23 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
                for({:spawn, _, _, _} = a <- Expedition.phase_actions(@world, 1), do: a)
     end
 
+    test "the three defence panels stand on the places objective 4635's quest direction points at, facing the room" do
+      # QuestDirection 2346 of objective 4635: WorldLocation2 49354, 49355, 49356 (and the wing's door 49230)
+      panels = for {:spawn, 68_856, pos, _} <- Expedition.phase_actions(@world, 4), do: pos
+      assert length(panels) == 3
+
+      # (the first and third stand where they were measured in game: the third's anchor lies in the wall)
+      for {anchor, pos} <- Enum.zip([{10_245.36, -824.38, -6_270.26}, 49_355, {10_437.25, -839.6, -6_220.31}], panels) do
+        {ax, ay, az} = if is_tuple(anchor), do: anchor, else: wl(anchor)
+        {x, y, z} = pos
+        assert abs(x - ax) < 0.01 and abs(y - ay) < 0.01 and abs(z - az) < 0.01, "panel at #{inspect(pos)}, anchor #{anchor}"
+      end
+
+      doc = Instances.for_world(@world)
+      yaws = for s <- doc["spawns"], s["creature_id"] == 68_856, do: s["yaw"]
+      assert yaws == [125.27, 83.8, -139.56]
+    end
+
     test "the veteran document spawns the veteran rows of the bosses" do
       veteran = for {:spawn, id, _, _} <- Expedition.phase_actions(@world, 3, :veteran), do: id
       assert 69_672 in veteran and 69_673 in veteran and 69_674 in veteran
