@@ -5117,6 +5117,44 @@
   ],
   "rings": [
    {
+    "creature": 67976,
+    "faction": 219,
+    "entity_type": 10,
+    "at": 48657,
+    "lift": 1.4,
+    "start": {
+     "event": 680,
+     "objective": 4418,
+     "status": "active"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4418,
+     "status": "succeeded"
+    },
+    "provenance": "derived",
+    "basis": "Creature2 67976 \"Objective Ring - Shiphand_level6 - Return to Airlock - KRW\" (scale 0.25) has visibility prerequisite 35732: shown while objective 4418 \"Return to the airlock of the Biomatics Chamber\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 48657 (derived), raised 1.40 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess)"
+   },
+   {
+    "creature": 67979,
+    "faction": 219,
+    "entity_type": 10,
+    "at": 48732,
+    "lift": 2.52,
+    "start": {
+     "event": 680,
+     "objective": 4420,
+     "status": "active"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4420,
+     "status": "succeeded"
+    },
+    "provenance": "derived",
+    "basis": "Creature2 67979 \"Objective Ring - Shiphand_level6 - Investigate Gronyx Wing - KRW\" (scale 0.45) has visibility prerequisite 35734: shown while objective 4420 \"Search inside the Biomatics Chamber for $(creature=67931)\" is active (derived: Prerequisite type 118, Equal, value 1 = Active); it stands on the objective's WorldLocation2 48732 (derived), raised 2.52 m so the whole ring shows (5.6 m x its scale, as Protogames Academy's ring of the same model: guess)"
+   },
+   {
     "creature": 68035,
     "faction": 219,
     "entity_type": 10,

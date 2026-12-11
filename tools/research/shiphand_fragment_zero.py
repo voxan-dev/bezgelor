@@ -9,6 +9,7 @@ WorldLocation2 anchors, the creatures (descriptions say `[SH6-CBC] Shiphand Six`
 the map. What the archived Jabbithole pages give: who is involved, their levels, health and the bosses' ability lists. What nobody has:
 where each creature stood and the order of the three wings; both are ours and labelled.
 """
+import re
 import os
 import sys
 
@@ -262,7 +263,8 @@ def objective_rings():
     objectives = {o['ID']: o for o in T['PublicEventObjective'] if o['publicEventId'] == EV}
     out = []
     for c in T['Creature2']:
-        if not (c['description'] or '').startswith('Objective Ring - Shiphand Level 6'):
+        # (two of them are spelled "Shiphand_level6": 67976 and 67979, the Gronyx wing's)
+        if not re.match(r'Objective Ring - Shiphand[ _]level ?6', c['description'] or '', re.I):
             continue
         p = row('Prerequisite', c['prerequisiteIdVisibility'])
         if not p or p['prerequisiteTypeId0'] != 118 or p['objectId0'] not in objectives or not objectives[p['objectId0']]['worldLocation2Id']:

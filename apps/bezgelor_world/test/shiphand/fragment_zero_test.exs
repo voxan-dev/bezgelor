@@ -553,7 +553,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       rings = Instances.for_world(@world)["shiphand"]["rings"]
 
       assert Enum.map(rings, &{&1["start"]["objective"], &1["creature"], &1["at"]}) ==
-               [{4421, 68_035, 48_521}, {4422, 67_998, 49_225}, {4426, 68_006, 48_711}, {4427, 67_973, 48_717}, {4429, 68_007, 48_712}, {4430, 68_008, 48_713}]
+               [{4418, 67_976, 48_657}, {4420, 67_979, 48_732}, {4421, 68_035, 48_521}, {4422, 67_998, 49_225}, {4426, 68_006, 48_711}, {4427, 67_973, 48_717}, {4429, 68_007, 48_712}, {4430, 68_008, 48_713}]
 
       zone = zone()
       player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
