@@ -611,6 +611,35 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert script_errors(zone) == []
     end
 
+    # (shiphand beams: Spell4 78327 held by the beam itself, Creature2 69317, along its Jabbithole track, with a projector 32601
+    # above each, until objective 4635)
+    test "the defence beams come with the Biomatics Chamber and go when the panels are off" do
+      beams = Instances.for_world(@world)["shiphand"]["beams"]
+      assert length(beams["points"]) == 13 and length(beams["tracks"]) == 13 and beams["spell"] == 78_327
+
+      zone = zone()
+      _player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      assert count_of(zone, 69_317) == 0
+
+      activity(zone, {:activate, @event, 4429})
+      assert eventually(fn -> count_of(zone, 69_317) == 13 and count_of(zone, 68_960) == 2 and count_of(zone, 32_601) == 13 end, 10_000),
+             "no beams"
+      assert_action(zone, {:cast, {:spawned, {:beam, 0}}, 78_327, :self, _})
+
+      # a beam walks to one of the ground points of its track
+      track = for p <- hd(beams["tracks"]), do: List.to_tuple(Enum.map(p, &(&1 / 1)))
+      map_hook(zone, :on_timer, [{:beam, 0}, nil])
+      moved = fn -> for {_, {:move_to, {:spawned, {:beam, 0}}, to, _}} <- actions(zone), do: to end
+      assert eventually(fn -> Enum.any?(moved.(), &(&1 in track)) end, 3_000), "the beam does not walk its track"
+
+      advance(zone, @event, 4635, 3)
+      await_status(zone, @event, 4635, :succeeded)
+      assert eventually(fn -> count_of(zone, 69_317) == 0 and count_of(zone, 68_960) == 0 and count_of(zone, 32_601) == 0 end, 10_000),
+             "the beams stay"
+      assert script_errors(zone) == []
+    end
+
     # (creature_pre_fight_look.json: the barrier and the green glow are his look before the fight)
     test "the Life-Overseer loses his barrier and green glow when the fight begins" do
       zone = zone()

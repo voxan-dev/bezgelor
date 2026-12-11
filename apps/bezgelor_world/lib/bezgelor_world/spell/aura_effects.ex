@@ -337,13 +337,21 @@ defmodule BezgelorWorld.Spell.AuraEffects do
           proxies ++ [Map.merge(%{spell4_id: now_spell, proxy_effect_id: effect_id}, target)]
       end
 
-    if spell > 0 do
-      periodic = periodic(:proxy, effect, spell4, caster) |> Map.put(:spell4_id, spell)
-      # Not listed in ServerSpellGo (proxies aren't, NexusForever SendSpellGo).
-      aura = aura(effect, effect_id, spell4, caster, %{periodic: periodic})
-      {targets, actions ++ [{:apply_aura, t.unit.guid, aura}], proxies}
-    else
-      {targets, actions, proxies}
+    cond do
+      spell > 0 and held_area_proxy?(effect, t, caster) ->
+        # An endless field's periodic proxy on the units in its telegraph (Fragment Zero's defence beams, 78327 -> 78328 every
+        # 250 ms in a 3 m circle round the beam) is cast once at each unit inside, each time the held cast runs again: it lasts
+        # while the unit stands in the telegraph, not on as an aura on it after it has left (one per beam, stacking).
+        {targets, actions, proxies ++ [%{spell4_id: spell, proxy_effect_id: effect_id, target_id: t.unit.guid}]}
+
+      spell > 0 ->
+        periodic = periodic(:proxy, effect, spell4, caster) |> Map.put(:spell4_id, spell)
+        # Not listed in ServerSpellGo (proxies aren't, NexusForever SendSpellGo).
+        aura = aura(effect, effect_id, spell4, caster, %{periodic: periodic})
+        {targets, actions ++ [{:apply_aura, t.unit.guid, aura}], proxies}
+
+      true ->
+        {targets, actions, proxies}
     end
   end
 
@@ -636,6 +644,16 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   end
 
   defp run(_type, _effect, _effect_id, _t, _index, _spell4, _caster, acc), do: acc
+
+  # A periodic proxy with no end (until removed, no duration of its own or an endless one) on the units in its caster's
+  # telegraph (targetFlags 0x4), not on the caster itself.
+  defp held_area_proxy?(effect, t, caster) do
+    duration = Map.get(effect, :durationTime) || 0
+
+    t.unit.guid != caster.guid and Bitwise.band(Map.get(effect, :targetFlags) || 0, 0x4) != 0 and
+      (Map.get(effect, :tickTime) || 0) > 0 and Bitwise.band(Map.get(effect, :flags) || 0, @flag_until_removed) != 0 and
+      (duration == 0 or duration >= @endless_duration)
+  end
 
   # -- helpers ------------------------------------------------------------------
 
