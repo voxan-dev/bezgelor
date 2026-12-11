@@ -905,511 +905,528 @@
    "faction2": 219
   },
   {
-   "id": "p3-2",
+   "id": "p3-egg-1",
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9673.94,
-    -767.57,
-    -6099.74
+    9596.2,
+    -781.82,
+    -6080.5
    ],
-   "yaw": 0.0,
+   "yaw": 130.91,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-3",
+   "id": "p3-egg-2",
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9670.19,
-    -767.57,
-    -6097.57
+    9587.36,
+    -783.16,
+    -6097.23
    ],
-   "yaw": 0.0,
+   "yaw": 43.99,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-4",
+   "id": "p3-egg-3",
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9670.19,
-    -767.57,
-    -6101.91
+    9586.18,
+    -781.81,
+    -6082.44
    ],
-   "yaw": 0.0,
+   "yaw": 150.75,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-5",
+   "id": "p3-egg-4",
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9696.44,
-    -767.61,
-    -6095.56
+    9588.75,
+    -782.24,
+    -6081.31
    ],
-   "yaw": 0.0,
+   "yaw": 150.75,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-6",
+   "id": "p3-egg-5",
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9692.17,
-    -767.61,
-    -6096.31
+    9581.56,
+    -783.14,
+    -6080.13
    ],
-   "yaw": 0.0,
+   "yaw": -178.14,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-7",
+   "id": "p3-egg-6",
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9694.95,
-    -767.61,
-    -6099.63
+    9575.79,
+    -783.92,
+    -6080.11
    ],
-   "yaw": 0.0,
+   "yaw": 133.96,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-8",
+   "id": "p3-egg-7",
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9630.74,
-    -775.16,
-    -6090.98
+    9573.56,
+    -783.92,
+    -6082.39
    ],
-   "yaw": 0.0,
+   "yaw": 138.44,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-9",
+   "id": "p3-egg-8",
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9627.96,
-    -775.16,
-    -6094.3
+    9570.85,
+    -783.92,
+    -6083.97
    ],
-   "yaw": 0.0,
+   "yaw": 146.49,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-10",
+   "id": "p3-egg-9",
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9632.23,
-    -775.16,
-    -6095.05
+    9567.55,
+    -783.92,
+    -6085.33
    ],
-   "yaw": 0.0,
+   "yaw": 139.33,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-11",
+   "id": "p3-egg-10",
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9611.65,
-    -775.93,
-    -6093.51
+    9542.87,
+    -788.59,
+    -6095.42
    ],
-   "yaw": 0.0,
+   "yaw": 16.8,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-12",
+   "id": "p3-egg-11",
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9611.65,
-    -775.93,
-    -6097.85
+    9538.44,
+    -788.52,
+    -6095.98
    ],
-   "yaw": 0.0,
+   "yaw": 4.93,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-13",
+   "id": "p3-egg-12",
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9615.4,
-    -775.93,
-    -6095.68
+    9528.53,
+    -788.57,
+    -6094.53
    ],
-   "yaw": 0.0,
+   "yaw": -4.02,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-14",
+   "id": "p3-egg-13",
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9557.02,
-    -783.76,
-    -6086.29
+    9532.27,
+    -788.36,
+    -6098.73
    ],
-   "yaw": 0.0,
+   "yaw": 0.01,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-15",
+   "id": "p3-egg-14",
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9559.8,
-    -783.76,
-    -6089.61
+    9498.24,
+    -788.43,
+    -6072.93
    ],
-   "yaw": 0.0,
+   "yaw": 120.64,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-16",
+   "id": "p3-egg-15",
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9561.29,
-    -783.76,
+    9483.41,
+    -788.29,
+    -6085.38
+   ],
+   "yaw": 68.05,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-16",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9469.62,
+    -788.31,
+    -6081.2
+   ],
+   "yaw": 79.46,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-17",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9474.46,
+    -788.24,
+    -6093.31
+   ],
+   "yaw": 8.96,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-18",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9453.08,
+    -788.21,
+    -6106.33
+   ],
+   "yaw": 48.13,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-19",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9467.16,
+    -788.07,
+    -6108.57
+   ],
+   "yaw": -38.71,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-20",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9465.17,
+    -788.12,
+    -6106.09
+   ],
+   "yaw": -38.71,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-21",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9470.72,
+    -788.15,
+    -6101.55
+   ],
+   "yaw": -74.86,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-22",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9455.32,
+    -788.1,
+    -6120.26
+   ],
+   "yaw": 55.53,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-23",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9419.44,
+    -787.87,
+    -6100.29
+   ],
+   "yaw": 47.47,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-24",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9413.39,
+    -787.84,
+    -6099.55
+   ],
+   "yaw": 34.27,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-25",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9397.18,
+    -787.77,
+    -6095.39
+   ],
+   "yaw": 74.69,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-26",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9390.92,
+    -787.78,
+    -6077.37
+   ],
+   "yaw": 96.55,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-27",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9390.73,
+    -787.79,
+    -6072.91
+   ],
+   "yaw": 101.47,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
+   "faction1": 248,
+   "faction2": 248,
+   "level": 1
+  },
+  {
+   "id": "p3-egg-28",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9390.72,
+    -787.76,
     -6085.54
    ],
-   "yaw": 0.0,
+   "yaw": 70.36,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-17",
-   "creature_id": 68812,
-   "name": "Xenobite Egg Large",
-   "position": [
-    9520.58,
-    -789.01,
-    -6078.87
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-18",
+   "id": "p3-egg-29",
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9524.85,
-    -789.01,
-    -6079.62
+    9396.33,
+    -787.77,
+    -6094.41
    ],
-   "yaw": 0.0,
+   "yaw": 44.85,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-19",
+   "id": "p3-egg-30",
    "creature_id": 68812,
    "name": "Xenobite Egg Large",
    "position": [
-    9523.36,
-    -789.01,
-    -6075.55
+    9460.82,
+    -787.84,
+    -6152.3
    ],
-   "yaw": 0.0,
+   "yaw": 2.77,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
   },
   {
-   "id": "p3-20",
+   "id": "p3-egg-31",
    "creature_id": 68811,
    "name": "Xenobite Egg Small",
    "position": [
-    9523.56,
-    -788.44,
-    -6080.82
+    9452.7,
+    -787.77,
+    -6151.76
    ],
-   "yaw": 0.0,
+   "yaw": 5.01,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-21",
-   "creature_id": 68812,
-   "name": "Xenobite Egg Large",
-   "position": [
-    9527.31,
-    -788.44,
-    -6078.65
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-22",
-   "creature_id": 68811,
-   "name": "Xenobite Egg Small",
-   "position": [
-    9523.56,
-    -788.44,
-    -6076.48
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-23",
-   "creature_id": 68812,
-   "name": "Xenobite Egg Large",
-   "position": [
-    9493.15,
-    -788.44,
-    -6082.05
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-24",
-   "creature_id": 68811,
-   "name": "Xenobite Egg Small",
-   "position": [
-    9494.64,
-    -788.44,
-    -6077.98
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-25",
-   "creature_id": 68812,
-   "name": "Xenobite Egg Large",
-   "position": [
-    9490.37,
-    -788.44,
-    -6078.73
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-26",
-   "creature_id": 68811,
-   "name": "Xenobite Egg Small",
-   "position": [
-    9673.36,
-    -767.57,
-    -6101.35
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-27",
-   "creature_id": 68812,
-   "name": "Xenobite Egg Large",
-   "position": [
-    9671.87,
-    -767.57,
-    -6097.28
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-28",
-   "creature_id": 68811,
-   "name": "Xenobite Egg Small",
-   "position": [
-    9669.09,
-    -767.57,
-    -6100.6
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-29",
-   "creature_id": 68812,
-   "name": "Xenobite Egg Large",
-   "position": [
-    9697.02,
-    -767.61,
-    -6097.17
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-30",
-   "creature_id": 68811,
-   "name": "Xenobite Egg Small",
-   "position": [
-    9693.27,
-    -767.61,
-    -6095.0
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
-   "faction1": 248,
-   "faction2": 248,
-   "level": 1
-  },
-  {
-   "id": "p3-31",
-   "creature_id": 68812,
-   "name": "Xenobite Egg Large",
-   "position": [
-    9693.27,
-    -767.61,
-    -6099.34
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "basis": "Objective 4632 \"Smash Xenobite Eggs inside the Incubation Complex\" (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); 31 places measured in game by a player who walked the Incubation Complex after retail (the places: a player's recollection of retail; small or large alternating: guess)",
    "faction1": 248,
    "faction2": 248,
    "level": 1
@@ -3746,8 +3763,6 @@
   "death_spawns": [
    {
     "creatures": [
-     68811,
-     68812,
      69132,
      69133
     ],
@@ -3757,7 +3772,7 @@
     },
     "aggro": true,
     "provenance": "guess",
-    "basis": "Creature2 69132 / 69133 are \"Xenobite Egg ... - Fragment Zero - Spawns Xenobite\" and 69134 \"W-671 Hatchling\" is described \"Deep Space Crawler - Xenobite Egg Smash\" (veteran 69671) (derived): a smashed egg lets a hatchling out; that it comes out of the egg that was smashed, and attacks, is a guess"
+    "basis": "Creature2 69132 / 69133 are \"Xenobite Egg ... - Fragment Zero - Spawns Xenobite\" and 69134 \"W-671 Hatchling\" is described \"Deep Space Crawler - Xenobite Egg Smash\" (veteran 69671) (derived): a smashed egg lets a hatchling out; only those two eggs hatch (the plain Xenobite Eggs 68811 / 68812 of objective 4632 do not: a player in game, as in retail); that it comes out of the egg that was smashed, and attacks, is a guess"
    }
   ],
   "waves": [

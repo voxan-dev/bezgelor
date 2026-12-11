@@ -208,7 +208,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
                10_000
              )
 
-      assert count_of(zone, 68_811) + count_of(zone, 68_812) == 30
+      assert count_of(zone, 68_811) + count_of(zone, 68_812) == 31
       move(zone, player, wl(48_711))
       await_status(zone, @event, 4426, :succeeded)
       move(zone, player, wl(48_521))
@@ -667,7 +667,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert script_errors(zone) == []
     end
 
-    test "a smashed Xenobite egg lets a hatchling out, which attacks" do
+    test "a smashed Xenobite egg of the objective lets nothing out (only the eggs that spawn Xenobites hatch)" do
       zone = zone()
       player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
       flush()
@@ -680,7 +680,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       await_status(zone, @event, 4425, :active)
       kill_all(zone, [67_999, 68_000])
       await_status(zone, @event, 4426, :active)
-      assert eventually(fn -> count_of(zone, 68_811) + count_of(zone, 68_812) == 30 end, 10_000)
+      assert eventually(fn -> count_of(zone, 68_811) + count_of(zone, 68_812) == 31 end, 10_000)
       assert count_of(zone, 69_134) == 0
 
       [egg | _] =
@@ -688,7 +688,10 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
           creatures_of(zone, 68_812, {0.0, 0.0, 0.0}, 100_000.0)
 
       damage(zone, egg.entity.guid, player_guid(), 100_000_000)
-      assert eventually(fn -> count_of(zone, 69_134) == 1 end, 10_000)
+      assert eventually(fn -> alive_of(zone, 68_811) + alive_of(zone, 68_812) == 30 end, 10_000)
+      Process.sleep(500)
+      assert count_of(zone, 69_134) == 0
+      assert script_errors(zone) == []
     end
 
     test "the surface refills while the hordes are the optional goal, up to twelve, and stops when it is done" do
