@@ -175,8 +175,11 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert eventually(fn -> event(zone, @event) end, 3_000)
       assert %{status: :active} = objective(zone, @event, 4397)
 
-      for id <- [4416, 4448, 4632, 4635, 4690],
+      for id <- [4416, 4690],
           do: assert(%{status: :active} = objective(zone, @event, id))
+
+      # the wings' optional objectives come with their wing (phase 3: recordings, eggs; phase 4: crates, defences)
+      for id <- [4448, 4632, 4635], do: assert(%{status: :inactive} = objective(zone, @event, id))
 
       assert %{status: :inactive} = objective(zone, @event, 4422)
       # the Cargo Crates and their objective come when the first wing is done (phase 4)

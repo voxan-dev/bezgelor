@@ -185,7 +185,7 @@ b.definition = definition(
     'the two optional wings is ours. The creature that completes each activation, talk or kill objective is read from the target groups (derived) or named in credit (guess). The gold medal needs every optional objective '
     'and the 30 minute timer 4690 (the veteran-only objectives 4584-4586, 4684, 4686 and 4693 are not built: the notes of the instance document)',
     SEQ, CREDIT, PHASE_ON,
-    bonus=[4416, 4448, 4632, 4635, 4690], hold=[],
+    bonus=[4416, 4690], hold=[],
     enter=[4397, 4421, 4420, 4443, 4447],
     counts={4397: 1, 4421: 1, 4420: 1, 4443: 1, 4445: 1, 4641: 1, 4642: 1, 4425: 8, 4447: 1},
     extra={'locations': {'4447': 48683},
@@ -214,7 +214,8 @@ PATH = [49299, 48719, 49225, 49414, 50722, 48683]
 b.extra['shiphand'] = {
     'join_auras': [77905, 78215],
     'phase_traps': {'2': [{'creature': 68969, 'spell': 76786, 'linger_ms': 6500, 'lift': 1.5}]},
-    'phase_activates': {'4': [{'event': EV, 'objective': 4431}]},
+    'phase_activates': {'3': [{'event': EV, 'objective': 4448}, {'event': EV, 'objective': 4632}],
+                        '4': [{'event': EV, 'objective': 4431}, {'event': EV, 'objective': 4635}]},
     'death_spawns': [{
         'creatures': [68811, 68812, 69132, 69133], 'spawn': {'normal': 69134, 'veteran': 69671}, 'aggro': True,
         'provenance': 'guess',
@@ -238,7 +239,8 @@ b.extra['shiphand'] = {
     'basis': ('Fragment Zero\'s low gravity ("Fragment Zero\'s gravity is significantly lower than that of Nexus": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush "You have stumbled into a trap!" '
               'roots the group for 6 s (Spell4 76786, derived): a Creature2 68969 "Fragment Zero Bone Trap - Skeech Ambush" (derived) appears at each player when the ambush phase begins and casts it, '
               'as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the optional objective 4431 "Collect Cargo Crates" and its ten crates come when the first wing is done '
-              '(phase 4, active:4429), not from the start (a player\'s recollection of retail: guess); the rest of the block is described on each entry')}
+              '(phase 4, active:4429), not from the start (a player\'s recollection of retail: guess); so do the other optional objectives of the wings: 4448 "Discover the two lost recordings" and 4632 "Smash Xenobite Eggs" with the Incubation Complex (phase 3), '
+              '4635 "Deactivate Fragment Zero\'s automated defenses" with the Biomatics Chamber (phase 4) (a player\'s recollection of retail: guess); the rest of the block is described on each entry')}
 
 # The objectives' rings: the client's "Objective Ring - Shiphand Level 6" units, each shown while one trigger-volume objective is
 # active (its visibility prerequisite: Prerequisite type 118, Equal, value 1 = Active, on the objective). Each stands on its
