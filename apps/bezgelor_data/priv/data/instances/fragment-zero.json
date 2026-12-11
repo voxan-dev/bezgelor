@@ -4008,7 +4008,7 @@
    }
   ],
   "beams": {
-   "creature": 68092,
+   "creature": 69317,
    "spell": 78327,
    "repeat_ms": 250,
    "radius": 15.0,
@@ -4102,7 +4102,7 @@
     "status": "succeeded"
    },
    "provenance": "guess",
-   "basis": "Fragment Zero's defence lasers: Spell4 78327 \"Fragment Zero - Defense Lasers\" (endless, a proxy every 250 ms to 78328 \"Eldan Security Beam\", derived) and Creature2 68092 \"Eldan Security Beam Projector\" / 68960 \"Eldan Security Beam Projector XL\" (derived). In retail the beams are up on the surface once the first wing is done and in the Biomatics Chamber, and all go when the three Facility Defense Control Panels of objective 4635 are off; they wander slowly, not straight, within about 30 m; Lola warns of them (a player's recollection and screenshots; retail video https://youtu.be/G-dOgSF8KkU?t=450). The eleven points (seven on the surface, four in the chamber) and the two XL projectors' places on the ground are measured in game; the XL projectors' height (30 m up), that a projector unit walks each beam's ground point and holds 78327 on itself, the pace (2.25 m/s: 1.5 m/s was too slow in game; legs of up to 5 m) and the 15 m circle are guesses"
+   "basis": "Fragment Zero's defence lasers (derived, client tables): the beam is Creature2 69317 \"Eldan Security Beam - Pather - Shiphand_level6 - KRW\" itself (model Destroyer_LaserAE_01_GRN, a green laser column down to the ground; like the retail Eldan beam pathers 32601/32602 of other maps); it holds Spell4 78327 \"Fragment Zero - Defense Lasers\" on itself (cast method Aura, endless), a 3 m circle (TelegraphDamage 14624) whose proxy gives 78328 \"Eldan Security Beam\" (2 % of the target's maximum health, Tech) every 250 ms to whoever stands in it. Creature2 68960 \"Eldan Security Beam Projector XL\" (and 68092, the small one) cast nothing: they only stand where the beams come from. In retail the beams are up on the surface once the first wing is done and in the Biomatics Chamber, and all go when the three Facility Defense Control Panels of objective 4635 are off; they wander, not straight, within about 30 m; Lola warns of them (a player's recollection and screenshots; retail video https://youtu.be/G-dOgSF8KkU?t=450). The eleven points (seven on the surface, four in the chamber) and the two XL projectors' places on the ground are measured in game; the XL projectors' height (30 m up), the pace (2.25 m/s, seen in game; retail pathers elsewhere walk splines at 3 m/s), the random legs of up to 5 m and the 15 m circle are guesses"
   },
   "escort": {
    "creature": {
