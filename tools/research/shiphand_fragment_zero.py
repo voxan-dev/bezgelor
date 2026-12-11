@@ -228,7 +228,8 @@ b.encounters = [
 ]
 # -- Level 2: what else the mission does ---------------------------------------------------------------------------------------------
 HORDE_KINDS = [ids(c) for c in SKEECH]
-PATH = [49299, 48719, 49225, 49414, 50722, 48683]
+# Captain Hugo's way: the Jabbithole archive saw him run it (91 retail sightings on the surface, 0.5 m lower here)
+PATH = [49299, [9870.0, -783.5, -6168.0], [9869.0, -783.5, -6126.0], [9870.0, -782.5, -6084.0], [9893.0, -783.5, -6057.0], [9893.0, -783.5, -6023.0], [9878.0, -777.5, -5980.0], [9870.0, -766.5, -5922.0], [9864.0, -765.5, -5896.0], 48683]
 b.extra['shiphand'] = {
     'join_auras': [77905, 78215],
     'phase_traps': {'2': [{'creature': 68969, 'spell': 76786, 'linger_ms': 6500, 'lift': 3.0}]},
@@ -256,10 +257,10 @@ b.extra['shiphand'] = {
         'creature': ids(68860), 'faction': 466, 'path': PATH, 'near': 45.0, 'arrive': 6.0, 'tick_ms': 2000, 'speed': 7.0,
         'wait_for_waves': True, 'wave_wait_max_ms': 90000,
         'start': {'event': EV, 'objective': 4447, 'status': 'active'},
-        'waves': {'1': [ids(69062), ids(69064)], '2': [ids(69063), ids(69065)], '3': [ids(69062), ids(69065)], '4': [ids(69064), ids(69063)]},
+        'waves': {'2': [ids(69062), ids(69064)], '4': [ids(69063), ids(69065)], '6': [ids(69062), ids(69065)], '8': [ids(69064), ids(69063)]},
         'provenance': 'guess',
         'basis': ('Objective 4447 "Stay close to Captain Hugo in order to get back to the ship safely" (derived); Creature2 68860 "captain hugo - lvl 6 runner hugo" (faction 466, veteran 69695) and 69062-69065 "Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman" '
-                  '(derived): Hugo runs from the Creche\'s door (49299) over the surface\'s anchors (48719, 49225, 49414, 50722) to the ship (48683), waits when nobody is within 45 m, and the Escape Skeech meet him at each anchor; the path and the waves are guesses. Waiting: at each anchor where a wave spawns, Hugo holds until every creature of that wave is dead, at most 90 s (wave_wait_max_ms), then walks on; '
+                  '(derived): Hugo runs from the Creche\'s door (49299) to the ship (48683) along the way the Jabbithole archive saw him run (its coordinates table: 91 retail sightings of Captain Hugo on the surface, Datacube https://datacube.nexus/#/creatures/28459 and 28059, x, y, z in whole metres, 0.5 m lower here; eight points of it taken as the way: derived), waits when nobody is within 45 m, and the Escape Skeech meet him at every second point of the way; the waves are guesses. Waiting: at each point where a wave spawns, Hugo holds until every creature of that wave is dead, at most 90 s (wave_wait_max_ms), then walks on; '
                   'the wait is designed (docs/design/designed-values.md, Shiphands), not from retail'),
     },
     'provenance': 'guess',

@@ -6250,10 +6250,46 @@
    "faction": 466,
    "path": [
     49299,
-    48719,
-    49225,
-    49414,
-    50722,
+    [
+     9870.0,
+     -783.5,
+     -6168.0
+    ],
+    [
+     9869.0,
+     -783.5,
+     -6126.0
+    ],
+    [
+     9870.0,
+     -782.5,
+     -6084.0
+    ],
+    [
+     9893.0,
+     -783.5,
+     -6057.0
+    ],
+    [
+     9893.0,
+     -783.5,
+     -6023.0
+    ],
+    [
+     9878.0,
+     -777.5,
+     -5980.0
+    ],
+    [
+     9870.0,
+     -766.5,
+     -5922.0
+    ],
+    [
+     9864.0,
+     -765.5,
+     -5896.0
+    ],
     48683
    ],
    "near": 45.0,
@@ -6268,7 +6304,7 @@
     "status": "active"
    },
    "waves": {
-    "1": [
+    "2": [
      {
       "normal": 69062,
       "veteran": 69622
@@ -6278,7 +6314,7 @@
       "veteran": 69624
      }
     ],
-    "2": [
+    "4": [
      {
       "normal": 69063,
       "veteran": 69623
@@ -6288,7 +6324,7 @@
       "veteran": 69625
      }
     ],
-    "3": [
+    "6": [
      {
       "normal": 69062,
       "veteran": 69622
@@ -6298,7 +6334,7 @@
       "veteran": 69625
      }
     ],
-    "4": [
+    "8": [
      {
       "normal": 69064,
       "veteran": 69624
@@ -6310,7 +6346,7 @@
     ]
    },
    "provenance": "guess",
-   "basis": "Objective 4447 (derived); Creature2 68860 \"captain hugo - lvl 6 runner hugo\" (faction 466, veteran 69695) and 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (derived): Hugo runs from the Creche's door (49299) over the surface's anchors (48719, 49225, 49414, 50722) to the ship (48683), waits when nobody is within 45 m, and the Escape Skeech meet him at each anchor; the path and the waves are guesses. Waiting: at each anchor where a wave spawns, Hugo holds until every creature of that wave is dead, at most 90 s (wave_wait_max_ms), then walks on; the wait is designed (docs/design/designed-values.md, Shiphands), not from retail"
+   "basis": "Objective 4447 (derived); Creature2 68860 \"captain hugo - lvl 6 runner hugo\" (faction 466, veteran 69695) and 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (derived): Hugo runs from the Creche's door (49299) to the ship (48683) along the way the Jabbithole archive saw him run (its coordinates table: 91 retail sightings of Captain Hugo on the surface, Datacube https://datacube.nexus/#/creatures/28459 and 28059, x, y, z in whole metres, 0.5 m lower here; eight points of it taken as the way: derived), waits when nobody is within 45 m, and the Escape Skeech meet him at every second point of the way; the waves are guesses. Waiting: at each point where a wave spawns, Hugo holds until every creature of that wave is dead, at most 90 s (wave_wait_max_ms), then walks on; the wait is designed (docs/design/designed-values.md, Shiphands), not from retail"
   },
   "provenance": "guess",
   "basis": "Fragment Zero's low gravity (\"Fragment Zero's gravity is significantly lower than that of Nexus\": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush \"You have stumbled into a trap!\" roots the group for 6 s (Spell4 76786, derived): a Creature2 68969 \"Fragment Zero Bone Trap - Skeech Ambush\" (derived) appears at each player when the ambush phase begins and casts it, as the retail video shows (https://youtu.be/bHhX3veSBsM?t=103); the optional objective 4431 \"Collect Cargo Crates\" and its ten crates come when the first wing is done (phase 4, active:4429), not from the start (a player's recollection of retail: guess); so do the other optional objectives of the wings: 4448 \"Discover the two lost recordings\" and 4632 \"Smash Xenobite Eggs\" once the group is inside the Incubation Complex (4421 succeeded), 4635 \"Deactivate Fragment Zero's automated defenses\" once it is inside the Biomatics Chamber (when 4420 \"Search for Crewmate Syrus\" opens, beside it as in a retail screenshot) (a player's recollection of retail: guess); the rest of the block is described on each entry"

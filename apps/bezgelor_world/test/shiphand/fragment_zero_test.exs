@@ -772,8 +772,8 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert eventually(fn -> count_of(zone, 68_860) == 1 end, 10_000)
       move(zone, player, wl(49_299))
       map_hook(zone, :on_timer, [:escort, nil])
-      {x, y, z} = wl(48_719)
-      assert_action(zone, {:move_to, {:spawned, :escort}, {^x, ^y, ^z}, 7.0})
+      # (the first point of the way Jabbithole saw him run)
+      assert_action(zone, {:move_to, {:spawned, :escort}, {9_870.0, -783.5, -6_168.0}, 7.0})
 
       move(zone, player, wl(48_683))
       map_hook(zone, :on_timer, [:escort, nil])
