@@ -30,6 +30,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       the root is a crowd control, which a player's cast on themselves does not land, `Spell.AuraEffects`);
     * `phase_activates` - `%{"4" => [%{event, objective}]}`: objectives a phase activates (an optional objective that is not one of the
       event's `bonus` ones from the start: Fragment Zero's Cargo Crates come when the first wing is done);
+    * `objective_activates` - `[%{on: %{event, objective, status}, activate: [%{event, objective}]}]`: objectives another
+      objective's status activates (Fragment Zero's wings' optional objectives show once the group is inside the wing);
     * `join_auras` - `[spell]`: a player who joins gets them (Fragment Zero's low gravity);
     * `death_spawns` - `[%{creatures, spawn, aggro}]`: what comes out of a creature that dies (the Xenobite eggs' hatchlings);
     * `waves` - `[%{id, creatures, sites, pack, every_ms, cap, start, stop, aggro}]`: a pack of creatures appears at a site every
@@ -300,10 +302,16 @@ defmodule BezgelorWorld.Scripts.Shiphand do
 
     {beam_actions, beams} = beams(ctx, world, cfg["beams"], event, objective, status, s[:beams])
 
+    activate_actions =
+      for a <- cfg["objective_activates"] || [],
+          trigger?(a["on"], event, objective, status),
+          o <- a["activate"] || [],
+          do: {:public_event, :activate, o["event"], o["objective"]}
+
     result =
       actions ++
         aura_actions ++
-        holdout_actions ++ escort_actions ++ guide_actions ++ projection_actions ++ beam_actions
+        holdout_actions ++ escort_actions ++ guide_actions ++ projection_actions ++ beam_actions ++ activate_actions
 
     if result == [] and waves == s[:waves] and escort == s[:escort] and guide == s[:guide],
       do: :ok,
