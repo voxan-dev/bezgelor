@@ -5,6 +5,26 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-11: They Came from Fragment Zero! fixed up: the ambush, the security beams, the helmet and the asteroid's creatures
+
+### 🔧 Fixes
+
+**World**
+
+- They Came from Fragment Zero!: your space helmet now shows on your character while you are on the asteroid. (Community contribution)
+- They Came from Fragment Zero!: the Skeech ambush now snaps a Bone Trap shut around each player, rooting them for six seconds. (Community contribution)
+- They Came from Fragment Zero!: Prototypes Alpha and Delta no longer stand half in the floor. (Community contribution)
+- They Came from Fragment Zero!: the Life-Overseer's projections now stand on their projector pedestals, and one of them watches over the Skeech ambush. (Community contribution)
+- They Came from Fragment Zero!: the three Facility Defense Control Panels in the Biomatics Chamber are now on the walls where the objective's arrow points. (Community contribution)
+- They Came from Fragment Zero!: the optional objectives now open with their wing: the Cargo Crates once the Incubation Complex is done, the recordings and the Xenobite Eggs inside it, and the automated defenses in the Biomatics Chamber. (Community contribution)
+- They Came from Fragment Zero!: the Life-Overseer drops his ghostly hologram look when the fight begins. (Community contribution)
+- They Came from Fragment Zero!: the places you are asked to reach, such as the search for Crewmate Syrus, are marked with a blue ring while the step is active. (Community contribution)
+- They Came from Fragment Zero!: security beams now sweep the surface and the Biomatics Chamber and burn whoever stands in them, until the automated defenses are shut down. (Community contribution)
+- They Came from Fragment Zero!: the Xenobite Eggs lie where players found them in the original game, and the eggs of the objective no longer hatch. (Community contribution)
+- They Came from Fragment Zero!: creatures, crates and recordings now stand where players saw them in the original game, and missing Skeech are back in the Incubation Complex, the Creche and on the surface. (Community contribution)
+- They Came from Fragment Zero!: the datacubes Alien Deterrent, Nemesis Defense and Unpleasant Surprise and the two journals can be found again. (Community contribution)
+- They Came from Fragment Zero!: Captain Hugo now runs to the ship along the way he ran in the original game. (Community contribution)
+
 ## 2026-12-10: 1.2.1: Protogames Academy rebuilt: Super-Invulnotron and Seek-N-Slaughter reworked, Everstar Grove brought to life, a Discovery Stash, and 110 fixes
 
 ### ✨ New Features
