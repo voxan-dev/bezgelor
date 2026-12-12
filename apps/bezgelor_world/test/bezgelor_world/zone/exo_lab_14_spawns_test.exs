@@ -9,8 +9,10 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
   The generator's correction (CORRECTED_PLACES in tools/designed_spawns/generate.py) stands each where Jabbithole's
   users saw it inside the lab: the panel at (5036, -1229, -4218), the Cage Panels in two pairs by the Eldan Cages. The
   Purifiers have no designed spawn: `Scripts.ExoLab14Purifiers` brings them once the panel is used. The four Eldan Cages (23556) and an XAS
-  Scientist in each (23437-23439, shown until Caged Science is done) stand where Jabbithole saw them
-  (designed_scenery.json); a client test found the cages missing.
+  Scientist in each (23437-23439, shown until Caged Science is done) stand where a client test measured them, within
+  2 m of Jabbithole's sightings (designed_scenery.json); a client test had found the cages missing. The lower floor's
+  Teleport Control Panel (23545) stands where the client test measured it and carries the player to the upper floor
+  (objective_teleports.json).
   """
   use ExUnit.Case, async: true
 
@@ -23,10 +25,19 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
   @avatar_panel {22_115, [{5036, -4218}]}
   @cage_panels {35_249, [{5170, -4190}, {5172, -4191}, {5172, -4227}, {5174, -4226}]}
 
-  @cages [{5165, -4187}, {5177, -4194}, {5179, -4222}, {5168, -4232}]
+  # Measured in a client test (x, z, yaw in degrees); Jabbithole saw the cages within 2 m of each.
+  @cages [
+    {5165.28, -4185.47, 0.73},
+    {5177.69, -4193.42, 40.14},
+    {5180.27, -4223.56, 125.39},
+    {5168.57, -4233.61, 147.99}
+  ]
 
   defp dist(a, b),
     do: a |> Enum.zip(b) |> Enum.map(fn {x, y} -> (x - y) ** 2 end) |> Enum.sum() |> :math.sqrt()
+
+  defp yaw([yaw | _]), do: yaw
+  defp yaw(rotation) when is_tuple(rotation), do: elem(rotation, 0)
 
   defp spawns(defs, creature_id), do: for(d <- defs, d.creature_id == creature_id, do: d.position)
 
@@ -54,11 +65,38 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
     assert Enum.sort(places) == Enum.sort(seen)
   end
 
-  test "the four Eldan Cages stand where Jabbithole saw them, each with an XAS Scientist in it" do
+  test "the four Eldan Cages stand where the client test measured them, each with an XAS Scientist in it" do
     {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
-    at = fn ids -> defs |> Enum.filter(&(&1.creature_id in ids)) |> Enum.map(fn %{position: [x, _y, z]} -> {round(x), round(z)} end) end
-    assert Enum.sort(at.([23_556])) == Enum.sort(@cages)
-    assert Enum.sort(at.([23_437, 23_438, 23_439])) == Enum.sort(@cages)
+
+    for ids <- [[23_556], [23_437, 23_438, 23_439]] do
+      units = Enum.filter(defs, &(&1.creature_id in ids))
+      assert length(units) == 4
+
+      for {cx, cz, degrees} <- @cages do
+        assert [unit] =
+                 Enum.filter(units, fn %{position: [x, _y, z]} ->
+                   abs(x - cx) < 0.1 and abs(z - cz) < 0.1
+                 end),
+               "#{inspect(ids)} at (#{cx}, #{cz})"
+
+        [_x, y, _z] = unit.position
+        assert y > -1227.5 and y < -1226.0
+        assert_in_delta yaw(unit.rotation), degrees * :math.pi() / 180, 0.001
+      end
+    end
+  end
+
+  test "the lower floor's Teleport Control Panel carries the player to the upper floor" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
+    assert [[x, y, z]] = spawns(defs, 23_545)
+    assert_in_delta x, 5108.75, 0.01
+    assert_in_delta z, -4250.68, 0.01
+    assert y < -1225
+
+    assert %{to: %{world_id: @algoroc, position: {_, landing_y, _}}} =
+             BezgelorWorld.ObjectiveTeleports.exit_unit(23_545, nil)
+
+    assert landing_y > -1210 and landing_y < -1205, "the landing is not on the upper floor"
   end
 
   test "the upper floor has its datacube and its journal where Jabbithole saw them" do

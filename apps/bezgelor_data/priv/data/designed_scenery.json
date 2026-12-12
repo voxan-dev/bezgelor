@@ -2465,12 +2465,12 @@
    "creature_id": 23556,
    "entity_type": 10,
    "position": [
-    5165.0,
-    -1226.9,
-    -4187.0
+    5165.28,
+    -1226.63,
+    -4185.47
    ],
    "rotation": [
-    0.0,
+    0.012741,
     0.0,
     0.0
    ],
@@ -2482,7 +2482,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5165, -1226, -4187; Jabbithole creatures 11679, 29552); height the sighting's less 0.9 (as the lab's other units); facing not known",
+   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5165, -1226, -4187; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5165.28, -1226.63, -4185.47, yaw 0.73 degrees), 1.6 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2490,12 +2490,12 @@
    "creature_id": 23437,
    "entity_type": 0,
    "position": [
-    5165.0,
-    -1226.9,
-    -4187.0
+    5165.28,
+    -1226.63,
+    -4185.47
    ],
    "rotation": [
-    0.0,
+    0.012741,
     0.0,
     0.0
    ],
@@ -2507,7 +2507,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "XAS Scientist held in an Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23437 ('XAS Scientist - ... - Algoroc - Tract 3 ExoLab', shown until 5261 is done: prerequisiteIdVisibility 7760), in the cage at (5165, -4187) where Jabbithole's users saw an XAS Scientist (Jabbithole creature 8499); which of the three scientists stands in which cage is not known",
+   "basis": "XAS Scientist held in an Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23437 ('XAS Scientist - ... - Algoroc - Tract 3 ExoLab', shown until 5261 is done: prerequisiteIdVisibility 7760), in the cage at (5165, -4187) where Jabbithole's users saw an XAS Scientist (Jabbithole creature 8499); which of the three scientists stands in which cage is not known; place and facing measured in a client test at the cage (5165.28, -1226.63, -4185.47, yaw 0.73 degrees), 1.6 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2515,12 +2515,12 @@
    "creature_id": 23556,
    "entity_type": 10,
    "position": [
-    5177.0,
-    -1226.9,
-    -4194.0
+    5177.69,
+    -1226.61,
+    -4193.42
    ],
    "rotation": [
-    0.0,
+    0.700575,
     0.0,
     0.0
    ],
@@ -2532,7 +2532,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5177, -1226, -4194; Jabbithole creatures 11679, 29552); height the sighting's less 0.9 (as the lab's other units); facing not known",
+   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5177, -1226, -4194; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5177.69, -1226.61, -4193.42, yaw 40.14 degrees), 0.9 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2540,12 +2540,12 @@
    "creature_id": 23438,
    "entity_type": 0,
    "position": [
-    5177.0,
-    -1226.9,
-    -4194.0
+    5177.69,
+    -1226.61,
+    -4193.42
    ],
    "rotation": [
-    0.0,
+    0.700575,
     0.0,
     0.0
    ],
@@ -2557,7 +2557,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "XAS Scientist held in an Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23438 ('XAS Scientist - ... - Algoroc - Tract 3 ExoLab', shown until 5261 is done: prerequisiteIdVisibility 7760), in the cage at (5177, -4194) where Jabbithole's users saw an XAS Scientist (Jabbithole creature 8499); which of the three scientists stands in which cage is not known",
+   "basis": "XAS Scientist held in an Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23438 ('XAS Scientist - ... - Algoroc - Tract 3 ExoLab', shown until 5261 is done: prerequisiteIdVisibility 7760), in the cage at (5177, -4194) where Jabbithole's users saw an XAS Scientist (Jabbithole creature 8499); which of the three scientists stands in which cage is not known; place and facing measured in a client test at the cage (5177.69, -1226.61, -4193.42, yaw 40.14 degrees), 0.9 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2565,12 +2565,12 @@
    "creature_id": 23556,
    "entity_type": 10,
    "position": [
-    5179.0,
-    -1226.9,
-    -4222.0
+    5180.27,
+    -1226.6,
+    -4223.56
    ],
    "rotation": [
-    0.0,
+    2.188468,
     0.0,
     0.0
    ],
@@ -2582,7 +2582,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5179, -1226, -4222; Jabbithole creatures 11679, 29552); height the sighting's less 0.9 (as the lab's other units); facing not known",
+   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5179, -1226, -4222; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5180.27, -1226.6, -4223.56, yaw 125.39 degrees), 2.0 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2590,12 +2590,12 @@
    "creature_id": 23439,
    "entity_type": 0,
    "position": [
-    5179.0,
-    -1226.9,
-    -4222.0
+    5180.27,
+    -1226.6,
+    -4223.56
    ],
    "rotation": [
-    0.0,
+    2.188468,
     0.0,
     0.0
    ],
@@ -2607,7 +2607,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "XAS Scientist held in an Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23439 ('XAS Scientist - ... - Algoroc - Tract 3 ExoLab', shown until 5261 is done: prerequisiteIdVisibility 7760), in the cage at (5179, -4222) where Jabbithole's users saw an XAS Scientist (Jabbithole creature 8499); which of the three scientists stands in which cage is not known",
+   "basis": "XAS Scientist held in an Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23439 ('XAS Scientist - ... - Algoroc - Tract 3 ExoLab', shown until 5261 is done: prerequisiteIdVisibility 7760), in the cage at (5179, -4222) where Jabbithole's users saw an XAS Scientist (Jabbithole creature 8499); which of the three scientists stands in which cage is not known; place and facing measured in a client test at the cage (5180.27, -1226.6, -4223.56, yaw 125.39 degrees), 2.0 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2615,12 +2615,12 @@
    "creature_id": 23556,
    "entity_type": 10,
    "position": [
-    5168.0,
-    -1226.9,
-    -4232.0
+    5168.57,
+    -1226.63,
+    -4233.61
    ],
    "rotation": [
-    0.0,
+    2.582913,
     0.0,
     0.0
    ],
@@ -2632,7 +2632,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5168, -1226, -4232; Jabbithole creatures 11679, 29552); height the sighting's less 0.9 (as the lab's other units); facing not known",
+   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5168, -1226, -4232; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5168.57, -1226.63, -4233.61, yaw 147.99 degrees), 1.7 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2640,12 +2640,12 @@
    "creature_id": 23437,
    "entity_type": 0,
    "position": [
-    5168.0,
-    -1226.9,
-    -4232.0
+    5168.57,
+    -1226.63,
+    -4233.61
    ],
    "rotation": [
-    0.0,
+    2.582913,
     0.0,
     0.0
    ],
@@ -2657,7 +2657,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "XAS Scientist held in an Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23437 ('XAS Scientist - ... - Algoroc - Tract 3 ExoLab', shown until 5261 is done: prerequisiteIdVisibility 7760), in the cage at (5168, -4232) where Jabbithole's users saw an XAS Scientist (Jabbithole creature 8499); which of the three scientists stands in which cage is not known",
+   "basis": "XAS Scientist held in an Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23437 ('XAS Scientist - ... - Algoroc - Tract 3 ExoLab', shown until 5261 is done: prerequisiteIdVisibility 7760), in the cage at (5168, -4232) where Jabbithole's users saw an XAS Scientist (Jabbithole creature 8499); which of the three scientists stands in which cage is not known; place and facing measured in a client test at the cage (5168.57, -1226.63, -4233.61, yaw 147.99 degrees), 1.7 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2708,6 +2708,31 @@
    "quest_id": 0,
    "role": "scenery",
    "basis": "An Explorer's Journal (Creature2 37256, datacube volume 61) on the upper floor of Exo-Lab 14, where Jabbithole's users saw it (5103, -1206, -4183; Jabbithole creatures 8487, 28990), never captured; height the sighting's less 0.9 (as the lab's other units); a client test found it missing",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 23545,
+   "entity_type": 10,
+   "position": [
+    5108.75,
+    -1227.42,
+    -4250.68
+   ],
+   "rotation": [
+    -0.276286,
+    0.0,
+    0.0
+   ],
+   "area_id": 786,
+   "display_info": 24340,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": null,
+   "role": "activate",
+   "basis": "Teleport Control Panel on the lower floor of Exo-Lab 14 (Annihilator Control Room 14-A): Creature2 23545 'Teleport to Second Floor' ('Algoroc - Tract 3 - Teleport Control Panel - Bottom', CreationType 20, display group 26927 -> Creature2DisplayInfo 24340, activate spell 1817, Activate only). No capture or Jabbithole sighting places it; place and facing measured in a client test at the pad (5108.75, -1227.42, -4250.68, yaw -15.83 degrees) as the lab is shown in the retail video https://www.youtube.com/watch?v=yRHgZK6BuXQ. Its destination is objective_teleports.json (unit 23545, quest null).",
    "provenance": "derived"
   }
  ]
