@@ -25,6 +25,14 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
   @avatar_panel {22_115, [{5036, -4218}]}
   @cage_panels {35_249, [{5170, -4190}, {5172, -4191}, {5172, -4227}, {5174, -4226}]}
 
+  # Measured in a client test (x, z, yaw in degrees), within 2.5 m of Jabbithole's sightings.
+  @measured_panels [
+    {5168.67, -4191.36, -122.48},
+    {5171.98, -4193.27, 179.78},
+    {5170.81, -4227.67, -85.23},
+    {5174.49, -4224.5, 0.27}
+  ]
+
   # Measured in a client test (x, z, yaw in degrees); Jabbithole saw the cages within 2 m of each.
   @cages [
     {5165.28, -4185.47, 0.73},
@@ -52,17 +60,35 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
         assert y < -1200, "creature #{creature_id} at #{inspect(position)} is not down in the lab"
         assert dist(position, @door) > 150
 
-        assert Enum.any?(seen, fn {sx, sz} -> abs(x - sx) <= 1 and abs(z - sz) <= 1 end),
+        assert Enum.any?(seen, fn {sx, sz} -> abs(x - sx) <= 2.5 and abs(z - sz) <= 2.5 end),
                "creature #{creature_id} at #{inspect(position)} is not where Jabbithole saw it"
       end
     end
   end
 
-  test "each Cage Panel stands at its own place: four places for the four the step counts" do
+  test "each Cage Panel hangs on its pillar as the client test measured it, all at one height" do
     {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
-    {creature_id, seen} = @cage_panels
-    places = defs |> spawns(creature_id) |> Enum.map(fn [x, _y, z] -> {round(x), round(z)} end)
-    assert Enum.sort(places) == Enum.sort(seen)
+    panels = Enum.filter(defs, &(&1.creature_id == 35_249))
+    assert length(panels) == 4
+
+    for {px, pz, degrees} <- @measured_panels do
+      assert [panel] =
+               Enum.filter(panels, fn %{position: [x, _y, z]} ->
+                 abs(x - px) < 0.1 and abs(z - pz) < 0.1
+               end),
+             "no Cage Panel at (#{px}, #{pz})"
+
+      assert [_x, -1224.9, _z] = panel.position
+      assert_in_delta yaw(panel.rotation), degrees * :math.pi() / 180, 0.001
+      # Sent at its height: the client would lower it onto the floor under it.
+      assert Map.get(panel, :keep_height) == true
+    end
+  end
+
+  test "the Avatar Control Panel faces along its console (turned in two client tests)" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
+    assert [panel] = Enum.filter(defs, &(&1.creature_id == 22_115))
+    assert_in_delta yaw(panel.rotation), -:math.pi() / 2, 0.001
   end
 
   test "the four Eldan Cages stand where the client test measured them, each with an XAS Scientist in it" do

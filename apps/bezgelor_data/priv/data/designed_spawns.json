@@ -20145,7 +20145,7 @@
     -4218.0
    ],
    "rotation": [
-    1.570796,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -20157,7 +20157,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 4828,
    "role": "activate",
-   "basis": "objective 7778 marker WorldLocation2 37190 (activate of 1); corrected by hand: stands where Jabbithole's users saw the Avatar Control Panel inside Exo-Lab 14 (2 sightings at (5036, -1229, -4218), Jabbithole creatures 1544, 28984); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above; turned a quarter to face along its console (client test)",
+   "basis": "objective 7778 marker WorldLocation2 37190 (activate of 1); corrected by hand: stands where Jabbithole's users saw the Avatar Control Panel inside Exo-Lab 14 (2 sightings at (5036, -1229, -4218), Jabbithole creatures 1544, 28984); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above; turned to face along its console (client tests: a quarter, then half a turn more)",
    "provenance": "derived"
   },
   {
@@ -23940,12 +23940,12 @@
    "creature_id": 35249,
    "entity_type": 10,
    "position": [
-    5170.0,
+    5168.67,
     -1224.9,
-    -4190.0
+    -4191.36
    ],
    "rotation": [
-    0.0,
+    -2.137679,
     0.0,
     0.0
    ],
@@ -23957,20 +23957,21 @@
    "respawn_time_ms": 60000,
    "quest_id": 5261,
    "role": "activate",
-   "basis": "objective 7647 marker WorldLocation2 37190 (activate of 4); corrected by hand: stands where Jabbithole's users saw a Cage Panel inside Exo-Lab 14, by the Eldan Cages (4 places, 2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above",
-   "provenance": "derived"
+   "basis": "objective 7647 marker WorldLocation2 37190 (activate of 4); corrected by hand: stands where Jabbithole's users saw a Cage Panel inside Exo-Lab 14, by the Eldan Cages (4 places, 2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above; place and facing measured on the pillar in a client test, height of the panel that showed right",
+   "provenance": "derived",
+   "keep_height": true
   },
   {
    "world_id": 51,
    "creature_id": 35249,
    "entity_type": 10,
    "position": [
-    5172.0,
+    5170.81,
     -1224.9,
-    -4227.0
+    -4227.67
    ],
    "rotation": [
-    0.0,
+    -1.487544,
     0.0,
     0.0
    ],
@@ -23982,20 +23983,21 @@
    "respawn_time_ms": 60000,
    "quest_id": 5261,
    "role": "activate",
-   "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190); corrected by hand: stands where Jabbithole's users saw a Cage Panel inside Exo-Lab 14, by the Eldan Cages (4 places, 2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above",
-   "provenance": "derived"
+   "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190); corrected by hand: stands where Jabbithole's users saw a Cage Panel inside Exo-Lab 14, by the Eldan Cages (4 places, 2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above; place and facing measured on the pillar in a client test, height of the panel that showed right",
+   "provenance": "derived",
+   "keep_height": true
   },
   {
    "world_id": 51,
    "creature_id": 35249,
    "entity_type": 10,
    "position": [
-    5172.0,
+    5171.98,
     -1224.9,
-    -4191.0
+    -4193.27
    ],
    "rotation": [
-    0.0,
+    3.137753,
     0.0,
     0.0
    ],
@@ -24007,20 +24009,21 @@
    "respawn_time_ms": 60000,
    "quest_id": 5261,
    "role": "activate",
-   "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190); corrected by hand: stands where Jabbithole's users saw a Cage Panel inside Exo-Lab 14, by the Eldan Cages (4 places, 2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above",
-   "provenance": "derived"
+   "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190); corrected by hand: stands where Jabbithole's users saw a Cage Panel inside Exo-Lab 14, by the Eldan Cages (4 places, 2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above; place and facing measured on the pillar in a client test, height of the panel that showed right",
+   "provenance": "derived",
+   "keep_height": true
   },
   {
    "world_id": 51,
    "creature_id": 35249,
    "entity_type": 10,
    "position": [
-    5174.0,
+    5174.49,
     -1224.9,
-    -4226.0
+    -4224.5
    ],
    "rotation": [
-    0.0,
+    0.004712,
     0.0,
     0.0
    ],
@@ -24032,8 +24035,9 @@
    "respawn_time_ms": 60000,
    "quest_id": 5261,
    "role": "activate",
-   "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190); corrected by hand: stands where Jabbithole's users saw a Cage Panel inside Exo-Lab 14, by the Eldan Cages (4 places, 2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above",
-   "provenance": "derived"
+   "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190); corrected by hand: stands where Jabbithole's users saw a Cage Panel inside Exo-Lab 14, by the Eldan Cages (4 places, 2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above; place and facing measured on the pillar in a client test, height of the panel that showed right",
+   "provenance": "derived",
+   "keep_height": true
   },
   {
    "world_id": 51,

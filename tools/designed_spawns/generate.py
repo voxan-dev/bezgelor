@@ -190,20 +190,27 @@ CORRECTED_PLACES = {
     (51, 22115, 4828): ((5036.0, -1229.9, -4218.0),
                         "stands where Jabbithole's users saw the Avatar Control Panel inside Exo-Lab 14 (2 sightings at "
                         "(5036, -1229, -4218), Jabbithole creatures 1544, 28984); the marker WorldLocation2 37190 is the "
-                        "lab's door on the surface, 160 m above; turned a quarter to face along its console (client test)",
-                        (1.570796, 0.0, 0.0)),
+                        "lab's door on the surface, 160 m above; turned to face along its console (client tests: a quarter, then "
+                        "half a turn more)",
+                        (-1.570796, 0.0, 0.0)),
     # The four Cage Panels stand in pairs, 2 m apart, by the lab's two pairs of Eldan Cages (Jabbithole sees the cages at
     # (5177, -4194), (5165, -4187), (5179, -4222), (5168, -4232)): one panel for each cage, as the objective counts 4.
-    (51, 35249, 5261): ([(5170.0, -1224.9, -4190.0), (5172.0, -1224.9, -4191.0),
-                         (5172.0, -1224.9, -4227.0), (5174.0, -1224.9, -4226.0)],
+    (51, 35249, 5261): ([(5168.67, -1224.9, -4191.36), (5171.98, -1224.9, -4193.27),
+                         (5170.81, -1224.9, -4227.67), (5174.49, -1224.9, -4224.5)],
                         "stands where Jabbithole's users saw a Cage Panel inside Exo-Lab 14, by the Eldan Cages (4 places, "
                         "2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's "
-                        "door on the surface, 160 m above"),
+                        "door on the surface, 160 m above; place and facing measured on the pillar in a client test, "
+                        "height of the panel that showed right",
+                        [(-2.137679, 0.0, 0.0), (3.137753, 0.0, 0.0), (-1.487544, 0.0, 0.0), (0.004712, 0.0, 0.0)]),
 }
 # Units a zone script spawns when their moment comes, so no designed spawn stands for them: (world, creature, quest).
 # Breaching Security (4828): Purifier Mark I and II come out of their chambers once the Avatar Control Panel is used,
 # one after the other (BezgelorWorld.Scripts.ExoLab14Purifiers; a retail recording and a client test).
 SCRIPTED_UNITS = {(51, 21009, 4828), (51, 21571, 4828)}
+# Units sent at the height they were given (`keep_height`): created with the client's default movement state, the
+# client lowers a unit onto what is under it. Exo-Lab 14's Cage Panels hang on a pillar: a client test saw one of a
+# pair drop to the floor while the other stayed at its height.
+KEEP_HEIGHT = {(51, 35249, 5261)}
 # Repeatable (daily and periodic) quests are left out of the rules by default: there are 650 of them
 # in the band and none was ever placed. These are placed anyway, each with the reason. The audit
 # (docs/design/quest-gear-audit-16-20.md) found "Chomping at the Roots" (Galeras level 20, Oakby Farm
@@ -1941,19 +1948,23 @@ def main():
         """Stand the units of CORRECTED_PLACES where the table says, once every rule has placed its units.
         A correction gives its position as (x, y, z) in the unit's world, or as (world, (x, y, z)) to move it to another world.
         A list of positions stands that many units of the creature, in the order the rules placed them. An optional third
-        element is the unit's rotation (yaw, pitch, roll in radians), for a unit whose facing was checked in the game."""
+        element is the unit's rotation (yaw, pitch, roll in radians), for a unit whose facing was checked in the game, or
+        a list of rotations, one for each position of a list."""
         for (world, cid, qid), (target, why, *turn) in sorted(CORRECTED_PLACES.items()):
             targets = target if isinstance(target, list) else [target]
             hits = [e for e in out if (e['world_id'], e['creature_id'], e['quest_id']) == (world, cid, qid)]
             if len(hits) != len(targets):
                 sys.exit('CORRECTED_PLACES: creature %d of quest %d in world %d matches %d placed units, not %d'
                          % (cid, qid, world, len(hits), len(targets)))
-            for e, t in zip(hits, targets):
+            turns = turn[0] if turn and isinstance(turn[0], list) else [turn[0] if turn else None] * len(targets)
+            for e, t, rotation in zip(hits, targets, turns):
                 to_world, pos = t if len(t) == 2 else (world, t)
                 e['world_id'] = to_world
                 e['position'] = [round(v, 4) for v in pos]
-                if turn:
-                    e['rotation'] = [round(v, 6) for v in turn[0]]
+                if rotation:
+                    e['rotation'] = [round(v, 6) for v in rotation]
+                if (world, cid, qid) in KEEP_HEIGHT:
+                    e['keep_height'] = True
                 e['basis'] = '%s; corrected by hand: %s' % (e['basis'], why)
                 # The spot is a client row (a marker or a direction entry) or a cited sighting, not a guess.
                 e['provenance'] = 'derived'
