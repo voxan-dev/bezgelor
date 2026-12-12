@@ -25,12 +25,12 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
   @avatar_panel {22_115, [{5036, -4218}]}
   @cage_panels {35_249, [{5170, -4190}, {5172, -4191}, {5172, -4227}, {5174, -4226}]}
 
-  # Measured in a client test (x, z, yaw in degrees, then turned half a turn and set 1 m back), within 2.5 m of Jabbithole's sightings.
+  # Measured in a client test (x, z, yaw in degrees, then turned half a turn and set 2 m back), within 2.5 m of Jabbithole's sightings.
   @measured_panels [
-    {5169.51, -4190.82, 57.52},
-    {5171.98, -4192.27, -0.22},
-    {5171.81, -4227.75, 94.77},
-    {5174.49, -4225.5, -179.73}
+    {5170.35, -4190.28, 57.52},
+    {5171.98, -4191.27, -0.22},
+    {5172.81, -4227.83, 94.77},
+    {5174.49, -4226.5, -179.73}
   ]
 
   # Measured in a client test (x, z, yaw in degrees); Jabbithole saw the cages within 2 m of each.

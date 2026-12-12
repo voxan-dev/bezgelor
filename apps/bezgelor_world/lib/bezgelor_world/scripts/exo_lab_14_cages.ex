@@ -27,6 +27,10 @@ defmodule BezgelorWorld.Scripts.ExoLab14Cages do
 
   def back_ms, do: @back_ms
 
+  # The cage comes back as the designed one stands: a SimpleCollidable (entity type 32), which players cannot walk
+  # into.
+  @collidable 32
+
   @impl true
   def on_activate(%{guid: guid}, %{creature_id: @panel} = panel, kind, ctx)
       when kind in [:activate, :plain] do
@@ -48,7 +52,13 @@ defmodule BezgelorWorld.Scripts.ExoLab14Cages do
   def on_timer({:back, n}, {cage, scientist}, _ctx) do
     [
       {:spawn, cage.creature_id, cage.position,
-       %{tag: {:cage, n}, yaw: yaw(cage), faction: cage.faction, level: cage.level}},
+       %{
+         tag: {:cage, n},
+         yaw: yaw(cage),
+         faction: cage.faction,
+         level: cage.level,
+         entity_type: @collidable
+       }},
       {:spawn, scientist.creature_id, cage.position,
        %{tag: {:scientist, n}, yaw: yaw(cage), faction: scientist.faction, level: scientist.level}}
     ]

@@ -2463,7 +2463,7 @@
   {
    "world_id": 51,
    "creature_id": 23556,
-   "entity_type": 10,
+   "entity_type": 32,
    "position": [
     5165.28,
     -1226.63,
@@ -2482,7 +2482,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5165, -1226, -4187; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5165.28, -1226.63, -4185.47, yaw 0.73 degrees), 1.6 m from the Jabbithole sighting",
+   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE' (sent as a SimpleCollidable, entity type 32, so a player cannot walk into it: a client test walked into it as a Simple unit), the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5165, -1226, -4187; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5165.28, -1226.63, -4185.47, yaw 0.73 degrees), 1.6 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2513,7 +2513,7 @@
   {
    "world_id": 51,
    "creature_id": 23556,
-   "entity_type": 10,
+   "entity_type": 32,
    "position": [
     5177.69,
     -1226.61,
@@ -2532,7 +2532,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5177, -1226, -4194; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5177.69, -1226.61, -4193.42, yaw 40.14 degrees), 0.9 m from the Jabbithole sighting",
+   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE' (sent as a SimpleCollidable, entity type 32, so a player cannot walk into it: a client test walked into it as a Simple unit), the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5177, -1226, -4194; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5177.69, -1226.61, -4193.42, yaw 40.14 degrees), 0.9 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2563,7 +2563,7 @@
   {
    "world_id": 51,
    "creature_id": 23556,
-   "entity_type": 10,
+   "entity_type": 32,
    "position": [
     5180.27,
     -1226.6,
@@ -2582,7 +2582,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5179, -1226, -4222; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5180.27, -1226.6, -4223.56, yaw 125.39 degrees), 2.0 m from the Jabbithole sighting",
+   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE' (sent as a SimpleCollidable, entity type 32, so a player cannot walk into it: a client test walked into it as a Simple unit), the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5179, -1226, -4222; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5180.27, -1226.6, -4223.56, yaw 125.39 degrees), 2.0 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2613,7 +2613,7 @@
   {
    "world_id": 51,
    "creature_id": 23556,
-   "entity_type": 10,
+   "entity_type": 32,
    "position": [
     5168.57,
     -1226.63,
@@ -2632,7 +2632,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5261,
    "role": "scenery",
-   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE', the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5168, -1226, -4232; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5168.57, -1226.63, -4233.61, yaw 147.99 degrees), 1.7 m from the Jabbithole sighting",
+   "basis": "Eldan Cage of Caged Science (5261) in Exo-Lab 14: Creature2 23556 'Algoroc Tract 3 - Exo-Lab - Forcefield - For XAS Scientists - NEWONE' (sent as a SimpleCollidable, entity type 32, so a player cannot walk into it: a client test walked into it as a Simple unit), the cage of the Cage Panels 35249 ('... Cage Panel - For XAS Scientists - NEWONE'), where Jabbithole's users saw an Eldan Cage (5168, -1226, -4232; Jabbithole creatures 11679, 29552); place and facing measured in a client test at the cage (5168.57, -1226.63, -4233.61, yaw 147.99 degrees), 1.7 m from the Jabbithole sighting",
    "provenance": "derived"
   },
   {
@@ -2713,7 +2713,7 @@
   {
    "world_id": 51,
    "creature_id": 23545,
-   "entity_type": 10,
+   "entity_type": 32,
    "position": [
     5108.75,
     -1227.42,
@@ -2732,13 +2732,13 @@
    "respawn_time_ms": 0,
    "quest_id": null,
    "role": "activate",
-   "basis": "Teleport Control Panel on the lower floor of Exo-Lab 14 (Annihilator Control Room 14-A): Creature2 23545 'Teleport to Second Floor' ('Algoroc - Tract 3 - Teleport Control Panel - Bottom', CreationType 20, display group 26927 -> Creature2DisplayInfo 24340, activate spell 1817, Activate only). No capture or Jabbithole sighting places it; place and facing measured in a client test at the pad (5108.75, -1227.42, -4250.68, yaw -15.83 degrees) as the lab is shown in the retail video https://www.youtube.com/watch?v=yRHgZK6BuXQ. Its destination is objective_teleports.json (unit 23545, quest null).",
+   "basis": "Teleport Control Panel on the lower floor of Exo-Lab 14 (Annihilator Control Room 14-A): Creature2 23545 'Teleport to Second Floor' ('Algoroc - Tract 3 - Teleport Control Panel - Bottom', CreationType 20, sent as a SimpleCollidable (entity type 32) as retail captures send every CreationType 20 unit, display group 26927 -> Creature2DisplayInfo 24340, activate spell 1817, Activate only). No capture or Jabbithole sighting places it; place and facing measured in a client test at the pad (5108.75, -1227.42, -4250.68, yaw -15.83 degrees) as the lab is shown in the retail video https://www.youtube.com/watch?v=yRHgZK6BuXQ. Its destination is objective_teleports.json (unit 23545, quest null).",
    "provenance": "derived"
   },
   {
    "world_id": 51,
    "creature_id": 23546,
-   "entity_type": 10,
+   "entity_type": 32,
    "position": [
     5111.07,
     -1206.07,
@@ -2757,7 +2757,7 @@
    "respawn_time_ms": 0,
    "quest_id": null,
    "role": "activate",
-   "basis": "Teleport Control Panel on the upper floor of Exo-Lab 14 (Annihilator Control Room 14-A): Creature2 23546 'Teleport to First Floor' ('Algoroc - Tract 3 - Teleport Control Panel - Top', CreationType 20, display group 26927 -> Creature2DisplayInfo 24340, activate spell 1817, Activate only). No capture or Jabbithole sighting places it; a client test found it where the lower panel sets a player down and measured that spot (5111.07, -1206.07, -4253.24, yaw 115.31 degrees). Its destination is objective_teleports.json (unit 23546, quest null).",
+   "basis": "Teleport Control Panel on the upper floor of Exo-Lab 14 (Annihilator Control Room 14-A): Creature2 23546 'Teleport to First Floor' ('Algoroc - Tract 3 - Teleport Control Panel - Top', CreationType 20, sent as a SimpleCollidable (entity type 32) as retail captures send every CreationType 20 unit, display group 26927 -> Creature2DisplayInfo 24340, activate spell 1817, Activate only). No capture or Jabbithole sighting places it; a client test found it where the lower panel sets a player down and measured that spot (5111.07, -1206.07, -4253.24, yaw 115.31 degrees). Its destination is objective_teleports.json (unit 23546, quest null).",
    "provenance": "derived"
   },
   {

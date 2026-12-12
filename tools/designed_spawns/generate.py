@@ -202,12 +202,12 @@ CORRECTED_PLACES = {
                         (1.683948, 0.0, 0.0)),
     # The four Cage Panels stand in pairs, 2 m apart, by the lab's two pairs of Eldan Cages (Jabbithole sees the cages at
     # (5177, -4194), (5165, -4187), (5179, -4222), (5168, -4232)): one panel for each cage, as the objective counts 4.
-    (51, 35249, 5261): ([(5169.51, -1224.9, -4190.82), (5171.98, -1224.9, -4192.27),
-                         (5171.81, -1224.9, -4227.75), (5174.49, -1224.9, -4225.5)],
+    (51, 35249, 5261): ([(5170.35, -1224.9, -4190.28), (5171.98, -1224.9, -4191.27),
+                         (5172.81, -1224.9, -4227.83), (5174.49, -1224.9, -4226.5)],
                         "stands where Jabbithole's users saw a Cage Panel inside Exo-Lab 14, by the Eldan Cages (4 places, "
                         "2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's "
                         "door on the surface, 160 m above; place and facing measured on the pillar in a client test (facing then turned "
-                        "half a turn and set 1 m back against the pillar, client tests), "
+                        "half a turn and set 2 m back against the pillar, client tests), "
                         "height of the panel that showed right",
                         [(1.003913, 0.0, 0.0), (-0.00384, 0.0, 0.0), (1.654049, 0.0, 0.0), (-3.13688, 0.0, 0.0)]),
 }
