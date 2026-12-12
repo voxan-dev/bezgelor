@@ -2,6 +2,7 @@
 //! Part of Bezgelor (AGPL-3.0). Inspired by Octo Updater by rebasedkon (https://github.com/rebasedkon/octo-updater).
 
 mod addons;
+mod client;
 mod config;
 mod creds;
 mod game;
@@ -12,7 +13,7 @@ use config::{server_host, server_url, Config};
 use creds::Creds;
 use serde_json::{json, Map, Value};
 use std::sync::Mutex;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 struct AppState {
     config: Config,
@@ -122,6 +123,54 @@ fn game_check(dir: String) -> Option<String> {
 #[tauri::command(async)]
 fn launch_game(state: State<AppState>) -> Result<(), String> {
     game::launch(&state.config.load())
+}
+
+/// The client on archive.org: download and disk size per language, and the default folder.
+#[tauri::command]
+async fn client_info() -> Result<Value, String> {
+    let (_, entries) = client::list().await?;
+    let size = |langs: &[&str]| {
+        let l: Vec<String> = langs.iter().map(|s| s.to_string()).collect();
+        client::sizes(&entries, &l)
+    };
+    let (base_dl, base_disk) = size(&[]);
+    let langs: Map<String, Value> = client::LANGS
+        .iter()
+        .map(|l| {
+            let (dl, disk) = size(&[l]);
+            (l.to_string(), json!({ "download": dl - base_dl, "disk": disk - base_disk }))
+        })
+        .collect();
+    Ok(json!({
+        "page": client::ITEM_PAGE,
+        "base": { "download": base_dl, "disk": base_disk },
+        "langs": langs,
+        "default_dir": client::default_dir(),
+    }))
+}
+
+/// Downloads the client into `dir` (progress as "client-progress" events) and
+/// makes it the game folder.
+#[tauri::command]
+async fn client_download(app: AppHandle, state: State<'_, AppState>, dir: String, langs: Vec<String>) -> Result<String, String> {
+    let dir = std::path::PathBuf::from(dir.trim());
+    if !dir.is_absolute() {
+        return Err("choose a folder".into());
+    }
+    let report = move |p: client::Progress| {
+        let _ = app.emit_to("main", "client-progress", p);
+    };
+    client::install(&dir, &langs, &report).await?;
+    let d = dir.to_string_lossy().to_string();
+    state.config.update(|m| {
+        m.insert("game_dir".into(), json!(d));
+    });
+    Ok(d)
+}
+
+#[tauri::command]
+fn client_cancel() {
+    client::cancel();
 }
 
 #[tauri::command]
@@ -380,6 +429,9 @@ pub fn run() {
             fetch_page,
             game_check,
             launch_game,
+            client_info,
+            client_download,
+            client_cancel,
             addons_scan,
             addons_ensure_dir,
             addons_open_dir,

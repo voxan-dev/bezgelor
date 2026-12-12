@@ -32,6 +32,15 @@ The previous Windows batch launcher is kept in [`archive/`](archive/).
   - **Linux:** Bezgelor's own setup — `bezgelor-launcher play` (Proton-GE via umu-launcher).
   - **macOS (experimental):** Bezgelor's `wildstar-wine.sh` with CrossOver or the Game Porting
     Toolkit (untested by Bezgelor).
+- **Client download:** no client yet? The launcher downloads the unmodified official client
+  (1.7.8, build 16042) from the Internet Archive
+  ([`wildstar_client`](https://archive.org/details/wildstar_client), `WildStar-16042.zip`).
+  It reads the ZIP's directory by HTTP range requests and fetches only the 64-bit client, the
+  game data and the chosen language packs (English only: about 14 GB instead of 17 GB), each file
+  unpacked while it arrives and checked by its CRC-32. Files already in place are checked and
+  skipped, so a stopped download continues with the next missing file, and the same dialog adds
+  a language or repairs an install. Settings → game folder → *Download…*, or *Game folder* in the
+  footer when no client is found.
 - **Server status** (players online, current release), **News** and **Release notes** from the
   website.
 - **Addons:** Git (GitHub, GitLab, Codeberg, Gitea) and CurseForge by project URL (no API key;
