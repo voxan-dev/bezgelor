@@ -1054,17 +1054,17 @@
    "label": "Exo-Lab 14, Annihilator Control Room 14-A: the Teleport Control Panel 'Teleport to Second Floor' on the lower floor (its activation, Spell4 1817, is Activate only)",
    "to": {
     "world_id": 51,
-    "zone_id": 786,
+    "zone_id": 2773,
     "position": [
-     5096.0,
-     -1207.5,
-     -4237.0
+     5111.07,
+     -1206.07,
+     -4253.24
     ],
-    "yaw": -15.8
+    "yaw": 115.31
    },
-   "provenance": "guess",
-   "basis": "no table or capture names the landing: the upper floor where Jabbithole's users saw Eldan Protector Mark II (Creature2 23850) walk (about 5096, -1207, -4237, Jabbithole height), between the floor's datacube (21908) and the panel below; a guess until a client test measures the landing",
-   "derived": "the panel (Creature2 23545, 'Algoroc - Tract 3 - Teleport Control Panel - Bottom') has the Activate-only spell 1817, so nothing in the client data moves the player. The landing is a spot of the upper floor (y about -1207, the floor of the datacube 21908 and the journal 37256) where Jabbithole saw Eldan Protector Mark II walking, 0.4 m above that floor; the yaw is the lower panel's. The way back down, 'Teleport to First Floor' (23546, '... - Top'), has no place yet."
+   "provenance": "derived",
+   "basis": "the landing on the upper floor measured in a client test (position and facing of a character standing where the pad sets a player down, as the retail recording https://www.youtube.com/watch?v=yRHgZK6BuXQ shows the room)",
+   "derived": "the panel (Creature2 23545, 'Algoroc - Tract 3 - Teleport Control Panel - Bottom') has the Activate-only spell 1817, so nothing in the client data moves the player. The landing (5111.07, -1206.07, -4253.24, yaw 115.31) was measured in a client test on the upper floor, above the panel; zone 2773 is the lab's zone (WorldLocation2 16147, the Avatar Control Panel's). The way back down, 'Teleport to First Floor' (23546, '... - Top'), has no place yet."
   }
  ],
  "skipped": [
