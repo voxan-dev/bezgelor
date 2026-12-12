@@ -4733,6 +4733,17 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   the Fortune's Fool where QuestDirection 214 leads (WorldLocation2 17981), not on the marker 17980 at the hull door
   200 m above. Both were first made as moves in `designed_spawn_moves.json`, which is for captured units (the 1.1.6
   gate); the positions are the same. Basis: the capture and the client's direction. Status: derived.
+- **Exo-Lab 14's quest units stand inside the lab where Jabbithole saw them** (2026-12-12). Every objective of
+  Breaching Security (4828) and Caged Science (5261) has the one marker WorldLocation2 37190, the lab's door on the
+  surface (y -1063.5), so the rules heaped the Avatar Control Panel (22115), Purifier Mark I (21009), Purifier Mark II
+  (21571) and the four Cage Panels (35249) on it, about 160 m above the lab (floor at y -1222 to -1229). `CORRECTED_PLACES`
+  now stands each where Jabbithole's users saw it in the lab: the panel at (5036, -4218), the Purifiers, which walk, on
+  the medians of their 127 and 85 sightings ((5060, -4226) and (5057, -4202)), and the Cage Panels at their four
+  sighting places in two pairs by the Eldan Cages. A correction may now name a list of positions, one for each unit
+  the rules placed for the creature and quest. Heights: Jabbithole rounds to the unit and saw the lab's two captured
+  units (Security Avatar 23836, Eldan Data Terminal 18414) 0.7 and 1.1 m above their captured height, so each height is
+  the sightings' less 0.9 (a guess within that range; not measured in the game). Basis: Jabbithole's database (its
+  users' copy). Status: derived.
 - **Kill targets and objects to use respawn after 60 s; NPCs don't.** The
   same creature is not placed twice within **40 units** (a creature that is
   both a receiver and a talk target). Status: designed.

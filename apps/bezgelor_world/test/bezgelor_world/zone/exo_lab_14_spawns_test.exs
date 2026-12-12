@@ -1,0 +1,54 @@
+defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
+  @moduledoc """
+  Exo-Lab 14 (Algoroc, world 51): "Breaching Security" (4828) and "Caged Science" (5261). Every objective of both
+  quests has the one map marker WorldLocation2 37190, the lab's door on the surface (4872.1, -1063.5, -4229.0). The
+  designed spawns stood the Avatar Control Panel (22115), Purifier Mark I (21009), Purifier Mark II (21571) and the
+  four Cage Panels (35249) in a heap on that marker, about 160 m above the lab the players are sent into, whose floor
+  is at y -1222 to -1229 (the captured Security Avatar 23836 and Eldan Data Terminal 18414).
+
+  The generator's correction (CORRECTED_PLACES in tools/designed_spawns/generate.py) stands each where Jabbithole's
+  users saw it inside the lab: the panel at (5036, -1229, -4218), the Purifiers on the medians of their walks
+  (127 and 85 sightings), the Cage Panels in two pairs by the Eldan Cages.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.Zone.Creatures
+
+  @algoroc 51
+  @door [4872.068, -1063.542, -4228.964]
+
+  # Jabbithole's sightings (x, z), rounded to the unit as Jabbithole stores them.
+  @avatar_panel {22_115, [{5036, -4218}]}
+  @purifier_1 {21_009, [{5060, -4226}]}
+  @purifier_2 {21_571, [{5057, -4202}]}
+  @cage_panels {35_249, [{5170, -4190}, {5172, -4191}, {5172, -4227}, {5174, -4226}]}
+
+  defp dist(a, b),
+    do: a |> Enum.zip(b) |> Enum.map(fn {x, y} -> (x - y) ** 2 end) |> Enum.sum() |> :math.sqrt()
+
+  defp spawns(defs, creature_id), do: for(d <- defs, d.creature_id == creature_id, do: d.position)
+
+  test "the quests' units stand inside the lab where Jabbithole's users saw them, none at the door" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
+
+    for {creature_id, seen} <- [@avatar_panel, @purifier_1, @purifier_2, @cage_panels] do
+      positions = spawns(defs, creature_id)
+      assert length(positions) == length(seen), "creature #{creature_id}: #{inspect(positions)}"
+
+      for [x, y, z] = position <- positions do
+        assert y < -1200, "creature #{creature_id} at #{inspect(position)} is not down in the lab"
+        assert dist(position, @door) > 150
+
+        assert Enum.any?(seen, fn {sx, sz} -> abs(x - sx) <= 1 and abs(z - sz) <= 1 end),
+               "creature #{creature_id} at #{inspect(position)} is not where Jabbithole saw it"
+      end
+    end
+  end
+
+  test "each Cage Panel stands at its own place: four places for the four the step counts" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
+    {creature_id, seen} = @cage_panels
+    places = defs |> spawns(creature_id) |> Enum.map(fn [x, _y, z] -> {round(x), round(z)} end)
+    assert Enum.sort(places) == Enum.sort(seen)
+  end
+end
