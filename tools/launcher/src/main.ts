@@ -637,16 +637,158 @@ async function refreshInfo() {
   S.info = await call<Info>("app_info");
 }
 
+/** No client yet: choose WildStar64.exe of an existing install. */
+async function pickExistingClient() {
+  const dir = await pickExe();
+  if (!dir) return false;
+  if (await call<string | null>("game_check", { dir })) {
+    await saveConfig({ game_dir: dir });
+    await refreshInfo();
+    logT("set_found", {}, "ok");
+    render();
+    return true;
+  }
+  logT("set_notfound", {}, "err");
+  return false;
+}
+
+// ── client download (archive.org) ───────────────────────────────────────────
+
+interface ClientInfo {
+  page: string;
+  base: { download: number; disk: number };
+  langs: Record<string, { download: number; disk: number }>;
+  default_dir: string;
+}
+
+interface ClientProgress { phase: "check" | "download"; file: string; done: number; total: number }
+
+function gb(n: number): string {
+  return `${(n / 1e9).toLocaleString(S.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} GB`;
+}
+
+function openClientDownload(dirInput?: HTMLInputElement) {
+  const want = new Set(["en", S.config.client_lang || "", S.lang].filter((l) => ["en", "de", "fr"].includes(l)));
+  // an existing install (repair, more languages) or the folder typed in the settings
+  const dir = h("input", { type: "text", value: dirInput?.value.trim() || (S.info?.game_exe ? S.info.game_dir : "") }) as HTMLInputElement;
+  const boxes = (["en", "de", "fr"] as const).map((l) =>
+    [l, h("input", { type: "checkbox", checked: want.has(l) }) as HTMLInputElement] as const);
+  const sizeNote = h("div", { class: "note dim" }, tr("dl_listing"));
+  const runNote = h("div", { class: "note dim" }, tr("dl_resume"));
+  const bar = h("div");
+  let info: ClientInfo | null = null;
+  let running = false;
+
+  const langs = () => boxes.filter(([, b]) => b.checked).map(([l]) => l);
+  const showSize = () => {
+    if (!info) return;
+    const dl = langs().reduce((n, l) => n + (info!.langs[l]?.download ?? 0), info.base.download);
+    const disk = langs().reduce((n, l) => n + (info!.langs[l]?.disk ?? 0), info.base.disk);
+    sizeNote.textContent = tr("dl_size", { dl: gb(dl), disk: gb(disk) });
+    sizeNote.className = "note dim";
+  };
+  boxes.forEach(([, b]) => b.addEventListener("change", showSize));
+
+  const startBtn = h("button", { class: "accent", onclick: () => start() }, tr("dl_start")) as HTMLButtonElement;
+  const closeBtn = h("button", { onclick: () => close() }, tr("close")) as HTMLButtonElement;
+  const close = () => {
+    if (running) { call("client_cancel"); return; }
+    unlisten.then((f) => f());
+    overlay.remove();
+  };
+  // speed over the last ~10 s of samples (download phase only)
+  const samples: [number, number][] = [];
+  const speedText = (done: number): [string, string] => {
+    const now = Date.now();
+    samples.push([now, done]);
+    while (samples.length > 2 && now - samples[0][0] > 10_000) samples.shift();
+    const [t0, d0] = samples[0];
+    const rate = now > t0 ? (done - d0) / ((now - t0) / 1000) : 0;
+    if (rate <= 0 || now - t0 < 2000) return ["… MB/s", "…"];
+    const left = Math.max(0, (curTotal - done) / rate);
+    const h = Math.floor(left / 3600), m = Math.ceil((left % 3600) / 60);
+    return [`${(rate / 1e6).toLocaleString(S.lang, { maximumFractionDigits: 1 })} MB/s`, h ? `${h} h ${m} min` : `${m} min`];
+  };
+  let curTotal = 0;
+  const unlisten = listen<ClientProgress>("client-progress", ({ payload: p }) => {
+    curTotal = p.total;
+    if (p.phase === "check") samples.length = 0;
+    const frac = p.total ? p.done / p.total : 0;
+    bar.style.width = `${frac * 100}%`;
+    progress(frac);
+    const file = p.file.split("/").pop() || p.file;
+    runNote.textContent = p.phase === "check"
+      ? tr("dl_checking", { file })
+      : (([speed, eta]) => tr("dl_running", { file, done: gb(p.done), total: gb(p.total), pct: Math.floor(frac * 100), speed, eta }))(speedText(p.done));
+    runNote.className = "note";
+  });
+
+  async function start() {
+    const l = langs();
+    if (!l.length) { runNote.textContent = tr("dl_need_lang"); runNote.className = "note err"; return; }
+    if (!dir.value.trim()) { dir.focus(); return; }
+    running = true;
+    startBtn.disabled = true;
+    closeBtn.textContent = tr("cancel");
+    try {
+      const d = await call<string>("client_download", { dir: dir.value.trim(), langs: l });
+      S.config = await call("get_config");
+      if (!l.includes(S.config.client_lang || "en")) await saveConfig({ client_lang: l[0] });
+      await refreshInfo();
+      running = false;
+      close();
+      render();
+      logT("dl_done", { dir: d }, "ok");
+    } catch (e) {
+      running = false;
+      const cancelled = String(e) === "cancelled";
+      runNote.textContent = cancelled ? tr("dl_cancelled") : tr("dl_failed", { e: errText(e) });
+      runNote.className = `note ${cancelled ? "dim" : "err"}`;
+      log(runNote.textContent, cancelled ? "" : "err");
+    } finally {
+      startBtn.disabled = false;
+      closeBtn.textContent = tr("close");
+      progress(null);
+    }
+  }
+
+  const browse = async () => {
+    const d = await pickDialog({ directory: true, defaultPath: dir.value || undefined });
+    if (typeof d === "string") dir.value = d;
+  };
+
+  const overlay = h("div", { class: "overlay", style: "z-index:20" },
+    h("div", { class: "dialog" },
+      h("h3", {}, tr("dl_title")),
+      h("div", { class: "form" },
+        h("div", { class: "note dim", style: "grid-column:1/4;margin:0" }, tr("dl_source"), " ", link(tr("dl_item"), "https://archive.org/details/wildstar_client")),
+        h("label", { class: "l" }, tr("dl_dir")), dir,
+        h("button", { class: "small", onclick: browse }, tr("set_browse")),
+        h("label", { class: "l" }, tr("dl_langs")),
+        h("div", { class: "btns" }, ...boxes.map(([l, b]) => h("label", {}, b, " ", CLIENT_LANG_NAMES[l]))),
+        h("span"),
+        sizeNote,
+        h("div", { class: "prog", style: "grid-column:2/4" }, bar),
+        runNote),
+      h("div", { class: "dlgbtns" },
+        h("button", { class: "spacer", onclick: async () => { if (!running && await pickExistingClient()) close(); } }, tr("dl_have_client")),
+        closeBtn, startBtn)));
+  overlay.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Escape") close(); });
+  document.body.append(overlay);
+
+  call<ClientInfo>("client_info").then((i) => {
+    info = i;
+    if (!dir.value.trim()) dir.value = i.default_dir;
+    showSize();
+  }).catch((e) => {
+    sizeNote.textContent = tr("dl_list_failed", { e: errText(e) });
+    sizeNote.className = "note err";
+  });
+}
+
 async function play() {
   if (!S.info?.game_exe) {
-    const dir = await pickExe();
-    if (!dir) return;
-    if (await call<string | null>("game_check", { dir })) {
-      await saveConfig({ game_dir: dir });
-      await refreshInfo();
-      logT("set_found", {}, "ok");
-      render();
-    } else logT("set_notfound", {}, "err");
+    openClientDownload();
     return;
   }
   await refreshInfo(); // installed languages may have changed
@@ -712,7 +854,8 @@ function openSettings() {
     h("label", { class: "l" }, tr("set_game")), game,
     h("div", { class: "btns" },
       h("button", { class: "small", onclick: () => browse(game) }, tr("set_browse")),
-      h("button", { class: "small", onclick: async () => { const d = await pickExe(game.value); if (d) { game.value = d; check(); } } }, tr("pick_exe"))),
+      h("button", { class: "small", onclick: async () => { const d = await pickExe(game.value); if (d) { game.value = d; check(); } } }, tr("pick_exe")),
+      h("button", { class: "small", onclick: () => { close(); openClientDownload(game); } }, tr("set_download"))),
     gameNote,
     h("label", { class: "l" }, tr("set_addons")), addons,
     h("div", { class: "btns" },

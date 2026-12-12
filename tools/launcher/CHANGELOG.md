@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Client download from the Internet Archive (item `wildstar_client`): only the 64-bit client, the
+  game data and the chosen language packs, read by HTTP range requests from the 17 GB ZIP, each
+  file checked by its CRC-32; a stopped download continues with the next missing file. Opens from
+  the footer button when no client is found, or from Settings → *Download…*. 8 parallel
+  connections over both storage servers of the item; the dialog shows speed and time left.
 - Recommended addons are the Bezgelor Field Kit and addons in their own GitHub repositories
   (currently BezLFG), installed like any Git addon. The curated addon collection (WildstarAddons)
   is no longer offered: several of its addons contain copies of the client's own interface code.

@@ -131,6 +131,38 @@ pub async fn head(url: &str, allowed: &[String]) -> Result<HeaderMap, String> {
     Ok(resp.headers().clone())
 }
 
+/// A byte range `start..=end` of a large file, as a response to read in chunks.
+/// Refuses a server that answers with the whole file instead of the range.
+pub async fn range(url: &str, allowed: &[String], start: u64, end: u64) -> Result<reqwest::Response, String> {
+    let u = check_url(url, allowed)?;
+    let resp = client()
+        .get(u)
+        .header("Range", format!("bytes={start}-{end}"))
+        .send()
+        .await
+        .and_then(|r| r.error_for_status())
+        .map_err(describe)?;
+    let ok = resp.status().as_u16() == 206
+        && resp
+            .headers()
+            .get("content-range")
+            .and_then(|v| v.to_str().ok())
+            .map(|v| v.starts_with(&format!("bytes {start}-")))
+            .unwrap_or(false);
+    if !ok {
+        return Err(format!("the server does not send parts of the file (HTTP {})", resp.status().as_u16()));
+    }
+    Ok(resp)
+}
+
+/// The next piece of a response; `None` at the end. A stalled connection fails after `timeout_s`.
+pub async fn chunk(resp: &mut reqwest::Response, timeout_s: u64) -> Result<Option<bytes::Bytes>, String> {
+    match tokio::time::timeout(Duration::from_secs(timeout_s), resp.chunk()).await {
+        Ok(r) => r.map_err(describe),
+        Err(_) => Err("network timeout".into()),
+    }
+}
+
 pub async fn get_json(url: &str, allowed: &[String]) -> Result<serde_json::Value, String> {
     let (bytes, _) = get(url, allowed, 20).await?;
     serde_json::from_slice(&bytes).map_err(|e| format!("invalid JSON: {e}"))
