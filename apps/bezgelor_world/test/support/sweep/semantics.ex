@@ -139,8 +139,15 @@ defmodule BezgelorWorld.Sweep.Semantics do
   end
 
   defp event_route(o, ctx) do
+    # A kill objective (8, 16) may name a FactionIdGroup: the creatures of its factions
+    # (Relations.faction_group_creatures/1; "Unfortunate Force" 6577, group 3513, the Stormseeker Pell).
+    faction_members = if o.type in [8, 16], do: Relations.faction_group_creatures(o.data), else: []
+
     candidates =
-      ([o.data] ++ Map.get(ctx.members, o.data, []) ++ Map.get(ctx.members, Map.get(o, :target_group, 0), []))
+      ([o.data] ++
+         Map.get(ctx.members, o.data, []) ++
+         Map.get(ctx.members, Map.get(o, :target_group, 0), []) ++
+         ObjectiveRules.virtual_collect_text_units(o) ++ faction_members)
       |> Enum.reject(&(&1 == 0))
       |> Enum.uniq()
 
@@ -166,6 +173,7 @@ defmodule BezgelorWorld.Sweep.Semantics do
 
   defp possible?(:activate, c) do
     not ObjectiveRules.inert_scenery?(c) or ObjectiveRules.pass_through_unit?(c) or
+      ObjectiveRules.touch_collectable?(c) or
       match?({:ok, %{CreationTypeEnum: @harvest_node}}, Store.get_creature_full(c))
   end
 

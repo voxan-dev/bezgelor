@@ -50,6 +50,7 @@ defmodule BezgelorWorld.Spell.Procs do
   | 44 | the holder left combat | "On Exit Combat: Stealth - Cooldown" (63366) |
   | 51 | the holder avoided (deflected) an attack | Nano Skin: Evasive's "Deflect Addition" (87860) |
   | 145 | the holder landed a critical hit or heal | the item specials that act "on critical" (Probing Strike, Pyropulse, Staggering, Vampirism; their tooltips count critical heals); the Warrior's "On Start" 46707 gives Breaching Strikes' Fluff 54378, which its cast needs. Direct hits and heals only: periodic ticks do not fire it |
+  | 249 | an attack on the holder glanced (target 12: the attacker) | the tooltips: Feedback and Atomic Spear are "Usable after Glancing an attack" (369389, 231502; lit by the On Start rows), Plasma Wall's "Glancing an attack deals ... damage to the attacker" (311216). Direct hits only. `config :bezgelor_world, :glance_procs, false` fires none |
   | 217 / 218 | the holder entered / left stealth | Nano Skin stances' "Stealth Buff" / "Remove Stealth Buff" |
 
   Target (dataBits03, designed): 4 and 12 are the other unit of the event (the
@@ -104,14 +105,26 @@ defmodule BezgelorWorld.Spell.Procs do
   @avoided 51
   @dealt_crit 145
   @dealt_multi_hit 251
+  @glanced 249
   @entered_stealth 217
   @left_stealth 218
+  @spell_landed 27
+  @spell_cast 10
+  @crit_landed 49
+  @resource_gained 95
+
+  # Triggers fired for the named proc spells only (`Spell.EsperProcs`): the other rows naming them
+  # stay as they were.
+  @only_spells %{@spell_landed => [51_963, 56_992], @spell_cast => [41_594], @crit_landed => [41_579, 61_006], @resource_gained => [57_786]}
 
   @targets_other [4, 12]
 
-  # The Engineer's and Medic's "On Start" passives are cast for their Multi-Hit rows only
-  # (designed, `Zone.SpecHooks`): their rows on other triggers do not fire.
-  @only_triggers %{58_450 => [@dealt_multi_hit], 52_081 => [@dealt_multi_hit]}
+  # The Engineer's "On Start" passive is cast for its Multi-Hit and glance rows (Feedback), the
+  # Medic's for its Multi-Hit rows only, the
+  # Spellslinger's for its crit row (Flame Burst's Crit Fluff; designed, `Zone.SpecHooks`): their
+  # rows on other triggers do not fire (69704's trigger-214 rows give Runic Healing's bonuses, one a
+  # tier-8 bonus, to every Spellslinger).
+  @only_triggers %{58_450 => [@dealt_multi_hit, @glanced],52_081 => [@dealt_multi_hit], 69_704 => [@dealt_crit]}
 
   @doc "Trigger ids by name."
   def triggers,
@@ -124,8 +137,13 @@ defmodule BezgelorWorld.Spell.Procs do
       avoided: @avoided,
       dealt_crit: @dealt_crit,
       dealt_multi_hit: @dealt_multi_hit,
+      glanced: @glanced,
       entered_stealth: @entered_stealth,
-      left_stealth: @left_stealth
+      left_stealth: @left_stealth,
+      spell_landed: @spell_landed,
+      spell_cast: @spell_cast,
+      crit_landed: @crit_landed,
+      resource_gained: @resource_gained
     }
 
   @doc """
@@ -151,6 +169,7 @@ defmodule BezgelorWorld.Spell.Procs do
     auras
     |> Auras.procs(id)
     |> Enum.filter(&(id in Map.get(@only_triggers, Map.get(&1, :spell4_id), [id])))
+    |> Enum.filter(&only_spell?(id, Map.get(&1, :spell4_id)))
     |> Enum.filter(&(Auras.proc_ready?(&1, now) and set_off?(&1.proc, source)))
     |> Enum.filter(&conditions_met?(&1, holder, other, met?))
     |> Enum.reduce({auras, [], []}, fn aura, {auras, events, casts} ->
@@ -201,6 +220,13 @@ defmodule BezgelorWorld.Spell.Procs do
     do: Enum.uniq(for key <- [:spell4_id, :root_spell4_id], id = Map.get(source, key), is_integer(id) and id > 0, do: id)
 
   defp source_spells(_source), do: []
+
+  defp only_spell?(trigger, spell4_id) do
+    case Map.fetch(@only_spells, trigger) do
+      {:ok, spells} -> spell4_id in spells
+      :error -> true
+    end
+  end
 
   # dataBits06 on the proc's target, dataBits09 on the holder (the moduledoc); 0 is none.
   defp conditions_met?(%{proc: proc} = aura, holder, other, met?) do

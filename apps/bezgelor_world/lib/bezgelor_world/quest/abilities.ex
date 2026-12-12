@@ -42,6 +42,13 @@ defmodule BezgelorWorld.Quest.Abilities do
   ("Indigenous Mapping" 6963: Spell4 36553 "Release Mapjabbit", one row per place, InSubZone on
   the caster). Read from the tables; the two quests of this shape are 6963 and 6966.
 
+  Where the button goes: the tracker draws an objective's ability only on the rows
+  `Quest:GetVisibleObjectiveData()` returns (QuestTracker.lua `DrawObjective`), so a hidden objective
+  (QuestObjective flag 0x08) would carry an ability nobody sees. Its shortcut goes on the quest
+  instead (reason 1, `DrawQuestSpell`: "Use quest ability" under the quest), once for all the
+  quest's hidden objectives that want it: the three hidden digs of Sylvan Test of Spirit (7023,
+  Spell4 38040 "Q7023 Dig"). Designed, docs/design/designed-values.md, "Quest abilities".
+
   Pure: `wanted/1` is the set of `{spell4_id, objective_id}` a quest log
   calls for; `packets/2` turns a change of that set into packets.
   """
@@ -53,6 +60,16 @@ defmodule BezgelorWorld.Quest.Abilities do
   @spell_success_types [11, 13, 35, 36]
 
   @proxy_effect 0x1A
+
+  # Quest2's objective columns.
+  @quest_objective_keys [
+    :objective0,
+    :objective01,
+    :objective02,
+    :objective03,
+    :objective04,
+    :objective05
+  ]
 
   @type shortcut :: {spell4_id :: non_neg_integer(), objective_id :: non_neg_integer()}
 
@@ -140,6 +157,13 @@ defmodule BezgelorWorld.Quest.Abilities do
     end
   end
 
+  @doc "Build the spell index now (it reads the Spell4Effect table whole), not at the first quest log that needs it."
+  @spec warm() :: :ok
+  def warm do
+    index()
+    :ok
+  end
+
   # child spell => the spells whose Proxy effect casts it, and the spells items cast. Built
   # once from the client tables (a Proxy row with dataBits08 = 1 names a Spell4Base, not a spell).
   defp index do
@@ -178,7 +202,25 @@ defmodule BezgelorWorld.Quest.Abilities do
               end)
           end
 
-        index = %{parents: parents, item_spells: item_spells, quest_advances: quest_advances}
+        # objective id => its quest, for the hidden objectives (QuestObjective flag 0x08).
+        hidden =
+          for quest <- Store.list(:quests),
+              key <- @quest_objective_keys,
+              id = Map.get(quest, key, 0),
+              is_integer(id) and id > 0,
+              {:ok, o} <- [Store.get_quest_objective(id)],
+              Info.hidden?(%{flags: Map.get(o, :flags, 0) || 0}),
+              into: %{},
+              do: {id, quest.id}
+
+        index = %{
+          parents: parents,
+          item_spells: item_spells,
+          quest_advances: quest_advances,
+          hidden: hidden,
+          spell_advanced: spell_advanced(quest_advances, item_spells)
+        }
+
         :persistent_term.put({__MODULE__, :index}, index)
         index
 
@@ -186,6 +228,48 @@ defmodule BezgelorWorld.Quest.Abilities do
         index
     end
   end
+
+  # ids of the ActivateEntity objectives that a self-advancing quest spell advances
+  # (`self_advancing/2`): the quest's objectives are listed in order and the spell's
+  # QuestAdvanceObjective rows name them by index, so the index of a step whose own `data` is 0
+  # ("Release a mapjabbit on the Horizon Plateau", 6963 step 3, QuestObjective 12895) belongs to
+  # the spell its sibling steps name in `data`, as those siblings do.
+  defp spell_advanced(quest_advances, item_spells) do
+    for {spell, by_quest} <- quest_advances,
+        not MapSet.member?(item_spells, spell),
+        {quest_id, indexes} <- by_quest,
+        {:ok, quest} <- [Store.get_quest(quest_id)],
+        rows = for(key <- @quest_objective_keys, do: objective_row(Map.get(quest, key))),
+        Enum.any?(rows, &match?(%{type: @activate_entity, data: ^spell}, &1)),
+        index <- indexes,
+        %{type: @activate_entity, id: id} <- [Enum.at(rows, index)],
+        into: MapSet.new(),
+        do: id
+  end
+
+  defp objective_row(id) when is_integer(id) and id > 0 do
+    case Store.get_quest_objective(id) do
+      {:ok, row} ->
+        %{
+          id: id,
+          type: Map.get(row, :type),
+          data: Map.get(row, :data, 0) || 0
+        }
+
+      _ ->
+        nil
+    end
+  end
+
+  defp objective_row(_id), do: nil
+
+  @doc """
+  Is QuestObjective `objective_id` an ActivateEntity that a quest ability advances
+  (`self_advancing/2`)? It is done by casting that spell, not by coming to its marker
+  (`BezgelorWorld.Quest.ObjectiveRules.location_objective?/1`).
+  """
+  @spec spell_advanced?(term()) :: boolean()
+  def spell_advanced?(objective_id), do: MapSet.member?(index().spell_advanced, objective_id)
 
   defp objective_spell(%{type: type, data: data}) when type in @spell_success_types and data > 0, do: data
   defp objective_spell(%{id: id}), do: ZoneAbilities.spell_for(id)
@@ -202,9 +286,23 @@ defmodule BezgelorWorld.Quest.Abilities do
   """
   @spec packets(MapSet.t(shortcut()), MapSet.t(shortcut())) :: [{:player, atom(), binary()}]
   def packets(old, new) do
+    {old, new} = {tracker(old), tracker(new)}
     removed = MapSet.difference(old, new) |> Enum.sort()
     added = MapSet.difference(new, old) |> Enum.sort()
     Enum.map(removed, &packet(&1, false)) ++ Enum.map(added, &packet(&1, true))
+  end
+
+  # The tracker's shortcuts for a set of `{spell4_id, objective_id}`: `{spell4_id, reason, source}`,
+  # on the objective, or on its quest when the objective is hidden (the tracker draws no row for it).
+  defp tracker(shortcuts) do
+    hidden = index().hidden
+
+    for {spell4_id, objective_id} <- shortcuts, into: MapSet.new() do
+      case Map.fetch(hidden, objective_id) do
+        {:ok, quest_id} -> {spell4_id, ServerQuestSpellShortcut.reason_quest(), quest_id}
+        :error -> {spell4_id, ServerQuestSpellShortcut.reason_objective(), objective_id}
+      end
+    end
   end
 
   @doc "All shortcuts of `log` as add packets (world entry)."
@@ -212,11 +310,11 @@ defmodule BezgelorWorld.Quest.Abilities do
   def entry_packets(log),
     do: for({:player, opcode, data} <- packets(MapSet.new(), wanted(log)), do: {opcode, data})
 
-  defp packet({spell4_id, objective_id}, add) do
+  defp packet({spell4_id, reason, source_id}, add) do
     packet = %ServerQuestSpellShortcut{
       spell4_id: spell4_id,
-      reason: ServerQuestSpellShortcut.reason_objective(),
-      source_id: objective_id,
+      reason: reason,
+      source_id: source_id,
       add: add
     }
 

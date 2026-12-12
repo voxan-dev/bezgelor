@@ -5561,7 +5561,7 @@
    "name": "The Gatekeeper (Sneaky Prison)",
    "position": [
     -20819.11,
-    -940.86,
+    -944.86,
     -7005.36
    ],
    "yaw": 0.0,
@@ -5571,7 +5571,12 @@
    "phase": 5,
    "faction1": 1322,
    "faction2": 1322,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -940.86,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 4.00 m above the floor; the terrain height under it: 5 of 5 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "up-warden",
@@ -27471,10 +27476,17 @@
      {
       "id": 2952,
       "category": "optional",
-      "kind": "unbuilt",
+      "kind": "lifetime",
       "text": "Accelerated Eradication: do not allow any Marauder to live longer than 25 s",
       "points": 500,
-      "basis": "derived (objective) / guess (not built); client objective 2952: Accelerated Eradication: do not allow any Marauder to live longer than 25 s. Not built: the age of a marauder is not tracked. It is failed when the room begins, so that no points are given for it (leftover issue)",
+      "basis": "derived (objective, its time) / guess (the age counted from its wave's arrival); client objective 2952: a marauder of a wave still alive 25 s after the wave arrived fails it",
+      "creatures": [
+       61822,
+       62266,
+       62267,
+       62270
+      ],
+      "ms": 25000,
       "timed": false,
       "provenance": "guess"
      },

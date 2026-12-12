@@ -83,11 +83,15 @@ defmodule BezgelorWorld.BossWire do
 
   @doc "ServerCombatLog damage entries (type 3) in `packets` whose caster is in `casters` (`:any`: all)."
   def hits(packets, casters \\ :any) do
-    for {:server_combat_log, bin} <- packets,
-        {caster, _target, _spell, _amount} = hit <- [damage(bin)],
+    # A direct hit's result rides in its ServerSpellGo (SpellPacketDecode.go_hits/1); a tick has a log entry.
+    for {caster, _target, _spell, _amount} = hit <- SpellPacketDecode.go_hits(packets) ++ logged_hits(packets),
         casters == :any or caster in List.wrap(casters),
         do: hit
   end
+
+  @doc "The hits of `packets`' ServerCombatLog damage entries (type 3), as `{caster, target, spell4, amount}`."
+  def logged_hits(packets),
+    do: for({:server_combat_log, bin} <- packets, hit = damage(bin), hit != nil, do: hit)
 
   # A CombatLogDamage entry: six uint32 amounts (the first the damage after mitigation), 14 bits of flags and
   # types, then the cast data (caster, target, Spell4).

@@ -42,12 +42,6 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
   type 12, `value` 6, zone 1414), with or without the challenge running
   (`for_touch/1`, `BezgelorWorld.Scripts.EverstarFlitterfly`).
 
-  Northern Wilds, Coldburrow Cavern: achievement 3475 ("Xeno Evil: Retrieve the Coldburrow Xenobreeder's
-  head", type 9, zone 35) has one checklist row, objectId 6954 = the item Xenobreeder's Head, which the
-  Coldburrow Xenobreeder (Creature2 36884) drops and which starts "Off with Her Head!" (3783). Type 9 is
-  script-driven (`BezgelorData.AchievementTypes`), so the head awards it when it is looted
-  (`for_loot/1`), and a character holding 3783 already has it (`for_quest_log/1`).
-
   A character whose quest log already shows the step that awards an achievement done keeps it too
   (`for_quest_log/1`): the characters who killed the Warbot before 1730 existed, and those who took
   3963 before 1296 did, get it at their next quest change or zone change.
@@ -74,11 +68,6 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
     {426, 25_040} => [5459, 3363]
   }
 
-  # item id => achievements looting that item awards
-  @loot_awards %{
-    6_954 => [3475]
-  }
-
   # creature id => scripted counters (type 12 with a `value`) one step of which a player's touch of that unit is
   @touch_steps %{
     28_977 => [3505]
@@ -88,8 +77,7 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
   # nil: holding the quest (Accepted or Achieved).
   @held %{
     {3963, nil} => [1296],
-    {5594, 0} => [1730],
-    {3783, nil} => [3475]
+    {5594, 0} => [1730]
   }
 
   @doc "The achievement ids awarded by the creature `creature_id` dying."
@@ -103,10 +91,6 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
   @doc "The achievement ids awarded by accepting quest `quest_id`."
   @spec for_quest_accepted(non_neg_integer()) :: [non_neg_integer()]
   def for_quest_accepted(quest_id), do: Map.get(@awards, {:quest_accepted, quest_id}, [])
-
-  @doc "The achievement ids awarded by looting item `item_id`."
-  @spec for_loot(non_neg_integer()) :: [non_neg_integer()]
-  def for_loot(item_id), do: Map.get(@loot_awards, item_id, [])
 
   @doc "The achievement ids awarded by a Scientist's scan of creature `creature_id` in world `world_id`."
   @spec for_scan(non_neg_integer() | nil, non_neg_integer()) :: [non_neg_integer()]
@@ -129,12 +113,11 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
 
   @doc "Every achievement id a rule here awards."
   @spec achievement_ids() :: [non_neg_integer()]
-  def achievement_ids do
-    [@awards, @held, @scan_awards, @touch_steps, @loot_awards]
-    |> Enum.flat_map(&Map.values/1)
-    |> List.flatten()
-    |> Enum.uniq()
-  end
+  def achievement_ids,
+    do:
+      Enum.uniq(
+        List.flatten(Map.values(@awards) ++ Map.values(@held) ++ Map.values(@scan_awards) ++ Map.values(@touch_steps))
+      )
 
   defp held?(log, quest_id, nil),
     do:

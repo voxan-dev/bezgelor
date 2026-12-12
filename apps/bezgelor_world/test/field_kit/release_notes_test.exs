@@ -27,6 +27,82 @@ defmodule BezgelorWorld.FieldKit.ReleaseNotesTest do
 
   defp items(entry), do: Enum.flat_map(entry.sections, & &1.items)
 
+  describe "groups inside a section" do
+    defp group_file(items), do: file([entry(%{"fixed" => items})])
+
+    test "an item may name its group; the section keeps its items in order, each with its group" do
+      json =
+        group_file([
+          %{"text" => "Fare line.", "group" => "All classes"},
+          %{"text" => "Another all-class line.", "group" => "All classes", "credit" => "Reported by players"},
+          %{"text" => "Esper line.", "group" => "Esper"},
+          "A line with no group."
+        ])
+
+      assert {:ok, [e]} = Parser.parse(json)
+      assert [%{key: :fixed, items: items}] = e.sections
+      assert Enum.map(items, & &1.group) == ["All classes", "All classes", "Esper", nil]
+      assert Enum.map(items, & &1.text) == ["Fare line.", "Another all-class line.", "Esper line.", "A line with no group."]
+    end
+
+    test "the News tab's plain lines have no headings, so a grouped line starts with its group" do
+      json =
+        group_file([
+          %{"text" => "Fare line.", "group" => "All classes"},
+          %{"text" => "Esper line.", "group" => "Esper", "credit" => "Reported by players"},
+          "Plain line."
+        ])
+
+      assert {:ok, [e]} = Parser.parse(json)
+
+      assert e.server == [
+               "All classes: Fare line.",
+               "Esper: Esper line. (Reported by players)",
+               "Plain line."
+             ]
+    end
+
+    test "a group is one run of items: the same group again after another one is refused" do
+      json =
+        group_file([
+          %{"text" => "One.", "group" => "All classes"},
+          %{"text" => "Two.", "group" => "Esper"},
+          %{"text" => "Three.", "group" => "All classes"}
+        ])
+
+      assert {:error, reason} = Parser.parse(json)
+      assert reason =~ "group"
+      assert reason =~ "All classes"
+    end
+
+    test "a group name is plain text of at most 40 characters" do
+      for bad <- ["", "   ", String.duplicate("x", 41), "Two\nlines", "<b>Esper</b>"] do
+        assert {:error, reason} = Parser.parse(group_file([%{"text" => "A line.", "group" => bad}])), inspect(bad)
+        assert reason =~ "group"
+      end
+
+      assert {:ok, _} = Parser.parse(group_file([%{"text" => "A line.", "group" => String.duplicate("x", 40)}]))
+    end
+
+    test "the plain body (older add-ons, /c news) starts a grouped bullet with its group" do
+      json = group_file([%{"text" => "Fare line.", "group" => "All classes"}, "Plain line."])
+      assert {:ok, [e]} = Parser.parse(json)
+      assert ReleaseNotes.body(e) == "Fixes:\n- All classes: Fare line.\n- Plain line."
+    end
+
+    test "a group in the Field Kit's part is read the same way" do
+      json =
+        file([
+          entry(%{
+            "field_kit" => %{"version" => "1.2.0", "fixed" => [%{"text" => "A kit line.", "group" => "All classes"}]}
+          })
+        ])
+
+      assert {:ok, [e]} = Parser.parse(json)
+      assert "All classes: A kit line." in e.field_kit
+    end
+  end
+
   describe "the shipped file" do
     test "parses to its entries, newest first, one per date" do
       entries = ReleaseNotes.entries()
@@ -43,7 +119,7 @@ defmodule BezgelorWorld.FieldKit.ReleaseNotesTest do
         assert [_ | _] = e.sections
 
         keys = Enum.map(e.sections, & &1.key)
-        assert keys == Enum.filter([:new, :improved, :fixed], &(&1 in keys))
+        assert keys == Enum.filter([:new, :improved, :fixed, :known_issues], &(&1 in keys))
         for s <- e.sections, do: assert(s.items != [])
         assert length(items(e)) == length(e.server) + length(e.field_kit)
       end
@@ -58,6 +134,28 @@ defmodule BezgelorWorld.FieldKit.ReleaseNotesTest do
       for e <- ReleaseNotes.entries(),
           text <- [e.title | Enum.flat_map(items(e), &[&1.text | List.wrap(&1.credit)])] do
         assert {:ok, ^text} = Parser.check_text(text, "test")
+      end
+    end
+
+    test "an entry with a Known Issues section keeps its known issues there, not in its other sections" do
+      raw =
+        Path.join(@repo_root, "apps/bezgelor_world/priv/release_notes.json")
+        |> File.read!()
+        |> Jason.decode!()
+
+      with_known = Enum.filter(raw, &Map.has_key?(&1, "known_issues"))
+      assert with_known != []
+
+      for e <- with_known,
+          key <- ["new", "improved", "fixed"],
+          item <- Map.get(e, key, []) do
+        text = if is_binary(item), do: item, else: item["text"]
+        refute text =~ ~r/\Aknown issue/i, "#{e["date"]} #{key}: #{text}"
+      end
+
+      for e <- with_known, text <- e["known_issues"] do
+        assert is_binary(text), "a known issue is plain text, without a credit"
+        refute text =~ ~r/\Aknown issue/i, "the section's heading names it: #{text}"
       end
     end
 
@@ -87,7 +185,25 @@ defmodule BezgelorWorld.FieldKit.ReleaseNotesTest do
 
       bullets = Regex.scan(~r/^- (.+)$/m, page, capture: :all_but_first) |> List.flatten()
 
-      assert bullets == Enum.flat_map(entries, fn e -> Enum.map(items(e), &ReleaseNotes.plain/1) end),
+      # (a grouped item's group is a bold line above its bullets on the page, not part of the bullet)
+      page_line = fn
+        %{field_kit: nil} = item -> Parser.line(item)
+        %{field_kit: version} = item -> "Field Kit #{version}: " <> Parser.line(item)
+      end
+
+      assert bullets == Enum.flat_map(entries, fn e -> Enum.map(items(e), page_line) end),
+             "docs/players/release-notes.md is stale: run python3 -I tools/release_notes.py"
+
+      group_lines = Regex.scan(~r/^\*\*(.+)\*\*$/m, page, capture: :all_but_first) |> List.flatten()
+
+      expected_groups =
+        for e <- entries,
+            s <- e.sections,
+            run <- Enum.chunk_by(s.items, & &1.group),
+            group = hd(run).group,
+            do: group
+
+      assert group_lines == expected_groups,
              "docs/players/release-notes.md is stale: run python3 -I tools/release_notes.py"
 
       refute page =~ "### Server"
@@ -206,6 +322,48 @@ defmodule BezgelorWorld.FieldKit.ReleaseNotesTest do
       assert {:ok, [e]} = ReleaseNotes.parse(file([entry(%{"fixed" => [item]})]))
       assert e.server == ["A fix. (Reported by players)"]
       assert ReleaseNotes.body(e) == "Fixes:\n- A fix. (Reported by players)"
+    end
+
+    test "Known Issues comes after Fixes; its lines say what they are where no heading shows" do
+      attrs = %{
+        "version" => "1.1.4",
+        "known_issues" => ["There is no fall damage yet."],
+        "new" => ["A feature."]
+      }
+
+      assert {:ok, [e]} = ReleaseNotes.parse(file([entry(attrs)]))
+      assert Enum.map(e.sections, & &1.label) == ["New Features", "Fixes", "Known Issues"]
+      assert Enum.map(e.sections, & &1.key) == [:new, :fixed, :known_issues]
+
+      assert [%{text: "There is no fall damage yet.", credit: nil, field_kit: nil}] =
+               List.last(e.sections).items
+
+      # The body and the Markdown page put it under its heading; the News tab's plain list has none.
+      assert ReleaseNotes.body(e) ==
+               "New Features:\n- A feature.\nFixes:\n- A fix.\nKnown Issues:\n- There is no fall damage yet."
+
+      assert e.server == ["A feature.", "A fix.", "Known issue: There is no fall damage yet."]
+    end
+
+    test "an entry may hold only known issues; an empty Known Issues section is not shown" do
+      assert {:ok, [only]} =
+               ReleaseNotes.parse(
+                 file([entry(%{"fixed" => [], "known_issues" => ["Lifts sit offset."]})])
+               )
+
+      assert Enum.map(only.sections, & &1.label) == ["Known Issues"]
+
+      assert {:ok, [none]} = ReleaseNotes.parse(file([entry(%{"known_issues" => []})]))
+      assert Enum.map(none.sections, & &1.label) == ["Fixes"]
+      assert ReleaseNotes.body(none) == "Fixes:\n- A fix."
+    end
+
+    test "a known issue is checked like any other line" do
+      assert {:error, reason} =
+               ReleaseNotes.parse(file([entry(%{"known_issues" => ["Fixed <b>soon</b>."]})]))
+
+      assert reason =~ "markup"
+      assert {:error, _} = ReleaseNotes.parse(file([entry(%{"known_issue" => ["x"]})]))
     end
 
     test "the Field Kit's items join the same sections and say they are its own" do

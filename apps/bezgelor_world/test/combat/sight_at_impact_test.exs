@@ -142,7 +142,9 @@ defmodule BezgelorWorld.Combat.SightAtImpactTest do
     end
   end
 
-  defp combat_logs(packets), do: for({:server_combat_log, _} = p <- packets, do: p)
+  # The bolt's result rides in the ServerSpellGo sent at the cast (a direct hit has no ServerCombatLog
+  # entry of its own), so its landing shows as the yeti turning on the player who hit it.
+  defp landed?(packets), do: Enum.any?(packets, &match?({:server_entity_aggro_switch, _}, &1))
 
   describe "a creature's swing" do
     setup do
@@ -212,7 +214,7 @@ defmodule BezgelorWorld.Combat.SightAtImpactTest do
       Instance.player_moved(zone, player, {110.0, -100.0, 50.0}, nil)
       packets = collect_packets(1_500)
       assert @caster_needs_los in cast_results(packets)
-      assert combat_logs(packets) == [], "the bolt landed through the ridge"
+      refute landed?(packets), "the bolt landed through the ridge"
       assert creature_health(zone, mob) == 1_000
     end
 
@@ -220,8 +222,8 @@ defmodule BezgelorWorld.Combat.SightAtImpactTest do
       shoot(zone, player, mob)
       Instance.player_moved(zone, player, {84.0, -100.0, 54.0}, nil)
       packets = collect_packets(1_500)
-      # (A level 3 Warrior's bolt does no damage to it; the hit's combat log says it landed.)
-      assert combat_logs(packets) != [], "the bolt did not land"
+      # (A level 3 Warrior's bolt does no damage to it; the yeti turning on the player says it landed.)
+      assert landed?(packets), "the bolt did not land"
       refute @caster_needs_los in cast_results(packets)
     end
   end

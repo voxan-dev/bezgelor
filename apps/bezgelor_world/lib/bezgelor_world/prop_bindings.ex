@@ -127,8 +127,9 @@ defmodule BezgelorWorld.PropBindings do
         area_id: 0,
         display_info: u["display_info"] || 0,
         outfit_info: 0,
-        faction1: 219,
-        faction2: 219,
+        # 219 unless the entry says otherwise (`"faction1": null`: the creature's own, as a captured mailbox has).
+        faction1: Map.get(u, "faction1", 219),
+        faction2: Map.get(u, "faction2", 219),
         respawn_time_ms: 0,
         patrol_path_id: nil,
         active_prop_id: u["active_prop_id"],

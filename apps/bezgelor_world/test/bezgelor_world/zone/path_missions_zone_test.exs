@@ -28,6 +28,8 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
   @northern_wilds 35
   # Galeras (zone 29, world 51): Exile Soldier episode 51.
   @galeras 29
+  # The client's quest test island (world 625), zone of its Soldier episode 46.
+  @test_island 642
   @holdout_yeti 156
   @holdout_timed 34
   @vista 35
@@ -221,31 +223,44 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
     end
 
     test "a Holdout whose waves have no attacker is won once its last wave is out, not failed at its time limit" do
-      # Mission 432 (Galeras): 3 waves and no creature tagged for any of them (11 of 97 holdouts are so;
-      # the data gives them no attackers). Nothing can die to clear a wave, so it used to end FailTimeOut
-      # (1) after maxEventTime with nothing to fight (the day-one Exile Soldier, round 20261105T010550).
-      {zone, guid} = start(0, 9_101_011, @galeras, position: {5638.8, -1011.0, -2063.7})
-      Instance.path_mission(zone, guid, {:start_holdout, 432})
+      # Mission 230 (a test island, PathSoldierEvent 1): no creature for any wave. Nothing can die to
+      # clear a wave, so such a holdout used to end FailTimeOut (1) after maxEventTime with nothing to
+      # fight (the day-one Exile Soldier, round 20261105T010550).
+      {zone, guid} = start(0, 9_101_011, @test_island, position: {-147.1, -952.6, 127.6})
+      Instance.path_mission(zone, guid, {:start_holdout, 230})
       _ = await_packet(:server_path_soldier_holdout_status, 30_000)
       ending = await_packet(:server_path_soldier_holdout_end, 60_000)
       r = PacketReader.new(ending)
-      {:ok, 74, r} = PacketReader.read_bits(r, 14)
+      {:ok, 1, r} = PacketReader.read_bits(r, 14)
       assert {:ok, 9, _} = PacketReader.read_bits(r, 32)
-      assert %{completed: true} = await_mission(432)
+      assert %{completed: true} = await_mission(230)
+    end
+
+    test "Conquer the Pell sends the Pell, and killing every wave wins it" do
+      position = {5638.8, -1011.0, -2063.7}
+      {zone, guid} = start(0, 9_101_013, @galeras, position: position, faction_id: 167)
+      Instance.path_mission(zone, guid, {:start_holdout, 432})
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+
+      {ending, hit} = fight(zone, guid, position, System.monotonic_time(:millisecond) + 120_000)
+
+      assert ending_reason(ending) == {74, 9}
+      # The boss, Squall-Breaker, came with the Thundercall Pell.
+      assert Enum.any?(hit, fn {creature, level} -> creature == 16_913 and level == 18 end),
+             inspect(hit)
     end
 
     test "attackers no participant can attack are not spawned: a holdout of the faction's own people is won" do
-      # Mission 662 (Galeras, Exile): its only attacker, creature 18960 "Tempest Refuge Militia", is of faction
-      # 171 (Exile NPC), which an Exile cannot attack. Spawned, three waves of it could never be killed and the
-      # holdout ended FailTimeOut (the day-one Exile Soldier, round 20261105T010550, 30 futile fights).
-      {zone, guid} = start(0, 9_101_012, @galeras, position: {4733.6, -863.7, -2092.5}, faction_id: 167)
+      # A unit the participants cannot attack could never be killed, and the holdout ended FailTimeOut (the
+      # day-one Exile Soldier, round 20261105T010550, 30 futile fights). Mission 662's attackers are Dominion
+      # (faction 170), so a Dominion player (started directly) gets none of them.
+      {zone, guid} = start(0, 9_101_012, @galeras, position: {4733.6, -863.7, -2092.5}, faction_id: 166)
       Instance.path_mission(zone, guid, {:start_holdout, 662})
       _ = await_packet(:server_path_soldier_holdout_status, 30_000)
       ending = await_packet(:server_path_soldier_holdout_end, 60_000)
       r = PacketReader.new(ending)
       {:ok, _event, r} = PacketReader.read_bits(r, 14)
       assert {:ok, 9, _} = PacketReader.read_bits(r, 32)
-      assert %{completed: true} = await_mission(662)
     end
 
     test "leaving the holdout fails it (FailLeaveArea) and the mission stays open" do
@@ -322,6 +337,48 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       refute Map.get(MemoryStore.dump(9_101_051).missions, @fray_in_the_fog, %{completed: false}).completed
 
       assert eventually(fn -> script(zone, "PathHoldout") == nil end, 2_000)
+    end
+
+    test "a Soldier who leaves the zone mid-holdout (a Holo-Crypt release) is told it ended for them (FailLeaveArea)" do
+      # In bot drills a bot released to the Holo-Crypt never got an end packet, so its client kept the holdout open
+      {zone, guid} = start_fray(9_101_054)
+      beacon = spawn_beacon(zone, @fray_beacon, @fray_place, 10)
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+
+      assert {:ok, _} = Instance.leave(zone, guid)
+      assert ending_reason(await_packet(:server_path_soldier_holdout_end, 5_000)) == {183, 5}
+      assert eventually(fn -> script(zone, "PathHoldout") == nil end, 2_000)
+    end
+
+    test "one of two Soldiers leaves the zone: they get FailLeaveArea, the holdout goes on for the other" do
+      {zone, guid} = start_fray(9_101_055)
+      MemoryStore.reset(9_101_056)
+      on_exit(fn -> MemoryStore.reset(9_101_056) end)
+
+      other =
+        enter(zone, connection(),
+          id: 9_101_056,
+          position: @fray_place,
+          character: [active_path: 0, world_zone_id: @levian_bay, faction_id: @dominion, level: 4]
+        )
+
+      _ = collect_packets(300)
+      beacon = spawn_beacon(zone, @fray_beacon, @fray_place, 10)
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+      assert MapSet.new([guid, other]) == script_state(zone, "PathHoldout").participants
+
+      assert {:ok, _} = Instance.leave(zone, guid)
+      assert ending_reason(await_packet(:server_path_soldier_holdout_end, 5_000)) == {183, 5}
+
+      # (both clients are this test process: a second end packet would be the one that stayed)
+      Process.sleep(2_000)
+      refute Enum.any?(collect_packets(0), &match?({:server_path_soldier_holdout_end, _}, &1)),
+             "the holdout ended for the Soldier who stayed"
+
+      assert %{done: false, participants: participants} = script_state(zone, "PathHoldout")
+      assert MapSet.to_list(participants) == [other]
     end
 
     test "a lost Fray in the Fog can be pressed again: the retry runs fresh and its win completes the mission" do

@@ -10,7 +10,8 @@ website's release notes page, the Field Kit's News tab and `/c news`
 "Release notes"), then run this script and commit both.
 
 Standard library only. The page is Markdown: one level-2 heading per release, then a level-3 heading
-for each section that has items (New Features, Improvements, Fixes), each with its icon. The Field
+for each section that has items (New Features, Improvements, Fixes, Known Issues), each with its
+icon. The Field
 Kit's lines say so. The HTML comment at the top is stripped by the portal's renderer and marks the
 page as generated.
 """
@@ -31,11 +32,12 @@ What changed in Bezgelor and in the Field Kit add-on, release by release, newest
 Kit's News tab and the `/c news` command in the game show the latest of these.
 """
 
-# The same three sections, in the same order, as BezgelorWorld.BugReport.ReleaseNotes.Parser.
+# The same sections, in the same order, as BezgelorWorld.BugReport.ReleaseNotes.Parser.
 SECTIONS = [
     ("new", "✨ New Features"),
     ("improved", "⬆️ Improvements"),
     ("fixed", "\U0001f527 Fixes"),
+    ("known_issues", "⚠️ Known Issues"),
 ]
 
 
@@ -46,13 +48,20 @@ MAX_TEXT = 240
 def line(item):
     if isinstance(item, str):
         return item
-    return f"{item['text']} ({item['credit']})"
+    if item.get("credit"):
+        return f"{item['text']} ({item['credit']})"
+    return item["text"]
+
+
+def group(item):
+    return None if isinstance(item, str) else item.get("group")
 
 
 def bullets(entry, key):
+    """The section's items as `(group or None, line)`, the game's then the Field Kit's."""
     kit = entry.get("field_kit") or {}
-    own = [line(item) for item in entry.get(key, [])]
-    return own + [f"Field Kit {kit.get('version')}: {line(item)}" for item in kit.get(key, [])]
+    own = [(group(item), line(item)) for item in entry.get(key, [])]
+    return own + [(group(item), f"Field Kit {kit.get('version')}: {line(item)}") for item in kit.get(key, [])]
 
 
 def load(path):
@@ -83,7 +92,15 @@ def render(entries):
             items = bullets(e, key)
             if items:
                 out.append(f"### {label}\n")
-                out.append("\n".join(f"- {item}" for item in items) + "\n")
+                current, block = object(), []
+                for grp, text in items:
+                    if grp != current:
+                        if block:
+                            out.append("\n".join(block) + "\n")
+                        block = [f"**{grp}**\n"] if grp else []
+                        current = grp
+                    block.append(f"- {text}")
+                out.append("\n".join(block) + "\n")
     return "\n".join(out).rstrip("\n") + "\n"
 
 

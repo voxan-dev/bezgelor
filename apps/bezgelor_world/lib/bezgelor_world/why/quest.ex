@@ -25,6 +25,7 @@ defmodule BezgelorWorld.Why.Quest do
   alias BezgelorWorld.BugReport.Context
   alias BezgelorWorld.Quest.{Info, QuestLog, Relations}
   alias BezgelorWorld.Spell.Prerequisite
+  alias BezgelorWorld.Tradeskills.WorkOrders
   alias BezgelorWorld.Why.Prereq
 
   @accepted 1
@@ -53,7 +54,8 @@ defmodule BezgelorWorld.Why.Quest do
       rest =
         if state == [] or match?([%{tag: :wait}], state) do
           found =
-            identity(info, character) ++
+            work_order(info) ++
+              identity(info, character) ++
               level(info, snap) ++
               previous(log, info) ++
               exclusions(log, info) ++
@@ -85,7 +87,7 @@ defmodule BezgelorWorld.Why.Quest do
     do: [reason(:state, "you already have this quest")]
 
   defp state_reasons(%{state: @completed} = quest, info) do
-    if Info.repeat_period(info) == 0 do
+    if not Info.take_again?(info) do
       [reason(:state, "you have already finished it")]
     else
       case quest.reset do
@@ -101,6 +103,12 @@ defmodule BezgelorWorld.Why.Quest do
   end
 
   defp state_reasons(_, _info), do: []
+
+  defp work_order(info) do
+    if WorkOrders.offered?(info),
+      do: [],
+      else: [reason(nil, "this work order is not offered yet: we do not know which item it asks for")]
+  end
 
   defp identity(info, character) do
     faction = Map.get(character, :faction_id)

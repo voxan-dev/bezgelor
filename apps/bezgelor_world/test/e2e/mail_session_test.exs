@@ -19,7 +19,9 @@ defmodule BezgelorWorld.E2E.MailSessionTest do
 
   # The mailbox of Northern Wilds (world 426) is at (4324.9, -751.5, -5674.7).
   @position {4320.0, -751.5, -5672.0}
-  @stackable 12_886
+  # Neither is bind-on-pickup in the client tables (Item2 bind_flags 0): mail refuses soulbound items.
+  @stackable 1_889
+  @sword 3_795
   @unchecked [:server_entity_create, :server_entity_command, :server_item_add]
 
   setup_all do
@@ -213,7 +215,7 @@ defmodule BezgelorWorld.E2E.MailSessionTest do
     alpha = ctx.alpha
     beta = ctx.beta
     {:ok, [herbs]} = DbInventory.add_item(alpha.character.id, @stackable, 4, %{max_stack: 6})
-    {:ok, [sword]} = DbInventory.add_item(alpha.character.id, 1, 1, %{max_stack: 1})
+    {:ok, [sword]} = DbInventory.add_item(alpha.character.id, @sword, 1, %{max_stack: 1})
     {:ok, [wand]} = DbInventory.add_item(alpha.character.id, 3815, 1, %{max_stack: 1})
     credits_at_start = total_credits([alpha, beta])
 
@@ -247,7 +249,7 @@ defmodule BezgelorWorld.E2E.MailSessionTest do
     assert mail.sender_type == 0
     assert mail.credits == 2_000
     assert mail.cod == 0
-    assert mail.attachments == [{@stackable, 4}, {1, 1}]
+    assert mail.attachments == [{@stackable, 4}, {@sword, 1}]
     assert mail.days > 29.9 and mail.days <= 30.0
 
     # the sender's name is asked for by identity
@@ -289,7 +291,7 @@ defmodule BezgelorWorld.E2E.MailSessionTest do
     {b, again} = TestClient.expect(b, :server_mail_take_attachment)
     assert {_, 0x42, 1} = taken(again)
 
-    assert [%{item_id: @stackable, quantity: 4}, %{item_id: 1}] =
+    assert [%{item_id: @stackable, quantity: 4}, %{item_id: @sword}] =
              DbInventory.get_items(beta.character.id, :bag) |> Enum.sort_by(& &1.slot)
 
     assert DbInventory.get_items(alpha.character.id, :bag) |> Enum.map(& &1.item_id) == [3815]

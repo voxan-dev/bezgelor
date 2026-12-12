@@ -49,6 +49,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     SocialHandler,
     StorefrontHandler,
     StuckHandler,
+    StylistHandler,
     SpecHandler,
     TaxiHandler,
     TradeHandler,
@@ -79,6 +80,8 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_ic_comm_channel_not_joined, BezgelorWorld.Handler.FieldKitHandler.NotJoined},
     # Inventory (NexusForever Handler/Item)
     {:client_item_move, ItemMoveHandler},
+    # Right-click moves an item between the bags and the bank (the client picks no slot)
+    {:client_item_bank_operation, BezgelorWorld.Handler.ItemBankOperationHandler},
     {:client_item_split, ItemSplitHandler},
     {:client_item_delete, ItemDeleteHandler},
     {:client_item_use, BezgelorWorld.Handler.ItemUseHandler},
@@ -152,6 +155,8 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_galactic_archive_unlock, LoreHandler.ArchiveUnlock},
     # Unit interaction (NexusForever ClientEntityInteractionHandler)
     {:client_entity_interact, NpcHandler},
+    # Chairs (NexusForever ClientEntityInteractChairHandler)
+    {:client_entity_interact_chair, BezgelorWorld.Handler.ChairHandler},
     # Instanced maps (F4, BezgelorWorld.Instances): the instance settings dialog,
     # resets, /raidinfo, leaving a pending removal (NF: models, no handlers)
     {:client_set_instance_settings, BezgelorWorld.Handler.InstanceHandler.SetSettings},
@@ -165,6 +170,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_quest_abandon, QuestHandler.Abandon},
     {:client_quest_complete, QuestHandler.Complete},
     {:client_quest_set_tracked, QuestHandler.SetTracked},
+    {:client_quest_set_ignore, QuestHandler.SetIgnore},
     {:client_cast_objective_ability, QuestHandler.CastObjectiveAbility},
     {:client_quest_share, QuestHandler.Share},
     {:client_quest_share_result, QuestHandler.ShareResult},
@@ -206,6 +212,8 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_group_loot_rules_change, GroupHandler.LootRulesChange},
     {:client_group_send_ready_check, GroupHandler.SendReadyCheck},
     {:client_group_mark_unit, GroupHandler.MarkUnit},
+    # Zone map pings, relayed to the group (from the client; not in NexusForever)
+    {:client_zone_map_ping, GroupHandler.MapPing},
     # The group finder (NexusForever Handler/Matching and what it lacks; BezgelorWorld.Matching)
     {:client_matching_queue, BezgelorWorld.Handler.MatchingHandler.Queue},
     {:client_matching_queue_party, BezgelorWorld.Handler.MatchingHandler.QueueParty},
@@ -304,6 +312,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_reward_rotations_request_update, RewardHandler.RotationsRequest},
     {:client_daily_login_rewards_request, RewardHandler.DailyRequest},
     # Costumes (NexusForever Handler/Costume; BezgelorWorld.Appearance.Costumes)
+    {:client_character_appearance_change, StylistHandler},
     {:client_costume_save, CostumeHandler.Save},
     {:client_costume_set, CostumeHandler.Set},
     {:client_costume_item_unlock, CostumeHandler.Unlock},
@@ -312,6 +321,10 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_pet_customisation, PetHandler.Customisation},
     {:client_path_scientist_set_scanner_name, PetHandler.Rename},
     {:client_summon_vanity_pet, PetHandler.Summon},
+    # Class pet orders (designed, Zone.Pets)
+    {:client_pet_command, PetHandler.Command},
+    {:client_pet_bar_command, PetHandler.BarCommand},
+    {:client_pet_set_stance, PetHandler.Stance},
     # Guilds, circles, communities, war parties, arena teams and the guild bank
     # (NexusForever Handler/Guild and what it lacks; BezgelorWorld.Guild.Manager, Guild.Bank)
     {:client_guild_operation, GuildHandler.Operation},

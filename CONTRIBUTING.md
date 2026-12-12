@@ -83,6 +83,25 @@ description where it comes from:
 * **Be kind to the work we build on.** Describe differences from NexusForever neutrally and gratefully: "the
   client reads this as 6 bits, the model writes 32", not "this is wrong".
 
+## How a release works
+
+Each release has a public **milestone** (for example [1.2.2](https://github.com/jrimmer/bezgelor/milestones)) that
+lists every pull request and issue planned for it, with a count of what is open and closed.
+
+1. **Planning.** A pull request or issue that is accepted for the release gets its milestone. Anyone can follow
+   the milestone to see what is shipping.
+2. **Scope freeze.** After the freeze date, only fixes for what is already in the release are added. An accepted
+   pull request that misses the freeze moves to the next milestone.
+3. **Release branch.** Accepted pull requests merge into `release/<version>`. `main` holds what has shipped.
+4. **Candidate.** A tag `v<version>-rc.1` on the release branch is built and put on Arboria PTR for testing. Each
+   fix after that gets the next candidate tag. The draft pre-release for the version lists what the candidate holds.
+5. **Release.** The branch merges to `main`, the tag `v<version>` is created, the GitHub release is published, and
+   the version is switched in on Bezgelor.
+
+Label a pull request `release:new`, `release:improved` or `release:fixed` so the generated release notes group it
+(`skip-release-notes` leaves it out). The player-facing text is the line in
+`apps/bezgelor_world/priv/release_notes.json`, written in the pull request that ships the change.
+
 ## Licence
 
 The code is licensed under the [GNU Affero General Public License v3.0](LICENSE), and contributions are

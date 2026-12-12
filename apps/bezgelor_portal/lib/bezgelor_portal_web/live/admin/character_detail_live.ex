@@ -226,7 +226,12 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
             <% :currencies -> %>
               <.currencies_tab currencies={@currencies} />
             <% :duels -> %>
-              <.duels_tab character={@character} record={@duel_record} duels={@duels} />
+              <.duels_tab
+                character={@character}
+                record={@duel_record}
+                duels={@duels}
+                can_manage={"characters.manage_duels" in @permissions}
+              />
             <% :guilds -> %>
               <.guilds_tab memberships={@guild_memberships} />
             <% :events -> %>
@@ -400,6 +405,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   attr :character, :map, required: true
   attr :record, :map, required: true
   attr :duels, :list, required: true
+  attr :can_manage, :boolean, default: false
 
   defp duels_tab(assigns) do
     ignoring? = Bitwise.band(assigns.character.flags || 0, BezgelorWorld.Zone.DuelHooks.ignore_flag()) != 0
@@ -411,7 +417,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <div class="flex items-center gap-3 text-sm">
         <span>Ignores duel requests:</span>
         <span id="ignore-duels" class="font-semibold">{if @ignoring?, do: "Yes", else: "No"}</span>
-        <button type="button" class="btn btn-xs btn-outline" phx-click="toggle_ignore_duels">
+        <button :if={@can_manage} type="button" class="btn btn-xs btn-outline" phx-click="toggle_ignore_duels">
           {if @ignoring?, do: "Accept duel requests", else: "Ignore duel requests"}
         </button>
       </div>
@@ -687,7 +693,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     ~H"""
     <.modal id="level-modal" show on_cancel={JS.push("hide_level_modal")}>
       <:title>Set Character Level</:title>
-      <form phx-submit="set_level" class="space-y-4">
+      <form method="post" phx-submit="set_level" class="space-y-4">
         <div class="form-control">
           <label class="label">
             <span class="label-text">Level (1-50)</span>
@@ -721,7 +727,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     ~H"""
     <.modal id="teleport-modal" show on_cancel={JS.push("hide_teleport_modal")}>
       <:title>Teleport Character</:title>
-      <form phx-submit="teleport" class="space-y-4">
+      <form method="post" phx-submit="teleport" class="space-y-4">
         <div class="form-control">
           <label class="label">
             <span class="label-text">World ID</span>
@@ -767,7 +773,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     ~H"""
     <.modal id="rename-modal" show on_cancel={JS.push("hide_rename_modal")}>
       <:title>Rename Character</:title>
-      <form phx-submit="rename" class="space-y-4">
+      <form method="post" phx-submit="rename" class="space-y-4">
         <div class="form-control">
           <label class="label">
             <span class="label-text">New Name</span>
@@ -800,7 +806,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     ~H"""
     <.modal id="currency-modal" show on_cancel={JS.push("hide_currency_modal")}>
       <:title>Grant Currency</:title>
-      <form phx-submit="grant_currency" class="space-y-4">
+      <form method="post" phx-submit="grant_currency" class="space-y-4">
         <div class="form-control">
           <label class="label">
             <span class="label-text">Currency Type</span>
@@ -845,7 +851,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     ~H"""
     <.modal id="item-modal" show on_cancel={JS.push("hide_item_modal")}>
       <:title>Grant Item</:title>
-      <form phx-submit="grant_item" class="space-y-4">
+      <form method="post" phx-submit="grant_item" class="space-y-4">
         <div class="form-control">
           <label class="label">
             <span class="label-text">Item ID</span>

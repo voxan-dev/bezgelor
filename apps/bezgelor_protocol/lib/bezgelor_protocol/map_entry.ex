@@ -105,9 +105,13 @@ defmodule BezgelorProtocol.MapEntry do
 
     # Stored items are already at NexusForever locations (EquippedItem index /
     # flat Inventory index); the guid is the database id.
+    #
+    # World entry also opens the character's session cache: this read (after the writes
+    # queued by the last session) is what the zone's `BezgelorWorld.Inventory.load/1`
+    # serves until logout (BezgelorDb.WriteBehind, "The session cache").
     items =
       character.id
-      |> Inventory.get_items()
+      |> Inventory.seed_session()
       |> Enum.filter(&(&1.container_type in [:equipped, :bag, :bank]))
 
     inventory = Enum.map(items, &NetworkItem.from_db/1)
@@ -173,7 +177,7 @@ defmodule BezgelorProtocol.MapEntry do
            )}
         ] ++
         # Tradeskills (ServerProfessionsLoad) and a craft in progress (BezgelorWorld.Tradeskills, Crafting).
-        account_packets(tradeskill_packets(character.id)) ++
+        account_packets(tradeskill_packets(character)) ++
         # A residence's state goes with the map entry: the client keeps a housing
         # world's loading screen until it has it (NexusForever ResidenceMapInstance.AddEntity).
         housing.residence
@@ -303,8 +307,8 @@ defmodule BezgelorProtocol.MapEntry do
     _ -> []
   end
 
-  defp tradeskill_packets(character_id),
-    do: BezgelorWorld.Tradeskills.enter_world(character_id) ++ BezgelorWorld.Crafting.resume(character_id)
+  defp tradeskill_packets(%{id: id} = character),
+    do: BezgelorWorld.Tradeskills.enter_world(id, Map.get(character, :level) || 1) ++ BezgelorWorld.Crafting.resume(id)
 
   defp account_packets(packets), do: Enum.map(packets, &{&1.__struct__.opcode(), encode(&1)})
 

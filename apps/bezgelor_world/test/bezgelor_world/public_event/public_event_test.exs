@@ -436,4 +436,20 @@ defmodule BezgelorWorld.PublicEventTest do
       assert PublicEvent.checklist_mask(40) == 0xFFFF_FFFF
     end
   end
+
+  describe "Fragment Zero (680): Project Matron killed before her step opens" do
+    # Matron (creature 69088, TargetGroup 12255) stands from phase 4 (active:4429), before her objective 4417 opens
+    # (sequence: 4420, then 4417 with the Syrus corpse 4432). Her kill then counts nothing, she does not come back,
+    # and the step could never be finished (report 2273, live 528e8b0dca).
+    test "a kill before the objective opens counts when it opens" do
+      {e, _} = PublicEvent.new(Data.template(680), definition(680), 1_000)
+      assert e.objectives[4417].status == :inactive
+
+      {e, _} = PublicEvent.unit_killed(e, 0x1000_0100, 69_088, [12_255], nil, 5_000)
+      assert e.objectives[4417].status == :inactive
+
+      {e, _out} = PublicEvent.activate(e, 4417, 6_000)
+      assert e.objectives[4417].status == :succeeded
+    end
+  end
 end

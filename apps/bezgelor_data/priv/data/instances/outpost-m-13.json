@@ -205,6 +205,27 @@
    "provenance": "guess"
   },
   {
+   "id": "p0-5",
+   "creature_id": 23591,
+   "name": "Shiphand Door",
+   "position": [
+    9782.28,
+    -929.38,
+    5224.59
+   ],
+   "yaw": -180.0,
+   "phase": 0,
+   "entity_type": 4,
+   "display_info": 24764,
+   "faction1": 219,
+   "faction2": 219,
+   "active_prop_id": 1057013,
+   "open": true,
+   "switch": "m13_bridge_door",
+   "basis": "The bridge's way out to the cargo hold (reports 1575, 1810): Map/ShiphandAsteroidMining places PRP_Shiphand_Door_000.m3 as area prop 1057013 here (identity rotation), 7 m from report 1575's position and 151.6 m from objective 1442's cargo hold (WorldLocation2 33115, radius 150). Creature2 23591 'Shiphand Door - W1319' (CreationTypeEnum 4, display group 27351 = display 24764) has that model; bound to the prop by ActivePropId (an area prop's own id, as the captured Explorer Door 884629). Derived: the place, the unit. Open from the start: the expeditions' designed door rule (Scripts.Expedition), as Fragment Zero's iris doors. Off unless config :bezgelor_world, m13_bridge_door: true (M13_BRIDGE_DOOR): whether the client draws it open needs a client look, so only the test server turns it on (review 9).",
+   "provenance": "derived"
+  },
+  {
    "id": "p1-1",
    "creature_id": 23453,
    "name": "Novaburn Corsair",
@@ -564,7 +585,7 @@
    "name": "Dead Miner",
    "position": [
     -121.81,
-    -520.2,
+    -526.12,
     -158.19
    ],
    "yaw": 101.7,
@@ -572,7 +593,12 @@
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
    "faction2": 466,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -520.2,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 5.92 m above the floor; the terrain height under it: 4 of 5 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "p2-11",
@@ -580,7 +606,7 @@
    "name": "Dead Miner",
    "position": [
     -153.7,
-    -509.45,
+    -524.42,
     -125.59
    ],
    "yaw": 324.0,
@@ -588,7 +614,12 @@
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
    "faction2": 466,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -509.45,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 14.97 m above the floor; the terrain height under it: 4 of 5 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "p3-1",
@@ -1569,7 +1600,7 @@
   "event_id": 108,
   "basis": "Designed rooms (expedition_definitions.py): see public_event_definitions.json phase_on",
   "counts": {
-   "0": 4,
+   "0": 5,
    "1": 13,
    "2": 11,
    "3": 9,

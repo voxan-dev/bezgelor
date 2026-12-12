@@ -846,7 +846,8 @@ defmodule BezgelorWorld.TeleportShortcuts do
 
   defp spawns_of(ids) do
     captured =
-      for zone <- Store.get_all_spawn_zones(),
+      for world_id <- captured_worlds(ids),
+          {:ok, zone} <- [Store.get_creature_spawns(world_id)],
           s <- zone.creature_spawns,
           MapSet.member?(ids, s.creature_id) do
         spawn(zone.world_id, s)
@@ -860,6 +861,37 @@ defmodule BezgelorWorld.TeleportShortcuts do
       end
 
     captured ++ designed
+  end
+
+  # The worlds whose captured spawns have one of `ids`, in the order a list of all worlds gives
+  # them. A world's whole spawn term is copied to its reader, so only these are read.
+  defp captured_worlds(ids) do
+    %{order: order, worlds: worlds} = captured_index()
+    wanted = for id <- ids, world_id <- Map.get(worlds, id, []), into: MapSet.new(), do: world_id
+    Enum.filter(order, &MapSet.member?(wanted, &1))
+  end
+
+  # `order`: every world with spawn data; `worlds`: creature id => the worlds it is captured in.
+  # Built once from the static spawns.
+  defp captured_index do
+    case :persistent_term.get({__MODULE__, :captured}, nil) do
+      nil ->
+        zones = Store.get_all_spawn_zones()
+
+        worlds =
+          for zone <- zones,
+              id <- Enum.uniq(Enum.map(zone.creature_spawns, & &1.creature_id)),
+              reduce: %{} do
+            acc -> Map.update(acc, id, [zone.world_id], &[zone.world_id | &1])
+          end
+
+        index = %{order: Enum.map(zones, & &1.world_id), worlds: worlds}
+        if zones != [], do: :persistent_term.put({__MODULE__, :captured}, index)
+        index
+
+      index ->
+        index
+    end
   end
 
   defp spawn(world_id, s) do

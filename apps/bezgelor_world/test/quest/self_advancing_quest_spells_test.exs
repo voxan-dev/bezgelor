@@ -9,7 +9,7 @@ defmodule BezgelorWorld.Quest.SelfAdvancingQuestSpellsTest do
   """
   use ExUnit.Case, async: true
 
-  alias BezgelorWorld.Quest.{Abilities, QuestLog}
+  alias BezgelorWorld.Quest.{Abilities, Info, ObjectiveRules, QuestLog}
   alias BezgelorWorld.Spell.Caster
 
   @quest 6963
@@ -34,6 +34,32 @@ defmodule BezgelorWorld.Quest.SelfAdvancingQuestSpellsTest do
       assert Abilities.wanted(log([1, 1, 1, 1], 2)) == MapSet.new()
       assert Abilities.allowed?(log([0, 0, 0, 0]), @spell)
       refute Abilities.allowed?(log([1, 1, 1, 1], 2), @spell)
+    end
+  end
+
+  describe "the Horizon Plateau step is done by the spell, not by arriving" do
+    # GitHub 1564 (report 2153): QuestObjective 12895 has no `data`, one marker (WorldLocation2
+    # 41941) and no TargetGroup, so it was a place: standing in the marker credited it without
+    # the item. The other three steps name the spell in `data`, which reads as Creature2 36553 and
+    # made them places too (`marker_step?/1`). The spell's QuestAdvanceObjective rows (indexes 0
+    # to 3, InSubZone 2940, 2939, 2941, 2942) do all four.
+    test "12895 is advanced by the quest ability and is no place" do
+      {:ok, info} = Info.get(@quest)
+      o = Enum.find(info.objectives, &(&1.id == 12_895))
+
+      assert o.type == 5 and o.data == 0 and o.locations == [41_941]
+      assert Abilities.spell_advanced?(12_895)
+      refute ObjectiveRules.location_objective?(o)
+    end
+
+    test "none of the four steps is a place" do
+      {:ok, info} = Info.get(@quest)
+
+      for id <- @objectives do
+        o = Enum.find(info.objectives, &(&1.id == id))
+        assert Abilities.spell_advanced?(id), "QuestObjective #{id}"
+        refute ObjectiveRules.location_objective?(o), "QuestObjective #{id}"
+      end
     end
   end
 

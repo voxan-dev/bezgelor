@@ -18,7 +18,9 @@ defmodule BezgelorWorld.Spell.CooldownModifier do
       product leaves it); 1 `remaining x value`; 2 `remaining + value` (at least 0);
       3 `value`. Other modes leave it unchanged.
 
-  Only running cooldowns change. The developers' test spells say the same in
+  Only running cooldowns change, those of the unit the row lands on: the caster's own for a row
+  on the caster, the target's for one on another unit (`Spell.Caster.modify_cooldown/3`: the
+  Spellslinger's Affinity heal shortens the healed ally's group 8 cooldowns). The developers' test spells say the same in
   their tooltips: "Reduces 29212 by 30 seconds" (29214: selector 1, mode 2,
   -30000), "Sets 29212 to 5s" (29215: 1, 3, 5000), "Reduces Spell Group by 50%"
   (29213: 2, 1, 0.5).

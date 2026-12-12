@@ -11,6 +11,7 @@ defmodule BezgelorWorld.Quest.Info do
   import Bitwise
 
   alias BezgelorData.Store
+  alias BezgelorWorld.Quest.DesignedCalls
 
   @type objective :: %{
           optional(:quest_worlds) => [non_neg_integer()],
@@ -82,10 +83,59 @@ defmodule BezgelorWorld.Quest.Info do
   # QuestObjectiveType values whose progress is "dynamic" (per mille).
   @dynamic_types [2, 8, 15, 16, 46]
 
-  @doc "Quest info for a Quest2 id."
+  @doc """
+  Quest info for a Quest2 id: the one built at boot (`warm/0`), else built from the tables.
+  """
   @spec get(non_neg_integer()) :: {:ok, t()} | :error
   def get(quest_id) do
-    with {:ok, entry} <- Store.get_quest(quest_id) do
+    case kept() do
+      %{^quest_id => info} -> {:ok, info}
+      _ -> build(quest_id)
+    end
+  end
+
+  @doc """
+  Build every quest's info once and keep them. The infos are made of static data, and reading
+  one from `:persistent_term` copies nothing (an ETS table would copy the Quest2 row on every
+  read and gain nothing). They are put all together, at boot; no call puts one at a time.
+  """
+  @spec warm() :: :ok
+  def warm do
+    if :persistent_term.get({__MODULE__, :all}, nil) == nil and event_direction_places?() do
+      infos =
+        for row <- Store.list(:quests),
+            id = Map.get(row, :id) || Map.get(row, :ID),
+            {:ok, info} <- [build(id)],
+            into: %{},
+            do: {id, info}
+
+      # Static data not loaded yet: don't keep.
+      if infos != %{}, do: :persistent_term.put({__MODULE__, :all}, infos)
+    end
+
+    :ok
+  end
+
+  @doc "Drop the kept infos (after reloading static data)."
+  def reset do
+    :persistent_term.erase({__MODULE__, :all})
+    :ok
+  end
+
+  # The kept infos were built with the event direction places on; with the switch off every
+  # info is built afresh.
+  defp kept do
+    if event_direction_places?(), do: :persistent_term.get({__MODULE__, :all}, %{}), else: %{}
+  end
+
+  defp event_direction_places?,
+    do: Application.get_env(:bezgelor_world, :event_direction_places, true) == true
+
+  defp build(quest_id) do
+    with {:ok, stored} <- Store.get_quest(quest_id) do
+      # A designed call can replace columns of its quest (DesignedCalls.quest_overrides/0).
+      entry = Map.merge(stored, Map.get(DesignedCalls.quest_overrides(), quest_id, %{}))
+
       objectives =
         for key <- @objective_keys,
             id = Map.get(entry, key, 0),
@@ -146,6 +196,9 @@ defmodule BezgelorWorld.Quest.Info do
     o = Map.put(o, :direction, direction)
 
     cond do
+      direction != [] and absent_event_place?(o, row) ->
+        Map.put(o, :locations, [hd(direction) | o.locations])
+
       o.locations != [] or direction == [] ->
         o
 
@@ -185,16 +238,86 @@ defmodule BezgelorWorld.Quest.Info do
   defp put_designed_area(%{type: @enter_area, locations: locations} = o) do
     case BezgelorWorld.Quest.DesignedAreas.get(o.id) do
       # `travel_locations`: where `/c tp next` goes. Only the designed places, not the markers that
-      # stand high above the ground (Spatial Anomaly 5684), whichever is nearer to the player.
+      # stand high above the ground (Spatial Anomaly 5684), whichever is nearer to the player. A record
+      # that adds only zones (Metal Maw Prime 5827, #1609) leaves it to the objective's own markers.
       %{also: true} = area ->
-        o |> Map.put(:locations, area.world_locations ++ locations) |> Map.put(:travel_locations, area.world_locations)
+        o
+        |> Map.put(:locations, area.world_locations ++ locations)
+        |> put_travel_locations(area.world_locations)
+        |> Map.put(:columns, area.columns)
+        |> Map.put(:zones, Map.get(o, :zones, []) ++ area.zones)
+
+      # `"replace": true`: the designed places instead of the objective's own markers.
+      %{replace: true} = area ->
+        Map.put(o, :locations, area.world_locations)
 
       _ ->
         o
     end
   end
 
+  # A scripted ActivateEntity that names nothing to use and has no place: done by being at its designed
+  # place, as one with a map marker is (the SuperMall's "see all there is to see").
+  defp put_designed_area(%{type: @activate_entity, data: 0, target_group: 0, locations: []} = o) do
+    case BezgelorWorld.Quest.DesignedAreas.get(o.id) do
+      nil -> o
+      area -> Map.put(o, :locations, area.world_locations)
+    end
+  end
+
   defp put_designed_area(o), do: o
+
+  defp put_travel_locations(o, []), do: o
+  defp put_travel_locations(o, ids), do: Map.put(o, :travel_locations, ids)
+
+  # A CompleteEvent (25) objective whose event cannot run in the marker's world, because it is missing from
+  # PublicEvent.tbl or its row belongs to another world, is stood in for by its place
+  # (`ObjectiveRules.event_stand_in?/1`). When its QuestDirection's first entry lies in a sub-zone of the
+  # marker's world (a WorldZone, not 0 = anywhere), that entry is where the event would run, and it is a
+  # place of the objective as well as the marker: the marker is often the door of the building the event is
+  # in. "Defeat Exo-Lab security measures" (Last One In, Shut the Door 4853): QuestObjective 6751 (event 97,
+  # not in the table) and 6852 (event 98, "Defend the Generator!" of world 1260) have the marker
+  # WorldLocation2 37190 at the Exo-Lab's entrance; their QuestDirections 86 and 87 begin with entries 123
+  # and 124 in WorldZone 19, at WorldLocation2 13337 and 13338 beside the first and the second console, about
+  # 178 m away (reports 284, 1097, 1632, 1699, 1787, 1789 for the first, 1998 for the second). Of the data's
+  # 152 CompleteEvent rows this adds a place to 6751, 9988 (Element of Surprise 6471: the Dustrunner's main
+  # hold, under the crash-site marker) and 14337 (0.1 m from its marker), whose events are missing, and to
+  # 6852, 9513 (Element of Surprise 6179, event 228 of world 1629), 10335 (Fall of the Bladevault Keeper,
+  # event 300 of Crimelords of Whitevale) and 14619 (Come Out and Play 8095, event 445 of Hycrest
+  # Insurrection), whose events are another world's. An event of the marker's own world keeps the marker
+  # only (13973, event 397). For an event that runs for the quest (a definition it is served by) the place
+  # does nothing: the objective is then no place. The stand-in is designed (docs/design/designed-values.md,
+  # Quests); `config :bezgelor_world, event_direction_places: false` turns the added place off.
+  @complete_event 25
+
+  defp absent_event_place?(
+         %{type: @complete_event, data: event, locations: [marker | _] = locations},
+         row
+       )
+       when is_integer(event) and event > 0 do
+    with true <- Application.get_env(:bezgelor_world, :event_direction_places, true),
+         {:ok, direction} <- Store.get(:quest_directions, Map.get(row, :questDirectionId, 0)),
+         {:ok, entry} <-
+           Store.get(:quest_direction_entries, Map.get(direction, :questDirectionEntryId00, 0)),
+         zone when is_integer(zone) and zone > 0 <- Map.get(entry, :worldZoneId, 0),
+         place when place not in [0, nil] <- Map.get(entry, :worldLocation2Id, 0),
+         false <- place in locations,
+         {:ok, %{worldId: world}} <- Store.get_world_location(place),
+         {:ok, %{worldId: ^world}} <- Store.get_world_location(marker) do
+      not event_in_world?(event, world)
+    else
+      _ -> false
+    end
+  end
+
+  defp absent_event_place?(_o, _row), do: false
+
+  defp event_in_world?(event, world) do
+    case Store.get_public_event(event) do
+      {:ok, %{worldId: ^world}} -> true
+      _ -> false
+    end
+  end
 
   defp place_by_direction?(%{type: @enter_area}), do: true
   defp place_by_direction?(%{type: @activate_entity, data: 0, target_group: 0}), do: true
@@ -291,6 +414,16 @@ defmodule BezgelorWorld.Quest.Info do
 
   @doc "Quest2 flag 0x20: a Completed quest can be taken again (the client's checks above and 0x14043d870)."
   def retakeable?(info), do: flag?(info, @flag_retakeable)
+
+  @doc """
+  A Completed quest can be taken again: flag 0x20 or a repeat period. The client's availability
+  check (FUN_140552490, mask bit 0, reason 2) refuses a quest it holds in any state, except a
+  Completed one with flag 0x20 or a repeat period (Quest2 +0x1b4); such a quest is offered again,
+  with no wait for a flag-0x20 quest, which has no period. "Mining Opportunity" (5284, flags 0x21)
+  is one: its giver shows it again once it is done.
+  """
+  @spec take_again?(t()) :: boolean()
+  def take_again?(info), do: retakeable?(info) or repeat_period(info) != 0
 
   defp flag?(info, flag), do: (field(info, :flags) &&& flag) != 0
 
@@ -433,6 +566,40 @@ defmodule BezgelorWorld.Quest.Info do
   def hidden?(objective), do: (objective.flags &&& @objective_hidden) != 0
   def optional?(objective), do: (objective.flags &&& @objective_optional) != 0
 
+  # QuestObjectiveType SucceedCSI: the visible objective of a unit group whose units a hidden
+  # checklist counts.
+  @succeed_csi 12
+  @group_checklist_types [14, 18]
+
+  @doc """
+  Is `objective` the visible face of a hidden checklist on the same units, one that is done with
+  the checklist and not with the first unit of it?
+
+  "Survey Says" (5970, GitHub 973): 9039 "Search for survey data on fallen surveyors" (SucceedCSI,
+  count 1, no `data`, TargetGroup 2901) and 9038 (a hidden ActivateTargetGroupChecklist, count 5,
+  `data` 2901, no text) name the same five Fallen Surveyors. The first one searched completed 9039
+  and left the quest log with no objective text for the other four; players stopped at 4 of 5. The
+  quest's own text ("None of the dead surveyors have the data?", the Achieved line) is said once all
+  five are searched, so 9039 is done when 9038 is (`QuestLog`, the way optional objectives follow).
+  This is the only quest of the client data with such a pair (a SucceedCSI by TargetGroup, hidden
+  checklist of the same group with a larger count). A designed reading, switch
+  `config :bezgelor_world, checklist_followers: false` to give it up (docs/design/designed-values.md,
+  Quests).
+  """
+  @spec checklist_follower?(map(), [map()]) :: boolean()
+  def checklist_follower?(%{type: @succeed_csi} = objective, objectives) do
+    group = Map.get(objective, :target_group, 0)
+
+    Application.get_env(:bezgelor_world, :checklist_followers, true) == true and
+      not hidden?(objective) and Map.get(objective, :data, 0) == 0 and group > 0 and
+      Enum.any?(objectives, fn o ->
+        o.id != objective.id and hidden?(o) and o.type in @group_checklist_types and
+          o.data == group and o.count > objective.count
+      end)
+  end
+
+  def checklist_follower?(_objective, _objectives), do: false
+
   @doc """
   Dynamic objectives count progress in per mille rather than units: kill
   objectives with a count above 1 (NexusForever `QuestObjective.IsDynamic`).
@@ -485,8 +652,15 @@ defmodule BezgelorWorld.Quest.Info do
 
   # QuestObjectiveType values the client keeps as a checklist (WildStar64.exe 1.7.8.16042,
   # FUN_1405517a0: types 10, 13, 14 ActivateTargetGroupChecklist and 18 TalkToTargetGroup
-  # always; 27 and 28 only for some data, left out here).
+  # always; 27 and 28 by their data, `@soldier_activate_types`).
   @checklist_types [10, 13, 14, 18]
+
+  # Types 27 and 28 name a PathSoldierActivate row (`data`): FUN_1405517a0 reads the row
+  # (FUN_140223380, the "PathSoldierActivate" table) and keeps the objective as a checklist when
+  # its soldierActivateModeEnum (+0x10) is 1 or 2. Five objectives are: the cages of "Kidnappings"
+  # (4520, objective 6181, row 217: 13677 x 6, captured with indices 0-13), 7191, 7192, 7381, 7647.
+  @soldier_activate_types [27, 28]
+  @soldier_activate_checklist_modes [1, 2]
 
   @doc """
   Does the client read this objective's progress as a checklist: a bitmask with one bit
@@ -496,8 +670,18 @@ defmodule BezgelorWorld.Quest.Info do
   bit says whether that unit is done (prerequisite type 94, FUN_14049f5b0 ->
   FUN_140611680: `progress & (1 << idx)` for `idx` < 32). A plain count of 1 sets bit 0:
   every unit with index 0 looks done.
+
+  Types 27 and 28 are checklists when their PathSoldierActivate row's mode is 1 or 2: sent as a
+  count, "Kidnappings" (4520) showed 6 cages opened as 0b110, two bits of six (33 %).
   """
   @spec checklist?(objective()) :: boolean()
+  def checklist?(%{type: type} = objective) when type in @soldier_activate_types do
+    case BezgelorData.Store.get(:path_soldier_activates, Map.get(objective, :data, 0)) do
+      {:ok, %{soldierActivateModeEnum: mode}} -> mode in @soldier_activate_checklist_modes
+      _ -> false
+    end
+  end
+
   def checklist?(objective), do: objective.type in @checklist_types
 
   @doc false

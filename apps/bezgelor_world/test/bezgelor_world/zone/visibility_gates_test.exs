@@ -21,7 +21,6 @@ defmodule BezgelorWorld.Zone.VisibilityGatesTest do
 
   test "a gate is applied when the quest log alone decides it" do
     assert VisibilityGates.gate(@artemis_after_the_cube) == 19_189
-    assert VisibilityGates.gate(@artemis) == nil
     # M.A.C. 54658: prerequisite 6232 is a level condition, which the gate does not read.
     assert VisibilityGates.gate(54_658) == nil
     # The Dominion Soldiers in the Crimson Isle stasis fields: 19523, objective active (43) or
@@ -38,6 +37,29 @@ defmodule BezgelorWorld.Zone.VisibilityGatesTest do
 
     {:ok, achieved, _} = QuestLog.achieve(accepted, @the_elder_cube)
     assert VisibilityGates.shown?(19_189, achieved)
+  end
+
+  # The Exo-Lab Artemis Zin has two copies at one spot: 26072 (the earlier copy, the giver of The
+  # Elder Cube and the receiver of "Unlocking Knowledge") and 50949. 26072 is shown until the copy
+  # that replaces it is (19189), then hidden. Its gate is the negation of 50949's, so a player sees
+  # one Artemis Zin: before 8826 only 26072 (8826 needs 5861 completed, so 5861 can be handed in
+  # there); from 8826 achieved on, only 50949.
+  test "the earlier Artemis Zin is hidden once the later copy's gate is met" do
+    assert VisibilityGates.gate(@artemis) == {:not, 19_189}
+    assert VisibilityGates.gate(@artemis_after_the_cube) == 19_189
+
+    before = log(@unlocking_knowledge, :completed)
+    {:ok, accepted, _} = QuestLog.force_accept(before, @the_elder_cube)
+    assert VisibilityGates.shown?(VisibilityGates.gate(@artemis), accepted)
+    refute VisibilityGates.shown?(19_189, accepted)
+
+    {:ok, achieved, _} = QuestLog.achieve(accepted, @the_elder_cube)
+    refute VisibilityGates.shown?(VisibilityGates.gate(@artemis), achieved)
+
+    zone = zone_of([@artemis, @artemis_after_the_cube])
+    gates = %{@artemis => {:not, 19_189}, @artemis_after_the_cube => 19_189}
+    assert VisibilityGates.hidden(zone, gates, achieved) == MapSet.new([0])
+    assert VisibilityGates.hidden(zone, gates, accepted) == MapSet.new([1])
   end
 
   describe "a copy the zone does not have" do

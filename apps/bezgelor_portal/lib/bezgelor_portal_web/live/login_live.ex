@@ -14,6 +14,10 @@ defmodule BezgelorPortalWeb.LoginLive do
 
   If TOTP is enabled on the account, redirects to TOTP verification after
   password authentication.
+
+  Password attempts are limited per client and per address
+  (`BezgelorPortal.RateLimiter.check_sign_in/2`); a refused attempt checks no
+  password and is logged.
   """
   use BezgelorPortalWeb, :live_view
 
@@ -21,6 +25,10 @@ defmodule BezgelorPortalWeb.LoginLive do
 
   alias BezgelorDb.Accounts
   alias BezgelorPortal.{Auth, Notifier, RateLimiter, TOTP}
+  alias BezgelorPortalWeb.ClientIp
+
+  @limited "Too many sign-in attempts. Wait 15 minutes, then try again. If you have forgotten your " <>
+             "password, you can reset it by email."
 
   @not_verified "This email address is not verified yet. Open the email we sent when you created the " <>
                   "account and click the link in it, then sign in. If you cannot find the email, send it again below."
@@ -46,6 +54,7 @@ defmodule BezgelorPortalWeb.LoginLive do
 
       {:ok,
        assign(socket,
+         client_ip: ClientIp.from_socket(socket),
          form: form,
          error: nil,
          page_title: "Sign in",
@@ -62,7 +71,7 @@ defmodule BezgelorPortalWeb.LoginLive do
     ~H"""
     <h2 class="card-title text-2xl justify-center mb-6">Sign In</h2>
 
-    <.form for={@form} phx-submit="login" class="space-y-4">
+    <.form method="post" for={@form} phx-submit="login" class="space-y-4">
       <.input
         field={@form[:email]}
         type="email"
@@ -108,6 +117,7 @@ defmodule BezgelorPortalWeb.LoginLive do
     <div :if={@show_resend} id="resend-verification" class="mt-6 space-y-3">
       <h3 class="font-semibold">Send the verification email again</h3>
       <.form
+        method="post"
         for={@resend_form}
         id="resend-verification-form"
         phx-submit="resend_verification"
@@ -149,50 +159,25 @@ defmodule BezgelorPortalWeb.LoginLive do
       </button>
     </p>
     <p id="forgot-password" class="text-center text-sm text-base-content/70 mt-2">
-      Forgot your password? There is no reset yet. Ask via
+      Forgot your password?
+      <.link href={~p"/forgot-password"} class="link link-primary">Reset it by email</.link>.
+      No access to that address? Ask via
       <BezgelorPortalWeb.SiteComponents.contact_links class="link link-primary" bug={false} />.
     </p>
     """
   end
 
+  # Limited per client and address (RateLimiter.check_sign_in/2), checked before the password. The
+  # limit is per client so that a guesser cannot lock the owner out: the game login's per-account
+  # count (BezgelorAuth.LoginThrottle) is not shared with the website.
   def handle_event("login", %{"login" => %{"email" => email, "password" => password}}, socket) do
-    case Auth.authenticate(email, password) do
-      {:ok, account} ->
-        # Check if TOTP is enabled
-        if TOTP.enabled?(account) do
-          # Redirect to TOTP verification page
-          # We pass a token that will be verified on the other side
-          {:noreply,
-           socket
-           |> push_navigate(
-             to: ~p"/auth/totp-verify?pending=#{generate_totp_pending_token(account)}"
-           )}
-        else
-          # No TOTP - finish the sign-in with a POST of the token (see the login-callback form)
-          {:noreply, assign(socket, callback_token: generate_login_token(account))}
-        end
+    case RateLimiter.check_sign_in(email, socket.assigns.client_ip) do
+      :ok ->
+        sign_in(email, password, socket)
 
-      {:error, :invalid_credentials} ->
-        {:noreply, assign(socket, error: "Invalid email or password.")}
-
-      {:error, :account_banned} ->
-        {:noreply, assign(socket, error: "This account has been permanently banned.")}
-
-      {:error, {:account_suspended, days}} ->
-        days_text = if days < 1, do: "less than a day", else: "#{Float.round(days, 1)} days"
-
-        {:noreply,
-         assign(socket, error: "This account is suspended. Time remaining: #{days_text}.")}
-
-      {:error, :email_not_verified} ->
-        {:noreply,
-         assign(socket,
-           error: @not_verified,
-           show_resend: true,
-           resend_form: resend_form(email),
-           resend_notice: nil,
-           resend_error: nil
-         )}
+      {:error, :rate_limited} ->
+        log_refusal(email, socket.assigns.client_ip)
+        {:noreply, assign(socket, error: @limited)}
     end
   end
 
@@ -214,6 +199,63 @@ defmodule BezgelorPortalWeb.LoginLive do
 
       {:error, :rate_limited} ->
         {:noreply, assign(socket, resend_notice: nil, resend_error: @resend_limited)}
+    end
+  end
+
+  # Names the account when the address has one; never the address typed.
+  defp log_refusal(email, ip) do
+    who =
+      case Accounts.get_by_email(String.trim(email)) do
+        nil -> "an address with no account"
+        account -> "account #{account.id}"
+      end
+
+    Logger.warning("[SignIn] refused, too many attempts: #{who}, from #{ip}")
+  end
+
+  defp sign_in(email, password, socket) do
+    case Auth.authenticate(email, password) do
+      {:ok, account} ->
+        RateLimiter.clear_sign_in(email, socket.assigns.client_ip)
+
+        # Check if TOTP is enabled
+        if TOTP.enabled?(account) do
+          # Redirect to TOTP verification page
+          # We pass a token that will be verified on the other side
+          {:noreply,
+           socket
+           |> push_navigate(
+             to: ~p"/auth/totp-verify?pending=#{Auth.totp_pending_token(account)}"
+           )}
+        else
+          # No TOTP - finish the sign-in with a POST of the token (see the login-callback form)
+          {:noreply, assign(socket, callback_token: Auth.login_token(account))}
+        end
+
+      {:error, :invalid_credentials} ->
+        {:noreply, assign(socket, error: "Invalid email or password.")}
+
+      {:error, :account_closed} ->
+        {:noreply, assign(socket, error: "This account is closed.")}
+
+      {:error, :account_banned} ->
+        {:noreply, assign(socket, error: "This account has been permanently banned.")}
+
+      {:error, {:account_suspended, days}} ->
+        days_text = if days < 1, do: "less than a day", else: "#{Float.round(days, 1)} days"
+
+        {:noreply,
+         assign(socket, error: "This account is suspended. Time remaining: #{days_text}.")}
+
+      {:error, :email_not_verified} ->
+        {:noreply,
+         assign(socket,
+           error: @not_verified,
+           show_resend: true,
+           resend_form: resend_form(email),
+           resend_notice: nil,
+           resend_error: nil
+         )}
     end
   end
 
@@ -244,18 +286,4 @@ defmodule BezgelorPortalWeb.LoginLive do
   end
 
   defp resend_form(email), do: to_form(%{"email" => email}, as: :resend)
-
-  # A token for the callback, valid 60 s there: the account and the address it signed in with
-  defp generate_login_token(account) do
-    Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "login_token", {account.id, account.email})
-  end
-
-  # Generate a token for TOTP pending verification (short-lived, 5 minutes)
-  defp generate_totp_pending_token(account) do
-    Phoenix.Token.sign(
-      BezgelorPortalWeb.Endpoint,
-      "totp_pending",
-      {account.id, System.system_time(:second)}
-    )
-  end
 end

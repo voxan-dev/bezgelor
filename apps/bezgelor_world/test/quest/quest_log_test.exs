@@ -215,6 +215,46 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
       assert {:error, :already_completed} = QuestLog.accept(log, @quest, ctx())
     end
 
+    test "a Completed quest with flag 0x20 can be taken again, as the client offers it" do
+      # "Mining Opportunity" (5284, flags 0x21: auto-complete and 0x20, no repeat period), given
+      # by "Loftite" Pike (21146) in Algoroc. The client's FUN_140552490 lets a Completed quest
+      # with flag 0x20 through, so Pike shows it again; the server refused the accept with
+      # "You have already finished this quest" (report 603).
+      {:ok, info} = Info.get(5284)
+      assert Info.retakeable?(info) and Info.repeat_period(info) == 0
+      assert Info.auto_complete?(info)
+
+      pike = ctx(%{visible_creatures: MapSet.new([21146]), level: 9})
+      {:ok, log, _} = QuestLog.complete(QuestLog.new(), 5284, 0, false, pike)
+      assert QuestLog.quest_state(log, 5284) == 3
+
+      assert {:ok, log, events} = QuestLog.accept(log, 5284, pike)
+      assert [%ServerQuestStateChange{quest_id: 5284, state: 1} | _] = sent(events)
+      assert {:ok, log, _} = QuestLog.complete(log, 5284, 0, false, pike)
+      assert QuestLog.quest_state(log, 5284) == 3
+
+      # 3480 has neither flag 0x20 nor a period: still refused once done.
+      {:ok, plain} = Info.get(@quest)
+      refute Info.take_again?(plain)
+    end
+
+    test "a turn-in of a Completed auto-complete quest does not take it again" do
+      # vm1 (Bram Ironreach, character 110, 2026-12-10 19:50 PST): after "Mining Opportunity" (5284,
+      # flags 0x21) was Completed, each ClientQuestComplete from "Loftite" Pike ran QuestLog.accept
+      # inside quest_to_complete (the auto-complete path), which takes a Completed flag-0x20 quest
+      # again, and completed it again: quest_history completion_count 1, 2, 3 and a DELETE of the
+      # quest row each time, with the rewards given each time.
+      {:ok, info} = Info.get(5284)
+      assert Info.auto_complete?(info) and Info.retakeable?(info)
+
+      pike = ctx(%{visible_creatures: MapSet.new([21146]), level: 9})
+      {:ok, log, _} = QuestLog.complete(QuestLog.new(), 5284, 0, false, pike)
+      assert QuestLog.quest_state(log, 5284) == 3
+
+      assert {:error, :already_completed} = QuestLog.complete(log, 5284, 0, false, pike)
+      assert QuestLog.quest_state(log, 5284) == 3
+    end
+
     test "an auto-complete quest is completed straight from the giver" do
       # 8961 "Wreckage Refuge": auto-complete (flag 0x01), no objectives, given
       # and received by Nooks Barkbiter (50974).
@@ -268,6 +308,46 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
     # Mentioned: accepted without a quest giver in sight.
     assert {:ok, log, _} = QuestLog.accept(log, @quest, ctx(%{visible_creatures: MapSet.new()}))
     assert QuestLog.quest_state(log, @quest) == 1
+  end
+
+  describe "set_ignored (ClientQuestSetIgnore: the red X on a call)" do
+    test "a Mentioned quest becomes Ignored, is saved, and the client is told" do
+      log = QuestLog.new([%{id: @quest, state: 5, flags: 0, objectives: [0, 0]}])
+      {:ok, log, events} = QuestLog.set_ignored(log, @quest, true)
+
+      assert [%ServerQuestStateChange{quest_id: @quest, state: 7}] = sent(events)
+      assert [{:save, %{id: @quest, state: 7}}] = for({:save, _} = e <- events, do: e)
+      assert QuestLog.quest_state(log, @quest) == 7
+      assert %{inactive: [%{quest_id: @quest, state: 7}]} = QuestLog.init_packet(log)
+    end
+
+    test "a quest the player does not have (the client's Abandoned) can be hidden too" do
+      {:ok, log, events} = QuestLog.set_ignored(QuestLog.new(), @quest, true)
+      assert [%ServerQuestStateChange{quest_id: @quest, state: 7}] = sent(events)
+      assert QuestLog.quest_state(log, @quest) == 7
+    end
+
+    test "Unignore makes it Mentioned again, so the call can be answered" do
+      log = QuestLog.new([%{id: @quest, state: 7, flags: 0, objectives: [0, 0]}])
+      {:ok, log, events} = QuestLog.set_ignored(log, @quest, false)
+
+      assert [%ServerQuestStateChange{quest_id: @quest, state: 5}] = sent(events)
+      assert {:ok, _, _} = QuestLog.accept(log, @quest, ctx(%{visible_creatures: MapSet.new()}))
+    end
+
+    test "nothing to do when the state is already the one asked for" do
+      ignored = QuestLog.new([%{id: @quest, state: 7, flags: 0, objectives: [0, 0]}])
+      assert {:ok, ^ignored, []} = QuestLog.set_ignored(ignored, @quest, true)
+      mentioned = QuestLog.new([%{id: @quest, state: 5, flags: 0, objectives: [0, 0]}])
+      assert {:ok, ^mentioned, []} = QuestLog.set_ignored(mentioned, @quest, false)
+    end
+
+    test "a quest in progress or Completed is left alone" do
+      assert {:error, :not_found} = QuestLog.set_ignored(accepted(), @quest, true)
+      done = QuestLog.new([%{id: @quest, state: 3, reset: nil}])
+      assert {:error, :not_found} = QuestLog.set_ignored(done, @quest, true)
+      assert {:error, :not_found} = QuestLog.set_ignored(QuestLog.new(), @quest, false)
+    end
   end
 
   test "track toggles QuestStateFlags Tracked" do

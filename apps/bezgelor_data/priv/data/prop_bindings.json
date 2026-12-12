@@ -440,6 +440,144 @@
    "prop_model": "PRP_DestinationScreen_Dominion_000.m3",
    "provenance": "guess",
    "basis": "Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (test reports bez-2mpm, bez-r6kx). Prop 8324 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of STR_Layout_DominionArkship_DockingBay_001_STR_Layout_DominionArkship_DockingBay_001.dgn, placed at the layout's PROp record (word 0x006cc0fc); the unit is the Exile bay's wall screen, Creature2 74908 \"NPEU - Screen - Flavor - State3\", which stands on such props there"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 40836,
+   "entity_type": 12,
+   "display_info": 24683,
+   "faction1": null,
+   "faction2": null,
+   "position": [
+    5786.832,
+    -983.617,
+    -865.567
+   ],
+   "rotation": [
+    2.5602,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 981248,
+   "prop": 981248,
+   "prop_model": "PRP_Mailbox_FishWoodPost_Green_000.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no mailbox unit on the map prop 981248 (PRP_Mailbox_FishWoodPost_Green_000.m3), so the client drew the prop alone and it could not be used (#1005). The unit is the one the capture puts on most mailbox props, Creature2 40836, bound to the prop and standing on it"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 40836,
+   "entity_type": 12,
+   "display_info": 24683,
+   "faction1": null,
+   "faction2": null,
+   "position": [
+    5189.919,
+    -886.222,
+    -2340.458
+   ],
+   "rotation": [
+    1.5112,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 5729888,
+   "prop": 5729888,
+   "prop_model": "PRP_Mailbox_Defiance_000.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no mailbox unit on the map prop 5729888 (PRP_Mailbox_Defiance_000.m3), so the client drew the prop alone and it could not be used (#1005). The unit is the one the capture puts on most mailbox props, Creature2 40836, bound to the prop and standing on it"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 40836,
+   "entity_type": 12,
+   "display_info": 24683,
+   "faction1": null,
+   "faction2": null,
+   "position": [
+    5800.867,
+    -878.733,
+    -2550.12
+   ],
+   "rotation": [
+    -2.0262,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 5729895,
+   "prop": 5729895,
+   "prop_model": "PRP_Mailbox_Defiance_000.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no mailbox unit on the map prop 5729895 (PRP_Mailbox_Defiance_000.m3), so the client drew the prop alone and it could not be used (#1005). The unit is the one the capture puts on most mailbox props, Creature2 40836, bound to the prop and standing on it"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 40836,
+   "entity_type": 12,
+   "display_info": 24683,
+   "faction1": null,
+   "faction2": null,
+   "position": [
+    5634.531,
+    -1011.411,
+    -2440.67
+   ],
+   "rotation": [
+    1.9755,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 5729899,
+   "prop": 5729899,
+   "prop_model": "PRP_Mailbox_Defiance_000.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no mailbox unit on the map prop 5729899 (PRP_Mailbox_Defiance_000.m3), so the client drew the prop alone and it could not be used (#1005). The unit is the one the capture puts on most mailbox props, Creature2 40836, bound to the prop and standing on it"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 40836,
+   "entity_type": 12,
+   "display_info": 24683,
+   "faction1": null,
+   "faction2": null,
+   "position": [
+    5104.417,
+    -874.854,
+    -2875.588
+   ],
+   "rotation": [
+    2.2615,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 5729912,
+   "prop": 5729912,
+   "prop_model": "PRP_Mailbox_Defiance_000.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no mailbox unit on the map prop 5729912 (PRP_Mailbox_Defiance_000.m3), so the client drew the prop alone and it could not be used (#1005). The unit is the one the capture puts on most mailbox props, Creature2 40836, bound to the prop and standing on it"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40836,
+   "entity_type": 12,
+   "display_info": 24683,
+   "faction1": null,
+   "faction2": null,
+   "position": [
+    2312.473,
+    -750.96,
+    2144.317
+   ],
+   "rotation": [
+    -1.4548,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 6725656,
+   "prop": 6725656,
+   "prop_model": "PRP_Mailbox_Defiance_000.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no mailbox unit on the map prop 6725656 (PRP_Mailbox_Defiance_000.m3), so the client drew the prop alone and it could not be used (#1005). The unit is the one the capture puts on most mailbox props, Creature2 40836, bound to the prop and standing on it"
   }
  ]
 }

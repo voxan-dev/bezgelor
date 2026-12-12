@@ -113,8 +113,11 @@ defmodule BezgelorWorld.Path.Scientist do
   def creature_info(_row), do: nil
 
   @doc "The buff a scan for this mission gives (PathScientistCreatureInfo.spell4IdBuff00), or nil."
-  def scan_buff(row) do
-    with id when is_integer(id) <- creature_info(row),
+  def scan_buff(row), do: info_buff(creature_info(row))
+
+  @doc "The buff of a PathScientistCreatureInfo (spell4IdBuff00), or nil."
+  def info_buff(id) do
+    with id when is_integer(id) <- id,
          %{spell4IdBuff00: spell} when spell > 0 <- PathData.row(:scientist_creature_info, id) do
       spell
     else
@@ -129,10 +132,12 @@ defmodule BezgelorWorld.Path.Scientist do
   @spec zone_datacubes(non_neg_integer()) :: [non_neg_integer()]
   def zone_datacubes(discovery_id) do
     with %{worldZoneId: zone} <- PathData.row(:datacube_discovery, discovery_id) do
-      held = datacube_holders() |> Map.keys() |> MapSet.new()
+      held =
+        for {_creature, datacube} <- PathData.datacube_creatures(),
+            into: MapSet.new(),
+            do: datacube
 
-      for d <- Store.list(:datacubes),
-          d.worldZoneId == zone,
+      for d <- Store.get_zone_datacubes(zone),
           Map.get(d, :datacubeTypeEnum, 0) == 0,
           MapSet.member?(held, d.id),
           do: d.id
@@ -140,13 +145,6 @@ defmodule BezgelorWorld.Path.Scientist do
       _ -> []
     end
     |> Enum.sort()
-  end
-
-  # Datacube id -> creature ids holding it (Creature2.datacubeId).
-  defp datacube_holders do
-    for {creature, datacube} <- PathData.datacube_creatures(), reduce: %{} do
-      acc -> Map.update(acc, datacube, [creature], &[creature | &1])
-    end
   end
 
   @doc "The step activating a datacube creature makes on a discovery mission, or nil."

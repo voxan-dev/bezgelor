@@ -461,6 +461,20 @@ TABLE_CONFIG = {
                     'compact': True},
     'ItemSetBonus.tbl': {'output': 'ItemSetBonus.json', 'key': 'itemsetbonus',
                          'transform': lambda records: records, 'compact': True},
+    # Item imbuements: the quests an item asks for in order (quest2Id00-14), the
+    # reward of each (itemImbuementRewardId00-14), and the items that carry one.
+    'ItemImbuement.tbl': {'output': 'ItemImbuement.json', 'key': 'itemimbuement',
+                          'transform': lambda records: records, 'compact': True},
+    'ItemImbuementReward.tbl': {'output': 'ItemImbuementReward.json', 'key': 'itemimbuementreward',
+                                'transform': lambda records: records, 'compact': True},
+    'Item2Imbuement': {
+        'source': 'Item2.tbl',
+        'output': 'Item2Imbuement.json',
+        'key': 'item2imbuement',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'itemImbuementId'])
+            for r in records if r['itemImbuementId']],
+        'compact': True},
     # The items with fixed rune sockets (Item2.itemRuneInstanceId -> ItemRuneInstance).
     'Item2RuneInstance': {
         'source': 'Item2.tbl',
@@ -749,6 +763,15 @@ TABLE_CONFIG = {
         'transform': lambda records: transform_creature_auto_attacks(records),
         'compact': True
     },
+    # The same for each appearance (Creature2DisplayInfo): the attack of the model a creature
+    # with no Creature2ModelInfo is drawn with (see transform_creature_display_attacks)
+    'CreatureDisplayAttacks': {
+        'source': 'Creature2DisplayInfo.tbl',
+        'output': 'creature_display_attacks.json',
+        'key': 'creature_display_attacks',
+        'transform': lambda records: transform_creature_display_attacks(records),
+        'compact': True
+    },
     # The creatures mount spells summon (SummonMount effects), with what
     # NexusForever's MountEntity takes from other tables: the display info
     # (Creature2DisplayGroupEntry of the creature's display group) and the
@@ -832,6 +855,14 @@ TABLE_CONFIG = {
     },
     # A crowd-control state's numbers (CCStateSet dataBits07 names the row): the Tether's length
     # (dataFloat00) the client holds its own player to (Spell.Tether).
+    # The bars a spell or the server shows (ServerShowActionBar's ActionBarShortcutSetId):
+    # twelve shortcutTypeNN / objectIdNN pairs per set (6 and 10: a Spell4 id).
+    'ActionBarShortcutSet.tbl': {
+        'output': 'ActionBarShortcutSet.json',
+        'key': 'actionbarshortcutset',
+        'transform': lambda records: records,
+        'compact': True
+    },
     'CCStateAdditionalData.tbl': {
         'output': 'CCStateAdditionalData.json',
         'key': 'ccstateadditionaldata',
@@ -937,6 +968,14 @@ TABLE_CONFIG = {
     'TargetGroup.tbl': {
         'output': 'TargetGroup.json',
         'key': 'targetgroup',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # Environmental hazards (the Everstar Grove's Radioactive Pool, 190): a meter, how fast it
+    # fills, its thresholds and the spell each threshold runs (BezgelorWorld.Hazard).
+    'Hazard.tbl': {
+        'output': 'Hazard.json',
+        'key': 'hazard',
         'transform': lambda records: records,
         'compact': True
     },
@@ -1335,6 +1374,18 @@ TABLE_CONFIG = {
         'key': 'charactercustomization',
         'raw': True
     },
+    # The stylist's prices (ClientCharacterAppearanceChange): the cost of each label and
+    # value, and the faction a label belongs to.
+    'CharacterCustomizationSelection.tbl': {
+        'output': 'CharacterCustomizationSelection.json',
+        'key': 'charactercustomizationselection',
+        'raw': True
+    },
+    'CharacterCustomizationLabel.tbl': {
+        'output': 'CharacterCustomizationLabel.json',
+        'key': 'charactercustomizationlabel',
+        'raw': True
+    },
     'Creature2Affiliation.tbl': {
         'output': 'creature_affiliations.json',
         'key': 'creature2affiliation',
@@ -1656,6 +1707,9 @@ INVISIBLE_MODEL_ASSETS = ('art\\npc\\invisibleman\\invisibleman.m3',)
 
 
 SPELL_EFFECT_SUMMON_MOUNT = 0x24
+# SummonVehicle: the same layout (dataBits00 Creature2, dataBits01 UnitVehicle); a quest unit's
+# activate spell uses it for the ride it hands out (Storm the Gates' Rocket Bike, 22404).
+SPELL_EFFECT_SUMMON_VEHICLE = 0x06
 
 
 SPELL_EFFECT_GIVE_SCHEMATIC = 0x26
@@ -1675,7 +1729,8 @@ def transform_mount_creatures(effects: list) -> list:
     group has no single entry, where NexusForever's SingleOrDefault finds
     none) and its unitVehicleId.
     """
-    wanted = {e['dataBits00'] for e in effects if e['effectType'] == SPELL_EFFECT_SUMMON_MOUNT}
+    wanted = {e['dataBits00'] for e in effects
+              if e['effectType'] in (SPELL_EFFECT_SUMMON_MOUNT, SPELL_EFFECT_SUMMON_VEHICLE)}
     creatures = {c['ID']: c for c in TblExtractor(str(TBL_DIR / 'Creature2.tbl')).extract()
                  if c['ID'] in wanted}
     groups = {}
@@ -1804,6 +1859,32 @@ def transform_creature_auto_attacks(records: list) -> list:
             'matched': match is not None,
         })
     return out
+
+
+def transform_creature_display_attacks(records: list) -> list:
+    """
+    The auto-attack spell of each Creature2DisplayInfo, for the creatures whose
+    Creature2 row names no Creature2ModelInfo (19,182 rows). The client draws
+    them from their display: Creature2.creature2DisplayGroupId ->
+    Creature2DisplayGroupEntry -> Creature2DisplayInfo, whose model is its
+    assetPath, or its Race's male or female model when it names none (as
+    model_events.py resolves it). The attack is that model's, by
+    transform_creature_auto_attacks' rule. A display with no model gets 0.
+    """
+    races = {r['ID']: r for r in TblExtractor(str(TBL_DIR / 'Race.tbl')).extract()}
+    models, unresolved = [], set()
+    for display in records:
+        path = display.get('assetPath', '')
+        if not path:
+            race = races.get(display.get('raceId'))
+            if race:
+                path = race['femaleAssetPath' if display.get('sex') == 1 else 'maleAssetPath']
+        if not path:
+            unresolved.add(display['ID'])
+        models.append({'ID': display['ID'], 'assetPath': path})
+    return [{'ID': r['ID'], 'family': r['family'],
+             'spell4Id': 0 if r['ID'] in unresolved else r['spell4Id']}
+            for r in transform_creature_auto_attacks(models)]
 
 
 # SpellEffectTypes that deal damage: Transference, Damage,

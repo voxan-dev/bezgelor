@@ -58,112 +58,116 @@
    "retire": true
   },
   {
-   "world_id": 426,
-   "creature_id": 15615,
+   "world_id": 22,
+   "creature_id": 30355,
    "from": [
-    4019.371,
-    -724.0646,
-    -5546.614
+    -3285.149,
+    -772.3038,
+    -3845.093
    ],
-   "label": "Avalanche - Northern Wilds, spawn 498 (a resting avalanche without a spline)",
-   "basis": "designed: the owner (2026-12-11) states that Northern Wilds has three avalanches only, the ones that roll down the slope on client splines (spawns 495-497, splines 3873, 3916, 3915). The capture holds nine more Avalanches with no spline, six of them as pairs under 1 m apart. The Jabbithole archive (retail 2014-2016) saw Avalanche 68 times, all along the rolling slope between (3950, -664, -5674) and (4020, -724, -5546). A designed removal.",
-   "retire": true
+   "to": [
+    -3282.149,
+    -793.066,
+    -3845.093
+   ],
+   "label": "Datacube: Explosive Energy (Datacube 134, Larallen Highlands, Ellevar)",
+   "basis": "designed: the capture hangs the datacube 20.8 m above flat ground (client terrain -793.09 under it, level within 1 m for 12 m round) over a Water Geyser (31598, 'C1691 - Water Geyser', an object with no spline and no activate spell) that presumably carried the player up in retail; the server has no such launch, so no player could reach it (player report 2081). Set on the ground 3 m east of the geyser at the terrain's height there. A guess at a reachable place, not retail evidence; take it out if the geyser launch is ever implemented."
   },
   {
-   "world_id": 426,
-   "creature_id": 15615,
+   "world_id": 51,
+   "creature_id": 62909,
    "from": [
-    4017.037,
-    -727.8962,
-    -5519.177
+    3705.278,
+    -835.3555,
+    -1658.082
    ],
-   "label": "Avalanche - Northern Wilds, spawn 499 (a resting avalanche without a spline)",
-   "basis": "designed: the owner (2026-12-11) states that Northern Wilds has three avalanches only, the ones that roll down the slope on client splines (spawns 495-497, splines 3873, 3916, 3915). The capture holds nine more Avalanches with no spline, six of them as pairs under 1 m apart. The Jabbithole archive (retail 2014-2016) saw Avalanche 68 times, all along the rolling slope between (3950, -664, -5674) and (4020, -724, -5546). A designed removal.",
-   "retire": true
+   "to": [
+    3705.278,
+    -838.63,
+    -1658.082
+   ],
+   "label": "Doctor Pryzraka - Shindig Hollow, Thayd (Shade's Eve quests 9586 Mixing Mayhem, 9578; GitHub #1058)",
+   "basis": "designed: the capture stands the Shindig Hollow festival group 3.1 m over the terrain (-835.35; the heightmap reads -838.4 to -838.7 there, as under every other captured ground unit of the area, within 0.3 m). The festival deck the group stood on is not in the client world: the player of report 1307 stood at -838.4 beside the drink marker 46903, and the testers of release 1.2.1 see the group floating. Lowered onto the terrain, same x and z (derived from the heightmap)."
   },
   {
-   "world_id": 426,
-   "creature_id": 15615,
+   "world_id": 51,
+   "creature_id": 63140,
    "from": [
-    4026.28,
-    -713.0021,
-    -5597.235
+    3704.159,
+    -835.3835,
+    -1649.933
    ],
-   "label": "Avalanche - Northern Wilds, spawn 500 (a resting avalanche without a spline)",
-   "basis": "designed: the owner (2026-12-11) states that Northern Wilds has three avalanches only, the ones that roll down the slope on client splines (spawns 495-497, splines 3873, 3916, 3915). The capture holds nine more Avalanches with no spline, six of them as pairs under 1 m apart. The Jabbithole archive (retail 2014-2016) saw Avalanche 68 times, all along the rolling slope between (3950, -664, -5674) and (4020, -724, -5546). A designed removal.",
-   "retire": true
+   "to": [
+    3704.159,
+    -838.486,
+    -1649.933
+   ],
+   "label": "Lyratha Pricklethorn - Shindig Hollow, Thayd (Shade's Eve quests 9586 Mixing Mayhem, 9578; GitHub #1058)",
+   "basis": "designed: the capture stands the Shindig Hollow festival group 3.1 m over the terrain (-835.35; the heightmap reads -838.4 to -838.7 there, as under every other captured ground unit of the area, within 0.3 m). The festival deck the group stood on is not in the client world: the player of report 1307 stood at -838.4 beside the drink marker 46903, and the testers of release 1.2.1 see the group floating. Lowered onto the terrain, same x and z (derived from the heightmap)."
   },
   {
-   "world_id": 426,
-   "creature_id": 15615,
+   "world_id": 51,
+   "creature_id": 63321,
    "from": [
-    3859.867,
-    -649.405,
-    -5552.602
+    3705.025,
+    -835.5859,
+    -1660.623
    ],
-   "label": "Avalanche - Northern Wilds, spawn 501 (a resting avalanche without a spline)",
-   "basis": "designed: the owner (2026-12-11) states that Northern Wilds has three avalanches only, the ones that roll down the slope on client splines (spawns 495-497, splines 3873, 3916, 3915). The capture holds nine more Avalanches with no spline, six of them as pairs under 1 m apart. The Jabbithole archive (retail 2014-2016) saw Avalanche 68 times, all along the rolling slope between (3950, -664, -5674) and (4020, -724, -5546). A designed removal.",
-   "retire": true
+   "to": [
+    3705.025,
+    -838.728,
+    -1660.623
+   ],
+   "label": "Holotable - Shindig Hollow, Thayd (Shade's Eve quests 9586 Mixing Mayhem, 9578; GitHub #1058)",
+   "basis": "designed: the capture stands the Shindig Hollow festival group 3.1 m over the terrain (-835.35; the heightmap reads -838.4 to -838.7 there, as under every other captured ground unit of the area, within 0.3 m). The festival deck the group stood on is not in the client world: the player of report 1307 stood at -838.4 beside the drink marker 46903, and the testers of release 1.2.1 see the group floating. Lowered onto the terrain, same x and z (derived from the heightmap)."
   },
   {
-   "world_id": 426,
-   "creature_id": 15615,
+   "world_id": 51,
+   "creature_id": 68032,
    "from": [
-    4027.004,
-    -712.6877,
-    -5596.71
+    3718.087,
+    -835.3589,
+    -1634.871
    ],
-   "label": "Avalanche - Northern Wilds, spawn 502 (a resting avalanche without a spline)",
-   "basis": "designed: the owner (2026-12-11) states that Northern Wilds has three avalanches only, the ones that roll down the slope on client splines (spawns 495-497, splines 3873, 3916, 3915). The capture holds nine more Avalanches with no spline, six of them as pairs under 1 m apart. The Jabbithole archive (retail 2014-2016) saw Avalanche 68 times, all along the rolling slope between (3950, -664, -5674) and (4020, -724, -5546). A designed removal.",
-   "retire": true
+   "to": [
+    3718.087,
+    -837.794,
+    -1634.871
+   ],
+   "label": "Eroad - Shindig Hollow, Thayd (Shade's Eve quests 9586 Mixing Mayhem, 9578; GitHub #1058)",
+   "basis": "designed: the capture stands the Shindig Hollow festival group 3.1 m over the terrain (-835.35; the heightmap reads -838.4 to -838.7 there, as under every other captured ground unit of the area, within 0.3 m). The festival deck the group stood on is not in the client world: the player of report 1307 stood at -838.4 beside the drink marker 46903, and the testers of release 1.2.1 see the group floating. Lowered onto the terrain, same x and z (derived from the heightmap)."
   },
   {
-   "world_id": 426,
-   "creature_id": 15615,
+   "world_id": 51,
+   "creature_id": 68033,
    "from": [
-    3873.443,
-    -615.8052,
-    -5786.482
+    3719.16,
+    -834.5889,
+    -1633.342
    ],
-   "label": "Avalanche - Northern Wilds, spawn 503 (a resting avalanche without a spline)",
-   "basis": "designed: the owner (2026-12-11) states that Northern Wilds has three avalanches only, the ones that roll down the slope on client splines (spawns 495-497, splines 3873, 3916, 3915). The capture holds nine more Avalanches with no spline, six of them as pairs under 1 m apart. The Jabbithole archive (retail 2014-2016) saw Avalanche 68 times, all along the rolling slope between (3950, -664, -5674) and (4020, -724, -5546). A designed removal.",
-   "retire": true
+   "to": [
+    3719.16,
+    -837.688,
+    -1633.342
+   ],
+   "label": "Jack Shade Hat - Shindig Hollow, Thayd (Shade's Eve quests 9586 Mixing Mayhem, 9578; GitHub #1058)",
+   "basis": "designed: the capture stands the Shindig Hollow festival group 3.1 m over the terrain (-835.35; the heightmap reads -838.4 to -838.7 there, as under every other captured ground unit of the area, within 0.3 m). The festival deck the group stood on is not in the client world: the player of report 1307 stood at -838.4 beside the drink marker 46903, and the testers of release 1.2.1 see the group floating. Lowered onto the terrain, same x and z (derived from the heightmap)."
   },
   {
-   "world_id": 426,
-   "creature_id": 15615,
+   "world_id": 51,
+   "creature_id": 68354,
    "from": [
-    4019.94,
-    -724.067,
-    -5546.338
+    3705.378,
+    -835.3516,
+    -1652.995
    ],
-   "label": "Avalanche - Northern Wilds, spawn 504 (a resting avalanche without a spline)",
-   "basis": "designed: the owner (2026-12-11) states that Northern Wilds has three avalanches only, the ones that roll down the slope on client splines (spawns 495-497, splines 3873, 3916, 3915). The capture holds nine more Avalanches with no spline, six of them as pairs under 1 m apart. The Jabbithole archive (retail 2014-2016) saw Avalanche 68 times, all along the rolling slope between (3950, -664, -5674) and (4020, -724, -5546). A designed removal.",
-   "retire": true
-  },
-  {
-   "world_id": 426,
-   "creature_id": 15615,
-   "from": [
-    3831.955,
-    -628.4116,
-    -5665.653
+   "to": [
+    3705.378,
+    -838.476,
+    -1652.995
    ],
-   "label": "Avalanche - Northern Wilds, spawn 505 (a resting avalanche without a spline)",
-   "basis": "designed: the owner (2026-12-11) states that Northern Wilds has three avalanches only, the ones that roll down the slope on client splines (spawns 495-497, splines 3873, 3916, 3915). The capture holds nine more Avalanches with no spline, six of them as pairs under 1 m apart. The Jabbithole archive (retail 2014-2016) saw Avalanche 68 times, all along the rolling slope between (3950, -664, -5674) and (4020, -724, -5546). A designed removal.",
-   "retire": true
-  },
-  {
-   "world_id": 426,
-   "creature_id": 15615,
-   "from": [
-    4016.397,
-    -727.8233,
-    -5519.326
-   ],
-   "label": "Avalanche - Northern Wilds, spawn 506 (a resting avalanche without a spline)",
-   "basis": "designed: the owner (2026-12-11) states that Northern Wilds has three avalanches only, the ones that roll down the slope on client splines (spawns 495-497, splines 3873, 3916, 3915). The capture holds nine more Avalanches with no spline, six of them as pairs under 1 m apart. The Jabbithole archive (retail 2014-2016) saw Avalanche 68 times, all along the rolling slope between (3950, -664, -5674) and (4020, -724, -5546). A designed removal.",
-   "retire": true
+   "label": "Festive Drinks Menu - Shindig Hollow, Thayd (Shade's Eve quests 9586 Mixing Mayhem, 9578; GitHub #1058)",
+   "basis": "designed: the capture stands the Shindig Hollow festival group 3.1 m over the terrain (-835.35; the heightmap reads -838.4 to -838.7 there, as under every other captured ground unit of the area, within 0.3 m). The festival deck the group stood on is not in the client world: the player of report 1307 stood at -838.4 beside the drink marker 46903, and the testers of release 1.2.1 see the group floating. Lowered onto the terrain, same x and z (derived from the heightmap)."
   }
  ]
 }

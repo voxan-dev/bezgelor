@@ -157,6 +157,100 @@ defmodule BezgelorWorld.Tradeskills.ZoneHarvestTest do
     assert Instance.loot_list(ctx.pid).drops == []
   end
 
+  # The client builds its "F" prompt from an activate spell that a node's creature lacks, so each node
+  # has an invisible companion unit (Creature2 6153) that carries it; pressing the companion gathers
+  # the node it stands on.
+  describe "pressing F: the companion unit and the gathering cast" do
+    @companion 6_153
+
+    # The node as a zone makes it (and as it comes back): the node and its companion.
+    defp spawned_node(ctx, creature_id) do
+      {x, y, z} = @position
+      spawn_def = %{entity_type: 5, creature_id: creature_id, position: [x, y, z], display_info: 27_356}
+      send(ctx.pid, {:harvest_respawn, spawn_def})
+      sync(ctx.pid)
+      near = Instance.creatures_in_range(ctx.zone, @position, 5.0)
+      guid_of = fn id -> Enum.find_value(near, &(&1.entity.creature_id == id && &1.entity.guid)) end
+      {guid_of.(creature_id), guid_of.(@companion), spawn_def}
+    end
+
+    defp gatherer(ctx, name) do
+      a = join(ctx.zone, player(name, level: 10), :a)
+      {:ok, _} = Tradeskills.learn(%{id: a.cid, name: a.name}, 13, 0)
+      a
+    end
+
+    test "a node that comes back brings its companion; a quest object of the same type has none", ctx do
+      {node, companion, _} = spawned_node(ctx, @iron_node)
+      assert node && companion
+
+      # (The tree stands on the same spot: the one companion in range is the iron node's.)
+      {tree, _same_companion, _} = spawned_node(ctx, @fallen_tree)
+      assert tree
+      companions = for c <- Instance.creatures_in_range(ctx.zone, @position, 5.0), c.entity.creature_id == @companion, do: c
+      assert length(companions) == 1
+    end
+
+    test "pressing the companion gathers the node; both go, and both come back with the respawn", ctx do
+      a = gatherer(ctx, "Companion")
+      equip_granted(a.cid, 12_631)
+      {node, companion, spawn_def} = spawned_node(ctx, @iron_node)
+
+      Instance.activate_unit(ctx.zone, a.guid, companion, :plain)
+      sync(ctx.pid)
+
+      assert Instance.get_creature(ctx.zone, node) == nil
+      assert Instance.get_creature(ctx.zone, companion) == nil
+      assert Enum.any?(Instance.loot_list(ctx.pid).drops, &(&1.drop.item_id == 81_821))
+
+      send(ctx.pid, {:harvest_respawn, spawn_def})
+      sync(ctx.pid)
+      near = Instance.creatures_in_range(ctx.zone, @position, 5.0)
+      assert Enum.any?(near, &(&1.entity.creature_id == @iron_node))
+      assert Enum.any?(near, &(&1.entity.creature_id == @companion))
+    end
+
+    test "a press without the tool starts no gathering cast and tells the player why", ctx do
+      a = gatherer(ctx, "Toolless")
+      {node, companion, _} = spawned_node(ctx, @iron_node)
+
+      Instance.activate_unit(ctx.zone, a.guid, companion, :cast, 7)
+      sync(ctx.pid)
+
+      assert Instance.get_creature(ctx.zone, node) != nil
+      assert_receive {:sent, :a, :server_chat, _}, 2_000
+      refute_receive {:sent, :a, :server_spell_start, _}, 300
+    end
+
+    test "a press with the tool casts the gathering spell, and the node is gathered when it has gone off", ctx do
+      a = gatherer(ctx, "Caster")
+      equip_granted(a.cid, 12_631)
+      {node, companion, _} = spawned_node(ctx, @iron_node)
+
+      Instance.activate_unit(ctx.zone, a.guid, companion, :cast, 8)
+      packet(:a, :server_spell_confirm_cast)
+      packet(:a, :server_spell_go)
+      # The yield comes with the spell's Go, not before: the pinata is created after it.
+      packet(:a, :server_profession_update)
+
+      wait_until_gone(ctx, node)
+      assert Enum.any?(Instance.loot_list(ctx.pid).drops, &(&1.drop.item_id == 81_821))
+    end
+
+    test "farming has no gathering spell (so its press gathers at once); the other three have theirs" do
+      assert BezgelorWorld.Zone.Harvest.harvest_spell(20) == nil
+      assert BezgelorWorld.Zone.Harvest.harvest_spell(13) == 451
+    end
+
+    defp wait_until_gone(ctx, guid, left \\ 80) do
+      cond do
+        Instance.get_creature(ctx.zone, guid) == nil -> :ok
+        left == 0 -> flunk("the node was not gathered after the cast")
+        true -> Process.sleep(100) && wait_until_gone(ctx, guid, left - 1)
+      end
+    end
+  end
+
   describe "group harvest rules" do
     alias BezgelorWorld.Group.Manager, as: Groups
 
@@ -224,6 +318,26 @@ defmodule BezgelorWorld.Tradeskills.ZoneHarvestTest do
       assert owners |> Enum.chunk_every(2, 1, :discard) |> Enum.all?(fn [x, y] -> x != y end)
       assert MapSet.new(owners) == MapSet.new([a.guid, b.guid])
     end
+  end
+
+  test "creature spawns with harvesting data are exposed as HarvestUnit entities" do
+    zones = BezgelorData.Store.get_all_spawn_zones()
+
+    harvest_spawns =
+      Enum.flat_map(zones, fn zone_data ->
+        case BezgelorWorld.Zone.Creatures.world_spawn_defs(zone_data.world_id) do
+          {:ok, defs, _designed} ->
+            Enum.filter(defs, fn spawn ->
+              not is_nil(BezgelorData.Tradeskills.harvest_node(spawn.creature_id))
+            end)
+
+          :error ->
+            []
+        end
+      end)
+
+    assert harvest_spawns != [], "expected game data to include harvestable creature spawns"
+    assert Enum.all?(harvest_spawns, &(&1.entity_type == 5))
   end
 
   test "a node out of reach is refused", ctx do

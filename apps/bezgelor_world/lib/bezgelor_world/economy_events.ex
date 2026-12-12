@@ -24,6 +24,7 @@ defmodule BezgelorWorld.EconomyEvents do
   | `:respec`, `:ability` | AMP / ability tier costs (`Ability.Wallet`) |
   | `:bank_slot` | bank bag slots |
   | `:costume`, `:dye` | costume unlocks and dyes |
+  | `:stylist` | appearance changes at a stylist (`Appearance.Stylist`) |
   | `:mail_postage`, `:mail_send`, `:mail`, `:cod` | mail postage, attached credits sent, taken, cash on delivery |
   | `:guild_register` | a guild's (or circle's, community's) registration fee (`Guild.Manager`) |
   | `:trade` | player-to-player trade (items and credits, both directions; `trade_id`, `counterparty_character_id`) |
@@ -40,7 +41,8 @@ defmodule BezgelorWorld.EconomyEvents do
     crafting_vouchers: 4,
     prestige: 5,
     shade_silver: 6,
-    glory: 7
+    glory: 7,
+    cold_cash: 9
   }
 
   @doc """

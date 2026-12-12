@@ -226,6 +226,53 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
     end
   end
 
+  describe "the way out" do
+    @exit_ship 69_013
+
+    test "the client's exit object, Creature2 69013 on InstancePortal 185 (an exit), is the instance's exit portal" do
+      doc = Instances.for_world(@world)
+      assert [entrance] = Enum.filter(doc["entrances"], &(&1["kind"] == "exit_portal"))
+      assert entrance["creature_id"] == @exit_ship
+      assert entrance["instance_portal_id"] == 185
+
+      assert {:ok, %{direction: :exit, instance_portal_id: 185}} =
+               BezgelorWorld.Instances.portal(@exit_ship)
+    end
+
+    test "the exit ship stands once the event has finished, in success and in failure" do
+      for {result, id} <- [{:success, 7_711}, {:failure, 7_712}] do
+        zone = zone()
+        enter_sturdy(zone, connection(), position: wl(48_725), id: id)
+        flush()
+        assert eventually(fn -> event(zone, @event) end, 3_000)
+        assert count_of(zone, @exit_ship) == 0, "the exit ship stands before the end"
+
+        assert :ok = activity(zone, {:stop, @event, result})
+
+        assert eventually(fn -> count_of(zone, @exit_ship) == 1 end, 10_000),
+               "after #{result}: #{count_of(zone, @exit_ship)} exit ships"
+
+        assert [ship] = creatures_of(zone, @exit_ship, {0.0, 0.0, 0.0}, 100_000.0)
+        {x, _y, z} = ship.entity.position
+        assert_in_delta x, 9_859.7, 0.5
+        assert_in_delta z, -5_832.5, 0.5
+      end
+    end
+
+    test "the exit ship is not put up while fragment_zero_exit is off" do
+      Application.put_env(:bezgelor_world, :fragment_zero_exit, false)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :fragment_zero_exit) end)
+
+      zone = zone()
+      enter_sturdy(zone, connection(), position: wl(48_725), id: 7_713)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      assert :ok = activity(zone, {:stop, @event, :success})
+      assert_action(zone, {:match, :finish, :success})
+      refute eventually(fn -> count_of(zone, @exit_ship) > 0 end, 1_500)
+    end
+  end
+
   describe "the friendly Skeech leads the group" do
     test "once Follow the friendly Skeech is active, the Skeech walks ahead toward the ambush" do
       zone = zone()
@@ -247,6 +294,161 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
 
       assert count_of(zone, 67_991) == 1,
              "the phase's Skeech is the one that walks, not a second one"
+    end
+  end
+
+  # Reports 1017 and 1249: after the ambush nothing leads on. The friendly Skeech's only step is 4422; the next three moves
+  # (4426, 4429, 4430) say "follow the Life-Overseer projections", and the client has one projection for each place
+  # (Creature2 69061 DURINGAMBUSH, 69058 OUTSIDEXENO, 69059 OUTSIDEGRONYX, 69060 OUTSIDEPELL) with a visibility
+  # prerequisite on the event's objectives (36625-36628). Each stands while its condition holds.
+  describe "the Life-Overseer's projections lead on after the ambush" do
+    test "the data: four projections, each shown and hidden by the objectives of its visibility prerequisite" do
+      projections = Instances.for_world(@world)["shiphand"]["projections"]
+
+      shown =
+        for p <- projections,
+            into: %{},
+            do:
+              {p["creature"],
+               {p["at"], p["start"]["objective"], p["start"]["status"], p["stop"]["objective"]}}
+
+      assert shown == %{
+               69_061 => {49_225, 4425, "active", 4426},
+               69_058 => {48_711, 4425, "succeeded", 4426},
+               69_059 => {48_712, 4427, "succeeded", 4417},
+               69_060 => {48_713, 4417, "succeeded", 4444}
+             }
+
+      for p <- projections do
+        assert p["stop"]["status"] == "succeeded"
+        assert p["provenance"] in ["derived", "guess"] and is_binary(p["basis"])
+      end
+    end
+
+    test "from the ambush to the Creche, a projection stands at the next place while its step is ahead" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+
+      shown = fn -> for id <- [69_061, 69_058, 69_059, 69_060], count_of(zone, id) > 0, do: id end
+      assert shown.() == []
+
+      move(zone, player, wl(48_709))
+      await_status(zone, @event, 4422, :active)
+      move(zone, player, wl(49_225))
+      await_status(zone, @event, 4425, :active)
+
+      assert eventually(fn -> shown.() == [69_061] end, 10_000),
+             "during the ambush: #{inspect(shown.())}"
+
+      kill_all(zone, [67_999, 68_000])
+      await_status(zone, @event, 4425, :succeeded)
+
+      assert eventually(fn -> shown.() == [69_061, 69_058] end, 10_000),
+             "after the ambush: #{inspect(shown.())}"
+
+      assert [_] = creatures_of(zone, 69_058, wl(48_711), 3.0),
+             "the projection waits outside the Incubation Complex"
+
+      move(zone, player, wl(48_711))
+      await_status(zone, @event, 4426, :succeeded)
+      assert eventually(fn -> shown.() == [] end, 10_000), "at the airlock: #{inspect(shown.())}"
+
+      for id <- [4421, 4423, 4449, 4450, 4424, 4427], do: advance(zone, @event, id)
+      await_status(zone, @event, 4427, :succeeded)
+
+      assert eventually(fn -> shown.() == [69_059] end, 10_000),
+             "out of the Incubation Complex: #{inspect(shown.())}"
+
+      assert [_] = creatures_of(zone, 69_059, wl(48_712), 3.0)
+
+      for id <- [4429, 4420, 4417], do: advance(zone, @event, id)
+      await_status(zone, @event, 4417, :succeeded)
+
+      assert eventually(fn -> shown.() == [69_060] end, 10_000),
+             "Matron defeated: #{inspect(shown.())}"
+
+      assert [_] = creatures_of(zone, 69_060, wl(48_713), 3.0)
+
+      for id <- [4432, 4418, 4430, 4443, 4444], do: advance(zone, @event, id)
+      await_status(zone, @event, 4444, :succeeded)
+
+      assert eventually(fn -> shown.() == [] end, 10_000),
+             "the Life-Overseer defeated: #{inspect(shown.())}"
+    end
+
+    # Retest A27 (1.1.4): "a huge green hologram with 5 copies on top of each other", then one that never appeared and one
+    # that never vanished. The ambush objective 4425 reports `active` again on every kill it counts, and each report
+    # started the projection once more.
+    test "each projection stands once: the ambush's kills, one at a time, do not stack copies of it" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_702)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+
+      move(zone, player, wl(48_709))
+      await_status(zone, @event, 4422, :active)
+      move(zone, player, wl(49_225))
+      await_status(zone, @event, 4425, :active)
+      assert eventually(fn -> count_of(zone, 69_061) > 0 end, 10_000)
+
+      ambushers = fn ->
+        for id <- [67_999, 68_000],
+            c <- creatures_of(zone, id, {0.0, 0.0, 0.0}, 100_000.0),
+            c.ai.state != :dead,
+            do: c
+      end
+
+      assert length(ambushers.()) == 8
+
+      for n <- 1..7 do
+        [c | _] = ambushers.()
+        damage(zone, c.entity.guid, player_guid(), 100_000_000)
+        assert eventually(fn -> length(ambushers.()) == 8 - n end, 5_000)
+        assert eventually(fn -> objective(zone, @event, 4425).count == n end, 5_000)
+
+        assert count_of(zone, 69_061) == 1,
+               "after #{n} of the eight ambushers: #{count_of(zone, 69_061)} copies of the ambush projection"
+      end
+
+      [last] = ambushers.()
+      damage(zone, last.entity.guid, player_guid(), 100_000_000)
+      await_status(zone, @event, 4425, :succeeded)
+
+      assert eventually(fn -> count_of(zone, 69_058) == 1 end, 10_000)
+
+      assert count_of(zone, 69_061) == 1,
+             "the ambush projection: #{count_of(zone, 69_061)} copies"
+
+      assert count_of(zone, 69_058) == 1,
+             "the Incubation Complex projection: #{count_of(zone, 69_058)} copies"
+
+      move(zone, player, wl(48_711))
+      await_status(zone, @event, 4426, :succeeded)
+
+      assert eventually(fn -> count_of(zone, 69_061) + count_of(zone, 69_058) == 0 end, 10_000),
+             "at the airlock: #{count_of(zone, 69_061)} + #{count_of(zone, 69_058)} still stand"
+
+      assert script_errors(zone) == []
+    end
+
+    test "the event's end takes a standing projection away (a failed or reset run leaves none behind)" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_703)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+
+      move(zone, player, wl(48_709))
+      await_status(zone, @event, 4422, :active)
+      move(zone, player, wl(49_225))
+      await_status(zone, @event, 4425, :active)
+      assert eventually(fn -> count_of(zone, 69_061) == 1 end, 10_000)
+
+      assert :ok = activity(zone, {:stop, @event, :failure})
+
+      assert eventually(fn -> count_of(zone, 69_061) == 0 end, 10_000),
+             "after the event failed: #{count_of(zone, 69_061)} ambush projections still stand"
     end
   end
 

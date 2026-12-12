@@ -297,6 +297,25 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
       assert eventually(fn -> progress.() == 2 end)
     end
 
+    test "a used-up unit that respawns comes back into the view of the player who used it",
+         %{zone: zone, w: w} do
+      save(5593, [0, 0])
+      conn = connection()
+      guid = enter(zone, conn)
+      mine = spawn_creature(w, 24_251, @pos)
+      BezgelorWorld.CreatureViewers.add(mine, conn)
+
+      # (The Disarm takes the mine's Creature2 activateSpellCastTime, 2 s.)
+      press(zone, guid, mine)
+      assert_receive {:conn, {:hide_creature, ^mine}}, 3_500
+
+      # Its next life is a unit again for them: shown with it, not when their record of the
+      # last one runs out.
+      BezgelorWorld.CreatureViewers.remove(mine, conn)
+      send(GenServer.whereis(Instance.via_tuple(w, 1)), {:respawn_creature, mine})
+      assert_receive {:sent, :server_entity_create, <<^mine::little-32, _::bits>>}, 1_000
+    end
+
     test "a record holds for the respawn period from the use, wherever a clock slot would end" do
       key = {24_251, [1.0, 2.0, 3.0, 9]}
       ref = {key, 60_000}

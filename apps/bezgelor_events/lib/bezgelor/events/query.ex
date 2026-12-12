@@ -54,8 +54,18 @@ defmodule Bezgelor.Events.Query do
   inside one transaction, for a streamed export. Returns `fun`'s result.
   """
   @spec stream_rows(map() | keyword(), (Enumerable.t() -> term())) :: {:ok, term()} | {:error, term()}
-  def stream_rows(filters, fun) do
-    query = filters |> base() |> order_by([e], desc: e.occurred_at, desc: e.id) |> limit(@max_export)
+  def stream_rows(filters, fun), do: stream_rows(filters, @max_export, fun)
+
+  @doc "As `stream_rows/2`, at most `max_rows` rows (never more than #{@max_export})."
+  @spec stream_rows(map() | keyword(), pos_integer(), (Enumerable.t() -> term())) ::
+          {:ok, term()} | {:error, term()}
+  def stream_rows(filters, max_rows, fun) when is_integer(max_rows) and max_rows > 0 do
+    query =
+      filters
+      |> base()
+      |> order_by([e], desc: e.occurred_at, desc: e.id)
+      |> limit(^min(max_rows, @max_export))
+
     Repo.transaction(fn -> query |> Repo.stream(max_rows: 1000) |> fun.() end, timeout: :infinity)
   end
 
@@ -291,6 +301,34 @@ defmodule Bezgelor.Events.Query do
     %{types: types, fees: fees}
   end
 
+  @doc """
+  Client messages that arrived without a handler (`packet.unhandled`), per
+  opcode and server: `[%{opcode, server, connections, accounts, last_seen}]`,
+  most connections first. The event is written once per opcode per
+  connection, so `connections` counts connections, not messages. `accounts`
+  counts the signed-in accounts among them.
+  """
+  @spec unhandled_messages(DateTime.t(), DateTime.t()) :: [map()]
+  def unhandled_messages(from, to) do
+    from(e in GameEvent,
+      where: e.type == "packet.unhandled" and e.occurred_at >= ^from and e.occurred_at < ^to,
+      group_by: [fragment("?->>'opcode'", e.data), fragment("?->>'server'", e.data)],
+      select: %{
+        opcode: fragment("?->>'opcode'", e.data),
+        server: fragment("?->>'server'", e.data),
+        connections: count(e.id),
+        accounts: count(e.account_id, :distinct),
+        last_seen: max(e.occurred_at)
+      },
+      order_by: [
+        desc: count(e.id),
+        desc: count(e.account_id, :distinct),
+        asc: fragment("?->>'opcode'", e.data)
+      ]
+    )
+    |> Repo.all()
+  end
+
   @doc "Zone activity: events and distinct characters per world (activity, not position)."
   @spec zone_activity(DateTime.t(), DateTime.t(), pos_integer()) :: [map()]
   def zone_activity(from, to, limit \\ 25) do
@@ -343,7 +381,8 @@ defmodule Bezgelor.Events.Query do
       SELECT date_trunc('#{b}', minute) AS at, scope_key AS zone, field,
              sum(sum) / nullif(sum(count), 0) AS avg, max(max) AS max
       FROM event_rollups
-      WHERE type = 'zone.population' AND field IN ('tick_p95_ms', 'tick_max_ms', 'players')
+      WHERE type = 'zone.population'
+        AND field IN ('tick_p95_ms', 'tick_max_ms', 'lateness_p95_ms', 'lateness_max_ms', 'players')
         AND minute >= $1 AND minute < $2
       GROUP BY 1, 2, 3 ORDER BY 1, 2
       """,

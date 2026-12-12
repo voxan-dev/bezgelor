@@ -155,7 +155,9 @@ so, or skip.
 * **Test reports are published** under `docs/community/test-reports` as JSON plus Markdown with the command that
   reproduces them. They come from synthetic runs (test characters on a test server).
 * **Code.** `mix format`; no new compiler warnings. Pure logic goes in `bezgelor_core`; processes in
-  `bezgelor_world`. Use `Req` for HTTP, not `:httpoison`, `:tesla` or `:httpc`.
+  `bezgelor_world`. Use `Req` for HTTP, not `:httpoison`, `:tesla` or `:httpc`. An app calls only the apps it
+  depends on (`in_umbrella` in its `mix.exs`); `mix run --no-start scripts/layering.exs --check` fails on a new
+  call that does not, and the calls that already do are listed in `scripts/layering_baseline.txt`.
 * **Portal (Phoenix 1.8).** Wrap LiveView templates in `<Layouts.app flash={@flash} ...>`; use the `<.input>` and
   `<.icon>` components from `core_components.ex`; run `mix precommit` in `apps/bezgelor_portal` before you finish.
 * **Secrets.** Never commit credentials or personal data. The development and test keys in `config/` are

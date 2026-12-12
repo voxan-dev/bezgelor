@@ -10,7 +10,7 @@ It runs in seconds and needs no server, no database and no bot. For every object
 using the server's own rules:
 
   * which creatures credit an objective: `BezgelorWorld.Quest.ObjectiveRules.unit_matches?/3` (mirrored by `credited/2`);
-  * where creatures stand: `creature_spawns.json`, `designed_spawns.json` and the instance definitions
+  * where creatures stand: `creature_spawns.json`, `designed_spawns.json`, `designed_scenery.json` and the instance definitions
     (`BezgelorWorld.Zone.Creatures.world_spawn_defs/1`);
   * whether a player can fight a creature: `BezgelorWorld.Faction` (`client_level/3`, `service_npc?/1`);
   * where collected items come from: `BezgelorWorld.Zone.PlayerQuests.quest_drops/2` and `Quest.Info`;

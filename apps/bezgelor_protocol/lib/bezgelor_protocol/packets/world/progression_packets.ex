@@ -160,17 +160,11 @@ end
 
 defmodule BezgelorProtocol.Packets.World.ServerReputationOverrideAdd do
   @moduledoc """
-  ServerReputationOverrideAdd (0x08D7), to the player: unit `unit_id` (the player's own unit) holds
-  `value` (a reputation amount, as ServerReputationUpdate's list has it) with `faction_id`, ahead of
-  its reputation list. The client keeps the overrides in a map of its own beside the reputation
-  list (+0x1bb8 and +0x1b98 of the player object): 0x1403cb6e0 finds or inserts the faction's entry
-  and stores the float at +0x24, with no check of the faction (so it also takes a Faction2 the
-  reputation window does not track, flag bit 0, which ServerReputationUpdate drops: the Coldburrow
-  Skeech 463); 0x1403cb770 (ServerReputationOverrideRemove) erases it. The faction table's callback
-  (0x1403cac00) looks a faction up in the overrides first, then in the list, and reads +0x24 of
-  either the same way, so the amount goes through the same reputation ladder. Layout from the
-  client's parser (docs/community/protocol/families/reputation.md):
-  unit id 32 bits, faction 14 bits, value float32.
+  ServerReputationOverrideAdd (0x08D7), to the player: while it holds, the client reads its standing
+  with `faction_id` (Faction2) as `value` instead of its reputation (the faction table's callback
+  0x1403cac00 looks the overrides up first), without changing the reputation it holds. A spell's
+  ReputationModify aura sends it (`Spell.AuraEffects`). `unit_id` must be the player's own unit
+  (NexusForever: the client ignores any other).
   """
   @behaviour BezgelorProtocol.Packet.Writable
 
@@ -185,8 +179,25 @@ defmodule BezgelorProtocol.Packets.World.ServerReputationOverrideAdd do
   def write(%__MODULE__{} = p, writer) do
     {:ok,
      writer
-     |> PacketWriter.write_bits(p.unit_id, 32)
+     |> PacketWriter.write_uint32(p.unit_id)
      |> PacketWriter.write_bits(p.faction_id, 14)
      |> PacketWriter.write_float32_bits(p.value * 1.0)}
+  end
+end
+
+defmodule BezgelorProtocol.Packets.World.ServerReputationOverrideRemove do
+  @moduledoc "ServerReputationOverrideRemove (0x0885), to the player: the override of `faction_id` ends."
+  @behaviour BezgelorProtocol.Packet.Writable
+
+  alias BezgelorProtocol.PacketWriter
+
+  defstruct unit_id: 0, faction_id: 0
+
+  @impl true
+  def opcode, do: :server_reputation_override_remove
+
+  @impl true
+  def write(%__MODULE__{} = p, writer) do
+    {:ok, writer |> PacketWriter.write_uint32(p.unit_id) |> PacketWriter.write_bits(p.faction_id, 14)}
   end
 end
