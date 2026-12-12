@@ -8,6 +8,7 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorWorld.Quest.MemoryStore
+  alias BezgelorWorld.Script.Registry
   alias BezgelorWorld.Scripts.ExoLab14Purifiers
 
   @quest 4828
@@ -27,7 +28,16 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
       Application.delete_env(:bezgelor_world, :exo_lab_14_time_scale)
     end)
 
-    zone = start_zone(world_id: 51, instance_id: 800_000 + System.unique_integer([:positive]))
+    # The map scripts of world 51 as production binds them (`Script.Registry`).
+    scripts = for {module, args} <- Registry.lookup(:map, 51), do: {:map, :all, module, args}
+
+    zone =
+      start_zone(
+        world_id: 51,
+        instance_id: 800_000 + System.unique_integer([:positive]),
+        scripts: scripts
+      )
+
     {:ok, id: id, zone: zone}
   end
 
@@ -117,7 +127,7 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
     {px, py, pz} = panel.entity.position
     BezgelorWorld.Zone.Instance.player_relocated(zone, guid, {px + 1.0, py, pz}, {0.0, 0.0, 0.0})
     _ = BezgelorWorld.Zone.Instance.info(zone)
-    BezgelorWorld.Zone.Instance.activate_unit(zone, guid, panel.entity.guid, :cast, 1)
+    BezgelorWorld.Zone.Instance.activate_unit(zone, guid, panel.entity.guid, :plain)
 
     assert [first] =
              eventually(fn -> match?([_], all(zone, @mark_1)) and all(zone, @mark_1) end, 5_000)
@@ -177,7 +187,7 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
     {px, py, pz} = panel.entity.position
     BezgelorWorld.Zone.Instance.player_relocated(zone, guid, {px + 1.0, py, pz}, {0.0, 0.0, 0.0})
     _ = BezgelorWorld.Zone.Instance.info(zone)
-    BezgelorWorld.Zone.Instance.activate_unit(zone, guid, panel.entity.guid, :cast, 1)
+    BezgelorWorld.Zone.Instance.activate_unit(zone, guid, panel.entity.guid, :plain)
     assert eventually(fn -> match?([_], all(zone, @mark_1)) end, 5_000), "no Mark I"
 
     # Off to the lab's door on the surface, 230 m away (the time scale makes the 30 s 3 s).
