@@ -20137,56 +20137,6 @@
   },
   {
    "world_id": 51,
-   "creature_id": 21009,
-   "entity_type": 0,
-   "position": [
-    5060.0,
-    -1229.9,
-    -4226.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 786,
-   "display_info": 24399,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 14,
-   "respawn_time_ms": 60000,
-   "quest_id": 4828,
-   "role": "activate",
-   "basis": "objective 6883 marker WorldLocation2 37190 (activate of 2); corrected by hand: stands on the median of Jabbithole's 127 sightings of Purifier Mark I inside Exo-Lab 14 (Jabbithole creatures 1549, 29015; it walks x 5038-5073, z -4257 to -4201); the marker WorldLocation2 37190 is the lab's door on the surface",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 21571,
-   "entity_type": 0,
-   "position": [
-    5057.0,
-    -1229.9,
-    -4202.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 786,
-   "display_info": 24399,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 14,
-   "respawn_time_ms": 60000,
-   "quest_id": 4828,
-   "role": "activate",
-   "basis": "objective 6883 marker WorldLocation2 37190 (activate of 2); corrected by hand: stands on the median of Jabbithole's 85 sightings of Purifier Mark II inside Exo-Lab 14 (Jabbithole creatures 1550, 28988; it walks x 5030-5075, z -4244 to -4176); the marker WorldLocation2 37190 is the lab's door on the surface",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
    "creature_id": 22115,
    "entity_type": 10,
    "position": [

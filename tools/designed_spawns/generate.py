@@ -184,22 +184,14 @@ CORRECTED_PLACES = {
     # are sent into (the lab's floor is at y -1222 to -1229: the captured Security Avatar 23836 and Eldan Data Terminal
     # 18414). Each stands where Jabbithole's users saw it inside the lab (Jabbithole creatures 1544/28984, 1549/29015,
     # 1550/28988, 7642/29027). Jabbithole rounds to the unit and saw the two captured units in this lab 0.7 and 1.1 m
-    # above their captured height, so each height is the sightings' less 0.9. The Purifiers walk (127 and 85 sightings,
-    # along x 5038-5073): each stands on the median of its sightings, Mark I south of the panel, Mark II north of it.
+    # above their captured height, so each height is the sightings' less 0.9. The Purifiers are not placed: a script
+    # brings them once the panel is used (SCRIPTED_UNITS).
     # Its facing: with no rotation it stood 90 degrees off the console it belongs to (client test); turned a quarter.
     (51, 22115, 4828): ((5036.0, -1229.9, -4218.0),
                         "stands where Jabbithole's users saw the Avatar Control Panel inside Exo-Lab 14 (2 sightings at "
                         "(5036, -1229, -4218), Jabbithole creatures 1544, 28984); the marker WorldLocation2 37190 is the "
                         "lab's door on the surface, 160 m above; turned a quarter to face along its console (client test)",
                         (1.570796, 0.0, 0.0)),
-    (51, 21009, 4828): ((5060.0, -1229.9, -4226.0),
-                        "stands on the median of Jabbithole's 127 sightings of Purifier Mark I inside Exo-Lab 14 (Jabbithole "
-                        "creatures 1549, 29015; it walks x 5038-5073, z -4257 to -4201); the marker WorldLocation2 37190 "
-                        "is the lab's door on the surface"),
-    (51, 21571, 4828): ((5057.0, -1229.9, -4202.0),
-                        "stands on the median of Jabbithole's 85 sightings of Purifier Mark II inside Exo-Lab 14 (Jabbithole "
-                        "creatures 1550, 28988; it walks x 5030-5075, z -4244 to -4176); the marker WorldLocation2 37190 "
-                        "is the lab's door on the surface"),
     # The four Cage Panels stand in pairs, 2 m apart, by the lab's two pairs of Eldan Cages (Jabbithole sees the cages at
     # (5177, -4194), (5165, -4187), (5179, -4222), (5168, -4232)): one panel for each cage, as the objective counts 4.
     (51, 35249, 5261): ([(5170.0, -1224.9, -4190.0), (5172.0, -1224.9, -4191.0),
@@ -208,6 +200,10 @@ CORRECTED_PLACES = {
                         "2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's "
                         "door on the surface, 160 m above"),
 }
+# Units a zone script spawns when their moment comes, so no designed spawn stands for them: (world, creature, quest).
+# Breaching Security (4828): Purifier Mark I and II come out of their chambers once the Avatar Control Panel is used,
+# one after the other (BezgelorWorld.Scripts.ExoLab14Purifiers; a retail recording and a client test).
+SCRIPTED_UNITS = {(51, 21009, 4828), (51, 21571, 4828)}
 # Repeatable (daily and periodic) quests are left out of the rules by default: there are 650 of them
 # in the band and none was ever placed. These are placed anyway, each with the reason. The audit
 # (docs/design/quest-gear-audit-16-20.md) found "Chomping at the Roots" (Galeras level 20, Oakby Farm
@@ -1962,6 +1958,7 @@ def main():
                 # The spot is a client row (a marker or a direction entry) or a cited sighting, not a guess.
                 e['provenance'] = 'derived'
 
+    out = [e for e in out if (e['world_id'], e['creature_id'], e['quest_id']) not in SCRIPTED_UNITS]
     correct_places()
 
     # An objective's unit that designed_scenery.json already places for the same quest and world is not placed again by a

@@ -7,8 +7,8 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
   is at y -1222 to -1229 (the captured Security Avatar 23836 and Eldan Data Terminal 18414).
 
   The generator's correction (CORRECTED_PLACES in tools/designed_spawns/generate.py) stands each where Jabbithole's
-  users saw it inside the lab: the panel at (5036, -1229, -4218), the Purifiers on the medians of their walks
-  (127 and 85 sightings), the Cage Panels in two pairs by the Eldan Cages. The four Eldan Cages (23556) and an XAS
+  users saw it inside the lab: the panel at (5036, -1229, -4218), the Cage Panels in two pairs by the Eldan Cages. The
+  Purifiers have no designed spawn: `Scripts.ExoLab14Purifiers` brings them once the panel is used. The four Eldan Cages (23556) and an XAS
   Scientist in each (23437-23439, shown until Caged Science is done) stand where Jabbithole saw them
   (designed_scenery.json); a client test found the cages missing.
   """
@@ -21,8 +21,6 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
 
   # Jabbithole's sightings (x, z), rounded to the unit as Jabbithole stores them.
   @avatar_panel {22_115, [{5036, -4218}]}
-  @purifier_1 {21_009, [{5060, -4226}]}
-  @purifier_2 {21_571, [{5057, -4202}]}
   @cage_panels {35_249, [{5170, -4190}, {5172, -4191}, {5172, -4227}, {5174, -4226}]}
 
   @cages [{5165, -4187}, {5177, -4194}, {5179, -4222}, {5168, -4232}]
@@ -35,7 +33,7 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
   test "the quests' units stand inside the lab where Jabbithole's users saw them, none at the door" do
     {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
 
-    for {creature_id, seen} <- [@avatar_panel, @purifier_1, @purifier_2, @cage_panels] do
+    for {creature_id, seen} <- [@avatar_panel, @cage_panels] do
       positions = spawns(defs, creature_id)
       assert length(positions) == length(seen), "creature #{creature_id}: #{inspect(positions)}"
 
@@ -71,5 +69,11 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
       assert y > -1210 and y < -1205, "creature #{creature_id} is not on the upper floor"
       assert round(x) == sx and round(z) == sz
     end
+  end
+
+  test "no Purifier stands in the lab before the panel is used" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
+    assert spawns(defs, 21_009) == []
+    assert spawns(defs, 21_571) == []
   end
 end

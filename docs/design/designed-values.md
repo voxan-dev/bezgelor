@@ -4748,6 +4748,15 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   23437; shown until Caged Science is done, prerequisite 7760) stand in `designed_scenery.json` where Jabbithole saw
   the cages, at the same height offset; which scientist is in which cage, and the cages' facing, are not known.
   Basis: Jabbithole's database (its users' copy). Status: derived.
+- **Exo-Lab 14's Purifiers come when the Avatar Control Panel is used** (2026-12-12). Breaching Security (4828): no
+  designed spawn stands for Purifier Mark I (21009) or Mark II (21571) (`SCRIPTED_UNITS` in
+  `tools/designed_spawns/generate.py`). `BezgelorWorld.Scripts.ExoLab14Purifiers` brings Mark I out of its chamber at the
+  south end of the room (Jabbithole: (5060, -1226, -4257)) once a player uses the panel, or once a player whose panel step
+  is done and whose Purifier step is not is in the room; it walks to the middle (5058, -4216) at 3 m/s, neutral (219) and
+  unhurtable, then takes the faction of the lab's Eldan constructs (763) and attacks. When it dies Mark II does the same
+  from the north chamber (5055, -1226, -4176). With no player within 60 m both are removed. Basis: a retail recording of the
+  lab and a client test (the order and the walk); the chambers are Jabbithole's farthest sightings, the middle, the speed
+  and the 60 m are designed. Status: designed.
 - **Kill targets and objects to use respawn after 60 s; NPCs don't.** The
   same creature is not placed twice within **40 units** (a creature that is
   both a receiver and a talk target). Status: designed.
