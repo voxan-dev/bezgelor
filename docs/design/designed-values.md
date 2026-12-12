@@ -4784,11 +4784,13 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   ActivateTargetGroup 4267 = the panel 22115), which the use of the panel credits and which ends the event. The event's
   markers (WorldLocation2 15868, 15869) stand within 3 m of the chambers. The room's Security Avatar (18412, "... - ROOMTHREE"), which the panel summons (7778: "Access the Avatar Control Panel to summon the Caretaker") behind it where Jabbithole saw it (5024, -1223, -4219), leads the event on
   the timeline a community tester timed in the retail recording: lines 315114, 315117, 315129 at 2, 7 and 12 s after the
-  panel's use; at 12 s one cast of its beam ("Caretaker_PurifierActivation_Fluff", Spell4 29068, cast group
-  TargetGroup 2226: the Purifiers, the avatars and the room's invisible Caretaker unit 18444) into Mark I's chamber, at
-  an 18444 the script stands there; the beam brings Mark I out at 17 s; at 20 s line 315161 and the walk. From Mark I's
-  death: 315173, 315174, 315179 at 5, 10 and 15 s, one beam into Mark II's chamber at 18 s, Mark II out at 23 s, and
-  at 26 s Mark II's own line 315181 (NPCSay) and its walk. The avatar goes 6 s after the panel's last use (315191). "Eliminate the Purifiers" (6883, count 1
+  panel's use; at 12 s Mark I appears in its chamber under one cast of the avatar's beam
+  ("Caretaker_PurifierActivation_Fluff", Spell4 29068, cast group TargetGroup 2226: the Purifiers and the avatars),
+  which plays its stretch out of the chamber (client test); at 20 s line 315161 and the walk. From Mark I's death:
+  315173, 315174, 315179 at 5, 10 and 15 s, Mark II out under the beam at 18 s, and at 26 s Mark II's own line 315181
+  (NPCSay) and its walk. On arrival the script sets `own_abilities`, so each Purifier casts Jabbithole's list (Homing
+  Missile Salvo 46845, Energy Storm 46809, Acrobatic Dash 39430; `creature_abilities.json`, source designed): a unit
+  whose flags a script set had only its swings (client test). The avatar goes 6 s after the panel's last use (315191). "Eliminate the Purifiers" (6883, count 1
   of TargetGroup 10963, both Purifiers) is done by Mark II's kill only (`ObjectiveRules` `@last_kill_only`): Mark I's
   ended it before Mark II came (client test). Caged Science (5261): using a Cage Panel removes the nearest Eldan Cage,
   and its XAS Scientist runs 15 m towards the lab's middle and is gone 3 s later (a client test); both stand again a

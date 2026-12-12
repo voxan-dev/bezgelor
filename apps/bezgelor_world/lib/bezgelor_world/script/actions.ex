@@ -96,7 +96,9 @@ defmodule BezgelorWorld.Script.Actions do
       holds its facing then, a Moment of Opportunity included),
       `untargetable` (`true`: no spell takes it as a target, `Spell.Unit.attackable?/1`),
       `teleport_to` (`%{spell4_id => :location | {x, y, z}}`: a Teleport of that spell moves it, to the
-      spell's WorldLocation or to the point; no other Teleport moves a creature)
+      spell's WorldLocation or to the point; no other Teleport moves a creature),
+      `own_abilities` (`true`: it keeps casting its listed abilities, `Zone.CreatureAbilityRotation`, which a
+      creature whose script set any flag otherwise gives up: a unit a script only walks out and turns hostile)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
     * `{:set_run_speed, who, metres_per_second}` - the pace it chases and runs home at, in place of its

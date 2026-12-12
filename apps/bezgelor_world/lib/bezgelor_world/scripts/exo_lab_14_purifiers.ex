@@ -23,11 +23,10 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
 
   The room's Security Avatar (18412), which the panel summons behind it, leads the event on the timeline a community
   tester timed in the retail recording (`@timeline`): its lines (ServerStoryTextUnit, with their visuals) 2, 7 and 12 s
-  after the panel's use; at 12 s it casts its beam ("Caretaker_PurifierActivation_Fluff", Spell4 29068) once into
-  Mark I's chamber, at the room's invisible Caretaker unit (18444, in the beam's cast group, TargetGroup 2226), and the
-  beam brings Mark I out at 17 s; at 20 s its fourth line, and Mark I walks to the middle. From Mark I's death: lines
-  at 5, 10 and 15 s, its beam into Mark II's chamber at 18 s, Mark II out at 23 s, and at 26 s Mark II speaks its
-  own line (315181, NPCSay as the recording shows it) and walks. The texts at each step are those of the recording's screenshots.
+  after the panel's use; at 12 s Mark I appears in its chamber under the avatar's beam
+  ("Caretaker_PurifierActivation_Fluff", Spell4 29068, one cast), which plays its stretch out of the chamber; at 20 s
+  the avatar's fourth line, and Mark I walks to the middle. From Mark I's death: lines at 5, 10 and 15 s, Mark II out
+  under the beam at 18 s, and at 26 s Mark II speaks its own line (315181, NPCSay as the recording shows it) and walks. The texts at each step are those of the recording's screenshots.
   """
   use BezgelorWorld.Script, map: 51
 
@@ -58,7 +57,6 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   # "Caretaker_PurifierActivation_Fluff" (Spell4 29068, base 15546; cast group TargetGroup 2226: the Purifiers, the
   # Security Avatars 18412 and 22038 and 18444): the red beam from the avatar to the Purifier in its chamber.
   @beam 29_068
-  @beam_target 18_444
   # The Security Avatar's lines (localized text ids); the last is Mark II's own.
   @lines %{
     start: 315_114,
@@ -79,9 +77,7 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
       {2_000, {:line, :start}},
       {7_000, {:line, :sterile}},
       {12_000, {:line, :activate_1}},
-      {11_900, :target},
-      {12_000, :beam},
-      {17_000, :appear},
+      {12_000, :appear},
       {20_000, {:line, :direct_control}},
       {20_000, :walk}
     ],
@@ -89,9 +85,7 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
       {5_000, {:line, :cannot_fail}},
       {10_000, {:line, :unlock}},
       {15_000, {:line, :activate_2}},
-      {17_900, :target},
-      {18_000, :beam},
-      {23_000, :appear},
+      {18_000, :appear},
       {26_000, {:purifier_line, :sterilize}},
       {26_000, :walk}
     ]
@@ -148,8 +142,6 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
            tick,
            {:despawn, {:alive, {:spawned, :mark_1}}},
            {:despawn, {:alive, {:spawned, :mark_2}}},
-           {:despawn, {:alive, {:spawned, {:target, :mark_1}}}},
-           {:despawn, {:alive, {:spawned, {:target, :mark_2}}}},
            {:despawn, @avatar}
          ], nil}
 
@@ -189,7 +181,8 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
         {:public_event, :advance, @event, listen, 1},
         {:public_event, :activate, @event, kill},
         {:set_faction, who, @hostile},
-        {:set_flags, who, %{invulnerable: false, untargetable: false, passive: false}},
+        {:set_flags, who,
+         %{invulnerable: false, untargetable: false, passive: false, own_abilities: true}},
         {:settle, who}
       ] ++ attack
     else
@@ -238,27 +231,17 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
     do: [{:say, {:alive, {:spawned, phase}}, {:line, Map.fetch!(@lines, key)}}]
 
   # The Purifier appears in its chamber, neutral and out of reach, and the avatar beams at it.
-  # The beam's target in the chamber: the room's invisible Caretaker unit (18444, in the beam's cast group).
-  defp step(phase, :target, _ctx),
-    do: [
-      {:despawn, {:alive, {:spawned, {:target, phase}}}},
-      {:spawn, @beam_target, Map.fetch!(@chambers, phase),
-       %{tag: {:target, phase}, faction: @neutral, level: @level, entity_type: 10}}
-    ]
-
-  defp step(phase, :beam, _ctx),
-    do: [{:cast, @avatar, @beam, {:alive, {:spawned, {:target, phase}}}, [hold_facing: true]}]
-
-  # The beams bring the Purifier out in its chamber, neutral and out of reach.
+  # The Purifier appears in its chamber, neutral and out of reach, under the avatar's beam (its stretch out of the
+  # chamber plays with the beam on it, a client test).
   defp step(phase, :appear, _ctx) do
     {x, _y, z} = chamber = Map.fetch!(@chambers, phase)
     {mx, _my, mz} = @middle
     creature = if phase == :mark_1, do: @mark_1, else: @mark_2
 
     [
-      {:despawn, {:alive, {:spawned, {:target, phase}}}},
       {:spawn, creature, chamber,
        %{tag: phase, level: @level, faction: @neutral, yaw: :math.atan2(-(mx - x), -(mz - z))}},
+      {:cast, @avatar, @beam, {:alive, {:spawned, phase}}, [hold_facing: true]},
       {:set_flags, {:spawned, phase}, %{invulnerable: true, untargetable: true, passive: true}}
     ]
   end

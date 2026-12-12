@@ -63,16 +63,23 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
     assert all(zone, @mark_2) == []
   end
 
-  test "the timeline: one beam of the avatar brings each Purifier out before it walks" do
-    for {phase, beams, appear, walk} <- [
-          {:mark_1, [12_000], 17_000, 20_000},
-          {:mark_2, [18_000], 23_000, 26_000}
-        ] do
+  test "the timeline: each Purifier appears under the avatar's beam and walks 8 s later" do
+    for {phase, appear, walk} <- [{:mark_1, 12_000, 20_000}, {:mark_2, 18_000, 26_000}] do
       steps = ExoLab14Purifiers.timeline()[phase]
-      assert for({at, :beam} <- steps, do: at) == beams
-      assert Enum.any?(steps, fn {at, step} -> step == :target and at < hd(beams) end)
       assert {appear, :appear} in steps
       assert {walk, :walk} in steps
+    end
+  end
+
+  test "the Purifiers have abilities besides their swings (Jabbithole's list), none held back" do
+    alias BezgelorWorld.Zone.CreatureAbilityRotation
+
+    for creature_id <- [@mark_1, @mark_2] do
+      assert CreatureAbilityRotation.held_back(creature_id, []) == []
+      ids = for a <- CreatureAbilityRotation.for_creature(creature_id, []), do: a.spell4_id
+
+      assert Enum.sort(ids) == [39_430, 46_809, 46_845],
+             "creature #{creature_id}: #{inspect(ids)}"
     end
   end
 
