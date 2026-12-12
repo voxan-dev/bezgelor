@@ -4785,11 +4785,12 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   ActivateTargetGroup 4267 = the panel 22115), which the use of the panel credits and which ends the event. The event's
   markers (WorldLocation2 15868, 15869) stand within 3 m of the chambers. The room's Security Avatar (18412, "... - ROOMTHREE"), which the panel summons (7778: "Access the Avatar Control Panel to summon the Caretaker") behind it where Jabbithole saw it (5024, -1223, -4219), leads the event on
   the timeline a community tester timed in the retail recording: lines 315114, 315117, 315129 at 2, 7 and 12 s after the
-  panel's use; at 12 s Mark I appears in its chamber under the avatar's beam ("Caretaker_PurifierActivation_Fluff",
-  Spell4 29068, cast group TargetGroup 2226: the Purifiers and the avatars); at 20 s line 315161, the beam again and the
-  walk. From Mark I's death: 315173, 315174, 315179 at 5, 10 and 15 s, Mark II under the beam at 18 s, and at 26 s Mark
-  II's own line 315181 (NPCSay), the beam and the walk. The avatar goes 6 s after the panel's last use (315191). Mark I
-  appears at 12 s, not 17 s as the tester saw it step out, because the beam needs it as its target. "Eliminate the Purifiers" (6883, count 1
+  panel's use; from 12 s two casts of its beam ("Caretaker_PurifierActivation_Fluff", Spell4 29068, cast group
+  TargetGroup 2226: the Purifiers, the avatars and the room's invisible Caretaker unit 18444) into Mark I's chamber, at
+  an 18444 the script stands there; the beam brings Mark I out at 17 s; at 20 s line 315161 and the walk. From Mark I's
+  death: 315173, 315174, 315179 at 5, 10 and 15 s, two beams into Mark II's chamber from 18 s, Mark II out at 23 s, and
+  at 26 s Mark II's own line 315181 (NPCSay) and its walk. The second beam 2.5 s after the first (the cast takes 2 s)
+  is designed. The avatar goes 6 s after the panel's last use (315191). "Eliminate the Purifiers" (6883, count 1
   of TargetGroup 10963, both Purifiers) is done by Mark II's kill only (`ObjectiveRules` `@last_kill_only`): Mark I's
   ended it before Mark II came (client test). Caged Science (5261): using a Cage Panel removes the nearest Eldan Cage,
   and its XAS Scientist runs 15 m towards the lab's middle and is gone 3 s later (a client test); both stand again a
