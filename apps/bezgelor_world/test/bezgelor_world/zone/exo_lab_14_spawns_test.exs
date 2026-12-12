@@ -62,4 +62,14 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
     assert Enum.sort(at.([23_556])) == Enum.sort(@cages)
     assert Enum.sort(at.([23_437, 23_438, 23_439])) == Enum.sort(@cages)
   end
+
+  test "the upper floor has its datacube and its journal where Jabbithole saw them" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
+
+    for {creature_id, {sx, sz}} <- [{21_908, {5087, -4243}}, {37_256, {5103, -4183}}] do
+      assert [[x, y, z]] = spawns(defs, creature_id)
+      assert y > -1210 and y < -1205, "creature #{creature_id} is not on the upper floor"
+      assert round(x) == sx and round(z) == sz
+    end
+  end
 end
