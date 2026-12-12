@@ -4754,7 +4754,10 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   Creature2 23545; its spell 1817 is Activate only) stands where the client test measured it, (5108.75, -1227.42,
   -4250.68), and carries a player to the upper floor (`objective_teleports.json`, unit 23545 for anyone), to the
   landing a client test measured, (5111.07, -1206.07, -4253.24); no table or capture names it. The way back down
-  ('Teleport to First Floor', 23546) has no place yet.
+  ('Teleport to First Floor', 23546) has no place yet. An Eldan Protector Mark I (36639, level 13) walks the cages'
+  corridor and a Mark II (23850, level 14) the upper floor, each there and back along the places Jabbithole saw it
+  (`designed_scenery.json`, `BezgelorWorld.Scripts.ExoLab14Protectors`; the order of the places and the walk, 2 m/s,
+  are designed).
   Basis: Jabbithole's database (its users' copy), client test. Status: derived.
 - **Exo-Lab 14's Purifiers come when the Avatar Control Panel is used** (2026-12-12). Breaching Security (4828): no
   designed spawn stands for Purifier Mark I (21009) or Mark II (21571) (`SCRIPTED_UNITS` in
