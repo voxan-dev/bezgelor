@@ -215,6 +215,11 @@ CORRECTED_PLACES = {
 # Breaching Security (4828): Purifier Mark I and II come out of their chambers once the Avatar Control Panel is used,
 # one after the other (BezgelorWorld.Scripts.ExoLab14Purifiers; a retail recording and a client test).
 SCRIPTED_UNITS = {(51, 21009, 4828), (51, 21571, 4828)}
+# Units the rule places on a marker although the same creature already stands where the quest sends the player:
+# (world, creature, quest). "Confronting the Caretaker" (4899) is handed in to the Caretaker inside Exo-Lab 14 (18409,
+# placed for 4828 above); its marker is the lab's door on the surface, 160 m above, where a second Caretaker stood
+# (a client test).
+PLACED_ELSEWHERE = {(51, 18409, 4899)}
 # Units sent at the height they were given (`keep_height`): created with the client's default movement state, the
 # client lowers a unit onto what is under it. Exo-Lab 14's Cage Panels hang on a pillar: a client test saw one of a
 # pair drop to the floor while the other stayed at its height.
@@ -1977,7 +1982,7 @@ def main():
                 # The spot is a client row (a marker or a direction entry) or a cited sighting, not a guess.
                 e['provenance'] = 'derived'
 
-    out = [e for e in out if (e['world_id'], e['creature_id'], e['quest_id']) not in SCRIPTED_UNITS]
+    out = [e for e in out if (e['world_id'], e['creature_id'], e['quest_id']) not in SCRIPTED_UNITS | PLACED_ELSEWHERE]
     correct_places()
 
     # An objective's unit that designed_scenery.json already places for the same quest and world is not placed again by a

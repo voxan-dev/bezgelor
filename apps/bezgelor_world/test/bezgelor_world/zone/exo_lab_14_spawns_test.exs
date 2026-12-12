@@ -65,6 +65,15 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
     end
   end
 
+  test "the Caretaker stands only inside the lab, not also at the door (Confronting the Caretaker 4899)" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
+
+    # A client test found a second Caretaker on the surface, where 4899's marker is; 4899 is handed in to the
+    # one in the main room.
+    assert [[_x, y, _z] = position] = spawns(defs, 18_409)
+    assert y < -1200 and dist(position, @door) > 100
+  end
+
   test "each Cage Panel hangs on its pillar as the client test measured it, all at one height" do
     {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
     panels = Enum.filter(defs, &(&1.creature_id == 35_249))

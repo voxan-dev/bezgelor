@@ -20462,31 +20462,6 @@
   },
   {
    "world_id": 51,
-   "creature_id": 18409,
-   "entity_type": 0,
-   "position": [
-    4872.33,
-    -1063.542,
-    -4231.952
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 786,
-   "display_info": 24983,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 50,
-   "respawn_time_ms": 0,
-   "quest_id": 4899,
-   "role": "receiver",
-   "basis": "quest 4899 receiver location (WorldLocation2 37190): no receiver of the quest within 50 m of it",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
    "creature_id": 18489,
    "entity_type": 0,
    "position": [
