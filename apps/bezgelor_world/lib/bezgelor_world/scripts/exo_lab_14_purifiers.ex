@@ -23,12 +23,11 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
 
   The room's Security Avatar (18412), which the panel summons behind it, leads the event on the timeline a community
   tester timed in the retail recording (`@timeline`): its lines (ServerStoryTextUnit, with their visuals) 2, 7 and 12 s
-  after the panel's use; from 12 s it casts its beam ("Caretaker_PurifierActivation_Fluff", Spell4 29068) twice into
+  after the panel's use; at 12 s it casts its beam ("Caretaker_PurifierActivation_Fluff", Spell4 29068) once into
   Mark I's chamber, at the room's invisible Caretaker unit (18444, in the beam's cast group, TargetGroup 2226), and the
   beam brings Mark I out at 17 s; at 20 s its fourth line, and Mark I walks to the middle. From Mark I's death: lines
-  at 5, 10 and 15 s, two beams into Mark II's chamber from 18 s, Mark II out at 23 s, and at 26 s Mark II speaks its
-  own line (315181, NPCSay as the recording shows it) and walks. The second beam's time (2.5 s after the first, the
-  beam's cast time 2 s) is designed; the texts at each step are those of the recording's screenshots.
+  at 5, 10 and 15 s, its beam into Mark II's chamber at 18 s, Mark II out at 23 s, and at 26 s Mark II speaks its
+  own line (315181, NPCSay as the recording shows it) and walks. The texts at each step are those of the recording's screenshots.
   """
   use BezgelorWorld.Script, map: 51
 
@@ -82,7 +81,6 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
       {12_000, {:line, :activate_1}},
       {11_900, :target},
       {12_000, :beam},
-      {14_500, :beam},
       {17_000, :appear},
       {20_000, {:line, :direct_control}},
       {20_000, :walk}
@@ -93,7 +91,6 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
       {15_000, {:line, :activate_2}},
       {17_900, :target},
       {18_000, :beam},
-      {20_500, :beam},
       {23_000, :appear},
       {26_000, {:purifier_line, :sterilize}},
       {26_000, :walk}

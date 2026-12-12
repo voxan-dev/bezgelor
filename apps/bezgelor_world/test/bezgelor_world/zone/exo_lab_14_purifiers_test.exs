@@ -63,10 +63,10 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
     assert all(zone, @mark_2) == []
   end
 
-  test "the timeline: two beams of the avatar bring each Purifier out before it walks" do
+  test "the timeline: one beam of the avatar brings each Purifier out before it walks" do
     for {phase, beams, appear, walk} <- [
-          {:mark_1, [12_000, 14_500], 17_000, 20_000},
-          {:mark_2, [18_000, 20_500], 23_000, 26_000}
+          {:mark_1, [12_000], 17_000, 20_000},
+          {:mark_2, [18_000], 23_000, 26_000}
         ] do
       steps = ExoLab14Purifiers.timeline()[phase]
       assert for({at, :beam} <- steps, do: at) == beams
