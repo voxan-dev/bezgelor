@@ -123,6 +123,16 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
              BezgelorWorld.ObjectiveTeleports.exit_unit(23_545, nil)
 
     assert landing_y > -1210 and landing_y < -1205, "the landing is not on the upper floor"
+
+    # The way back down stands on the landing and lands at the lower panel.
+    assert [[_, top_y, _]] = spawns(defs, 23_546)
+    assert top_y > -1210 and top_y < -1205
+
+    assert %{to: %{position: {down_x, down_y, _}}} =
+             BezgelorWorld.ObjectiveTeleports.exit_unit(23_546, nil)
+
+    assert_in_delta down_x, x, 0.01
+    assert down_y < -1225
   end
 
   test "the upper floor has its datacube and its journal where Jabbithole saw them" do
