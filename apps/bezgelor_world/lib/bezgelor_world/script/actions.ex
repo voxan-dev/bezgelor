@@ -43,7 +43,8 @@ defmodule BezgelorWorld.Script.Actions do
       player), `door: true` (spawned as a Door entity, closed), `entity_type:`,
       `display_info:`, `outfit_info:` (as a world capture has them),
       `active_prop_id:` (the prop of the client's map the unit stands for: a
-      door's gate). The
+      door's gate), `keep_height: true` (sent at its height: the client does not lower it onto
+      the ground, a hologram that floats). The
       creature's own scripts load.
     * `{:despawn, who}` - removed for everyone (ServerEntityDestroy); its
       scripts unload

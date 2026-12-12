@@ -4778,9 +4778,13 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   activates and advances them: Listen to the Security Avatar (4681) while Mark I walks, its kill (978), Listen (4682)
   while Mark II walks, its kill (979), then "Deactivate the Caretaker using the Eldan Control Panel" (980,
   ActivateTargetGroup 4267 = the panel 22115), which the use of the panel credits and which ends the event. The event's
-  markers (WorldLocation2 15868, 15869) stand within 3 m of the chambers. The Security Avatar (23836) speaks its client
+  markers (WorldLocation2 15868, 15869) stand within 3 m of the chambers. The room's Security Avatar (18412, "... - ROOMTHREE"), which the panel summons (7778: "Access the Avatar Control Panel to summon the Caretaker") behind it where Jabbithole saw it (5024, -1223, -4219), speaks its client
   lines at each step (texts 315114, 315117, 315129, 315173, 315174, 315179, 315181, 315191); which line falls at which
-  step is designed from their texts. Status: designed.
+  step is designed from their texts; it goes 6 s after the panel's last use. "Eliminate the Purifiers" (6883, count 1
+  of TargetGroup 10963, both Purifiers) is done by Mark II's kill only (`ObjectiveRules` `@last_kill_only`): Mark I's
+  ended it before Mark II came (client test). Caged Science (5261): using a Cage Panel removes the nearest Eldan Cage,
+  and its XAS Scientist runs 15 m towards the lab's middle and is gone 3 s later (a client test); both stand again a
+  minute later (`Scripts.ExoLab14Cages`; the run, the times designed). Status: designed.
 - **Kill targets and objects to use respawn after 60 s; NPCs don't.** The
   same creature is not placed twice within **40 units** (a creature that is
   both a receiver and a talk target). Status: designed.

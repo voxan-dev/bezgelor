@@ -19,7 +19,7 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   (978), "Listen to the Security Avatar" (4682) while Mark II walks out, "Eliminate the avatar's second Purifier" (979),
   then "Deactivate the Caretaker using the Eldan Control Panel" (980: ActivateTargetGroup 4267, which is the panel
   22115; the event credits that use itself, and 980 completes the event). The objectives' markers are the Purifiers'
-  chambers (WorldLocation2 15868 and 15869) and the panel (16147). The Security Avatar (23836) speaks its client lines
+  chambers (WorldLocation2 15868 and 15869) and the panel (16147). The room's Security Avatar (18412), which the panel summons behind it, speaks its client lines
   (ServerStoryTextUnit, with their visuals) at each step; which line falls at which step is designed from their
   texts.
   """
@@ -42,7 +42,13 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   @check_ms 3_000
 
   @event 245
-  @avatar {:creature_id, 23_836}
+  # The Security Avatar of this room (Creature2 18412, "... - ROOMTHREE"), summoned by the panel ("Access the Avatar
+  # Control Panel to summon the Caretaker", 7778): a red head behind the panel, where Jabbithole saw it (5024, -1223,
+  # -4219), facing the room; height the sighting's less 0.9, sent at that height.
+  @avatar_id 18_412
+  @avatar_at {5024.0, -1223.9, -4219.0}
+  @avatar {:alive, {:spawned, :avatar}}
+  @shutdown_ms 6_000
   # The Security Avatar's lines (localized text ids).
   @lines %{
     start: 315_114,
@@ -69,11 +75,18 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
     objectives = Context.quest_objectives(ctx, guid, @quest)
 
     cond do
-      Context.quest_state(ctx, guid, @quest) != 1 -> :ok
-      is_nil(Context.state(ctx)) and match?([_, 0 | _], objectives) -> start(:mark_1)
+      Context.quest_state(ctx, guid, @quest) != 1 ->
+        :ok
+
+      is_nil(Context.state(ctx)) and match?([_, 0 | _], objectives) ->
+        start(:mark_1)
+
       # The last step: the panel shuts the avatar down (the event's objective 980 is credited by the use).
-      match?([_, done | _] when done > 0, objectives) -> [line(:shutdown)]
-      true -> :ok
+      match?([_, done | _] when done > 0, objectives) ->
+        [line(:shutdown), {:timer, :avatar_gone, @shutdown_ms}]
+
+      true ->
+        :ok
     end
   end
 
@@ -94,12 +107,17 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
         {[
            tick,
            {:despawn, {:alive, {:spawned, :mark_1}}},
-           {:despawn, {:alive, {:spawned, :mark_2}}}
+           {:despawn, {:alive, {:spawned, :mark_2}}},
+           {:despawn, @avatar}
          ], nil}
 
       _ ->
         [tick]
     end
+  end
+
+  def on_timer(:avatar_gone, _data, ctx) do
+    if is_nil(Context.state(ctx)), do: [{:despawn, @avatar}], else: :ok
   end
 
   def on_timer({:walk, phase}, _data, ctx) do
@@ -179,7 +197,14 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
 
   # The event's first step with Mark I (it starts the event, or finds it running); Mark II's with its Listen step.
   defp event_start(:mark_1),
-    do: [{:public_event, :start, @event}, {:public_event, :activate, @event, 4681}, line(:start)]
+    do: [
+      {:despawn, @avatar},
+      {:spawn, @avatar_id, @avatar_at,
+       %{tag: :avatar, faction: @neutral, yaw: -:math.pi() / 2, keep_height: true, level: @level}},
+      {:public_event, :start, @event},
+      {:public_event, :activate, @event, 4681},
+      line(:start)
+    ]
 
   defp event_start(:mark_2), do: [{:public_event, :activate, @event, 4682}]
 

@@ -2170,7 +2170,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         |> then(
           &Map.merge(
             &1,
-            Map.take(opts, [:entity_type, :display_info, :outfit_info, :birth, :active_prop_id])
+            Map.take(opts, [:entity_type, :display_info, :outfit_info, :birth, :active_prop_id, :keep_height])
           )
         )
         # `only_for`: the player the unit is for, shown to no one else (`CreatureView.shown_to?/2`).
