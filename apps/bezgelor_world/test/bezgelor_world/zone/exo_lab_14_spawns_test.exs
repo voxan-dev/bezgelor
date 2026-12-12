@@ -166,4 +166,27 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
     assert spawns(defs, 21_009) == []
     assert spawns(defs, 21_571) == []
   end
+
+  test "each red Caretaker hologram has a green copy at its place, shown once its step is done" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
+    gate = &BezgelorWorld.Zone.VisibilityGates.gate/1
+
+    # {red, green, red's gate, green's gate}: the main room's Security Avatar (Last One In handed in) and the small
+    # holograms over the two consoles (objectives 2 and 4 done).
+    for {red, green, red_gate, green_gate} <- [
+          {23_836, 18_409, 7947, 5528},
+          {23_582, 23_584, 7836, 7838},
+          {23_583, 23_585, 7837, 7839}
+        ] do
+      assert [red_at] = for(d <- defs, d.creature_id == red, do: d)
+
+      greens =
+        for d <- defs, d.creature_id == green, dist(d.position, red_at.position) < 0.01, do: d
+
+      assert [green_at] = greens, "no #{green} at #{red}'s place"
+      assert_in_delta yaw(green_at.rotation), yaw(red_at.rotation), 1.0e-5
+      assert gate.(red) == red_gate
+      assert gate.(green) == green_gate
+    end
+  end
 end

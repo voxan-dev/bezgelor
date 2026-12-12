@@ -20115,12 +20115,12 @@
    "creature_id": 18409,
    "entity_type": 0,
    "position": [
-    4983.305,
-    -1222.135,
-    -4222.283
+    4980.063,
+    -1222.103,
+    -4222.375
    ],
    "rotation": [
-    0.0,
+    1.683948,
     0.0,
     0.0
    ],
@@ -20132,7 +20132,7 @@
    "respawn_time_ms": 0,
    "quest_id": 4828,
    "role": "giver",
-   "basis": "quest 4828 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 13419), after quest 4899",
+   "basis": "quest 4828 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 13419), after quest 4899; corrected by hand: stands where the capture places the red Security Avatar it replaces (23836, spawn 2673), with its facing: retail shows the green Caretaker in its place once Last One In (4853) is handed in (a community tester)",
    "provenance": "derived"
   },
   {

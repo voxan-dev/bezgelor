@@ -193,6 +193,13 @@ CORRECTED_PLACES = {
                         "lab's door on the surface, 160 m above; turned to face along its console (client tests: a quarter, then "
                         "half a turn more)",
                         (-1.570796, 0.0, 0.0)),
+    # The green Caretaker of Exo-Lab 14's main room (18409, gate 5528: Last One In 4853 completed) takes the place of the
+    # red Security Avatar (23836, gate 7947: 4853 not completed), which the capture places there.
+    (51, 18409, 4828): ((4980.063, -1222.103, -4222.375),
+                        "stands where the capture places the red Security Avatar it replaces (23836, spawn 2673), with its "
+                        "facing: retail shows the green Caretaker in its place once Last One In (4853) is handed in (a "
+                        "community tester)",
+                        (1.683948, 0.0, 0.0)),
     # The four Cage Panels stand in pairs, 2 m apart, by the lab's two pairs of Eldan Cages (Jabbithole sees the cages at
     # (5177, -4194), (5165, -4187), (5179, -4222), (5168, -4232)): one panel for each cage, as the objective counts 4.
     (51, 35249, 5261): ([(5169.51, -1224.9, -4190.82), (5171.98, -1224.9, -4192.27),

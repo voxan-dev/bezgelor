@@ -4763,7 +4763,12 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   lower panel. An Eldan Protector Mark I (36639, level 13) walks the cages'
   corridor and a Mark II (23850, level 14) the upper floor, each there and back along the places Jabbithole saw it
   (`designed_scenery.json`, `BezgelorWorld.Scripts.ExoLab14Protectors`; the order of the places and the walk, 2 m/s,
-  are designed).
+  are designed). The lab's Caretaker holograms come in quest-state copies at one place: the green Caretaker of the main
+  room (18409, shown once Last One In 4853 is handed in, prerequisite 5528) stands where the capture places the red
+  Security Avatar it replaces (23836, shown until then, 7947), with its facing; the generator had it 3 m beside it,
+  facing north. Over each console of Last One In a small green Caretaker (23584, 23585; prerequisites 7838, 7839:
+  objective 2 or 4 done) stands at the place and facing of the captured red one (23582, 23583; 7836, 7837), so each
+  turns green once its console's holdout is won (retail, as a community tester describes it; `designed_scenery.json`).
   Basis: Jabbithole's database (its users' copy), client test. Status: derived.
 - **Exo-Lab 14's Purifiers come when the Avatar Control Panel is used** (2026-12-12). Breaching Security (4828): no
   designed spawn stands for Purifier Mark I (21009) or Mark II (21571) (`SCRIPTED_UNITS` in
