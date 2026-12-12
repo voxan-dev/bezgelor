@@ -8,7 +8,9 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
 
   The generator's correction (CORRECTED_PLACES in tools/designed_spawns/generate.py) stands each where Jabbithole's
   users saw it inside the lab: the panel at (5036, -1229, -4218), the Purifiers on the medians of their walks
-  (127 and 85 sightings), the Cage Panels in two pairs by the Eldan Cages.
+  (127 and 85 sightings), the Cage Panels in two pairs by the Eldan Cages. The four Eldan Cages (23556) and an XAS
+  Scientist in each (23437-23439, shown until Caged Science is done) stand where Jabbithole saw them
+  (designed_scenery.json); a client test found the cages missing.
   """
   use ExUnit.Case, async: true
 
@@ -22,6 +24,8 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
   @purifier_1 {21_009, [{5060, -4226}]}
   @purifier_2 {21_571, [{5057, -4202}]}
   @cage_panels {35_249, [{5170, -4190}, {5172, -4191}, {5172, -4227}, {5174, -4226}]}
+
+  @cages [{5165, -4187}, {5177, -4194}, {5179, -4222}, {5168, -4232}]
 
   defp dist(a, b),
     do: a |> Enum.zip(b) |> Enum.map(fn {x, y} -> (x - y) ** 2 end) |> Enum.sum() |> :math.sqrt()
@@ -50,5 +54,12 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
     {creature_id, seen} = @cage_panels
     places = defs |> spawns(creature_id) |> Enum.map(fn [x, _y, z] -> {round(x), round(z)} end)
     assert Enum.sort(places) == Enum.sort(seen)
+  end
+
+  test "the four Eldan Cages stand where Jabbithole saw them, each with an XAS Scientist in it" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
+    at = fn ids -> defs |> Enum.filter(&(&1.creature_id in ids)) |> Enum.map(fn %{position: [x, _y, z]} -> {round(x), round(z)} end) end
+    assert Enum.sort(at.([23_556])) == Enum.sort(@cages)
+    assert Enum.sort(at.([23_437, 23_438, 23_439])) == Enum.sort(@cages)
   end
 end

@@ -20195,7 +20195,7 @@
     -4218.0
    ],
    "rotation": [
-    0.0,
+    1.570796,
     0.0,
     0.0
    ],
@@ -20207,7 +20207,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 4828,
    "role": "activate",
-   "basis": "objective 7778 marker WorldLocation2 37190 (activate of 1); corrected by hand: stands where Jabbithole's users saw the Avatar Control Panel inside Exo-Lab 14 (2 sightings at (5036, -1229, -4218), Jabbithole creatures 1544, 28984); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above",
+   "basis": "objective 7778 marker WorldLocation2 37190 (activate of 1); corrected by hand: stands where Jabbithole's users saw the Avatar Control Panel inside Exo-Lab 14 (2 sightings at (5036, -1229, -4218), Jabbithole creatures 1544, 28984); the marker WorldLocation2 37190 is the lab's door on the surface, 160 m above; turned a quarter to face along its console (client test)",
    "provenance": "derived"
   },
   {

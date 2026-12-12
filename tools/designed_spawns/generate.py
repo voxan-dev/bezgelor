@@ -136,7 +136,7 @@ DIRECTION_OBJECTIVES = {
 # Designed spawns that the rules place where no player can use them, each stood by hand on the spot the client data and
 # the capture give, after every rule has run (`correct_places`), so nothing else the rules place moves with them and the
 # 1 m rule between spawns does not apply. (world, creature, quest) -> (position, why), or (list of positions, why) for
-# a creature the rules placed several times for the quest. A correction that matches a different number of placed units
+# a creature the rules placed several times for the quest, with an optional third element, the rotation. A correction that matches a different number of placed units
 # stops the run. Captured units are moved in designed_spawn_moves.json instead.
 CORRECTED_PLACES = {
     # "Calling the Arkship" (4926), objective 6960 "Speak with Technician Nanci behind the Chronicle House": the rule put
@@ -186,10 +186,12 @@ CORRECTED_PLACES = {
     # 1550/28988, 7642/29027). Jabbithole rounds to the unit and saw the two captured units in this lab 0.7 and 1.1 m
     # above their captured height, so each height is the sightings' less 0.9. The Purifiers walk (127 and 85 sightings,
     # along x 5038-5073): each stands on the median of its sightings, Mark I south of the panel, Mark II north of it.
+    # Its facing: with no rotation it stood 90 degrees off the console it belongs to (client test); turned a quarter.
     (51, 22115, 4828): ((5036.0, -1229.9, -4218.0),
                         "stands where Jabbithole's users saw the Avatar Control Panel inside Exo-Lab 14 (2 sightings at "
                         "(5036, -1229, -4218), Jabbithole creatures 1544, 28984); the marker WorldLocation2 37190 is the "
-                        "lab's door on the surface, 160 m above"),
+                        "lab's door on the surface, 160 m above; turned a quarter to face along its console (client test)",
+                        (1.570796, 0.0, 0.0)),
     (51, 21009, 4828): ((5060.0, -1229.9, -4226.0),
                         "stands on the median of Jabbithole's 127 sightings of Purifier Mark I inside Exo-Lab 14 (Jabbithole "
                         "creatures 1549, 29015; it walks x 5038-5073, z -4257 to -4201); the marker WorldLocation2 37190 "
@@ -1942,8 +1944,9 @@ def main():
     def correct_places():
         """Stand the units of CORRECTED_PLACES where the table says, once every rule has placed its units.
         A correction gives its position as (x, y, z) in the unit's world, or as (world, (x, y, z)) to move it to another world.
-        A list of positions stands that many units of the creature, in the order the rules placed them."""
-        for (world, cid, qid), (target, why) in sorted(CORRECTED_PLACES.items()):
+        A list of positions stands that many units of the creature, in the order the rules placed them. An optional third
+        element is the unit's rotation (yaw, pitch, roll in radians), for a unit whose facing was checked in the game."""
+        for (world, cid, qid), (target, why, *turn) in sorted(CORRECTED_PLACES.items()):
             targets = target if isinstance(target, list) else [target]
             hits = [e for e in out if (e['world_id'], e['creature_id'], e['quest_id']) == (world, cid, qid)]
             if len(hits) != len(targets):
@@ -1953,6 +1956,8 @@ def main():
                 to_world, pos = t if len(t) == 2 else (world, t)
                 e['world_id'] = to_world
                 e['position'] = [round(v, 4) for v in pos]
+                if turn:
+                    e['rotation'] = [round(v, 6) for v in turn[0]]
                 e['basis'] = '%s; corrected by hand: %s' % (e['basis'], why)
                 # The spot is a client row (a marker or a direction entry) or a cited sighting, not a guess.
                 e['provenance'] = 'derived'

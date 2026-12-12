@@ -4742,8 +4742,12 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   sighting places in two pairs by the Eldan Cages. A correction may now name a list of positions, one for each unit
   the rules placed for the creature and quest. Heights: Jabbithole rounds to the unit and saw the lab's two captured
   units (Security Avatar 23836, Eldan Data Terminal 18414) 0.7 and 1.1 m above their captured height, so each height is
-  the sightings' less 0.9 (a guess within that range; not measured in the game). Basis: Jabbithole's database (its
-  users' copy). Status: derived.
+  the sightings' less 0.9 (a guess within that range; not measured in the game). The Avatar Control Panel is turned a
+  quarter (yaw 1.570796), after a client test found it 90 degrees off its console. The four Eldan Cages (Creature2 23556,
+  the "For XAS Scientists - NEWONE" forcefield of the Cage Panels) and an XAS Scientist in each (23437, 23438, 23439,
+  23437; shown until Caged Science is done, prerequisite 7760) stand in `designed_scenery.json` where Jabbithole saw
+  the cages, at the same height offset; which scientist is in which cage, and the cages' facing, are not known.
+  Basis: Jabbithole's database (its users' copy). Status: derived.
 - **Kill targets and objects to use respawn after 60 s; NPCs don't.** The
   same creature is not placed twice within **40 units** (a creature that is
   both a receiver and a talk target). Status: designed.
