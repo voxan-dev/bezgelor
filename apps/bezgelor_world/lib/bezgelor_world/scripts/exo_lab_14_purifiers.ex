@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   Purifier step is not stands in the room (a player who left and came back finds them again). While they walk they are
   neutral (faction 219, as the Creature2 rows have it) and cannot be hurt; in the middle they take the faction of the
   lab's other Eldan constructs (763, the captured Eldan Probebots 35216) and attack. With no player left in the room
-  they are removed and the sequence starts again. The walk speed and the timing are designed.
+  they are removed and the sequence starts again. The walk speed is designed.
 
   It is the public event "Security Avatar Shutdown" (PublicEvent 245, world 51, 5 minutes; the retail recording shows
   its tracker). None of its objectives starts active (no 0x01 flag) and its kill objectives name no creature, so the
@@ -19,9 +19,15 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   (978), "Listen to the Security Avatar" (4682) while Mark II walks out, "Eliminate the avatar's second Purifier" (979),
   then "Deactivate the Caretaker using the Eldan Control Panel" (980: ActivateTargetGroup 4267, which is the panel
   22115; the event credits that use itself, and 980 completes the event). The objectives' markers are the Purifiers'
-  chambers (WorldLocation2 15868 and 15869) and the panel (16147). The room's Security Avatar (18412), which the panel summons behind it, speaks its client lines
-  (ServerStoryTextUnit, with their visuals) at each step; which line falls at which step is designed from their
-  texts.
+  chambers (WorldLocation2 15868 and 15869) and the panel (16147).
+
+  The room's Security Avatar (18412), which the panel summons behind it, leads the event on the timeline a community
+  tester timed in the retail recording (`@timeline`): its lines (ServerStoryTextUnit, with their visuals) 2, 7 and 12 s
+  after the panel's use; at 12 s Mark I appears in its chamber and the avatar casts its beam at it
+  ("Caretaker_PurifierActivation_Fluff", Spell4 29068); at 20 s its fourth line, the beam again, and Mark I walks to the
+  middle. From Mark I's death: lines at 5, 10 and 15 s, Mark II appears under the beam at 18 s, and at 26 s Mark II
+  speaks its own line (315181, NPCSay as the recording shows it), the beam again, and its walk. The texts at each step
+  are those of the recording's screenshots.
   """
   use BezgelorWorld.Script, map: 51
 
@@ -49,21 +55,49 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   @avatar_at {5024.0, -1223.9, -4219.0}
   @avatar {:alive, {:spawned, :avatar}}
   @shutdown_ms 6_000
-  # The Security Avatar's lines (localized text ids).
+  # "Caretaker_PurifierActivation_Fluff" (Spell4 29068, base 15546; cast group TargetGroup 2226: the Purifiers, the
+  # Security Avatars 18412 and 22038 and 18444): the red beam from the avatar to the Purifier in its chamber.
+  @beam 29_068
+  # The Security Avatar's lines (localized text ids); the last is Mark II's own.
   @lines %{
     start: 315_114,
-    walk_1: 315_117,
-    arrive_1: 315_129,
-    dead_1: 315_173,
-    walk_2: 315_174,
-    arrive_2: 315_179,
-    dead_2: 315_181,
+    sterile: 315_117,
+    activate_1: 315_129,
+    direct_control: 315_161,
+    cannot_fail: 315_173,
+    unlock: 315_174,
+    activate_2: 315_179,
+    sterilize: 315_181,
     shutdown: 315_191
+  }
+  # The timeline of each Purifier, from the panel's use (Mark I) or from Mark I's death (Mark II), in ms, as a client
+  # tester timed the retail recording: the avatar's lines, its beam at the Purifier as it appears in its chamber, and
+  # the Purifier's walk to the middle (it turns hostile on arrival).
+  @timeline %{
+    mark_1: [
+      {2_000, {:line, :start}},
+      {7_000, {:line, :sterile}},
+      {12_000, {:line, :activate_1}},
+      {12_000, :appear},
+      {20_000, {:line, :direct_control}},
+      {20_000, :beam},
+      {20_000, :walk}
+    ],
+    mark_2: [
+      {5_000, {:line, :cannot_fail}},
+      {10_000, {:line, :unlock}},
+      {15_000, {:line, :activate_2}},
+      {18_000, :appear},
+      {26_000, {:purifier_line, :sterilize}},
+      {26_000, :beam},
+      {26_000, :walk}
+    ]
   }
 
   def creatures, do: [@mark_1, @mark_2]
   def chambers, do: @chambers
   def middle, do: @middle
+  def timeline, do: @timeline
 
   @impl true
   def on_load(_ctx), do: [{:timer, :check, @check_ms}]
@@ -99,11 +133,14 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
 
     case Context.state(ctx) do
       nil ->
-        if Enum.any?(players, &waiting?(ctx, &1.guid)),
-          do: {[tick | elem(start(:mark_1), 0)], :mark_1},
-          else: [tick]
+        if Enum.any?(players, &waiting?(ctx, &1.guid)) do
+          {actions, state} = start(:mark_1)
+          {[tick | actions], state}
+        else
+          [tick]
+        end
 
-      _phase when players == [] ->
+      _run when players == [] ->
         {[
            tick,
            {:despawn, {:alive, {:spawned, :mark_1}}},
@@ -120,17 +157,13 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
     if is_nil(Context.state(ctx)), do: [{:despawn, @avatar}], else: :ok
   end
 
-  def on_timer({:walk, phase}, _data, ctx) do
-    if Context.state(ctx) == phase,
-      do: [
-        {:move_to, {:alive, {:spawned, phase}}, @middle, @walk_speed},
-        line(step(phase, :walk))
-      ],
-      else: :ok
+  # A step of the timeline, for the run it was set in (a reset and a new start drop the old run's steps).
+  def on_timer({:step, phase, step}, run, ctx) do
+    if Context.state(ctx) == %{phase: phase, run: run}, do: step(phase, step, ctx), else: :ok
   end
 
-  def on_timer({:arrive, phase}, _data, ctx) do
-    if Context.state(ctx) == phase do
+  def on_timer({:arrive, phase}, run, ctx) do
+    if Context.state(ctx) == %{phase: phase, run: run} do
       who = {:alive, {:spawned, phase}}
 
       attack =
@@ -148,7 +181,6 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
       {listen, kill} = if phase == :mark_1, do: {4681, 978}, else: {4682, 979}
 
       [
-        line(step(phase, :arrive)),
         {:public_event, :advance, @event, listen, 1},
         {:public_event, :activate, @event, kill},
         {:set_faction, who, @hostile},
@@ -162,23 +194,26 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
 
   @impl true
   def on_unit_death(%{type: :creature, guid: guid}, _killer, ctx) do
-    phase = Context.state(ctx)
+    case Context.state(ctx) do
+      %{phase: :mark_1} ->
+        if guid in Context.spawned(ctx, :mark_1) do
+          {actions, state} = start(:mark_2)
+          {[{:public_event, :advance, @event, 978, 1} | actions], state}
+        else
+          :ok
+        end
 
-    if phase in [:mark_1, :mark_2] and guid in Context.spawned(ctx, phase) do
-      case phase do
-        :mark_1 ->
-          {actions, phase} = start(:mark_2)
-          {[line(:dead_1), {:public_event, :advance, @event, 978, 1} | actions], phase}
+      %{phase: :mark_2} ->
+        if guid in Context.spawned(ctx, :mark_2),
+          do:
+            {[
+               {:public_event, :advance, @event, 979, 1},
+               {:public_event, :activate, @event, 980}
+             ], nil},
+          else: :ok
 
-        :mark_2 ->
-          {[
-             line(:dead_2),
-             {:public_event, :advance, @event, 979, 1},
-             {:public_event, :activate, @event, 980}
-           ], nil}
-      end
-    else
-      :ok
+      _ ->
+        :ok
     end
   end
 
@@ -192,36 +227,62 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
 
   defp line(key), do: {:yell, @avatar, {:line, Map.fetch!(@lines, key)}}
 
-  defp step(:mark_1, what), do: String.to_existing_atom("#{what}_1")
-  defp step(:mark_2, what), do: String.to_existing_atom("#{what}_2")
+  defp step(_phase, {:line, key}, _ctx), do: [line(key)]
 
-  # The event's first step with Mark I (it starts the event, or finds it running); Mark II's with its Listen step.
+  defp step(phase, {:purifier_line, key}, _ctx),
+    do: [{:say, {:alive, {:spawned, phase}}, {:line, Map.fetch!(@lines, key)}}]
+
+  # The Purifier appears in its chamber, neutral and out of reach, and the avatar beams at it.
+  defp step(phase, :appear, _ctx) do
+    {x, _y, z} = chamber = Map.fetch!(@chambers, phase)
+    {mx, _my, mz} = @middle
+    creature = if phase == :mark_1, do: @mark_1, else: @mark_2
+
+    [
+      {:spawn, creature, chamber,
+       %{tag: phase, level: @level, faction: @neutral, yaw: :math.atan2(-(mx - x), -(mz - z))}}
+    ] ++
+      step(phase, :beam, nil) ++
+      [{:set_flags, {:spawned, phase}, %{invulnerable: true, untargetable: true, passive: true}}]
+  end
+
+  defp step(phase, :beam, _ctx),
+    do: [{:cast, @avatar, @beam, {:alive, {:spawned, phase}}, [hold_facing: true]}]
+
+  defp step(phase, :walk, ctx) do
+    walk_ms = trunc(Context.distance(Map.fetch!(@chambers, phase), @middle) / @walk_speed * 1000)
+    %{run: run} = Context.state(ctx)
+
+    [
+      {:move_to, {:alive, {:spawned, phase}}, @middle, @walk_speed},
+      {:timer, {:arrive, phase}, scaled(walk_ms), run}
+    ]
+  end
+
+  # The event's first step with Mark I (it starts the event, or finds it running) and the avatar; Mark II's with its
+  # Listen step.
   defp event_start(:mark_1),
     do: [
       {:despawn, @avatar},
       {:spawn, @avatar_id, @avatar_at,
        %{tag: :avatar, faction: @neutral, yaw: -:math.pi() / 2, keep_height: true, level: @level}},
       {:public_event, :start, @event},
-      {:public_event, :activate, @event, 4681},
-      line(:start)
+      {:public_event, :activate, @event, 4681}
     ]
 
   defp event_start(:mark_2), do: [{:public_event, :activate, @event, 4682}]
 
   defp start(phase) do
-    {x, _y, z} = chamber = Map.fetch!(@chambers, phase)
-    {mx, _my, mz} = @middle
-    creature = if phase == :mark_1, do: @mark_1, else: @mark_2
-    walk_ms = trunc(Context.distance(chamber, @middle) / @walk_speed * 1000)
+    run = System.unique_integer([:positive])
 
-    {event_start(phase) ++
-       [
-         {:spawn, creature, chamber,
-          %{tag: phase, level: @level, faction: @neutral, yaw: :math.atan2(-(mx - x), -(mz - z))}},
-         {:set_flags, {:spawned, phase},
-          %{invulnerable: true, untargetable: true, passive: true}},
-         {:timer, {:walk, phase}, 1_000},
-         {:timer, {:arrive, phase}, 1_000 + walk_ms}
-       ], phase}
+    timers =
+      for {at, step} <- Map.fetch!(@timeline, phase),
+          do: {:timer, {:step, phase, step}, scaled(at), run}
+
+    {event_start(phase) ++ timers, %{phase: phase, run: run}}
   end
+
+  # Tests run the timeline faster (`config :bezgelor_world, exo_lab_14_time_scale: 0.1`).
+  defp scaled(ms),
+    do: max(1, round(ms * Application.get_env(:bezgelor_world, :exo_lab_14_time_scale, 1.0)))
 end

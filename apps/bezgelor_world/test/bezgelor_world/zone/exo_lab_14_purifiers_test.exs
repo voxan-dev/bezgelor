@@ -19,7 +19,14 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
   setup do
     id = 70_000 + System.unique_integer([:positive])
     MemoryStore.reset(id)
-    on_exit(fn -> MemoryStore.reset(id) end)
+    # The script's timeline (12 s to Mark I, 18 s to Mark II, the walks) at a tenth of its length.
+    Application.put_env(:bezgelor_world, :exo_lab_14_time_scale, 0.1)
+
+    on_exit(fn ->
+      MemoryStore.reset(id)
+      Application.delete_env(:bezgelor_world, :exo_lab_14_time_scale)
+    end)
+
     zone = start_zone(world_id: 51, instance_id: 800_000 + System.unique_integer([:positive]))
     {:ok, id: id, zone: zone}
   end
@@ -54,6 +61,15 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
     Process.sleep(3_500)
     assert all(zone, @mark_1) == []
     assert all(zone, @mark_2) == []
+  end
+
+  test "the timeline: the avatar's beam brings each Purifier before it walks" do
+    for {phase, appear, walk} <- [{:mark_1, 12_000, 20_000}, {:mark_2, 18_000, 26_000}] do
+      steps = ExoLab14Purifiers.timeline()[phase]
+      assert {appear, :appear} in steps
+      assert {walk, :beam} in steps
+      assert {walk, :walk} in steps
+    end
   end
 
   test "after the panel: Mark I comes from its chamber, turns hostile in the middle; Mark II follows its death",

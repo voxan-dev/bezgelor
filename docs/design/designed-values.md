@@ -4777,15 +4777,19 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   is done and whose Purifier step is not is in the room; it walks to the middle (5058, -4216) at 3 m/s, neutral (219) and
   unhurtable, then takes the faction of the lab's Eldan constructs (763) and attacks. When it dies Mark II does the same
   from the north chamber (5055, -1226, -4176). With no player within 60 m both are removed. Basis: a retail recording of the
-  lab and a client test (the order and the walk); the chambers are Jabbithole's farthest sightings, the middle, the speed
+  lab and a client test (the order, the walk and the timeline); the chambers are Jabbithole's farthest sightings, the middle, the speed
   and the 60 m are designed. It is the public event "Security Avatar Shutdown" (PublicEvent 245, 5 minutes, shown in
   the retail recording): no objective of it starts active and its kill objectives name no creature, so the script
   activates and advances them: Listen to the Security Avatar (4681) while Mark I walks, its kill (978), Listen (4682)
   while Mark II walks, its kill (979), then "Deactivate the Caretaker using the Eldan Control Panel" (980,
   ActivateTargetGroup 4267 = the panel 22115), which the use of the panel credits and which ends the event. The event's
-  markers (WorldLocation2 15868, 15869) stand within 3 m of the chambers. The room's Security Avatar (18412, "... - ROOMTHREE"), which the panel summons (7778: "Access the Avatar Control Panel to summon the Caretaker") behind it where Jabbithole saw it (5024, -1223, -4219), speaks its client
-  lines at each step (texts 315114, 315117, 315129, 315173, 315174, 315179, 315181, 315191); which line falls at which
-  step is designed from their texts; it goes 6 s after the panel's last use. "Eliminate the Purifiers" (6883, count 1
+  markers (WorldLocation2 15868, 15869) stand within 3 m of the chambers. The room's Security Avatar (18412, "... - ROOMTHREE"), which the panel summons (7778: "Access the Avatar Control Panel to summon the Caretaker") behind it where Jabbithole saw it (5024, -1223, -4219), leads the event on
+  the timeline a community tester timed in the retail recording: lines 315114, 315117, 315129 at 2, 7 and 12 s after the
+  panel's use; at 12 s Mark I appears in its chamber under the avatar's beam ("Caretaker_PurifierActivation_Fluff",
+  Spell4 29068, cast group TargetGroup 2226: the Purifiers and the avatars); at 20 s line 315161, the beam again and the
+  walk. From Mark I's death: 315173, 315174, 315179 at 5, 10 and 15 s, Mark II under the beam at 18 s, and at 26 s Mark
+  II's own line 315181 (NPCSay), the beam and the walk. The avatar goes 6 s after the panel's last use (315191). Mark I
+  appears at 12 s, not 17 s as the tester saw it step out, because the beam needs it as its target. "Eliminate the Purifiers" (6883, count 1
   of TargetGroup 10963, both Purifiers) is done by Mark II's kill only (`ObjectiveRules` `@last_kill_only`): Mark I's
   ended it before Mark II came (client test). Caged Science (5261): using a Cage Panel removes the nearest Eldan Cage,
   and its XAS Scientist runs 15 m towards the lab's middle and is gone 3 s later (a client test); both stand again a
