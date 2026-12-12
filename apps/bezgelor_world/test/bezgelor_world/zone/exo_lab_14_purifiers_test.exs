@@ -133,4 +133,33 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
     assert eventually(fn -> match?(%{status: :active}, objective(zone, 980)) end, 5_000),
            "the panel step did not open after Mark II died"
   end
+
+  test "a player who leaves the room mid-event fails it: the Purifiers and the avatar go, the tracker ends",
+       %{id: id, zone: zone} do
+    quest(id, [1, 0, 0])
+
+    guid =
+      enter(zone, connection(),
+        id: id,
+        position: ExoLab14Purifiers.middle(),
+        character: [level: 14],
+        health: 500_000
+      )
+
+    assert eventually(fn -> match?([_], all(zone, @mark_1)) end, 5_000)
+    assert public_events(zone)[@event]
+
+    # out of the lab, 160 m up at its door
+    BezgelorWorld.Zone.Instance.player_relocated(
+      zone,
+      guid,
+      {4872.0, -1063.5, -4229.0},
+      {0.0, 0.0, 0.0}
+    )
+
+    assert eventually(fn -> is_nil(public_events(zone)[@event]) end, 8_000),
+           "the event still runs with nobody in the room"
+
+    assert all(zone, @mark_1) == []
+  end
 end

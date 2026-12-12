@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   Purifier step is not stands in the room (a player who left and came back finds them again). While they walk they are
   neutral (faction 219, as the Creature2 rows have it) and cannot be hurt; in the middle they take the faction of the
   lab's other Eldan constructs (763, the captured Eldan Probebots 35216) and attack. With no player left in the room
-  they are removed and the sequence starts again. The walk speed is designed.
+  they are removed, the event fails, and the sequence starts again. The walk speed is designed.
 
   It is the public event "Security Avatar Shutdown" (PublicEvent 245, world 51, 5 minutes; the retail recording shows
   its tracker). None of its objectives starts active (no 0x01 flag) and its kill objectives name no creature, so the
@@ -142,7 +142,10 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
            tick,
            {:despawn, {:alive, {:spawned, :mark_1}}},
            {:despawn, {:alive, {:spawned, :mark_2}}},
-           {:despawn, @avatar}
+           {:despawn, @avatar},
+           # The event fails with the room empty (a player who ran off or logged out): its tracker goes, and the
+           # next player starts it afresh.
+           {:public_event, :complete, @event, :failure}
          ], nil}
 
       _ ->
