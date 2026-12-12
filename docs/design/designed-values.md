@@ -4791,8 +4791,9 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   (NPCSay) and its walk. On arrival the script sets `own_abilities`, so each Purifier casts Jabbithole's list (Homing
   Missile Salvo 46845, Energy Storm 46809, Acrobatic Dash 39430; `creature_abilities.json`, source designed): a unit
   whose flags a script set had only its swings (client test). The avatar goes 6 s after the panel's last use (315191). A player who runs off or logs out leaves the event at
-  once, as every public event; when the zone resets it (nobody in it for 3 minutes, `idle_reset_ms`) or its time runs
-  out, the Purifiers and the avatar go, and the panel step (7778) of each player still on the Purifiers goes back to 0
+  once, as every public event; when nobody has been within 125 m of the panel for 30 s (the script fails it; designed,
+  so the panel step and the units go together instead of waiting for the zone's 3-minute reset), when the zone resets
+  it, or when its time runs out, the Purifiers and the avatar go, and the panel step (7778) of each player still on the Purifiers goes back to 0
   (script action `reset_objective`, `QuestLog.objective_reset/3`), so the panel can be used again (client test: it
   could not be clicked); a player who comes back with the step done and no event running gets it back the same way
   (a check every 3 s). The next use starts the event afresh (`on_public_event_finish`). "Eliminate the Purifiers" (6883, count 1

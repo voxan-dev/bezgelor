@@ -158,6 +158,51 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
            "the panel step did not open after Mark II died"
   end
 
+  test "a run nobody is in ends after 30 s: its units and its panel step go together", %{
+    id: id,
+    zone: zone
+  } do
+    # A client test: the step went back while the run waited for the zone's 3-minute reset.
+    quest(id, [0, 0, 0])
+
+    guid =
+      enter(zone, connection(),
+        id: id,
+        position: ExoLab14Purifiers.middle(),
+        character: [level: 14],
+        health: 500_000
+      )
+
+    assert [panel] = creatures_of(zone, 22_115, ExoLab14Purifiers.middle(), 40.0)
+    {px, py, pz} = panel.entity.position
+    BezgelorWorld.Zone.Instance.player_relocated(zone, guid, {px + 1.0, py, pz}, {0.0, 0.0, 0.0})
+    _ = BezgelorWorld.Zone.Instance.info(zone)
+    BezgelorWorld.Zone.Instance.activate_unit(zone, guid, panel.entity.guid, :cast, 1)
+    assert eventually(fn -> match?([_], all(zone, @mark_1)) end, 5_000), "no Mark I"
+
+    # Off to the lab's door on the surface, 230 m away (the time scale makes the 30 s 3 s).
+    BezgelorWorld.Zone.Instance.player_relocated(
+      zone,
+      guid,
+      {4872.0, -1063.5, -4229.0},
+      {0.0, 0.0, 0.0}
+    )
+
+    assert eventually(fn -> all(zone, @mark_1) == [] end, 12_000), "Mark I stayed"
+    assert creatures_of(zone, 18_412, ExoLab14Purifiers.middle(), 80.0) == []
+
+    assert eventually(
+             fn ->
+               match?(
+                 %{objectives: [0 | _]},
+                 Enum.find(MemoryStore.load(id), &(&1.id == @quest))
+               )
+             end,
+             5_000
+           ),
+           "the panel step did not go back"
+  end
+
   test "the event's reset or failure clears the room; its success leaves the shutdown to the panel" do
     # The zone resets an event nobody has been in for its idle time (Zone.PublicEvents, as every event); a player who
     # ran off or logged out left it at once, with its tracker.

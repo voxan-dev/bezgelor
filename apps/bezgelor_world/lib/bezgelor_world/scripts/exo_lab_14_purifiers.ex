@@ -11,8 +11,8 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   run (a client test: the event started by itself for a player whose panel step was done). While they walk they are
   neutral (faction 219, as the Creature2 rows have it) and cannot be hurt; in the middle they take the faction of the
   lab's other Eldan constructs (763, the captured Eldan Probebots 35216) and attack. When the event ends without
-  its last step (the zone resets it once nobody has been in it for its idle time, as every public event; or its time
-  runs out) they are removed and the panel step goes back (`reset_objective`), so the next use of the panel
+  its last step (nobody within 125 m of the panel for 30 s: the script fails it; the zone resets it once nobody has
+  been in it for its idle time, as every public event; or its time runs out) they are removed and the panel step goes back (`reset_objective`), so the next use of the panel
   starts it again; so does the step of a player who comes back to the room with it done and no event running. The walk speed is designed.
 
   It is the public event "Security Avatar Shutdown" (PublicEvent 245, world 51, 5 minutes; the retail recording shows
@@ -57,6 +57,11 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   @shutdown_ms 6_000
   # How often the script looks for players whose panel step outlived their event.
   @check_ms 3_000
+  # The event's area: its WorldLocation2 16147 (the panel), left beyond 125 m (`Zone.PublicEvents`, radius 100 and
+  # its leave margin). A run nobody is in for 30 s ends (designed; the zone's own reset waits 3 minutes).
+  @anchor {5036.5, -1229.1, -4218.75}
+  @left 125.0
+  @abandon_ms 30_000
   # "Caretaker_PurifierActivation_Fluff" (Spell4 29068, base 15546; cast group TargetGroup 2226: the Purifiers, the
   # Security Avatars 18412 and 22038 and 18444): the red beam from the avatar to the Purifier in its chamber.
   @beam 29_068
@@ -133,11 +138,13 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
 
   # A step of the timeline, for the run it was set in (a reset and a new start drop the old run's steps).
   def on_timer({:step, phase, step}, run, ctx) do
-    if Context.state(ctx) == %{phase: phase, run: run}, do: step(phase, step, ctx), else: :ok
+    if match?(%{phase: ^phase, run: ^run}, Context.state(ctx)),
+      do: step(phase, step, ctx),
+      else: :ok
   end
 
   def on_timer({:arrive, phase}, run, ctx) do
-    if Context.state(ctx) == %{phase: phase, run: run} do
+    if match?(%{phase: ^phase, run: ^run}, Context.state(ctx)) do
       who = {:alive, {:spawned, phase}}
 
       attack =
@@ -167,13 +174,30 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
     end
   end
 
-  # A player who logged out mid-event comes back with the panel step done and no event: it goes back too.
+  # A player who logged out mid-event comes back with the panel step done and no event: it goes back too. A run
+  # that nobody has been in for 30 s fails, so its units go and the panel step goes back at the same moment
+  # (`on_public_event_finish`), and the panel can start it again at once (client test: the step went back while
+  # the run waited for the zone's 3-minute reset).
   def on_timer(:check, _data, ctx) do
     tick = {:timer, :check, @check_ms}
 
-    if is_nil(Context.state(ctx)),
-      do: [tick | undo_panel(ctx, Context.players_in_range(ctx, @middle, @room))],
-      else: [tick]
+    case Context.state(ctx) do
+      nil ->
+        [tick | undo_panel(ctx, Context.players_in_range(ctx, @middle, @room))]
+
+      state ->
+        if Context.players_in_range(ctx, @anchor, @left) == [] do
+          empty = Map.get(state, :empty, 0) + @check_ms
+
+          if empty >= scaled(@abandon_ms),
+            do:
+              {[tick, {:public_event, :complete, @event, :failure}],
+               Map.put(state, :empty, empty)},
+            else: {[tick], Map.put(state, :empty, empty)}
+        else
+          {[tick], Map.delete(state, :empty)}
+        end
+    end
   end
 
   # The event ended without its last step: the zone reset it (nobody in it for its idle time, as every public event,
