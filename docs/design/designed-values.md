@@ -4775,7 +4775,7 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   south end of the room (Jabbithole: (5060, -1226, -4257)) once a player uses the panel, or once a player whose panel step
   is done and whose Purifier step is not is in the room; it walks to the middle (5058, -4216) at 3 m/s, neutral (219) and
   unhurtable, then takes the faction of the lab's Eldan constructs (763) and attacks. When it dies Mark II does the same
-  from the north chamber (5055, -1226, -4176). With no player within 60 m both are removed. Basis: a retail recording of the
+  from the north chamber (5055, -1226, -4176).  Basis: a retail recording of the
   lab and a client test (the order, the walk and the timeline); the chambers are Jabbithole's farthest sightings, the middle, the speed
   and the 60 m are designed. It is the public event "Security Avatar Shutdown" (PublicEvent 245, 5 minutes, shown in
   the retail recording): no objective of it starts active and its kill objectives name no creature, so the script
@@ -4790,7 +4790,9 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   315173, 315174, 315179 at 5, 10 and 15 s, Mark II out under the beam at 18 s, and at 26 s Mark II's own line 315181
   (NPCSay) and its walk. On arrival the script sets `own_abilities`, so each Purifier casts Jabbithole's list (Homing
   Missile Salvo 46845, Energy Storm 46809, Acrobatic Dash 39430; `creature_abilities.json`, source designed): a unit
-  whose flags a script set had only its swings (client test). The avatar goes 6 s after the panel's last use (315191). "Eliminate the Purifiers" (6883, count 1
+  whose flags a script set had only its swings (client test). The avatar goes 6 s after the panel's last use (315191). A player who runs off or logs out leaves the event at
+  once, as every public event; when the zone resets it (nobody in it for 3 minutes, `idle_reset_ms`) or its time runs
+  out, the Purifiers and the avatar go and the next player starts it afresh (`on_public_event_finish`). "Eliminate the Purifiers" (6883, count 1
   of TargetGroup 10963, both Purifiers) is done by Mark II's kill only (`ObjectiveRules` `@last_kill_only`): Mark I's
   ended it before Mark II came (client test). Caged Science (5261): using a Cage Panel removes the nearest Eldan Cage,
   and its XAS Scientist runs 15 m towards the lab's middle and is gone 3 s later (a client test); both stand again a

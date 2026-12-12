@@ -10,8 +10,9 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   The script starts the Purifiers when a player uses the panel, or when a player whose panel step is done and whose
   Purifier step is not stands in the room (a player who left and came back finds them again). While they walk they are
   neutral (faction 219, as the Creature2 rows have it) and cannot be hurt; in the middle they take the faction of the
-  lab's other Eldan constructs (763, the captured Eldan Probebots 35216) and attack. With no player left in the room
-  they are removed, the event fails, and the sequence starts again. The walk speed is designed.
+  lab's other Eldan constructs (763, the captured Eldan Probebots 35216) and attack. When the event ends without
+  its last step (the zone resets it once nobody has been in it for its idle time, as every public event; or its time
+  runs out) they are removed and the sequence starts again. The walk speed is designed.
 
   It is the public event "Security Avatar Shutdown" (PublicEvent 245, world 51, 5 minutes; the retail recording shows
   its tracker). None of its objectives starts active (no 0x01 flag) and its kill objectives name no creature, so the
@@ -137,17 +138,6 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
           [tick]
         end
 
-      _run when players == [] ->
-        {[
-           tick,
-           {:despawn, {:alive, {:spawned, :mark_1}}},
-           {:despawn, {:alive, {:spawned, :mark_2}}},
-           {:despawn, @avatar},
-           # The event fails with the room empty (a player who ran off or logged out): its tracker goes, and the
-           # next player starts it afresh.
-           {:public_event, :complete, @event, :failure}
-         ], nil}
-
       _ ->
         [tick]
     end
@@ -192,6 +182,20 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
       :ok
     end
   end
+
+  # The event ended without its last step: the zone reset it (nobody in it for its idle time, as every public event,
+  # `Zone.PublicEvents`; a player who ran off or logged out left it at once, its tracker with them), or its time ran
+  # out. The Purifiers and the avatar go, and the next player starts it afresh.
+  @impl true
+  def on_public_event_finish(@event, result, _ctx) when result != :success,
+    do:
+      {[
+         {:despawn, {:alive, {:spawned, :mark_1}}},
+         {:despawn, {:alive, {:spawned, :mark_2}}},
+         {:despawn, @avatar}
+       ], nil}
+
+  def on_public_event_finish(_event, _result, _ctx), do: :ok
 
   @impl true
   def on_unit_death(%{type: :creature, guid: guid}, _killer, ctx) do

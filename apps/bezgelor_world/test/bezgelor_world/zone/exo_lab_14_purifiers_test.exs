@@ -134,32 +134,17 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
            "the panel step did not open after Mark II died"
   end
 
-  test "a player who leaves the room mid-event fails it: the Purifiers and the avatar go, the tracker ends",
-       %{id: id, zone: zone} do
-    quest(id, [1, 0, 0])
+  test "the event's reset or failure clears the room; its success leaves the shutdown to the panel" do
+    # The zone resets an event nobody has been in for its idle time (Zone.PublicEvents, as every event); a player who
+    # ran off or logged out left it at once, with its tracker.
+    for result <- [:reset, :failure] do
+      assert {actions, nil} = ExoLab14Purifiers.on_public_event_finish(@event, result, nil)
+      assert {:despawn, {:alive, {:spawned, :mark_1}}} in actions
+      assert {:despawn, {:alive, {:spawned, :mark_2}}} in actions
+      assert {:despawn, {:alive, {:spawned, :avatar}}} in actions
+    end
 
-    guid =
-      enter(zone, connection(),
-        id: id,
-        position: ExoLab14Purifiers.middle(),
-        character: [level: 14],
-        health: 500_000
-      )
-
-    assert eventually(fn -> match?([_], all(zone, @mark_1)) end, 5_000)
-    assert public_events(zone)[@event]
-
-    # out of the lab, 160 m up at its door
-    BezgelorWorld.Zone.Instance.player_relocated(
-      zone,
-      guid,
-      {4872.0, -1063.5, -4229.0},
-      {0.0, 0.0, 0.0}
-    )
-
-    assert eventually(fn -> is_nil(public_events(zone)[@event]) end, 8_000),
-           "the event still runs with nobody in the room"
-
-    assert all(zone, @mark_1) == []
+    assert ExoLab14Purifiers.on_public_event_finish(@event, :success, nil) == :ok
+    assert ExoLab14Purifiers.on_public_event_finish(1, :reset, nil) == :ok
   end
 end
