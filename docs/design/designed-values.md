@@ -4764,7 +4764,14 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   unhurtable, then takes the faction of the lab's Eldan constructs (763) and attacks. When it dies Mark II does the same
   from the north chamber (5055, -1226, -4176). With no player within 60 m both are removed. Basis: a retail recording of the
   lab and a client test (the order and the walk); the chambers are Jabbithole's farthest sightings, the middle, the speed
-  and the 60 m are designed. Status: designed.
+  and the 60 m are designed. It is the public event "Security Avatar Shutdown" (PublicEvent 245, 5 minutes, shown in
+  the retail recording): no objective of it starts active and its kill objectives name no creature, so the script
+  activates and advances them: Listen to the Security Avatar (4681) while Mark I walks, its kill (978), Listen (4682)
+  while Mark II walks, its kill (979), then "Deactivate the Caretaker using the Eldan Control Panel" (980,
+  ActivateTargetGroup 4267 = the panel 22115), which the use of the panel credits and which ends the event. The event's
+  markers (WorldLocation2 15868, 15869) stand within 3 m of the chambers. The Security Avatar (23836) speaks its client
+  lines at each step (texts 315114, 315117, 315129, 315173, 315174, 315179, 315181, 315191); which line falls at which
+  step is designed from their texts. Status: designed.
 - **Kill targets and objects to use respawn after 60 s; NPCs don't.** The
   same creature is not placed twice within **40 units** (a creature that is
   both a receiver and a talk target). Status: designed.

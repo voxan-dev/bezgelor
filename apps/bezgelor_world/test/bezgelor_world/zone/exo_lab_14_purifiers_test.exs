@@ -14,6 +14,7 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
   @mark_1 21_009
   @mark_2 21_571
   @hostile 763
+  @event 245
 
   setup do
     id = 70_000 + System.unique_integer([:positive])
@@ -24,13 +25,32 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
   end
 
   defp quest(id, objectives),
-    do: MemoryStore.save_quest(id, %{id: @quest, state: 1, flags: 2, objectives: objectives, checklist: %{}, reset: nil})
+    do:
+      MemoryStore.save_quest(id, %{
+        id: @quest,
+        state: 1,
+        flags: 2,
+        objectives: objectives,
+        checklist: %{},
+        reset: nil
+      })
 
-  defp all(zone, creature_id), do: creatures_of(zone, creature_id, ExoLab14Purifiers.middle(), 80.0)
+  defp objective(zone, id),
+    do: public_events(zone)[@event].objective_states |> Enum.find(&(&1.id == id))
+
+  defp all(zone, creature_id),
+    do: creatures_of(zone, creature_id, ExoLab14Purifiers.middle(), 80.0)
 
   test "no Purifier before the panel is used", %{id: id, zone: zone} do
     quest(id, [0, 0, 0])
-    enter(zone, connection(), id: id, position: ExoLab14Purifiers.middle(), character: [level: 14], health: 50_000)
+
+    enter(zone, connection(),
+      id: id,
+      position: ExoLab14Purifiers.middle(),
+      character: [level: 14],
+      health: 50_000
+    )
+
     Process.sleep(3_500)
     assert all(zone, @mark_1) == []
     assert all(zone, @mark_2) == []
@@ -39,18 +59,51 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
   test "after the panel: Mark I comes from its chamber, turns hostile in the middle; Mark II follows its death",
        %{id: id, zone: zone} do
     quest(id, [1, 0, 0])
-    guid = enter(zone, connection(), id: id, position: ExoLab14Purifiers.middle(), character: [level: 14], health: 500_000)
 
-    assert [first] = eventually(fn -> match?([_], all(zone, @mark_1)) and all(zone, @mark_1) end, 5_000)
+    guid =
+      enter(zone, connection(),
+        id: id,
+        position: ExoLab14Purifiers.middle(),
+        character: [level: 14],
+        health: 500_000
+      )
+
+    assert [first] =
+             eventually(fn -> match?([_], all(zone, @mark_1)) and all(zone, @mark_1) end, 5_000)
+
     assert first.entity.faction != @hostile, "hostile before it reached the middle"
+    assert eventually(fn -> public_events(zone)[@event] end, 3_000), "the event did not start"
+    assert %{status: :active} = objective(zone, 4681)
     assert all(zone, @mark_2) == []
 
-    assert eventually(fn -> match?([%{entity: %{faction: @hostile}}], all(zone, @mark_1)) end, 20_000),
+    assert eventually(
+             fn -> match?([%{entity: %{faction: @hostile}}], all(zone, @mark_1)) end,
+             20_000
+           ),
            "Mark I did not turn hostile in the middle"
+
+    assert %{status: :succeeded} = objective(zone, 4681)
+    assert %{status: :active} = objective(zone, 978)
 
     [first] = all(zone, @mark_1)
     damage(zone, first.entity.guid, guid, 10_000_000)
 
-    assert eventually(fn -> match?([_], all(zone, @mark_2)) end, 5_000), "Mark II did not come after Mark I died"
+    assert eventually(fn -> match?([_], all(zone, @mark_2)) end, 5_000),
+           "Mark II did not come after Mark I died"
+
+    assert %{status: :succeeded} = objective(zone, 978)
+    assert %{status: :active} = objective(zone, 4682)
+
+    assert eventually(
+             fn -> match?([%{entity: %{faction: @hostile}}], all(zone, @mark_2)) end,
+             30_000
+           )
+
+    assert %{status: :active} = objective(zone, 979)
+    [second] = all(zone, @mark_2)
+    damage(zone, second.entity.guid, guid, 10_000_000)
+
+    assert eventually(fn -> match?(%{status: :active}, objective(zone, 980)) end, 5_000),
+           "the panel step did not open after Mark II died"
   end
 end
