@@ -750,10 +750,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
         %{quest | objectives: List.replace_at(quest.objectives, index, 0)}
         |> Map.put(:used_units, used)
 
-      # The state change makes the client redraw the quest: it keeps showing a later objective it has
-      # revealed once (client test).
-      {:ok, put_quest(log, quest),
-       [objective_packet(quest, objective, index), state_change(quest), {:save, quest}]}
+      {:ok, put_quest(log, quest), [objective_packet(quest, objective, index), {:save, quest}]}
     else
       _ -> {:ok, log, []}
     end
