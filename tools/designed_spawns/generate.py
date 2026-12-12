@@ -199,9 +199,10 @@ CORRECTED_PLACES = {
                          (5170.81, -1224.9, -4227.67), (5174.49, -1224.9, -4224.5)],
                         "stands where Jabbithole's users saw a Cage Panel inside Exo-Lab 14, by the Eldan Cages (4 places, "
                         "2 sightings each, Jabbithole creatures 7642, 29027); the marker WorldLocation2 37190 is the lab's "
-                        "door on the surface, 160 m above; place and facing measured on the pillar in a client test, "
+                        "door on the surface, 160 m above; place and facing measured on the pillar in a client test (facing then turned "
+                        "half a turn, client test), "
                         "height of the panel that showed right",
-                        [(-2.137679, 0.0, 0.0), (3.137753, 0.0, 0.0), (-1.487544, 0.0, 0.0), (0.004712, 0.0, 0.0)]),
+                        [(1.003913, 0.0, 0.0), (-0.00384, 0.0, 0.0), (1.654049, 0.0, 0.0), (-3.13688, 0.0, 0.0)]),
 }
 # Units a zone script spawns when their moment comes, so no designed spawn stands for them: (world, creature, quest).
 # Breaching Security (4828): Purifier Mark I and II come out of their chambers once the Avatar Control Panel is used,

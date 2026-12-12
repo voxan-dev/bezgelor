@@ -4744,8 +4744,8 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   units (Security Avatar 23836, Eldan Data Terminal 18414) 0.7 and 1.1 m above their captured height, so each height is
   the sightings' less 0.9 (a guess within that range; not measured in the game). The Avatar Control Panel faces along
   its console (yaw -1.570796), after two client tests turned it a quarter and then half a turn. The four Cage Panels
-  hang on the pillars between the cages at the place and facing a client test measured (within 2.5 m of the
-  sightings), all at y -1224.9, and are sent at that height (`keep_height`, the generator's `KEEP_HEIGHT`): the
+  hang on the pillars between the cages at the place a client test measured (within 2.5 m of the
+  sightings), facing the way a second client test turned them, all at y -1224.9, and are sent at that height (`keep_height`, the generator's `KEEP_HEIGHT`): the
   client lowered one of a pair onto the floor under it. The four Eldan Cages (Creature2 23556,
   the "For XAS Scientists - NEWONE" forcefield of the Cage Panels) and an XAS Scientist in each (23437, 23438, 23439,
   23437; shown until Caged Science is done, prerequisite 7760) stand in `designed_scenery.json` at the place, height
