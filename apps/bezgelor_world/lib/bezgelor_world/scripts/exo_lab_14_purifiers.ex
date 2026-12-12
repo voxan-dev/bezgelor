@@ -7,12 +7,13 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   client test show it; Jabbithole's sightings put Mark I's chamber at the south end of the room (5060, -1226, -4257) and
   Mark II's at the north end (5055, -1226, -4176), 3 m above the floor, and both fights in the middle.
 
-  The script starts the Purifiers when a player uses the panel, or when a player whose panel step is done and whose
-  Purifier step is not stands in the room (a player who left and came back finds them again). While they walk they are
+  The script starts the event and the Purifiers only when a player on the quest uses the panel, and not while they
+  run (a client test: the event started by itself for a player whose panel step was done). While they walk they are
   neutral (faction 219, as the Creature2 rows have it) and cannot be hurt; in the middle they take the faction of the
   lab's other Eldan constructs (763, the captured Eldan Probebots 35216) and attack. When the event ends without
   its last step (the zone resets it once nobody has been in it for its idle time, as every public event; or its time
-  runs out) they are removed and the sequence starts again. The walk speed is designed.
+  runs out) they are removed and the panel step goes back (`reset_objective`), so the next use of the panel
+  starts it again; so does the step of a player who comes back to the room with it done and no event running. The walk speed is designed.
 
   It is the public event "Security Avatar Shutdown" (PublicEvent 245, world 51, 5 minutes; the retail recording shows
   its tracker). None of its objectives starts active (no 0x01 flag) and its kill objectives name no creature, so the
@@ -45,7 +46,6 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   @middle {5058.0, -1229.9, -4216.0}
   @room 60.0
   @walk_speed 3.0
-  @check_ms 3_000
 
   @event 245
   # The Security Avatar of this room (Creature2 18412, "... - ROOMTHREE"), summoned by the panel ("Access the Avatar
@@ -55,6 +55,8 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   @avatar_at {5024.0, -1223.9, -4219.0}
   @avatar {:alive, {:spawned, :avatar}}
   @shutdown_ms 6_000
+  # How often the script looks for players whose panel step outlived their event.
+  @check_ms 3_000
   # "Caretaker_PurifierActivation_Fluff" (Spell4 29068, base 15546; cast group TargetGroup 2226: the Purifiers, the
   # Security Avatars 18412 and 22038 and 18444): the red beam from the avatar to the Purifier in its chamber.
   @beam 29_068
@@ -125,24 +127,6 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
   def on_activate(_player, _unit, _kind, _ctx), do: :ok
 
   @impl true
-  def on_timer(:check, _data, ctx) do
-    tick = {:timer, :check, @check_ms}
-    players = Context.players_in_range(ctx, @middle, @room)
-
-    case Context.state(ctx) do
-      nil ->
-        if Enum.any?(players, &waiting?(ctx, &1.guid)) do
-          {actions, state} = start(:mark_1)
-          {[tick | actions], state}
-        else
-          [tick]
-        end
-
-      _ ->
-        [tick]
-    end
-  end
-
   def on_timer(:avatar_gone, _data, ctx) do
     if is_nil(Context.state(ctx)), do: [{:despawn, @avatar}], else: :ok
   end
@@ -183,19 +167,32 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
     end
   end
 
+  # A player who logged out mid-event comes back with the panel step done and no event: it goes back too.
+  def on_timer(:check, _data, ctx) do
+    tick = {:timer, :check, @check_ms}
+
+    if is_nil(Context.state(ctx)),
+      do: [tick | undo_panel(ctx, Context.players_in_range(ctx, @middle, @room))],
+      else: [tick]
+  end
+
   # The event ended without its last step: the zone reset it (nobody in it for its idle time, as every public event,
   # `Zone.PublicEvents`; a player who ran off or logged out left it at once, its tracker with them), or its time ran
-  # out. The Purifiers and the avatar go, and the next player starts it afresh.
+  # out. The Purifiers and the avatar go, and the panel step of every player waiting on the Purifiers goes back, so the
+  # panel can be used again to start the event (client test: it could not be clicked).
   @impl true
-  def on_public_event_finish(@event, result, _ctx) when result != :success,
-    do:
-      {[
-         {:despawn, {:alive, {:spawned, :mark_1}}},
-         {:despawn, {:alive, {:spawned, :mark_2}}},
-         {:despawn, @avatar}
-       ], nil}
+  def on_public_event_finish(@event, result, ctx) when result != :success,
+    do: {clear() ++ undo_panel(ctx, Context.players(ctx)), nil}
 
   def on_public_event_finish(_event, _result, _ctx), do: :ok
+
+  @doc "What the end of a run without its last step removes."
+  def clear,
+    do: [
+      {:despawn, {:alive, {:spawned, :mark_1}}},
+      {:despawn, {:alive, {:spawned, :mark_2}}},
+      {:despawn, @avatar}
+    ]
 
   @impl true
   def on_unit_death(%{type: :creature, guid: guid}, _killer, ctx) do
@@ -224,10 +221,13 @@ defmodule BezgelorWorld.Scripts.ExoLab14Purifiers do
 
   def on_unit_death(_unit, _killer, _ctx), do: :ok
 
-  # The panel step is done and the Purifier step is not.
-  defp waiting?(ctx, guid) do
-    Context.quest_state(ctx, guid, @quest) == 1 and
-      match?([done, 0 | _] when done > 0, Context.quest_objectives(ctx, guid, @quest))
+  # The panel step (objective 0, 7778) back to 0 for each player on the quest who has it done but has not killed the
+  # Purifiers yet (objective 1, 6883).
+  defp undo_panel(ctx, players) do
+    for %{guid: guid} <- players,
+        Context.quest_state(ctx, guid, @quest) == 1,
+        match?([done, 0 | _] when done > 0, Context.quest_objectives(ctx, guid, @quest)),
+        do: {:reset_objective, guid, @quest, 0}
   end
 
   defp line(key), do: {:yell, @avatar, {:line, Map.fetch!(@lines, key)}}

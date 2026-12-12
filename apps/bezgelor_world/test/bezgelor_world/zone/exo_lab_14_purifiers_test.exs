@@ -48,8 +48,12 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
   defp all(zone, creature_id),
     do: creatures_of(zone, creature_id, ExoLab14Purifiers.middle(), 80.0)
 
-  test "no Purifier before the panel is used", %{id: id, zone: zone} do
-    quest(id, [0, 0, 0])
+  test "no Purifier and no event before the panel is used, even with the panel step done", %{
+    id: id,
+    zone: zone
+  } do
+    # A client test: the event started by itself for a player whose panel step was done.
+    quest(id, [1, 0, 0])
 
     enter(zone, connection(),
       id: id,
@@ -61,6 +65,19 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
     Process.sleep(3_500)
     assert all(zone, @mark_1) == []
     assert all(zone, @mark_2) == []
+    assert is_nil(public_events(zone)[@event])
+
+    # The panel step without its event (a logout mid-event) goes back, so the panel can be used again.
+    assert eventually(
+             fn ->
+               match?(
+                 %{objectives: [0, 0 | _]},
+                 Enum.find(MemoryStore.load(id), &(&1.id == @quest))
+               )
+             end,
+             5_000
+           ),
+           "the panel step did not go back"
   end
 
   test "the timeline: each Purifier appears under the avatar's beam and walks 8 s later" do
@@ -85,7 +102,7 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
 
   test "after the panel: Mark I comes from its chamber, turns hostile in the middle; Mark II follows its death",
        %{id: id, zone: zone} do
-    quest(id, [1, 0, 0])
+    quest(id, [0, 0, 0])
 
     guid =
       enter(zone, connection(),
@@ -94,6 +111,13 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
         character: [level: 14],
         health: 500_000
       )
+
+    # Walk up to the Avatar Control Panel and use it.
+    assert [panel] = creatures_of(zone, 22_115, ExoLab14Purifiers.middle(), 40.0)
+    {px, py, pz} = panel.entity.position
+    BezgelorWorld.Zone.Instance.player_relocated(zone, guid, {px + 1.0, py, pz}, {0.0, 0.0, 0.0})
+    _ = BezgelorWorld.Zone.Instance.info(zone)
+    BezgelorWorld.Zone.Instance.activate_unit(zone, guid, panel.entity.guid, :cast, 1)
 
     assert [first] =
              eventually(fn -> match?([_], all(zone, @mark_1)) and all(zone, @mark_1) end, 5_000)
@@ -137,12 +161,12 @@ defmodule BezgelorWorld.Zone.ExoLab14PurifiersTest do
   test "the event's reset or failure clears the room; its success leaves the shutdown to the panel" do
     # The zone resets an event nobody has been in for its idle time (Zone.PublicEvents, as every event); a player who
     # ran off or logged out left it at once, with its tracker.
-    for result <- [:reset, :failure] do
-      assert {actions, nil} = ExoLab14Purifiers.on_public_event_finish(@event, result, nil)
-      assert {:despawn, {:alive, {:spawned, :mark_1}}} in actions
-      assert {:despawn, {:alive, {:spawned, :mark_2}}} in actions
-      assert {:despawn, {:alive, {:spawned, :avatar}}} in actions
-    end
+    # On a reset or a failure the script runs these and takes the panel step back (the first test
+    # shows that step going back).
+    actions = ExoLab14Purifiers.clear()
+    assert {:despawn, {:alive, {:spawned, :mark_1}}} in actions
+    assert {:despawn, {:alive, {:spawned, :mark_2}}} in actions
+    assert {:despawn, {:alive, {:spawned, :avatar}}} in actions
 
     assert ExoLab14Purifiers.on_public_event_finish(@event, :success, nil) == :ok
     assert ExoLab14Purifiers.on_public_event_finish(1, :reset, nil) == :ok

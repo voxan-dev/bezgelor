@@ -4772,8 +4772,8 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
 - **Exo-Lab 14's Purifiers come when the Avatar Control Panel is used** (2026-12-12). Breaching Security (4828): no
   designed spawn stands for Purifier Mark I (21009) or Mark II (21571) (`SCRIPTED_UNITS` in
   `tools/designed_spawns/generate.py`). `BezgelorWorld.Scripts.ExoLab14Purifiers` brings Mark I out of its chamber at the
-  south end of the room (Jabbithole: (5060, -1226, -4257)) once a player uses the panel, or once a player whose panel step
-  is done and whose Purifier step is not is in the room; it walks to the middle (5058, -4216) at 3 m/s, neutral (219) and
+  south end of the room (Jabbithole: (5060, -1226, -4257)) once a player on the quest uses the panel, and only then (client test:
+  the event started by itself for a player whose panel step was done); it walks to the middle (5058, -4216) at 3 m/s, neutral (219) and
   unhurtable, then takes the faction of the lab's Eldan constructs (763) and attacks. When it dies Mark II does the same
   from the north chamber (5055, -1226, -4176).  Basis: a retail recording of the
   lab and a client test (the order, the walk and the timeline); the chambers are Jabbithole's farthest sightings, the middle, the speed
@@ -4792,7 +4792,10 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   Missile Salvo 46845, Energy Storm 46809, Acrobatic Dash 39430; `creature_abilities.json`, source designed): a unit
   whose flags a script set had only its swings (client test). The avatar goes 6 s after the panel's last use (315191). A player who runs off or logs out leaves the event at
   once, as every public event; when the zone resets it (nobody in it for 3 minutes, `idle_reset_ms`) or its time runs
-  out, the Purifiers and the avatar go and the next player starts it afresh (`on_public_event_finish`). "Eliminate the Purifiers" (6883, count 1
+  out, the Purifiers and the avatar go, and the panel step (7778) of each player still on the Purifiers goes back to 0
+  (script action `reset_objective`, `QuestLog.objective_reset/3`), so the panel can be used again (client test: it
+  could not be clicked); a player who comes back with the step done and no event running gets it back the same way
+  (a check every 3 s). The next use starts the event afresh (`on_public_event_finish`). "Eliminate the Purifiers" (6883, count 1
   of TargetGroup 10963, both Purifiers) is done by Mark II's kill only (`ObjectiveRules` `@last_kill_only`): Mark I's
   ended it before Mark II came (client test). Caged Science (5261): using a Cage Panel removes the nearest Eldan Cage,
   and its XAS Scientist runs 15 m towards the lab's middle and is gone 3 s later (a client test); both stand again a
