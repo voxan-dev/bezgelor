@@ -10,9 +10,8 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
   users saw it inside the lab: the panel at (5036, -1229, -4218), the Cage Panels in two pairs by the Eldan Cages. The
   Purifiers have no designed spawn: `Scripts.ExoLab14Purifiers` brings them once the panel is used. The four Eldan Cages (23556) and an XAS
   Scientist in each (23437-23439, shown until Caged Science is done) stand where a client test measured them, within
-  2 m of Jabbithole's sightings (designed_scenery.json); a client test had found the cages missing. The lower floor's
-  Teleport Control Panel (23545) stands where the client test measured it and carries the player to the upper floor
-  (objective_teleports.json).
+  2 m of Jabbithole's sightings (designed_scenery.json); a client test had found the cages missing. A pad between the lower and
+  the upper floor carries a player who stands in it (eldan_teleporters.json, measured in a client test).
   """
   use ExUnit.Case, async: true
 
@@ -112,27 +111,29 @@ defmodule BezgelorWorld.Zone.ExoLab14SpawnsTest do
     end
   end
 
-  test "the lower floor's Teleport Control Panel carries the player to the upper floor" do
+  test "the pad between the floors carries a player who stands in it up and back down" do
+    alias BezgelorWorld.Teleporters
+
+    # No Teleport Control Panel stands at the pad: retail moves a player who stands in it (client test).
     {:ok, defs, _designed} = Creatures.world_spawn_defs(@algoroc)
-    assert [[x, y, z]] = spawns(defs, 23_545)
-    assert_in_delta x, 5108.75, 0.01
-    assert_in_delta z, -4250.68, 0.01
-    assert y < -1225
+    assert spawns(defs, 23_545) == [] and spawns(defs, 23_546) == []
 
-    assert %{to: %{world_id: @algoroc, position: {_, landing_y, _}}} =
-             BezgelorWorld.ObjectiveTeleports.exit_unit(23_545, nil)
-
+    pads = Teleporters.for_world(@algoroc)
+    up = Teleporters.get("exo-lab-14-floors:up")
+    down = Teleporters.get(up.reverse)
+    {_, landing_y, _} = up.to.position
     assert landing_y > -1210 and landing_y < -1205, "the landing is not on the upper floor"
-
-    # The way back down stands on the landing and lands at the lower panel.
-    assert [[_, top_y, _]] = spawns(defs, 23_546)
-    assert top_y > -1210 and top_y < -1205
-
-    assert %{to: %{position: {down_x, down_y, _}}} =
-             BezgelorWorld.ObjectiveTeleports.exit_unit(23_546, nil)
-
-    assert_in_delta down_x, x, 0.01
+    {_, down_y, _} = down.to.position
     assert down_y < -1225
+
+    # walking onto the lower pad carries the player up
+    {nil, state} = Teleporters.step(pads, {5100.0, -1227.4, -4240.0}, nil)
+    assert {%{id: "exo-lab-14-floors:up"}, _} = Teleporters.step(pads, up.position, state)
+
+    # arriving on the upper pad does not send the player back until it has stepped off
+    {nil, state} = Teleporters.step(pads, up.to.position, nil)
+    {nil, state} = Teleporters.step(pads, {5100.0, -1206.1, -4240.0}, state)
+    assert {%{id: "exo-lab-14-floors:down"}, _} = Teleporters.step(pads, down.position, state)
   end
 
   test "the upper floor has its datacube and its journal where Jabbithole saw them" do

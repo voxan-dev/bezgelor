@@ -1047,42 +1047,6 @@
    "provenance": "guess",
    "basis": "The Dominion twin of 75392: the same InstancePortal row (262) and the same step (EnterZone 6016, Palaver Point); the same arrival as 10588's transit, WorldLocation2 53094.",
    "derived": "As 75392."
-  },
-  {
-   "creature": 23545,
-   "quest": null,
-   "label": "Exo-Lab 14, Annihilator Control Room 14-A: the Teleport Control Panel 'Teleport to Second Floor' on the lower floor (its activation, Spell4 1817, is Activate only)",
-   "to": {
-    "world_id": 51,
-    "zone_id": 2773,
-    "position": [
-     5111.07,
-     -1206.07,
-     -4253.24
-    ],
-    "yaw": 115.31
-   },
-   "provenance": "derived",
-   "basis": "the landing on the upper floor measured in a client test (position and facing of a character standing where the pad sets a player down, as the retail recording https://www.youtube.com/watch?v=yRHgZK6BuXQ shows the room)",
-   "derived": "the panel (Creature2 23545, 'Algoroc - Tract 3 - Teleport Control Panel - Bottom') has the Activate-only spell 1817, so nothing in the client data moves the player. The landing (5111.07, -1206.07, -4253.24, yaw 115.31) was measured in a client test on the upper floor, above the panel; zone 2773 is the lab's zone (WorldLocation2 16147, the Avatar Control Panel's)."
-  },
-  {
-   "creature": 23546,
-   "quest": null,
-   "label": "Exo-Lab 14, Annihilator Control Room 14-A: the Teleport Control Panel 'Teleport to First Floor' on the upper floor (its activation, Spell4 1817, is Activate only)",
-   "to": {
-    "world_id": 51,
-    "zone_id": 2773,
-    "position": [
-     5108.75,
-     -1227.42,
-     -4250.68
-    ],
-    "yaw": -15.83
-   },
-   "provenance": "derived",
-   "basis": "the place of the lower panel 'Teleport to Second Floor' (23545), measured in a client test: the way down lands where the way up starts",
-   "derived": "the panel (Creature2 23546, 'Algoroc - Tract 3 - Teleport Control Panel - Top') has the Activate-only spell 1817, so nothing in the client data moves the player. The landing is the lower panel's spot and facing (5108.75, -1227.42, -4250.68, yaw -15.83), measured in a client test; the upper panel stands where the lower one sets a player down, so the two panels are each other's landings."
   }
  ],
  "skipped": [

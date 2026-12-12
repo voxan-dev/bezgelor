@@ -4755,12 +4755,11 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   the "For XAS Scientists - NEWONE" forcefield of the Cage Panels) and an XAS Scientist in each (23437, 23438, 23439,
   23437; shown until Caged Science is done, prerequisite 7760) stand in `designed_scenery.json` at the place, height
   and facing a client test measured at each cage (within 2 m of Jabbithole's sightings, y about -1226.6); which
-  scientist is in which cage is not known. The lower floor's Teleport Control Panel ('Teleport to Second Floor',
-  Creature2 23545; its spell 1817 is Activate only) stands where the client test measured it, (5108.75, -1227.42,
-  -4250.68), and carries a player to the upper floor (`objective_teleports.json`, unit 23545 for anyone), to the
-  landing a client test measured, (5111.07, -1206.07, -4253.24); no table or capture names it. The way back down
-  ('Teleport to First Floor', 23546) stands on that landing, as the client test found it, and sets a player down at the
-  lower panel. An Eldan Protector Mark I (36639, level 13) walks the cages'
+  scientist is in which cage is not known. A pad between the lower floor and the upper floor moves a player who stands in it, as a client test found the
+  retail pad (`eldan_teleporters.json`, `exo-lab-14-floors:up` and `:down`, rule designed): from where the tester stood
+  in it, (5108.19, -1227.42, -4250.39), to where the tester stood on the upper pad, (5111.07, -1206.07, -4253.24), and
+  back; radius 2.5 m (designed). The Teleport Control Panels 'Teleport to Second Floor' and 'Teleport to First Floor'
+  (Creature2 23545, 23546) are not placed: the client test found the panel wrong there. An Eldan Protector Mark I (36639, level 13) walks the cages'
   corridor and a Mark II (23850, level 14) the upper floor, each there and back along the places Jabbithole saw it
   (`designed_scenery.json`, `BezgelorWorld.Scripts.ExoLab14Protectors`; the order of the places and the walk, 2 m/s,
   are designed). The lab's Caretaker holograms come in quest-state copies at one place: the green Caretaker of the main

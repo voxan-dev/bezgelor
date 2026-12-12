@@ -2712,56 +2712,6 @@
   },
   {
    "world_id": 51,
-   "creature_id": 23545,
-   "entity_type": 32,
-   "position": [
-    5108.75,
-    -1227.42,
-    -4250.68
-   ],
-   "rotation": [
-    -0.276286,
-    0.0,
-    0.0
-   ],
-   "area_id": 786,
-   "display_info": 24340,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 0,
-   "quest_id": null,
-   "role": "activate",
-   "basis": "Teleport Control Panel on the lower floor of Exo-Lab 14 (Annihilator Control Room 14-A): Creature2 23545 'Teleport to Second Floor' ('Algoroc - Tract 3 - Teleport Control Panel - Bottom', CreationType 20, sent as a SimpleCollidable (entity type 32) as retail captures send every CreationType 20 unit, display group 26927 -> Creature2DisplayInfo 24340, activate spell 1817, Activate only). No capture or Jabbithole sighting places it; place and facing measured in a client test at the pad (5108.75, -1227.42, -4250.68, yaw -15.83 degrees) as the lab is shown in the retail video https://www.youtube.com/watch?v=yRHgZK6BuXQ. Its destination is objective_teleports.json (unit 23545, quest null).",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 23546,
-   "entity_type": 32,
-   "position": [
-    5111.07,
-    -1206.07,
-    -4253.24
-   ],
-   "rotation": [
-    2.012539,
-    0.0,
-    0.0
-   ],
-   "area_id": 786,
-   "display_info": 24340,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 0,
-   "quest_id": null,
-   "role": "activate",
-   "basis": "Teleport Control Panel on the upper floor of Exo-Lab 14 (Annihilator Control Room 14-A): Creature2 23546 'Teleport to First Floor' ('Algoroc - Tract 3 - Teleport Control Panel - Top', CreationType 20, sent as a SimpleCollidable (entity type 32) as retail captures send every CreationType 20 unit, display group 26927 -> Creature2DisplayInfo 24340, activate spell 1817, Activate only). No capture or Jabbithole sighting places it; a client test found it where the lower panel sets a player down and measured that spot (5111.07, -1206.07, -4253.24, yaw 115.31 degrees). Its destination is objective_teleports.json (unit 23546, quest null).",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
    "creature_id": 23584,
    "entity_type": 0,
    "position": [
