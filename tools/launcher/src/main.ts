@@ -696,14 +696,30 @@ function openClientDownload(dirInput?: HTMLInputElement) {
     unlisten.then((f) => f());
     overlay.remove();
   };
+  // speed over the last ~10 s of samples (download phase only)
+  const samples: [number, number][] = [];
+  const speedText = (done: number): [string, string] => {
+    const now = Date.now();
+    samples.push([now, done]);
+    while (samples.length > 2 && now - samples[0][0] > 10_000) samples.shift();
+    const [t0, d0] = samples[0];
+    const rate = now > t0 ? (done - d0) / ((now - t0) / 1000) : 0;
+    if (rate <= 0 || now - t0 < 2000) return ["… MB/s", "…"];
+    const left = Math.max(0, (curTotal - done) / rate);
+    const h = Math.floor(left / 3600), m = Math.ceil((left % 3600) / 60);
+    return [`${(rate / 1e6).toLocaleString(S.lang, { maximumFractionDigits: 1 })} MB/s`, h ? `${h} h ${m} min` : `${m} min`];
+  };
+  let curTotal = 0;
   const unlisten = listen<ClientProgress>("client-progress", ({ payload: p }) => {
+    curTotal = p.total;
+    if (p.phase === "check") samples.length = 0;
     const frac = p.total ? p.done / p.total : 0;
     bar.style.width = `${frac * 100}%`;
     progress(frac);
     const file = p.file.split("/").pop() || p.file;
     runNote.textContent = p.phase === "check"
       ? tr("dl_checking", { file })
-      : tr("dl_running", { file, done: gb(p.done), total: gb(p.total), pct: Math.floor(frac * 100) });
+      : (([speed, eta]) => tr("dl_running", { file, done: gb(p.done), total: gb(p.total), pct: Math.floor(frac * 100), speed, eta }))(speedText(p.done));
     runNote.className = "note";
   });
 

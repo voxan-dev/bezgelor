@@ -37,7 +37,8 @@ The previous Windows batch launcher is kept in [`archive/`](archive/).
   ([`wildstar_client`](https://archive.org/details/wildstar_client), `WildStar-16042.zip`).
   It reads the ZIP's directory by HTTP range requests and fetches only the 64-bit client, the
   game data and the chosen language packs (English only: about 14 GB instead of 17 GB), each file
-  unpacked while it arrives and checked by its CRC-32. Files already in place are checked and
+  unpacked while it arrives and checked by its CRC-32. archive.org has no CDN and each connection
+  is slow, so 8 connections fetch 16 MB pieces in parallel from both of the item's storage servers. Files already in place are checked and
   skipped, so a stopped download continues with the next missing file, and the same dialog adds
   a language or repairs an install. Settings → game folder → *Download…*, or *Game folder* in the
   footer when no client is found.

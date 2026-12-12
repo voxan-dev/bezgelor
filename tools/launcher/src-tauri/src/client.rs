@@ -18,6 +18,8 @@ use std::time::{Duration, Instant};
 
 pub const ZIP_URL: &str = "https://archive.org/download/wildstar_client/WildStar-16042.zip";
 pub const ZIP_SIZE: u64 = 17_045_305_451;
+pub const METADATA_URL: &str = "https://archive.org/metadata/wildstar_client";
+pub const ZIP_NAME: &str = "WildStar-16042.zip";
 pub const ITEM_PAGE: &str = "https://archive.org/details/wildstar_client";
 pub const LANGS: [&str; 3] = ["en", "de", "fr"];
 
@@ -148,15 +150,61 @@ pub fn target_path(dir: &Path, name: &str) -> Option<PathBuf> {
     Some(dir.join(rel))
 }
 
-/// Reads the ZIP's directory from archive.org. Returns the URL the file is
-/// served from (archive.org redirects to one of its storage servers) and the entries.
-pub async fn list() -> Result<(String, Vec<Entry>), String> {
+/// The storage servers that hold the ZIP. archive.org has no CDN: each item lies on
+/// two servers (`workable_servers` in the item's metadata), and each connection is
+/// slow on its own, so the download spreads parallel connections over both.
+#[derive(Clone)]
+pub struct Mirrors {
+    pub urls: Vec<String>,
+    pub hosts: Vec<String>,
+}
+
+impl Mirrors {
+    /// The URL for request number `n`: the servers take turns.
+    fn url(&self, n: usize) -> &str {
+        &self.urls[n % self.urls.len()]
+    }
+}
+
+fn archive_host(h: &str) -> bool {
+    let h = h.to_lowercase();
+    h == "archive.org" || h.ends_with(".archive.org")
+}
+
+/// Mirrors from the item's metadata; on any problem the redirect of the download URL.
+async fn mirrors() -> Mirrors {
+    let fallback = Mirrors { urls: vec![ZIP_URL.to_string()], hosts: vec!["archive.org".to_string()] };
+    let Ok(meta) = net::get_json(METADATA_URL, &["archive.org".to_string()]).await else { return fallback };
+    let dir = meta["dir"].as_str().unwrap_or("");
+    if !dir.starts_with('/') || dir.contains("..") {
+        return fallback;
+    }
+    let mut hosts: Vec<String> = meta["workable_servers"]
+        .as_array()
+        .map(|a| a.iter().filter_map(|v| v.as_str()).map(|h| h.to_lowercase()).collect())
+        .unwrap_or_default();
+    hosts.retain(|h| archive_host(h) && h.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-'));
+    hosts.dedup();
+    if hosts.is_empty() {
+        return fallback;
+    }
+    let urls = hosts.iter().map(|h| format!("https://{h}{dir}/{ZIP_NAME}")).collect();
+    Mirrors { urls, hosts }
+}
+
+/// Reads the ZIP's directory from archive.org: the servers to download from and the entries.
+pub async fn list() -> Result<(Mirrors, Vec<Entry>), String> {
+    let mut m = mirrors().await;
     let tail_len = 65_536u64;
-    let mut resp = net::range(ZIP_URL, &["archive.org".to_string()], ZIP_SIZE - tail_len, ZIP_SIZE - 1).await?;
+    let mut resp = net::range(m.url(0), &m.hosts, ZIP_SIZE - tail_len, ZIP_SIZE - 1).await?;
     let url = resp.url().clone();
     let host = url.host_str().unwrap_or("").to_lowercase();
-    if url.scheme() != "https" || !(host == "archive.org" || host.ends_with(".archive.org")) {
+    if url.scheme() != "https" || !archive_host(&host) {
         return Err(format!("unexpected download server: {host}"));
+    }
+    if m.urls[0] == ZIP_URL {
+        // no metadata: use the server archive.org redirected to
+        m = Mirrors { urls: vec![url.to_string()], hosts: vec![host] };
     }
     let mut tail = Vec::with_capacity(tail_len as usize);
     while let Some(c) = net::chunk(&mut resp, 60).await? {
@@ -167,21 +215,43 @@ pub async fn list() -> Result<(String, Vec<Entry>), String> {
     let cd = if off >= base {
         tail[(off - base) as usize..(off - base + size) as usize].to_vec()
     } else {
-        read_range(url.as_str(), &host, off, size).await?
+        read_range(&m, 0, off, size).await?
     };
-    Ok((url.to_string(), parse_central_dir(&cd)?))
+    Ok((m, parse_central_dir(&cd)?))
 }
 
-async fn read_range(url: &str, host: &str, start: u64, len: u64) -> Result<Vec<u8>, String> {
-    let mut resp = net::range(url, &[host.to_string()], start, start + len - 1).await?;
-    let mut out = Vec::with_capacity(len as usize);
-    while let Some(c) = net::chunk(&mut resp, 60).await? {
-        out.extend_from_slice(&c);
+/// One byte range read whole, from server `n` (taking turns), retried on other servers.
+async fn read_range(m: &Mirrors, n: usize, start: u64, len: u64) -> Result<Vec<u8>, String> {
+    let mut last = String::new();
+    for attempt in 0..8u32 {
+        if CANCEL.load(Ordering::SeqCst) {
+            return Err("cancelled".into());
+        }
+        if attempt > 0 {
+            tokio::time::sleep(Duration::from_secs((1u64 << attempt).min(30))).await;
+        }
+        let got = async {
+            let mut resp = net::range(m.url(n + attempt as usize), &m.hosts, start, start + len - 1).await?;
+            let mut out = Vec::with_capacity(len as usize);
+            while let Some(c) = net::chunk(&mut resp, 60).await? {
+                out.extend_from_slice(&c);
+                if CANCEL.load(Ordering::SeqCst) {
+                    return Err("cancelled".to_string());
+                }
+            }
+            if out.len() as u64 != len {
+                return Err("download cut off".to_string());
+            }
+            Ok(out)
+        }
+        .await;
+        match got {
+            Ok(v) => return Ok(v),
+            Err(e) if e == "cancelled" => return Err(e),
+            Err(e) => last = e,
+        }
     }
-    if out.len() as u64 != len {
-        return Err("download cut off".into());
-    }
-    Ok(out)
+    Err(last)
 }
 
 /// The unpacked data's CRC-32 and length, counted on the way to the file.
@@ -246,13 +316,20 @@ pub fn already_there(path: &Path, e: &Entry) -> bool {
     h.finalize() == e.crc
 }
 
-/// Fetches one entry into `dest`. `progress` gets the compressed bytes as they arrive.
-/// A dropped connection is retried from where it stopped (the unpacker keeps its state).
-async fn fetch_entry(url: &str, host: &str, e: &Entry, dest: &Path, progress: &mut (dyn FnMut(u64) + Send)) -> Result<(), String> {
+/// Parallel connections and the size of the pieces they fetch.
+const CONNECTIONS: usize = 8;
+const PIECE: u64 = 16 << 20;
+
+/// Fetches one entry into `dest`. Up to CONNECTIONS pieces of PIECE bytes are
+/// downloaded at once (a few hundred MB of memory at most) and handed to the
+/// unpacker in order, so the entry is still unpacked while it arrives, with no
+/// temporary copy on disk. A failed piece is fetched again from the other server.
+/// `progress` gets the compressed bytes as they arrive.
+async fn fetch_entry(m: &Mirrors, e: &Entry, dest: &Path, progress: &mut (dyn FnMut(u64) + Send)) -> Result<(), String> {
     if e.method != 0 && e.method != 8 {
         return Err(format!("{}: unsupported compression {}", e.name, e.method));
     }
-    let lh = read_range(url, host, e.offset, 30).await?;
+    let lh = read_range(m, 0, e.offset, 30).await?;
     if le32(&lh, 0) != 0x0403_4b50 {
         return Err(format!("{}: local header damaged", e.name));
     }
@@ -265,49 +342,35 @@ async fn fetch_entry(url: &str, host: &str, e: &Entry, dest: &Path, progress: &m
     let file = File::create(&part).map_err(|err| format!("{}: {err}", part.display()))?;
     let w = CrcWriter { inner: BufWriter::with_capacity(1 << 20, file), crc: crc32fast::Hasher::new(), n: 0 };
     let mut sink = if e.method == 8 { Sink::Deflate(flate2::write::DeflateDecoder::new(w)) } else { Sink::Stored(w) };
-    let (mut pos, mut tries) = (start, 0u32);
-    let io_err = |err: std::io::Error| format!("{}: {err}", e.name);
-    while pos < end {
-        if CANCEL.load(Ordering::SeqCst) {
-            drop(sink);
-            let _ = std::fs::remove_file(&part);
-            return Err("cancelled".into());
-        }
-        let got = async {
-            let mut resp = net::range(url, &[host.to_string()], pos, end - 1).await?;
-            while let Some(c) = net::chunk(&mut resp, 60).await? {
-                let c = &c[..c.len().min((end - pos) as usize)];
-                sink.write_all(c).map_err(io_err)?;
-                pos += c.len() as u64;
-                progress(c.len() as u64);
-                tries = 0;
-                if CANCEL.load(Ordering::SeqCst) || pos >= end {
-                    break;
-                }
+
+    let mut pending = std::collections::VecDeque::new();
+    let (mut next, mut n) = (start, 0usize);
+    let result: Result<(), String> = async {
+        loop {
+            while pending.len() < CONNECTIONS && next < end {
+                let len = PIECE.min(end - next);
+                let (m, at) = (m.clone(), next);
+                pending.push_back(tauri::async_runtime::spawn(async move { read_range(&m, n, at, len).await }));
+                next += len;
+                n += 1;
             }
-            Ok::<(), String>(())
+            let Some(task) = pending.pop_front() else { break };
+            let piece = task.await.map_err(|err| err.to_string())??;
+            sink.write_all(&piece).map_err(|err| format!("{}: {err}", e.name))?;
+            progress(piece.len() as u64);
         }
-        .await;
-        match got {
-            Ok(()) => {}
-            // a disk error (full, no rights) does not get better by retrying
-            Err(err) if err.starts_with(&format!("{}:", e.name)) => {
-                drop(sink);
-                let _ = std::fs::remove_file(&part);
-                return Err(err);
-            }
-            Err(err) => {
-                tries += 1;
-                if tries > 8 {
-                    drop(sink);
-                    let _ = std::fs::remove_file(&part);
-                    return Err(err);
-                }
-                tokio::time::sleep(Duration::from_secs((2u64 << tries).min(30))).await;
-            }
-        }
+        Ok(())
     }
-    let w = sink.finish().map_err(io_err)?;
+    .await;
+    if let Err(err) = result {
+        for t in pending {
+            t.abort();
+        }
+        drop(sink);
+        let _ = std::fs::remove_file(&part);
+        return Err(err);
+    }
+    let w = sink.finish().map_err(|err| format!("{}: {err}", e.name))?;
     let (crc, n) = (w.crc.clone().finalize(), w.n);
     drop(w);
     if crc != e.crc || n != e.usize {
@@ -345,8 +408,7 @@ async fn install_inner(dir: &Path, langs: &[String], report: &(dyn Fn(Progress) 
     if langs.is_empty() {
         return Err("choose at least one language".into());
     }
-    let (url, entries) = list().await?;
-    let host = url::Url::parse(&url).ok().and_then(|u| u.host_str().map(String::from)).unwrap_or_default();
+    let (mirrors, entries) = list().await?;
     let todo: Vec<&Entry> = entries.iter().filter(|e| wanted(e, langs)).collect();
     if !todo.iter().any(|e| e.name.eq_ignore_ascii_case("Client64/WildStar64.exe")) {
         return Err("WildStar64.exe is not in the archive".into());
@@ -373,7 +435,7 @@ async fn install_inner(dir: &Path, langs: &[String], report: &(dyn Fn(Progress) 
                     report(Progress { phase: "download", file: name.clone(), done, total });
                 }
             };
-            fetch_entry(&url, &host, e, &dest, &mut tick).await?;
+            fetch_entry(&mirrors, e, &dest, &mut tick).await?;
         } else {
             done += e.csize;
         }
@@ -465,5 +527,76 @@ mod tests {
         assert!(target_path(d, "../evil").is_none());
         assert!(target_path(d, "/etc/x").is_none());
         assert!(target_path(d, "C:/x").is_none());
+    }
+
+    /// A loopback HTTP server that answers Range requests on one file (debug builds may use plain HTTP to it).
+    fn range_server(data: Vec<u8>) -> String {
+        use std::io::{BufRead, BufReader};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let data = std::sync::Arc::new(data);
+        std::thread::spawn(move || {
+            for conn in l.incoming().flatten() {
+                let data = data.clone();
+                std::thread::spawn(move || {
+                    let mut r = BufReader::new(conn.try_clone().unwrap());
+                    let mut range = None;
+                    loop {
+                        let mut line = String::new();
+                        if r.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                            break;
+                        }
+                        if let Some(v) = line.to_lowercase().strip_prefix("range: bytes=") {
+                            let (a, b) = v.trim().split_once('-').unwrap();
+                            range = Some((a.parse::<usize>().unwrap(), b.parse::<usize>().unwrap()));
+                        }
+                    }
+                    let (a, b) = range.unwrap();
+                    let mut c = conn;
+                    let body = &data[a..=b];
+                    let head = format!(
+                        "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes {a}-{b}/{}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                        data.len(),
+                        body.len()
+                    );
+                    let _ = c.write_all(head.as_bytes());
+                    let _ = c.write_all(body);
+                });
+            }
+        });
+        format!("http://127.0.0.1:{port}/WildStar-16042.zip")
+    }
+
+    #[test]
+    fn parallel_pieces_unpack_in_order() {
+        // 40 MB of noise: more than two 16 MB pieces even after Deflate
+        let mut x = 12345u32;
+        let noise: Vec<u8> = (0..40_000_000)
+            .map(|_| {
+                x = x.wrapping_mul(1_103_515_245).wrapping_add(12345);
+                (x >> 24) as u8
+            })
+            .collect();
+        let mut buf = std::io::Cursor::new(Vec::new());
+        {
+            let mut z = zip::ZipWriter::new(&mut buf);
+            let o = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+            z.start_file("Patch/ClientData.archive", o.large_file(true)).unwrap();
+            z.write_all(&noise).unwrap();
+            z.finish().unwrap();
+        }
+        let data = buf.into_inner();
+        let (off, size) = find_central_dir(&data, data.len() as u64).unwrap();
+        let e = parse_central_dir(&data[off as usize..(off + size) as usize]).unwrap().remove(0);
+        assert!(e.csize > 2 * PIECE);
+        let url = range_server(data);
+        // the same server twice: requests take turns between "mirrors"
+        let m = Mirrors { urls: vec![url.clone(), url], hosts: vec!["127.0.0.1".into()] };
+        let t = tempfile::tempdir().unwrap();
+        let dest = t.path().join("Patch/ClientData.archive");
+        let mut got = 0u64;
+        tauri::async_runtime::block_on(fetch_entry(&m, &e, &dest, &mut |n| got += n)).unwrap();
+        assert_eq!(got, e.csize);
+        assert_eq!(std::fs::read(&dest).unwrap(), noise);
     }
 }
