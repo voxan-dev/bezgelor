@@ -18,11 +18,18 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       a step towards the target a little shorter than the circle's radius, a spin, another step, a last spin. The
       spell is multiphase (SpellPhase: phases at 2000 ms, then 375 ms apart, the last 250 ms; the spin's visual
       27350 and the Proxy row are in phases 1, 4 and 7: derived). Its own ForcedMove rows (kind 5 in phases 1 and
-      7, kind 4 in phase 4) took the boss 15 m back on the server, so the circles came behind it (a client test):
-      they move nothing on the server now (`scripted_moves`; the kind 5 rows are still listed for the client). The
-      script turns the boss to its target as the cast begins, lets an invisible unit cast 57129 where the boss
-      stands in phases 1, 4 and 7, and after the first two steps it 7 m towards the target in the rows' 900 ms
-      (designed from that account). The encounter's leash is 200 m (designed): the jumps carried it past 70 m.
+      7, kind 4 in phase 4) took the boss 15 m back on the server, so the circles came behind it, and listed for
+      the client the kind 5 rows turned it only half a turn (client tests): they move nothing now
+      (`scripted_moves`). The script turns the boss to its target as the cast begins; in phases 1, 4 and 7 it
+      turns it a whole turn (450 ms), lets an invisible unit cast 57129 where it stands, and after
+      the first two it steps 7 m towards the target (designed from that account). The encounter's leash is 200 m
+      (designed): the jumps carried it past 70 m.
+    * **Burrowing Assault** (Spell4 38501, cast 3 s, at a random player): multiphase, phase 1 at 2000 ms takes
+      the boss into the ground and to its target (ForcedMove kind 9, no time), phase 2 at 3100 ms brings it out
+      and hits 5 m round it; the circle at the target (TelegraphDamage 9298) shows until 2100 ms, the one round
+      the boss (9299) from 2100 ms (derived). The server's blended move slid the boss there under its circle (a
+      client test: on retail only the player's spot has one), so the row moves nothing (`scripted_moves`) and
+      the script puts the boss where its target stands at 2000 ms, at once.
 
   Script state: `divided` (Divide and Conquer was cast this fight), `burrowed` (the Spawnlings live), `slime_from`
   (where the boss stood and faced when it began Splattering Slime).
@@ -49,8 +56,13 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   # it steps 7 m (under the 8 m of TelegraphDamage 8276, so the circles overlap: a community tester on retail) in
   # the ForcedMove rows' 900 ms (dataBits03: derived).
   @step 7.0
-  @step_ms 900
   @landing_ms [2_000, 3_125, 4_250]
+  # A whole turn, then the step, both before the next phase (1125 ms on): designed.
+  @spin_ms 450
+  @step_ms 600
+  @burrowing 38_501
+  # Burrowing Assault's phase 1 (SpellPhase of 38501: derived).
+  @burrow_ms 2_000
   # Splattering Slime's cast and Divide and Conquer's (derived: Spell4 castTime).
   @divide_cast_ms 2_000
   @leash 200.0
@@ -92,7 +104,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   @impl true
   def on_load(ctx) do
     Encounter.chain(super(ctx), ctx, fn ctx ->
-      {[{:set_flags, :self, %{scripted_proxies: [@slime_landing], scripted_moves: [@slime]}}], Map.merge(state(ctx), %{divided: false, burrowed: false, slime_from: nil})}
+      {[{:set_flags, :self, %{scripted_proxies: [@slime_landing], scripted_moves: [@slime, @burrowing]}}], Map.merge(state(ctx), %{divided: false, burrowed: false, slime_from: nil})}
     end)
   end
 
@@ -133,23 +145,39 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
     else
       actions = actions_of(super(name, data, ctx))
 
-      if Enum.any?(actions, &match?({:cast, :self, @slime, _}, &1)) do
-        case Context.owner(ctx) do
-          %{position: p} = owner ->
-            yaw = facing(ctx, owner)
-            landings = slime_landings(p, yaw)
+      burrow_at =
+        Enum.find_value(actions, fn
+          {:cast, :self, @burrowing, guid} when is_integer(guid) -> guid
+          _ -> nil
+        end)
 
-            timers =
-              for {{at, ms}, k} <- Enum.with_index(Enum.zip(landings, @landing_ms), 1),
-                  do: {:timer, {:landing, k}, ms, {at, Enum.at(landings, k)}}
+      cond do
+        burrow_at != nil ->
+          actions ++ [{:timer, :burrow_to, @burrow_ms, burrow_at}]
 
-            {[{:face, :self, Enum.at(landings, 1)} | actions] ++ timers, %{s | slime_from: {p, yaw}}}
+        Enum.any?(actions, &match?({:cast, :self, @slime, _}, &1)) -> slime(actions, s, ctx)
 
-          _ -> actions
-        end
-      else
-        actions
+        true ->
+          actions
       end
+    end
+  end
+
+  # Splattering Slime begins: the boss turns to its target and the three spins are timed from the cast's start.
+  defp slime(actions, s, ctx) do
+    case Context.owner(ctx) do
+      %{position: p} = owner ->
+        yaw = facing(ctx, owner)
+        landings = slime_landings(p, yaw)
+
+        timers =
+          for {{at, ms}, k} <- Enum.with_index(Enum.zip(landings, @landing_ms), 1),
+              do: {:timer, {:landing, k}, ms, {at, Enum.at(landings, k)}}
+
+        {[{:face, :self, Enum.at(landings, 1)} | actions] ++ timers, %{s | slime_from: {p, yaw}}}
+
+      _ ->
+        actions
     end
   end
 
@@ -191,20 +219,21 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
   # -- Splattering Slime ------------------------------------------------------------------------------------------
 
-  # A spin of phases 1, 4 and 7: the slime lands at the boss's planned place, height from where it stands; then it
-  # steps to the next one (none after the last).
+  # A spin of phases 1, 4 and 7: a whole turn, and the slime lands at the boss's planned place (height from where it
+  # stands); after the turn it steps to the next one (none after the last).
   def on_timer({:landing, k}, {{x, _y, z}, next}, ctx) do
     tag = {:slime_landing, k}
 
     case Context.owner(ctx) do
       %{position: {_, y, _}, alive?: true} ->
         [
+          {:turn, :self, 2 * :math.pi(), @spin_ms},
           {:spawn, @invisible, {x, y, z}, %{tag: tag, count: 1, level: @level, faction: @hazard_faction}},
           {:set_flags, {:spawned, tag}, %{passive: true, stationary: true, invulnerable: true}},
           {:auto_attack, {:spawned, tag}, false},
           {:cast, {:spawned, tag}, @slime_landing, {:spawned, tag}},
           {:timer, {:landing_gone, k}, @landing_linger_ms}
-        ] ++ step(next, y)
+        ] ++ if(next, do: [{:timer, {:step, k}, @spin_ms, {next, y}}], else: [])
 
       _ ->
         :ok
@@ -213,9 +242,27 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
   def on_timer({:landing_gone, k}, _data, _ctx), do: [{:despawn, {:spawned, {:slime_landing, k}}}]
 
-  defp step(nil, _y), do: []
-  defp step({x, _, z}, y), do: [{:move_to, :self, {x, y, z}, @step / (@step_ms / 1000)}]
+  def on_timer({:step, _k}, {{x, _, z}, y}, ctx) do
+    case Context.owner(ctx) do
+      %{alive?: true} -> [{:move_to, :self, {x, y, z}, @step / (@step_ms / 1000)}]
+      _ -> :ok
+    end
+  end
 
+  # -- Burrowing Assault ------------------------------------------------------------------------------------------
+
+  # Phase 1: the boss is in the ground now; it is put where its target stands (at once: its circle is drawn round
+  # it from 2100 ms), still facing the way it looked.
+  def on_timer(:burrow_to, guid, ctx) do
+    case {Context.owner(ctx), Context.player(ctx, guid)} do
+      {%{alive?: true, position: {bx, _by, bz}}, %{position: {px, py, pz}}} ->
+        look = {px + (px - bx), py, pz + (pz - bz)}
+        [{:pose, :self, [{0, {px, py, pz}, look}]}]
+
+      _ ->
+        :ok
+    end
+  end
 
   # Divide and Conquer's cast is done (timed from its start: the cast-completed hook came seconds late in a client test).
   def on_timer(:burrow, _data, ctx) do
@@ -248,8 +295,12 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
     cond do
       @slime in spell4_ids ->
-        {[{:cancel_timer, {:landing, 1}}, {:cancel_timer, {:landing, 2}}, {:cancel_timer, {:landing, 3}}],
+        {[{:cancel_timer, {:landing, 1}}, {:cancel_timer, {:landing, 2}}, {:cancel_timer, {:landing, 3}}, {:cancel_timer, {:step, 1}},
+          {:cancel_timer, {:step, 2}}],
          %{s | slime_from: nil}}
+
+      @burrowing in spell4_ids ->
+        [{:cancel_timer, :burrow_to}]
 
       @divide in spell4_ids and not s.burrowed ->
         {[{:cancel_timer, :burrow}], %{s | divided: false}}

@@ -125,16 +125,17 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert eventually(fn -> count_of(zone, 56_572) == 3 end, 9_000)
   end
 
-  test "Splattering Slime's own ForcedMove rows move the boss nothing on the server; kind 5 is still listed" do
-    boss = %{guid: 0x4000_0001, type: :creature, position: {0.0, 0.0, 0.0}, rotation: {0.0, 0.0, 0.0}, scripted_moves: [57_008]}
+  test "Splattering Slime's and Burrowing Assault's own ForcedMove rows move the boss nothing and are not listed" do
+    boss = %{guid: 0x4000_0001, type: :creature, position: {0.0, 0.0, 0.0}, rotation: {0.0, 0.0, 0.0}, scripted_moves: [57_008, 38_501]}
     t = %{unit: boss, flags: 0x01, effects: []}
     row = fn kind -> %{spellId: 57_008, effectType: 3, dataBits00: kind, dataBits01: 1_097_859_072, dataBits02: 1_097_859_072, dataBits03: 900} end
     apply_row = fn kind, unit, spell -> SupportEffects.apply(0x03, row.(kind), 1, %{t | unit: unit}, 0, %{id: spell}, unit, [], {[%{t | unit: unit}], [], []}) end
 
     # kind 4 (back 15 m): no move, not listed
     assert {[%{effects: []}], [], []} = apply_row.(4, boss, 57_008)
-    # kind 5 (in place): listed for the client, no move
-    assert {[%{effects: [%{entry: %{dataBits00: 5}}]}], [], []} = apply_row.(5, boss, 57_008)
+    # kind 5 (in place, half a turn on the client) and Burrowing Assault's kind 9 (to its target): the same
+    assert {[%{effects: []}], [], []} = apply_row.(5, boss, 57_008)
+    assert {[%{effects: []}], [], []} = apply_row.(9, boss, 38_501)
     # another spell of the boss, or a boss without the flag: moved as before
     assert {_, [{:forced_move, _, {_, _, z}}], _} = apply_row.(4, boss, 1)
     assert_in_delta z, 15.0, 1.0e-6

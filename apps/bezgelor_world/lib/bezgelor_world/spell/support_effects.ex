@@ -477,23 +477,13 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   end
 
   # A creature whose script moves it through this spell itself (`scripted_moves` in its script flags): its own
-  # ForcedMove rows move nothing on the server. A knock-up row (kind 5, no move along the ground) is still listed
-  # for the client, so it plays its own part of the spell; the others are not, so the client does not move the
-  # creature somewhere the server did not (the Cyclopean Parasite's Splattering Slime, Scripts.InfestationCyclopean).
+  # ForcedMove rows move nothing, on the server or the client (not listed), and the script moves and turns it (the
+  # Cyclopean Parasite's Splattering Slime and Burrowing Assault, Scripts.InfestationCyclopean). Listed, the
+  # Splattering Slime's kind 5 rows turned it half a turn where retail turns it a whole one (a client test).
   defp instant_forced_move(effect, effect_id, t, index, spell4, caster_unit, acc) do
-    if scripted_move?(t, spell4, caster_unit) do
-      case Map.get(effect, :dataBits00, 0) do
-        5 ->
-          {targets, actions, proxies} = acc
-          info = %{entry: effect, effect_unique_id: effect_id}
-          {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions, proxies}
-
-        _ ->
-          acc
-      end
-    else
-      move_unit(effect, effect_id, t, index, caster_unit, acc)
-    end
+    if scripted_move?(t, spell4, caster_unit),
+      do: acc,
+      else: move_unit(effect, effect_id, t, index, caster_unit, acc)
   end
 
   defp scripted_move?(t, spell4, caster_unit) do
