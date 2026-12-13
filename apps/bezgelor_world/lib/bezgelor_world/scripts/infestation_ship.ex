@@ -314,7 +314,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
           {:despawn, guid},
           {:spawn, @sealed_breach, place,
            %{tag: tag, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place),
-             roll: breach_roll(place), stand_state: 5, scale: 0.8}},
+             roll: breach_roll(place), stand_state: @sealed_state, scale: 0.8}},
           {:set_flags, {:spawned, tag}, %{passive: true, stationary: true, invulnerable: true, untargetable: true}}
         ]
 
