@@ -148,7 +148,7 @@ pnl2['keep_height'] = True
 # Phase 3 (active:230): the medical supplies in the hallway, the contaminated shiphands.
 # Where a community tester measured it in the client (retail shows it there, 4 m from the archived Jabbithole sighting, on the
 # floor beside the map's own crate), kept at that height.
-sup = b.add(0, 22489, (-81.54, -525.58, 46.19), -96.77, basis='Objective 230 "Find Medical Supplies aboard the X-82 Cargo Ship" (TargetGroup 2323 = Creature2 22489 "Medical Supplies") (derived); there from the start (the client lets it be used only while 230 is active and 4698 is not: prerequisite 7404, derived); in the Medical Bay where a community tester measured it in the client (the archived Jabbithole sighting -78 -525 51 is 4 m off)', prov='reference')
+sup = b.add(0, 22489, (-81.64, -525.28, 46.19), 183.2, basis='Objective 230 "Find Medical Supplies aboard the X-82 Cargo Ship" (TargetGroup 2323 = Creature2 22489 "Medical Supplies") (derived); there from the start (the client lets it be used only while 230 is active and 4698 is not: prerequisite 7404, derived); in the Medical Bay where a community tester measured it in the client (the archived Jabbithole sighting -78 -525 51 is 4 m off)', prov='reference')
 sup['keep_height'] = True
 # The contaminated shiphands stand on the way back, in the Cargo Bay and the Cargo Dock: the five places of the archived
 # Jabbithole sightings (Contaminated Shiphand, level 19, faction 843); 231 counts four of them.

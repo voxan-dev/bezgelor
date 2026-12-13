@@ -630,11 +630,11 @@
    "creature_id": 22489,
    "name": "Medical Supplies",
    "position": [
-    -81.54,
-    -525.58,
+    -81.64,
+    -525.28,
     46.19
    ],
-   "yaw": -96.77,
+   "yaw": 183.2,
    "phase": 0,
    "provenance": "reference",
    "basis": "Objective 230 \"Find Medical Supplies aboard the X-82 Cargo Ship\" (TargetGroup 2323 = Creature2 22489 \"Medical Supplies\") (derived); there from the start (the client lets it be used only while 230 is active and 4698 is not: prerequisite 7404, derived); in the Medical Bay where a community tester measured it in the client (the archived Jabbithole sighting -78 -525 51 is 4 m off)",
