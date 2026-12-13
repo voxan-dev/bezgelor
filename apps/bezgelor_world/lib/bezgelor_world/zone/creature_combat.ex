@@ -887,11 +887,15 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           # A script's cast in progress (a boss ability): stand, face the
           # target, no swings, no chase (NF: NPCs stand still to cast).
           # And a moment after it, holding the cast's facing (`cast_done/2`).
-          # A script's own move within the cast goes on (`script_moving?/2`).
+          # A script's own move within the cast goes on (`script_moving?/2`); once it has arrived it is let go
+          # without a stop (a stop turns the unit to its target, which cut the next scripted turn short: the
+          # Cyclopean Parasite's spins, a client test).
           casting?(c, now) or Map.has_key?(c, :facing_held) ->
-            if script_moving?(c, now),
-              do: {touch(c, target_guid, now), []},
-              else: {c |> stop(position, target_guid) |> touch(target_guid, now), []}
+            cond do
+              script_moving?(c, now) -> {touch(c, target_guid, now), []}
+              script_moved?(c) -> {c |> arrived(position) |> touch(target_guid, now), []}
+              true -> {c |> stop(position, target_guid) |> touch(target_guid, now), []}
+            end
 
           # Nothing to hit with (no swing, no ability, no script): it stands where it is rather
           # than run after its target (`no_attack?/2`).
@@ -1820,6 +1824,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # A script's move still under way: a cast in progress does not stop it (the Cyclopean Parasite steps within
   # its Splattering Slime, Scripts.InfestationCyclopean).
   defp script_moving?(c, now), do: (Map.get(c, :script_move_until) || 0) > now and Map.get(c, :move) != nil
+
+  defp script_moved?(c), do: Map.get(c, :script_move_until) != nil and Map.get(c, :move) != nil
+
+  defp arrived(c, position),
+    do: c |> Map.put(:move, nil) |> Map.put(:script_move_until, nil) |> then(&%{&1 | entity: %{&1.entity | position: position}})
 
   # Movement mode Free (ServerEntityCommand SetMode: 0 Walk, 1 Swim, 2 Slide, 3 Free).
   @mode_free 3
