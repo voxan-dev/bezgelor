@@ -123,7 +123,10 @@ b.definition = definition(
     'the gold medal needs the rescue, the healing, the cargo and the 18 minute timer 4703',
     SEQ, CREDIT, PHASE_ON, bonus=[1006, 231, 4699, 4703], hold=[],
     enter=[], counts={229: 4, 231: 4, 1006: 1, 1500: 1},
-    extra={'locations': {'1438': 16400}})
+    extra={'locations': {'1438': 16400},
+           # 1005 "Proceed onto the cargo ship": the table's marker (WorldLocation2 33174, r1) lies at the far end of the Blue Sparrow;
+           # in retail the step completes a few metres ahead of the start (measured in the client by a community tester: 0.09 -499.89 21.03, 5 m).
+           'centers': {'1005': [0.09, -499.89, 21.03]}, 'radii': {'1005': 5.0}})
 
 # -- the encounters -------------------------------------------------------------------------------------------------------------
 b.encounters = [

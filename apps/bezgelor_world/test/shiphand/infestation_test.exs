@@ -10,6 +10,8 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
   alias BezgelorWorld.Scripts.Infestation
 
   @event 95
+  # Objective 1005 "Proceed onto the cargo ship" completes within 5 m of this point, a few metres ahead of the start (measured in the client).
+  @proceed {0.09, -499.89, 21.03}
 
   defp zone, do: shiphand_zone(Infestation, Infestation.Event, @event)
 
@@ -25,7 +27,7 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
     # The vents on the Blue Sparrow, then the airlock: everyone at the end of the ship.
     advance(zone, @event, 228, 3)
     await_status(zone, @event, 228, :succeeded)
-    move(zone, player, wl(33_174))
+    move(zone, player, @proceed)
     await_status(zone, @event, 1005, :succeeded)
 
     # The hull breaches (phase 1) and the shiphands they trapped.
@@ -92,7 +94,7 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
       assert eventually(fn -> contaminations(zone, player) == 1 end, 3_000)
 
       # out of reach of the vents: nothing
-      move(zone, player, wl(33_174))
+      move(zone, player, @proceed)
       map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
       Process.sleep(200)
       assert contaminations(zone, player) == 1

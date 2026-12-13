@@ -27,6 +27,8 @@ defmodule BezgelorWorld.E2E.InfestationSessionTest do
 
   @position {4150.8, -724.1, -5382.8}
   @world 1232
+  # Objective 1005 "Proceed onto the cargo ship" completes within 5 m of this point, a few metres ahead of the start (measured in the client).
+  @proceed {0.09, -499.89, 21.03}
   @event 95
   @map 74
   # Warrior, Medic, Esper, Stalker, Spellslinger.
@@ -248,7 +250,7 @@ defmodule BezgelorWorld.E2E.InfestationSessionTest do
     # The vents, then the airlock: everyone at the end of the ship (a walk, over the wire).
     advance(zone, 228, 3)
     status(zone, 228, :succeeded)
-    all = Enum.map(all, fn c -> move(c, wl(33_174)) end)
+    all = Enum.map(all, fn c -> move(c, @proceed) end)
     status(zone, 1005, :succeeded)
 
     # Hull breaches and the trapped shiphands (simulated steps), the Lumbering Parasites (killed).

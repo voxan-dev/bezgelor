@@ -110,6 +110,16 @@
       "locations": {
         "1438": 16400
       },
+      "centers": {
+        "1005": [
+          0.09,
+          -499.89,
+          21.03
+        ]
+      },
+      "radii": {
+        "1005": 5.0
+      },
       "provenance": "guess",
       "basis": "designed. The 12 objectives with their texts, flags, counts, target groups and WorldLocation2 areas are the client tables (derived); no objective carries the completes-the-event flag, so the event ends when every main objective has succeeded (the rule of the client's event table); the order (vents and boarding, the hull breaches, the lumbering parasites, the medical supplies, the medical bay, the attack on the medbay, the Cyclopean Parasite) follows the objective texts and the ship's geography (the anchors run from the Blue Sparrow through the Cargo Dock, Cargo Bay and Medical Hallway to the Medical Bay) (guess). The creature that completes each objective is read from the target groups (derived) or named in credit (guess); the gold medal needs the rescue, the healing, the cargo and the 18 minute timer 4703"
     },

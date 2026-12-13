@@ -23,6 +23,8 @@ defmodule BezgelorWorld.E2E.BossAbilities1520SessionTest do
 
   @moduletag :database
   @moduletag timeout: 900_000
+  # Objective 1005 "Proceed onto the cargo ship" completes within 5 m of this point, a few metres ahead of the start (measured in the client).
+  @proceed {0.09, -499.89, 21.03}
 
   @lair 382
   @lair_event 145
@@ -296,7 +298,7 @@ defmodule BezgelorWorld.E2E.BossAbilities1520SessionTest do
     # the breaches and the shiphands advanced, the Lumbering Parasites killed, the supplies advanced, the bay
     # reached by a walk.
     advance(zone, 228, 3)
-    clients = Enum.map(clients, &GroupRun.move(&1, wl(33_174)))
+    clients = Enum.map(clients, &GroupRun.move(&1, @proceed))
     infestation_status(zone, 1005, :succeeded)
     infestation_status(zone, 1007, :active)
     advance(zone, 1007, 6)
