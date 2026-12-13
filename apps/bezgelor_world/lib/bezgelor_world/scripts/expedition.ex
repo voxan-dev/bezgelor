@@ -44,6 +44,7 @@ defmodule BezgelorWorld.Scripts.Expedition do
           |> put_unless_nil(:outfit_info, s.outfit_info)
           |> put_unless_nil(:faction, s.faction1)
           |> put_unless_nil(:level, level)
+          |> put_unless_nil(:quest_checklist_idx, Map.get(s, :quest_checklist_idx))
 
         {:spawn, s.creature_id, s.position, opts}
       end

@@ -158,6 +158,7 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
       end
     end)
     |> then(&if(s[:open] == true, do: Map.put(&1, :door_open, true), else: &1))
+    |> then(&if(is_integer(s[:quest_checklist_idx]), do: Map.put(&1, :quest_checklist_idx, s[:quest_checklist_idx]), else: &1))
     |> then(fn d ->
       # The research spawns carry no capture: the creature's own Creature2
       # factionId (586 for the Pell of Stormtalon's Lair: hostile), unless given.

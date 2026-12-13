@@ -655,9 +655,10 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   @doc """
   A player activated (`:activate`) or interacted with (`:interact`) a creature. The
   objectives in `except` are not advanced: the unit already counted for them for this
-  player (`Zone.Instance`, one count per unit per player and objective).
+  player (`Zone.Instance`, one count per unit per player and objective). `entry`: the unit's own
+  checklist entry (0 to 31) when it has one, marked in the checklist objectives it counts for.
   """
-  def creature_used(state, guid, kind, creature_id, effect, except \\ [])
+  def creature_used(state, guid, kind, creature_id, effect, except \\ [], entry \\ nil)
       when kind in [:activate, :interact] do
     pe = get(state)
 
@@ -669,7 +670,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
 
       Enum.reduce(Map.keys(pe.events), state, fn id, state ->
         state =
-          with_event(state, id, effect, &PublicEvent.credit(&1, guid, {kind, creature_id, groups}, &2, except))
+          with_event(state, id, effect, &PublicEvent.credit(&1, guid, {kind, creature_id, groups}, &2, except, entry))
 
         if depot, do: with_event(state, id, effect, &PublicEvent.credit(&1, guid, {:depot, depot}, &2)), else: state
       end)

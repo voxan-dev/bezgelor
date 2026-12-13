@@ -97,7 +97,7 @@
  "objectives": [],
  "spawns": [
   {
-   "id": "p0-1",
+   "id": "p7-1",
    "creature_id": 22493,
    "name": "Vent",
    "position": [
@@ -106,14 +106,15 @@
     30.87
    ],
    "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); a vent on the unreferenced Blue Sparrow anchor 33178 is a guess",
+   "phase": 7,
+   "provenance": "reference",
+   "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); on the unreferenced Blue Sparrow anchor 33178, where the archived Jabbithole database saw the three vents (within 1 m) (reference); checklist entry 0 (designed)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "quest_checklist_idx": 0
   },
   {
-   "id": "p0-2",
+   "id": "p7-2",
    "creature_id": 22493,
    "name": "Vent",
    "position": [
@@ -122,14 +123,15 @@
     67.29
    ],
    "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); a vent on the unreferenced Blue Sparrow anchor 33177 is a guess",
+   "phase": 7,
+   "provenance": "reference",
+   "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); on the unreferenced Blue Sparrow anchor 33177, where the archived Jabbithole database saw the three vents (within 1 m) (reference); checklist entry 1 (designed)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "quest_checklist_idx": 1
   },
   {
-   "id": "p0-3",
+   "id": "p7-3",
    "creature_id": 22493,
    "name": "Vent",
    "position": [
@@ -138,14 +140,15 @@
     78.58
    ],
    "yaw": 0.0,
-   "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); a vent on the unreferenced Blue Sparrow anchor 33179 is a guess",
+   "phase": 7,
+   "provenance": "reference",
+   "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); on the unreferenced Blue Sparrow anchor 33179, where the archived Jabbithole database saw the three vents (within 1 m) (reference); checklist entry 2 (designed)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "quest_checklist_idx": 2
   },
   {
-   "id": "p0-4",
+   "id": "p0-1",
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
@@ -161,7 +164,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-5",
+   "id": "p0-2",
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
@@ -177,7 +180,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-6",
+   "id": "p0-3",
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
@@ -193,7 +196,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-7",
+   "id": "p0-4",
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
@@ -209,7 +212,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-8",
+   "id": "p0-5",
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
@@ -225,7 +228,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-9",
+   "id": "p0-6",
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
@@ -241,7 +244,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-10",
+   "id": "p0-7",
    "creature_id": 22778,
    "name": "Dead Shiphand",
    "position": [
@@ -257,7 +260,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-11",
+   "id": "p0-8",
    "creature_id": 22778,
    "name": "Dead Shiphand",
    "position": [
@@ -1541,13 +1544,14 @@
   "provenance": "guess",
   "basis": "Designed rooms (tools/research/infestation.py): see public_event_expeditions.json phase_on",
   "counts": {
-   "0": 11,
+   "0": 8,
    "1": 20,
    "2": 7,
    "3": 13,
    "4": 15,
    "5": 6,
-   "6": 1
+   "6": 1,
+   "7": 3
   }
  },
  "notes": [
@@ -1731,7 +1735,11 @@
     "range": 12.0,
     "spell": 42376,
     "every_ms": 3000,
-    "start": "load",
+    "start": {
+     "event": 95,
+     "objective": 228,
+     "status": "active"
+    },
     "stop": {
      "event": 95,
      "objective": 228,

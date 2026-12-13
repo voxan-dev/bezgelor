@@ -245,13 +245,14 @@ defmodule BezgelorWorld.E2E.InfestationSessionTest do
     for id <- ids, do: :ok = Instance.update_entity(zone, BezgelorCore.EntityId.player(id), &%{&1 | health: 1_000_000_000, max_health: 1_000_000_000})
 
     until(fn -> match?(%{status: :active}, event(zone)) end, "event 95")
-    for id <- [1005, 228, 1006, 231, 4699, 4703], do: assert(%{status: :active} = objective(zone, id))
+    for id <- [1005, 1006, 231, 4699, 4703], do: assert(%{status: :active} = objective(zone, id))
 
-    # The vents, then the airlock: everyone at the end of the ship (a walk, over the wire).
-    advance(zone, 228, 3)
-    status(zone, 228, :succeeded)
+    # A few steps onto the ship (a walk, over the wire), then the vents.
     all = Enum.map(all, fn c -> move(c, @proceed) end)
     status(zone, 1005, :succeeded)
+    status(zone, 228, :active)
+    advance(zone, 228, 3)
+    status(zone, 228, :succeeded)
 
     # Hull breaches and the trapped shiphands (simulated steps), the Lumbering Parasites (killed).
     status(zone, 1007, :active)

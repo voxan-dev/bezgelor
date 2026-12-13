@@ -181,7 +181,10 @@ defmodule BezgelorData.Instances do
         active_prop_id: s["active_prop_id"],
         open: s["open"] == true,
         # (the StandState the unit is created in: an animated prop's look, 3 State0, 4 State1, 5 State2)
-        stand_state: s["stand_state"]
+        stand_state: s["stand_state"],
+        # (the unit's entry of a checklist objective, ServerEntityCreate's QuestChecklistIdx: 0 to 31; the client draws
+        # the unit by whether the objective's bitmask holds that bit, Infestation's vents open or closed)
+        quest_checklist_idx: s["quest_checklist_idx"]
       }
     end
   end

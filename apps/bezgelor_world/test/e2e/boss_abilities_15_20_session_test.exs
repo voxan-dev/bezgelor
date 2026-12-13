@@ -297,9 +297,11 @@ defmodule BezgelorWorld.E2E.BossAbilities1520SessionTest do
     # The way to the medical bay, as `infestation_session_test.exs` takes it: the vents, the airlock (a walk),
     # the breaches and the shiphands advanced, the Lumbering Parasites killed, the supplies advanced, the bay
     # reached by a walk.
-    advance(zone, 228, 3)
     clients = Enum.map(clients, &GroupRun.move(&1, @proceed))
     infestation_status(zone, 1005, :succeeded)
+    infestation_status(zone, 228, :active)
+    advance(zone, 228, 3)
+    infestation_status(zone, 228, :succeeded)
     infestation_status(zone, 1007, :active)
     advance(zone, 1007, 6)
     advance(zone, 1006)

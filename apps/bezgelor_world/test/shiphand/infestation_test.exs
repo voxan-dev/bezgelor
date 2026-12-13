@@ -21,14 +21,17 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
     flush()
 
     assert eventually(fn -> event(zone, @event) end, 3_000)
-    for id <- [1005, 228, 1006, 231, 4699, 4703], do: assert(%{status: :active} = objective(zone, @event, id))
-    assert %{status: :inactive} = objective(zone, @event, 1007)
+    for id <- [1005, 1006, 231, 4699, 4703], do: assert(%{status: :active} = objective(zone, @event, id))
+    for id <- [228, 1007], do: assert(%{status: :inactive} = objective(zone, @event, id))
+    assert count_of(zone, 22_493) == 0, "the vents come with their step"
 
-    # The vents on the Blue Sparrow, then the airlock: everyone at the end of the ship.
-    advance(zone, @event, 228, 3)
-    await_status(zone, @event, 228, :succeeded)
+    # A few steps onto the ship (retail: the first step), then the vents of the Blue Sparrow (phase 7), open.
     move(zone, player, @proceed)
     await_status(zone, @event, 1005, :succeeded)
+    await_status(zone, @event, 228, :active)
+    assert eventually(fn -> count_of(zone, 22_493) == 3 end, 10_000)
+    advance(zone, @event, 228, 3)
+    await_status(zone, @event, 228, :succeeded)
 
     # The hull breaches (phase 1) and the shiphands they trapped.
     await_status(zone, @event, 1007, :active)
@@ -89,6 +92,11 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
       flush()
       assert eventually(fn -> event(zone, @event) end, 3_000)
 
+      # (the vents open with their step, after the first few metres)
+      move(zone, player, @proceed)
+      await_status(zone, @event, 228, :active)
+      move(zone, player, wl(33_178))
+
       map_hook(zone, :on_timer, [{:wave, "none"}, nil])
       map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
       assert eventually(fn -> contaminations(zone, player) == 1 end, 3_000)
@@ -113,7 +121,7 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
       flush()
       assert eventually(fn -> event(zone, @event) end, 3_000)
       move(zone, player, wl(16_400))
-      for id <- [228, 1005, 1007, 229, 230], do: :ok = activity(zone, {:advance, @event, id, 60})
+      for id <- [1005, 228, 1007, 229, 230], do: :ok = activity(zone, {:advance, @event, id, 60})
       await_status(zone, @event, 4698, :active)
 
       # (the phases' own packs stand there too: the waves count only what they spawned)

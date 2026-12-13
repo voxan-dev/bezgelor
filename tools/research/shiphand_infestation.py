@@ -57,8 +57,12 @@ def pack(phase, anchor, kinds, radius, basis, prov='guess'):
 
 
 # Phase 0 (the Blue Sparrow and the cargo bay).
-for a in VENTS:
-    b.add(0, 22493, wl(a), 0.0, basis='Objective 228 "Close the ship vents on the Blue Sparrow" (3, TargetGroup 2324 = Creature2 22493 "Vent") (derived); a vent on the unreferenced Blue Sparrow anchor %d is a guess' % a)
+# The vents come with their step, open (a community tester on retail): phase 7, when 228 opens. Each is an entry of the
+# checklist objective 228 (QuestChecklistIdx 0 to 2): the client draws a vent open while 228 is active and its bit is clear
+# (Creature2 22493 prerequisiteIdAnimState 7393: PublicEventObjectiveObject 228 NotEqual, PublicEventObjective 228 Active).
+for k, a in enumerate(VENTS):
+    v = b.add(7, 22493, wl(a), 0.0, basis='Objective 228 "Close the ship vents on the Blue Sparrow" (3, TargetGroup 2324 = Creature2 22493 "Vent") (derived); on the unreferenced Blue Sparrow anchor %d, where the archived Jabbithole database saw the three vents (within 1 m) (reference); checklist entry %d (designed)' % (a, k), prov='reference')
+    v['quest_checklist_idx'] = k
 for p in JH_CONTAINERS:
     b.add(0, 69877, p, 0.0, basis='Objective 4699 "Tag valuable cargo scattered around the ship" (6, TargetGroup 12593 = Creature2 69877 "Cargo Container") (derived); the place is a ' + JH_BASIS, prov='reference')
 for k, a in enumerate((33170, 50724)):
@@ -105,7 +109,7 @@ b.add(6, 26833, BOSS_AT, facing(BOSS_AT, wl(33174)), basis='Objective 1500 "Kill
       prov='derived', role='boss', encounter='cyclopean_parasite')
 
 # -- the event ----------------------------------------------------------------------------------------------------------------
-SEQ = [[1005, 228], [1007], [229], [230], [1438], [4698], [1500]]
+SEQ = [[1005], [228], [1007], [229], [230], [1438], [4698], [1500]]
 CREDIT = {
     229: {'kill': [22669, 41722, 69018, 69022]},
     1500: {'kill': [26833, 69019]},
@@ -113,7 +117,7 @@ CREDIT = {
     231: {'activate': [23837]},
     1006: {'activate': [36852, 69089]},
 }
-PHASE_ON = [{'phase': 1, 'on': 'active:1007'}, {'phase': 2, 'on': 'active:229'}, {'phase': 3, 'on': 'active:230'}, {'phase': 4, 'on': 'active:1438'},
+PHASE_ON = [{'phase': 7, 'on': 'active:228'}, {'phase': 1, 'on': 'active:1007'}, {'phase': 2, 'on': 'active:229'}, {'phase': 3, 'on': 'active:230'}, {'phase': 4, 'on': 'active:1438'},
             {'phase': 5, 'on': 'active:4698'}, {'phase': 6, 'on': 'active:1500'}]
 b.definition = definition(
     EV, 'Infestation (shiphand, world 1232)',
@@ -141,7 +145,7 @@ b.encounters = [
 b.extra['shiphand'] = {
     'auras': [{
         'id': 'fumes', 'points': VENTS, 'range': 12.0, 'spell': 42376, 'every_ms': 3000,
-        'start': 'load', 'stop': {'event': EV, 'objective': 228, 'status': 'succeeded'},
+        'start': {'event': EV, 'objective': 228, 'status': 'active'}, 'stop': {'event': EV, 'objective': 228, 'status': 'succeeded'},
         'provenance': 'guess',
         'basis': ('Objective 228 "Close the ship vents on the Blue Sparrow" (3) and the spells "Toxic Fumes - Sky Change" (Spell4 30461) and "Bio Contamination - Infestation" (42376: damage every second, tooltip "Inflicts around ... damage every ...s") and '
                   '"Closing Vent" (42366: a 4 s cast within 2 m) (derived); the vents leak the contamination onto whoever stands within 12 m of an open one, every 3 s, until all three are closed: how far and how often are guesses')}],
