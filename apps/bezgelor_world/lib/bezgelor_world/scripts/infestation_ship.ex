@@ -296,7 +296,8 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     {door(ctx, :open), %{s | flags: MapSet.put(s.flags, :medbay_open)}}
   end
 
-  def on_activate(_player, %{creature_id: @breach, guid: guid}, _kind, ctx), do: sealed(ctx, guid)
+  # (test branch: no victims, so sealing only shows the sealed look)
+  def on_activate(_player, %{creature_id: @breach, guid: guid}, _kind, _ctx), do: [{:stand_state, guid, 5}]
 
   # A vent closed shuts for everyone (StandState 3; it was created open).
   def on_activate(_player, %{creature_id: @vent, guid: guid}, _kind, ctx) do
