@@ -124,11 +124,14 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
   end
 
   defp contaminated?(zone, guid),
-    do: Enum.any?(Map.values(Instance.get_creature(zone, guid).auras), &(&1.spell4_id == 29_516))
+    do: Enum.any?(Map.values(Map.get(Instance.get_creature(zone, guid), :auras, %{})), &(&1.spell4_id == 29_516))
 
   test "the supplies give Administering Medicine on the tracker; a healed shiphand loses its contamination and counts" do
     {zone, player} = aboard()
-    for id <- [1438, 230], do: :ok = activity(zone, {:advance, @event, id, 60})
+    await_status(zone, @event, 1438, :active)
+    advance(zone, @event, 1438)
+    await_status(zone, @event, 230, :active)
+    advance(zone, @event, 230)
     await_status(zone, @event, 231, :active)
 
     # The button beside 231 (ServerQuestSpellShortcut, reason 3 = a public event objective, source = its id).
@@ -172,7 +175,8 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
 
   test "seven seconds after the supplies the six Lumbering Parasites appear on the way back, four of them walking" do
     {zone, _player} = aboard()
-    for id <- [1438], do: :ok = activity(zone, {:advance, @event, id, 60})
+    await_status(zone, @event, 1438, :active)
+    advance(zone, @event, 1438)
     await_status(zone, @event, 230, :active)
     advance(zone, @event, 230)
     assert_action(zone, {:timer, :parasites, 7_000})
