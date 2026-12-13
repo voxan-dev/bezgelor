@@ -684,7 +684,7 @@
    "name": "Medical Supplies",
    "position": [
     -78.0,
-    -525.0,
+    -525.68,
     51.0
    ],
    "yaw": 0.0,
@@ -692,7 +692,8 @@
    "provenance": "reference",
    "basis": "Objective 230 \"Find Medical Supplies aboard the X-82 Cargo Ship\" (TargetGroup 2323 = Creature2 22489 \"Medical Supplies\") (derived); there from the start (the client lets it be used only while 230 is active and 4698 is not: prerequisite 7404, derived); in the Medical Bay, the place is the Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "p3-1",
