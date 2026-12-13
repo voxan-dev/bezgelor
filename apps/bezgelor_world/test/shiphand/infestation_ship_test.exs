@@ -112,7 +112,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     await_status(zone, @event, 1438, :active)
   end
 
-  test "sealing a breach drops its shiphand" do
+  test "sealing a breach drops its shiphand; its force field stands in its place, at its size" do
     {zone, player} = aboard()
     move(zone, player, @cargo_bay)
     await_status(zone, @event, 1007, :active)
@@ -122,6 +122,14 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     ship(zone, :on_activate, [%{guid: player}, %{creature_id: 36_844, guid: breach.entity.guid}, :activate])
     assert eventually(fn -> match?(%{0 => %{state: :saved}}, script_state(zone, "InfestationShip").victims) end, 3_000)
     assert_action(zone, {:stop, _}, 3_000)
+
+    # (the objective's breach goes: the client draws it only while its bit of 1007 is clear)
+    assert eventually(fn -> count_of(zone, 36_844) == 0 and count_of(zone, 31_631) == 1 end, 3_000)
+    [field] = creatures_of(zone, 31_631, {0.0, 0.0, 0.0}, 100_000.0)
+    assert field.entity.position == breach.entity.position
+    packet = ServerEntityCreate.from_creature(field)
+    assert packet.scale == 0.8
+    assert Enum.any?(packet.stats, &match?({12, _, 5}, &1)), "created sealed (StandState 5)"
   end
 
   test "the Cargo Dock's vent opens with a Lashing Horror when a player passes, and again a minute later" do
@@ -270,7 +278,8 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     assert_action(zone, {:timer, :breach, 5_500}, 3_000)
     ship(zone, :on_timer, [:breach, nil])
     assert_action(zone, {:packet, :players, %BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow{}}, 3_000)
-    assert eventually(fn -> count_of(zone, 36_844) == 2 end, 3_000)
+    # (the sealed one stands as its force field, 31631; the next is open)
+    assert eventually(fn -> count_of(zone, 36_844) == 1 and count_of(zone, 31_631) == 1 end, 3_000)
   end
 
   test "Tolben's warning comes on the line down into the Cargo Bay, at any height, not before" do

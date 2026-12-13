@@ -42,6 +42,8 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @door 22_494
   @panel 22_662
   @breach 36_844
+  # the hazard Hull Breach (Creature2 31631, "w1606 - Hull Breach - Hazard"): the same model, shown sealed
+  @sealed_breach 31_631
   @vent 22_493
   @tolben 71_764
   @contaminated 23_837
@@ -477,9 +479,8 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     warning = if k == 0, do: [], else: [{:packet, :players, ServerStoryPanelCustomShow.new(:urgent, @field_failed_text)}]
 
     actions = warning ++ [
-      # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337; sealed it
-      # stays, as its force field)
-      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place), roll: breach_roll(place), stand_state: 4, stays_when_spent: true}},
+      # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337)
+      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place), roll: breach_roll(place), stand_state: 4}},
       {:spawn, creature(ctx, 36_852, 69_089), victim_at, %{tag: victim_tag, faction: 843, level: level(ctx) - 1}}
     ]
 
@@ -535,8 +536,22 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
           |> List.flatten()
 
         # (sealed: the wind stops and the blue honeycomb field covers the hole, StandState 5 = State2; retail video
-        # seen by a community tester: the field shows after sealing)
-        drop = [{:stand_state, guid, 5} | drop]
+        # seen by a community tester: the field shows after sealing). The objective's breach cannot show it: the client
+        # draws 36844 only while its own bit of 1007 is clear (prerequisiteIdAnimState 14337), so the sealed one went
+        # from view (the server still had it, a client test). In its place the hazard Hull Breach of the same model
+        # (31631, no such gate), drawn at 36844's size (modelScale 0.8 against 1.0) and not to be used.
+        place = Enum.at(s.breaches, k)
+        sealed_tag = :"sealed_breach_#{k}"
+
+        field = [
+          {:despawn, {:spawned, v.breach_tag}},
+          {:spawn, @sealed_breach, place,
+           %{tag: sealed_tag, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place),
+             roll: breach_roll(place), stand_state: 5, scale: 0.8}},
+          {:set_flags, {:spawned, sealed_tag}, %{passive: true, stationary: true, invulnerable: true, untargetable: true}}
+        ]
+
+        drop = field ++ drop
 
         s = %{s | victims: Map.put(s.victims, k, %{v | state: :saved})}
         saved = Enum.count(s.victims, fn {_, v} -> v.state == :saved end)

@@ -9418,7 +9418,6 @@ defmodule BezgelorWorld.Zone.Instance do
           ActivityHooks.crediting(state, guid, :activate, creature_id) -- counted != []
 
       used? and not usable? and
-        not stays_when_spent?(state, unit_id) and
         not TremorRidgeCages.cage?(state.zone_id, creature_id) and
         not PlayerPaths.uses_unit?(info, creature_id) and
         not gives_quest?(info, creature_id) and
@@ -9427,15 +9426,6 @@ defmodule BezgelorWorld.Zone.Instance do
         ObjectiveTeleports.exit_unit(creature_id, Map.get(info, :quests)) == nil
     else
       _ -> false
-    end
-  end
-
-  # A script's unit that shows its spent state itself (spawn option `stays_when_spent`): a sealed
-  # Hull Breach of Infestation stands on as its force field (StandState 5), it does not go.
-  defp stays_when_spent?(state, unit_id) do
-    case Creatures.get(state.zone_creatures, unit_id, now()) do
-      %{} = creature -> Map.get(Map.get(creature, :spawn_def) || %{}, :stays_when_spent, false) == true
-      nil -> false
     end
   end
 
