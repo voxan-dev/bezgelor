@@ -679,54 +679,6 @@
    "keep_height": true
   },
   {
-   "id": "p2-1",
-   "creature_id": 22670,
-   "name": "Virulent Parasite",
-   "position": [
-    -129.16,
-    -505.35,
-    90.78
-   ],
-   "yaw": -90.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Creature2 22670 Virulent Parasite; a pack in the Cargo Bay is a guess",
-   "faction1": 849,
-   "faction2": 849
-  },
-  {
-   "id": "p2-2",
-   "creature_id": 22670,
-   "name": "Virulent Parasite",
-   "position": [
-    -134.41,
-    -505.35,
-    93.81
-   ],
-   "yaw": 150.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Creature2 22670 Virulent Parasite; a pack in the Cargo Bay is a guess",
-   "faction1": 849,
-   "faction2": 849
-  },
-  {
-   "id": "p2-3",
-   "creature_id": 22670,
-   "name": "Virulent Parasite",
-   "position": [
-    -134.41,
-    -505.35,
-    87.75
-   ],
-   "yaw": 30.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Creature2 22670 Virulent Parasite; a pack in the Cargo Bay is a guess",
-   "faction1": 849,
-   "faction2": 849
-  },
-  {
    "id": "p0-20",
    "creature_id": 22489,
    "name": "Medical Supplies",
@@ -821,101 +773,6 @@
    "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional, 4); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); when healing them opens (231, after the medical supplies: a community tester on retail); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 843,
    "faction2": 843
-  },
-  {
-   "id": "p3-6",
-   "creature_id": {
-    "normal": 36506,
-    "veteran": 69021
-   },
-   "name": "Lashing Horror",
-   "position": [
-    -49.63,
-    -514.27,
-    147.1
-   ],
-   "yaw": -90.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Creature2 36506 \"Lashing Horror\" / 36505 \"Scuttling Shredder\" (faction 218, level 20-21: derived); a pack in the Medical Hallway is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p3-7",
-   "creature_id": {
-    "normal": 36506,
-    "veteran": 69021
-   },
-   "name": "Lashing Horror",
-   "position": [
-    -54.88,
-    -514.27,
-    150.13
-   ],
-   "yaw": 150.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Creature2 36506 \"Lashing Horror\" / 36505 \"Scuttling Shredder\" (faction 218, level 20-21: derived); a pack in the Medical Hallway is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p3-8",
-   "creature_id": {
-    "normal": 36505,
-    "veteran": 69020
-   },
-   "name": "Scuttling Shredder",
-   "position": [
-    -54.88,
-    -514.27,
-    144.07
-   ],
-   "yaw": 30.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Creature2 36506 \"Lashing Horror\" / 36505 \"Scuttling Shredder\" (faction 218, level 20-21: derived); a pack in the Medical Hallway is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p3-9",
-   "creature_id": {
-    "normal": 36506,
-    "veteran": 69021
-   },
-   "name": "Lashing Horror",
-   "position": [
-    -65.91,
-    -512.9,
-    138.46
-   ],
-   "yaw": -90.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Creature2 36506 \"Lashing Horror\" (faction 218, level 20-21: derived); a pair in the Medical Hallway is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p3-10",
-   "creature_id": {
-    "normal": 36506,
-    "veteran": 69021
-   },
-   "name": "Lashing Horror",
-   "position": [
-    -71.91,
-    -512.9,
-    138.46
-   ],
-   "yaw": 90.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Creature2 36506 \"Lashing Horror\" (faction 218, level 20-21: derived); a pair in the Medical Hallway is a guess",
-   "faction1": 218,
-   "faction2": 218
   },
   {
    "id": "p5-1",
@@ -1068,7 +925,7 @@
    "basis": "Creature2 26833 Cyclopean Parasite; archived page cyclopean-parasite-25",
    "script": {
     "provenance": "guess",
-    "basis": "http://web.archive.org/web/20210410/http://www.jabbithole.com/npcs/cyclopean-parasite-25 (health 32993-117596, 50 Superior, last seen in Drop 5, snapshot 20210410); http://web.archive.org/web/20230930/http://www.jabbithole.com/npcs/cyclopean-parasite-25-veteran (health 117596, 50 Superior, last seen in Drop 5, snapshot 20230930). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "basis": "http://web.archive.org/web/20210410/http://www.jabbithole.com/npcs/cyclopean-parasite-25 (health 32993-117596, 50 Superior, last seen in Drop 5, snapshot 20210410); http://web.archive.org/web/20230930/http://www.jabbithole.com/npcs/cyclopean-parasite-25-veteran (health 117596, 50 Superior, last seen in Drop 5, snapshot 20230930). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is 1.0 (retail damage)",
     "encounter": {
      "leash_range": 70.0,
      "auto_attack": true,
@@ -1114,8 +971,7 @@
         "creature": 56572,
         "linger_ms": 7000,
         "faction": 691,
-        "level": 21,
-        "damage_scale": 0.08
+        "level": 21
        },
        "provenance": "guess",
        "basis": "Spell4 38501 \"Burrowing Assault\" ([TELEGRAPH](ct) Dracus Boss (Base - Tank) - Burrowing Assault - GTAE -): cast 3.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of cyclopean-parasite-25 (reference); the order and the timing are ours (guess)"
@@ -1132,7 +988,7 @@
      "tuning": {
       "normal": {
        "health": 32993,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       },
       "veteran": {
        "health": 117596
@@ -1155,7 +1011,7 @@
    "basis": "Creature2 69871 Lashing Fiend (Veteran) - Infestation Shiphand Holdout; archived pages lashing-fiend-25-veteran (health) and lashing-terror-25 (abilities, normal health); 53820 Lashing Terror stands in on normal (designed)",
    "script": {
     "provenance": "guess",
-    "basis": "http://web.archive.org/web/20200108/http://www.jabbithole.com/npcs/lashing-terror-25 (health 9106-34821, 50 Challenger, last seen in Drop 5, snapshot 20200108); http://web.archive.org/web/20231003/http://www.jabbithole.com/npcs/lashing-fiend-25-veteran (health 117596, 50 Superior, last seen in Drop 5, snapshot 20231003). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "basis": "http://web.archive.org/web/20200108/http://www.jabbithole.com/npcs/lashing-terror-25 (health 9106-34821, 50 Challenger, last seen in Drop 5, snapshot 20200108); http://web.archive.org/web/20231003/http://www.jabbithole.com/npcs/lashing-fiend-25-veteran (health 117596, 50 Superior, last seen in Drop 5, snapshot 20231003). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is 1.0 (retail damage)",
     "encounter": {
      "leash_range": 70.0,
      "auto_attack": true,
@@ -1202,7 +1058,7 @@
      "tuning": {
       "normal": {
        "health": 9106,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       },
       "veteran": {
        "health": 117596
@@ -1220,8 +1076,7 @@
   "basis": "Designed rooms (tools/research/infestation.py): see public_event_expeditions.json phase_on",
   "counts": {
    "0": 20,
-   "2": 3,
-   "3": 10,
+   "3": 5,
    "5": 6,
    "6": 1,
    "7": 13

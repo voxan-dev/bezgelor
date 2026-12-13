@@ -109,7 +109,6 @@ pnl = b.add(0, 22662, (-28.65, -520.41, 88.66), 158.4, basis='Creature2 22662 "C
 pnl['keep_height'] = True
 
 # The six Lumbering Parasites of 229 come seven seconds after the medical supplies, at places measured on retail: Scripts.InfestationShip.
-pack(2, 32908, [22670] * 3, 3.5, 'Creature2 22670 Virulent Parasite; a pack in the Cargo Bay is a guess')
 
 # Phase 3 (active:230): the medical supplies in the hallway, the contaminated shiphands.
 b.add(0, 22489, JH_SUPPLIES, 0.0, basis='Objective 230 "Find Medical Supplies aboard the X-82 Cargo Ship" (TargetGroup 2323 = Creature2 22489 "Medical Supplies") (derived); there from the start (the client lets it be used only while 230 is active and 4698 is not: prerequisite 7404, derived); in the Medical Bay, the place is the ' + JH_BASIS, prov='reference')
@@ -118,8 +117,6 @@ b.add(0, 22489, JH_SUPPLIES, 0.0, basis='Objective 230 "Find Medical Supplies ab
 JH_CONTAMINATED = [(-33.0, -515.0, 139.0), (-100.0, -512.0, 147.0), (-53.0, -514.0, 146.0), (-71.0, -497.0, 114.0), (3.0, -497.0, 111.0)]
 for p in JH_CONTAMINATED:
     b.add(3, 23837, p, 0.0, basis='Objective 231 "Use medicine to heal Contaminated Shiphands" (derived; Exterminate, optional, 4); Creature2 23837 "Contaminated Shiphand" (faction 843, level 19: derived); when healing them opens (231, after the medical supplies: a community tester on retail); the place is a ' + JH_BASIS, prov='reference')
-pack(3, 33166, [36506, 36506, 36505], 3.5, 'Creature2 36506 "Lashing Horror" / 36505 "Scuttling Shredder" (faction 218, level 20-21: derived); a pack in the Medical Hallway is a guess')
-pack(3, 49451, [36506, 36506], 3.0, 'Creature2 36506 "Lashing Horror" (faction 218, level 20-21: derived); a pair in the Medical Hallway is a guess')
 
 # The Medical Bay holds no pack (a community tester on retail).
 
@@ -167,13 +164,18 @@ b.definition = definition(
 
 # -- the encounters -------------------------------------------------------------------------------------------------------------
 b.encounters = [
-    K.boss('cyclopean_parasite', 'Cyclopean Parasite', 1500, ids(26833), 'cyclopean-parasite-25', 'cyclopean-parasite-25-veteran', level=21,
+    K.boss('cyclopean_parasite', 'Cyclopean Parasite', 1500, ids(26833), 'cyclopean-parasite-25', 'cyclopean-parasite-25-veteran', level=21, scale=1.0,
            notes='The final boss of the cargo ship: a Dracus parasite the size of the medical bay.'),
-    K.boss('lashing_fiend', 'Lashing Fiend', 4698, {'normal': 53820, 'veteran': 69871}, 'lashing-terror-25', 'lashing-fiend-25-veteran', level=21, role='miniboss',
+    K.boss('lashing_fiend', 'Lashing Fiend', 4698, {'normal': 53820, 'veteran': 69871}, 'lashing-terror-25', 'lashing-fiend-25-veteran', level=21, role='miniboss', scale=1.0,
            hp_normal=K.J.JH['lashing-terror-25'][0],
            notes='The attack on the medical bay. Retail: the veteran fiend of the holdout (Creature2 69871, no normal row); here a Lashing Terror stands in on normal (designed): its abilities and low-end health (the page pools its normal and veteran rows) are the Lashing Terror\'s, the veteran fiend\'s health is its own page\'s.',
            record_basis='Creature2 69871 Lashing Fiend (Veteran) - Infestation Shiphand Holdout; archived pages lashing-fiend-25-veteran (health) and lashing-terror-25 (abilities, normal health); 53820 Lashing Terror stands in on normal (designed)'),
 ]
+# Retail damage (a community tester: the dungeons' 0.08 hit far too softly): the bosses' ground hazards too.
+for enc in b.encounters:
+    for a in enc['script']['encounter']['abilities']:
+        if isinstance(a.get('hazard'), dict):
+            a['hazard'].pop('damage_scale', None)
 # -- Level 2: what else the mission does ---------------------------------------------------------------------------------------------
 b.extra['shiphand'] = {
     'auras': [{

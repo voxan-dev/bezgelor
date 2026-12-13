@@ -43,6 +43,10 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @contamination 29_516
   @medicine 29_487
   @heal 231
+  # The parasites burst out of a healed shiphand two seconds after the heal (a community tester on retail).
+  @burst_after_ms 2_000
+  # The Cargo Dock's vent closes again a minute after a horror came out, and opens for the next one passing by.
+  @dock_vent_reset_ms 60_000
   @parasites_after_ms 7_000
 
   # The Lumbering Parasites after the supplies (measured in the client, yaw in degrees): a patrol between two points, or
@@ -154,13 +158,19 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     s = current(ctx)
     healed = Map.get(s, :healed, MapSet.new())
 
+    # (healed is kept by place: the shiphand stands there again, without its contamination, after the burst)
     case Context.creature(ctx, unit) do
-      %{creature_id: @contaminated, position: at} ->
-        if MapSet.member?(healed, unit) do
+      %{creature_id: @contaminated, position: at} = c ->
+        if Enum.any?(healed, &(Context.distance(&1, at) < 1.0)) do
           :ok
         else
-          {[{:remove_aura, unit, @contamination, :any}, {:public_event, :advance, @event, @heal, 1}] ++
-             out_of_shiphand(ctx, at), Map.put(s, :healed, MapSet.put(healed, unit))}
+          burst = %{at: at, yaw: shiphand_yaw(c), level: Map.get(c, :level) || level(ctx)}
+
+          {[
+             {:remove_aura, unit, @contamination, :any},
+             {:public_event, :advance, @event, @heal, 1},
+             {:timer, {:burst, unit}, @burst_after_ms, burst}
+           ], Map.put(s, :healed, MapSet.put(healed, at))}
         end
 
       _ ->
@@ -169,6 +179,9 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   end
 
   def on_signal(_name, _data, _ctx), do: :ok
+
+  defp shiphand_yaw(%{rotation: {yaw, _, _}}), do: yaw
+  defp shiphand_yaw(_), do: 0.0
 
   # A healed shiphand: a Lashing Horror and two Scuttling Shredders burst out of them (a community tester on retail).
   defp out_of_shiphand(ctx, {x, y, z}) do
@@ -239,6 +252,17 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
         do: {:patrol, {:spawned, :"parasite_#{i}"}, [{x, y, z}, to], %{speed: 2.0, mode: :back_and_forth}}
   end
 
+  # Two seconds after the heal the parasites burst out. The shiphand is put back fresh in the same place: its
+  # contamination's haze stayed on the client when only the aura came off (a community tester in the client).
+  def on_timer({:burst, unit}, %{at: at, yaw: yaw, level: lvl}, ctx) do
+    [{:despawn, unit}, {:spawn, @contaminated, at, %{yaw: yaw, level: lvl, faction: 843}} | out_of_shiphand(ctx, at)]
+  end
+
+  def on_timer(:dock_vent_reset, _data, ctx) do
+    s = current(ctx)
+    {[{:stand_state, {:spawned, :dock_vent}, 3}], %{s | flags: MapSet.delete(s.flags, :dock_vent)}}
+  end
+
   def on_timer(:contaminate, _data, _ctx), do: [{:apply_aura, {:creature_id, @contaminated}, @contamination}]
   def on_timer(_name, _data, _ctx), do: :ok
 
@@ -246,12 +270,19 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
   defp dock_vent(ctx, s) do
     if once?(s, :airlock, :dock_vent) and near?(ctx, @dock_vent.at, 7.0) do
+      vent =
+        if MapSet.member?(s.flags, :dock_vent_spawned),
+          do: {:stand_state, {:spawned, :dock_vent}, 4},
+          else:
+            {:spawn, 22_663, @dock_vent.place,
+             %{tag: :dock_vent, yaw: @dock_vent.yaw, active_prop_id: @dock_vent.prop, stand_state: 4, faction: 219, level: 1}}
+
       {[
-         {:spawn, 22_663, @dock_vent.place,
-          %{yaw: @dock_vent.yaw, active_prop_id: @dock_vent.prop, stand_state: 4, faction: 219, level: 1}},
+         vent,
          {:spawn, creature(ctx, 36_506, 69_021), @dock_vent.place,
-          %{tag: :dock_vent_horror, level: level(ctx), faction: 218, aggro: true}}
-       ], mark(s, :dock_vent)}
+          %{tag: :dock_vent_horror, level: level(ctx), faction: 218, aggro: true}},
+         {:timer, :dock_vent_reset, @dock_vent_reset_ms}
+       ], s |> mark(:dock_vent) |> mark(:dock_vent_spawned)}
     else
       {[], s}
     end

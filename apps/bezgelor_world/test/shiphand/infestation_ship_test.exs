@@ -102,7 +102,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     assert_action(zone, {:stop, _}, 3_000)
   end
 
-  test "the Cargo Dock's vent opens with a Lashing Horror when a player passes, once" do
+  test "the Cargo Dock's vent opens with a Lashing Horror when a player passes, and again a minute later" do
     {zone, player} = aboard()
     assert count_of(zone, 22_663) == 0
 
@@ -116,6 +116,14 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
 
     Process.sleep(1_500)
     assert count_of(zone, 22_663) == 1
+    assert length(creatures_of(zone, 36_506, @dock_vent, 5.0)) == 1, "once until the vent resets"
+
+    # A minute later it closes, and the next one passing by opens it with a new horror (the same vent unit).
+    assert_action(zone, {:timer, :dock_vent_reset, 60_000})
+    ship(zone, :on_timer, [:dock_vent_reset, nil])
+    assert_action(zone, {:stand_state, {:spawned, :dock_vent}, 3})
+    assert eventually(fn -> length(creatures_of(zone, 36_506, @dock_vent, 5.0)) == 2 end, 3_000)
+    assert count_of(zone, 22_663) == 1
   end
 
   test "a patrol of two Scuttling Shredders and a Lashing Horror walks the cargo bay" do
@@ -126,7 +134,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
   end
 
   defp contaminated?(zone, guid),
-    do: Enum.any?(Map.values(Map.get(Instance.get_creature(zone, guid), :auras, %{})), &(&1.spell4_id == 29_516))
+    do: Enum.any?(Map.values(Map.get(Instance.get_creature(zone, guid) || %{}, :auras, %{})), &(&1.spell4_id == 29_516))
 
   test "the supplies give Administering Medicine on the tracker; a healed shiphand loses its contamination and counts" do
     {zone, player} = aboard()
@@ -162,10 +170,13 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
 
     assert eventually(fn -> match?(%{count: 1}, objective(zone, @event, 231)) end, 6_000)
     assert eventually(fn -> not contaminated?(zone, shiphand) end, 2_000)
-    assert eventually(fn -> adds.() == before + 3 end, 2_000), "a Lashing Horror and two Scuttling Shredders come out"
+    assert eventually(fn -> adds.() == before + 3 end, 4_000), "two seconds later a Lashing Horror and two Scuttling Shredders"
+    # (the shiphand stands there again, fresh: no contamination)
+    assert [%{entity: %{guid: fresh}}] = creatures_of(zone, 23_837, at, 0.5)
+    refute contaminated?(zone, fresh)
 
     # The same shiphand again counts no more.
-    ship(zone, :on_signal, [:medicine, %{player: player, unit: shiphand}])
+    ship(zone, :on_signal, [:medicine, %{player: player, unit: fresh}])
     Process.sleep(200)
     assert %{count: 1} = objective(zone, @event, 231)
 

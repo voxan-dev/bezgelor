@@ -101,6 +101,12 @@ def rotation(slug, label_basis, phases=None, skip=(), extra_first=0, level=None,
     return out
 
 
+def scale_basis(scale):
+    if scale is None or scale == 0.08:
+        return 'the damage scale is the dungeons\' 0.08 (guess, designed-values.md)'
+    return 'the damage scale is %s (retail damage)' % scale
+
+
 def boss(eid, name, objective, creature, slug, slug_vet=None, level=None, phases=None, notes=None, role='boss', abilities=None, extra=None,
          leash=70.0, scale=None, label_extra='', phases_basis='one phase: the archived page lists abilities, not health thresholds', yells=None, auto=True,
          skip=(), only=None, tune=True, record_basis=None, hp_normal=None):
@@ -113,7 +119,7 @@ def boss(eid, name, objective, creature, slug, slug_vet=None, level=None, phases
     if hp_normal:
         hp = hp_normal
     basis = ('%s. Abilities: the archived page lists them (reference), the client tables give each spell\'s numbers (derived); the rotation is ours (guess, '
-             'tools/research/shiphand_kits.py). Health is the page\'s (reference); the damage scale is the dungeons\' 0.08 (guess, designed-values.md)%s' % (cite, label_extra))
+             'tools/research/shiphand_kits.py). Health is the page\'s (reference); %s%s' % (cite, scale_basis(scale), label_extra))
     enc_extra = {}
     if yells:
         enc_extra.update(yells)
