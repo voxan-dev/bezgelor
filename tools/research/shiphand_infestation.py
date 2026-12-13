@@ -191,8 +191,9 @@ b.definition = definition(
     'designed. The 12 objectives with their texts, flags, counts, target groups and WorldLocation2 areas are the client tables (derived); no objective carries the completes-the-event flag, so the event ends when every main objective has succeeded '
     '(the rule of the client\'s event table); the order (vents and boarding, the hull breaches, the lumbering parasites, the medical supplies, the medical bay, the attack on the medbay, the Cyclopean Parasite) follows the objective texts and the '
     'ship\'s geography (the anchors run from the Blue Sparrow through the Cargo Dock, Cargo Bay and Medical Hallway to the Medical Bay) (guess). The creature that completes each objective is read from the target groups (derived) or named in credit (guess); '
-    'the gold medal needs the rescue, the healing, the cargo and the 18 minute timer 4703',
-    SEQ, CREDIT, PHASE_ON, bonus=[4703], hold=[],
+    'the gold medal needs the rescue, the healing, the cargo and the 18 minute timer 4703; the rescue 1006 is on the tracker from the start and '
+    'goes from it once a shiphand is lost (a retail player on reddit: https://www.reddit.com/r/WildStar/s/HNt6eXvEEt)',
+    SEQ, CREDIT, PHASE_ON, bonus=[4703, 1006], hold=[],
     enter=[], counts={229: 6, 231: 4, 1006: 1, 1500: 1},
     extra={'locations': {'1438': 16400}, 'not_required': [4698],
            # 1005 "Proceed onto the cargo ship": the table's marker (WorldLocation2 33174, r1) lies at the far end of the Blue Sparrow;

@@ -322,8 +322,8 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
     {[
        {:talking_head, :players, {:text, @lockdown, @tolben}},
+       # (1006, the rescue, is on the tracker from the start: the definition's bonus)
        {:public_event, :activate, @event, 1007},
-       {:public_event, :activate, @event, 1006},
        # (off the tracker while the breaches hold the group: a community tester on retail)
        {:public_event, :deactivate, @event, @find_medbay}
      ] ++ darkness(@dark_ms) ++ next_breach_timer(0), s}
