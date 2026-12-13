@@ -16,7 +16,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
 
   @event 95
   @proceed {0.03, -499.88, 20.49}
-  @cargo_bay {-57.87, -497.28, 139.00}
+  @cargo_bay {-104.96, -506.45, 140.9}
   @dock_vent {-8.22, -496.30, 131.73}
   # 1438 "Find the Medical Bay" completes at its door (measured in the client).
   @medbay_door {-34.41, -522.47, 87.21}
@@ -74,6 +74,8 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     await_status(zone, @event, 1006, :active)
     assert_action(zone, {:talking_head, :players, {:text, 378_281, 71_764}})
     assert eventually(fn -> count_of(zone, 36_844) == 1 and count_of(zone, 36_852) == 1 end, 3_000)
+    # "Find the Medical Bay" leaves the tracker while the breaches last
+    assert eventually(fn -> match?(%{status: :inactive}, objective(zone, @event, 1438)) end, 2_000)
 
     [breach] = creatures_of(zone, 36_844, {0.0, 0.0, 0.0}, 100_000.0)
     create = ServerEntityCreate.from_creature(breach)
@@ -95,6 +97,11 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
           do: ServerEntityCreate.from_creature(c).quest_checklist_idx
 
     assert Enum.sort(idx) == [0, 1]
+
+    # all sealed: it is back
+    advance(zone, @event, 1007, 6)
+    await_status(zone, @event, 1007, :succeeded)
+    await_status(zone, @event, 1438, :active)
   end
 
   test "sealing a breach drops its shiphand" do
@@ -254,6 +261,14 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     ship(zone, :on_timer, [:breach, nil])
     assert_action(zone, {:packet, :players, %BezgelorProtocol.Packets.World.ServerRealmBroadcast{}}, 3_000)
     assert eventually(fn -> count_of(zone, 36_844) == 2 end, 3_000)
+  end
+
+  test "Tolben's warning comes on the line down into the Cargo Bay, at any height, not before" do
+    a = {-107.23, -507.55, 164.89}
+    b = {-102.69, -505.35, 116.92}
+    assert InfestationShip.line_distance({-104.96, -497.0, 140.9}, a, b) < 0.5, "jumping down from the walkway above"
+    assert InfestationShip.line_distance({-57.87, -497.28, 139.00}, a, b) > 40.0, "the old point at the entrance"
+    assert InfestationShip.line_distance({-107.23, -507.55, 170.0}, a, b) > 5.0, "past the end of the line"
   end
 
   test "a vent's group: three Lashing Horrors and Scuttling Shredders at random, never more than two shredders" do

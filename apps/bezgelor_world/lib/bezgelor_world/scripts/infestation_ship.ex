@@ -6,7 +6,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     * the hinged vent of the Cargo Dock (area prop 1070940) swings open when a player passes it and a Lashing Horror comes
       out (Creature2 22663 "Open Vent", the same model, bound to the prop);
     * a patrol of two Scuttling Shredders and a Lashing Horror walks between the dock and the Cargo Bay;
-    * entering the Cargo Bay (-57.87 -497.28 139.00) Captain Tolben warns of hull breaches; five seconds later the bay
+    * going down into the Cargo Bay (the line between -107.23 -507.55 164.89 and -102.69 -505.35 116.92) Captain Tolben warns of hull breaches; five seconds later the bay
       goes into lockdown (the lights go down) and the hull breaches begin (1007 "Seal Hull Breaches", with the optional 1006 "Rescue the
       Shiphands"): one after the other on the bay's sides, each with a shiphand about 20 m away whom the breach pulls slowly
       through the air towards it. Sealing the breach drops the shiphand to the floor; a shiphand who reaches it is lost to
@@ -48,6 +48,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @contamination 29_516
   @medicine 29_487
   @heal 231
+  @find_medbay 1438
   # A healed shiphand bursts into flesh 1.4 s after the heal and the parasites stand 0.3 s later (a community tester on
   # retail, timed in a video: heal 12:52.633, the shiphand takes ~125k damage and dies 12:54.000, the adds 12:54.333).
   # The killing blow is Administering Medicine's own Damage row (1.5 s after its cast, `Spell.Caster`
@@ -99,7 +100,11 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
   # (the yaw in radians: the area prop's 42.69 degrees)
   @dock_vent %{at: {-8.22, -496.30, 131.73}, prop: 1_070_940, place: {-9.07, -497.34, 131.90}, yaw: 0.7451}
-  @tolben_point {-57.87, -497.28, 139.00}
+  # Tolben's warning: a player crossing the line down into the Cargo Bay, between two points measured on retail by a
+  # community tester (the stairs and the floor below; jumping down from the walkway crosses it too), within 3 m of it
+  # on the ground plan, any height.
+  @breach_line {{-107.23, -507.55, 164.89}, {-102.69, -505.35, 116.92}}
+  @breach_line_range 3.0
   @patrol [{-70.80, -497.24, 166.03}, {-124.21, -510.20, 164.04}]
 
   # The archived Jabbithole sightings of the Hull Breach (zone 21, world 1232): x, y, z as recorded.
@@ -186,6 +191,10 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   defp veteran_cargo(ctx), do: if(veteran?(ctx), do: [{:public_event, :activate, @event, 4699}], else: [])
 
   @impl true
+  # The breaches sealed: "Find the Medical Bay" is back on the tracker.
+  def on_public_event_objective(@event, 1007, :succeeded, _count, _ctx),
+    do: [{:public_event, :activate, @event, @find_medbay}]
+
   # The vents open: the groups beside them, and the contamination meter starts. Once: each closed vent reports 228 as
   # :active again with its new count.
   def on_public_event_objective(@event, 228, :active, _count, ctx) do
@@ -302,7 +311,9 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     {[
        {:talking_head, :players, {:text, @lockdown, @tolben}},
        {:public_event, :activate, @event, 1007},
-       {:public_event, :activate, @event, 1006}
+       {:public_event, :activate, @event, 1006},
+       # (off the tracker while the breaches hold the group: a community tester on retail)
+       {:public_event, :deactivate, @event, @find_medbay}
      ] ++ darkness(@dark_ms) ++ next_breach_timer(0), s}
   end
 
@@ -387,7 +398,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   end
 
   defp tolben(ctx, s) do
-    if once?(s, :airlock, :warned) and near?(ctx, @tolben_point, 5.0) do
+    if once?(s, :airlock, :warned) and on_line?(ctx, @breach_line, @breach_line_range) do
       {[{:talking_head, :players, {:text, @warning, @tolben}}, {:timer, :lockdown, 5_000}], mark(s, :warned)}
     else
       {[], s}
@@ -680,6 +691,18 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
   defp near?(ctx, at, range),
     do: Enum.any?(Context.players(ctx), &(&1.alive? and Context.distance(&1.position, at) <= range))
+
+  # A living player within `range` of the segment a-b on the ground plan (x, z), at any height.
+  defp on_line?(ctx, {a, b}, range),
+    do: Enum.any?(Context.players(ctx), &(&1.alive? and line_distance(&1.position, a, b) <= range))
+
+  @doc false
+  def line_distance({px, _, pz}, {ax, _, az}, {bx, _, bz}) do
+    {dx, dz} = {bx - ax, bz - az}
+    len2 = dx * dx + dz * dz
+    t = if len2 == 0, do: 0.0, else: max(0.0, min(1.0, ((px - ax) * dx + (pz - az) * dz) / len2))
+    :math.sqrt(:math.pow(px - (ax + t * dx), 2) + :math.pow(pz - (az + t * dz), 2))
+  end
 
   defp veteran?(ctx), do: match?(%{difficulty: 1}, Context.instance(ctx))
   defp creature(ctx, normal, veteran), do: if(veteran?(ctx), do: veteran, else: normal)

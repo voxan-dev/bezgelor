@@ -175,6 +175,9 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   def script_op(state, :activate, id, objective_id, effect) when is_integer(objective_id),
     do: with_event(state, id, effect, &PublicEvent.activate(&1, objective_id, &2))
 
+  def script_op(state, :deactivate, id, objective_id, effect) when is_integer(objective_id),
+    do: with_event(state, id, effect, &PublicEvent.deactivate(&1, objective_id, &2))
+
   # A battleground's victory points (set, not added: they start again every round).
   def script_op(state, :set, id, {objective_id, count}, effect),
     do: with_event(state, id, effect, &PublicEvent.set_count(&1, objective_id, count, &2))

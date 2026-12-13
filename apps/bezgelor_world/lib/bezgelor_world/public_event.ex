@@ -654,6 +654,31 @@ defmodule BezgelorWorld.PublicEvent do
   def activate(e, _objective_id, _now, _max), do: {e, []}
 
   @doc """
+  A script takes an active objective off the tracker again (back to inactive, its count kept): Infestation's "Find the
+  Medical Bay" (1438) while the hull breaches hold the group in the Cargo Bay. `activate/4` brings it back. The
+  sequence moves on only from successes, so an inactive objective of an earlier step waits for that.
+  """
+  @spec deactivate(t(), non_neg_integer(), integer()) :: {t(), out()}
+  def deactivate(%__MODULE__{status: :active} = e, objective_id, _now) do
+    case e.objectives[objective_id] do
+      %{status: :active} = o ->
+        o = %{o | status: :inactive}
+        e = %{e | objectives: Map.put(e.objectives, objective_id, o), dirty: MapSet.delete(e.dirty, objective_id)}
+
+        {e,
+         [
+           {:members, %World.ServerPublicEventObjectiveStatusUpdate{objective_id: objective_id, status: status_view(o)}},
+           {:transition, {:objective, objective_id, :inactive, o.count}}
+         ]}
+
+      _ ->
+        {e, []}
+    end
+  end
+
+  def deactivate(e, _objective_id, _now), do: {e, []}
+
+  @doc """
   An objective succeeds whatever it counts (a tester starting an instance at a later boss,
   `BezgelorWorld.Instances.BossStart`): from active or inactive, without being activated first, so
   the units an objective brings when it opens do not appear. What follows a success follows: the
