@@ -45,8 +45,8 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   # the hazard Hull Breach (Creature2 31631, "w1606 - Hull Breach - Hazard"): the same model, shown sealed
   @sealed_breach 31_631
   # Its StandStates, tried in the client by a community tester: 4 the open breach pulling, 5 nothing drawn, 1-3 and 6-8
-  # the honeycomb force field.
-  @sealed_state 3
+  # the honeycomb force field (1 as on retail, the tester).
+  @sealed_state 1
   @vent 22_493
   @tolben 71_764
   @contaminated 23_837
