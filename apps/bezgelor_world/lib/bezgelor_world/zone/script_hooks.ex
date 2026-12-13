@@ -2158,6 +2158,11 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   # A list of lines (a boss's pool of cries): one at random.
   defp text([_ | _] = lines), do: lines |> Enum.random() |> text()
 
+  # Movement mode Free (ServerEntityCommand SetMode 3), as `CreatureCombat` tilts a unit in.
+  @mode_free 3
+
+  defp tipped?(opts), do: abs(Map.get(opts, :pitch, 0.0)) > 0.001 or abs(Map.get(opts, :roll, 0.0)) > 0.001
+
   defp spawn(state, key, creature_id, where, opts, effect) do
     count = Map.get(opts, :count, 1)
     positions = spawn_positions(state, key, where, count)
@@ -2172,6 +2177,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           # (`pitch`: a unit tipped over, a hull breach lying on the floor; `roll`: turned about the way it looks)
           rotation: {Map.get(opts, :yaw, 0.0) / 1, Map.get(opts, :pitch, 0.0) / 1, Map.get(opts, :roll, 0.0) / 1}
         }
+        # A unit placed tipped over is created in the Free movement mode (3): in the Walk mode the client
+        # keeps it upright and applies the yaw alone (a tester saw the pitch of a hull breach ignored).
+        |> then(&if(tipped?(opts), do: Map.put(&1, :mode, @mode_free), else: &1))
         |> then(
           &if(f = opts[:faction] || table_faction(creature_id, opts),
             do: Map.merge(&1, %{faction1: f, faction2: f}),
@@ -2400,6 +2408,13 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
             {nil, {_, p, r}} -> {p, r}
             _ -> {0.0, 0.0}
           end
+
+        # A unit placed tipped over (created in the Free mode) keeps the way it was placed: a hull breach
+        # pulling its victim does not turn to it.
+        {yaw, pitch, roll} =
+          if get_in(c, [Access.key(:spawn_def, %{}), :mode]) == @mode_free,
+            do: c.entity.rotation,
+            else: {yaw, pitch, roll}
 
         busy = spell_busy_ms(spell4_id)
 

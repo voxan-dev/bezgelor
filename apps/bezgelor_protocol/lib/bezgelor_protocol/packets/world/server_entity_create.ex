@@ -1328,7 +1328,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       # `keep_height` (a scene prop, BezgelorWorld.Zone.SceneProps): the explicit state 0,
       # without the Walk bit 0x100 the client lowers a unit onto the terrain with.
       initial_commands: if(spawn_def[:keep_height], do: :explicit, else: :client_defaults),
-      mode: creature_mode(creature_state, creature_id)
+      # (a spawn's own `mode`: 3, Free, for a unit placed tipped over, whose pitch and roll the client
+      # applies only outside the Walk mode, BezgelorWorld.Zone.ScriptHooks)
+      mode: spawn_def[:mode] || creature_mode(creature_state, creature_id)
     }
   end
 
