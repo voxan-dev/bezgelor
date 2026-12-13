@@ -119,7 +119,8 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     {-153.0, -503.0, 104.0},
     {-84.0, -488.0, 100.0}
   ]
-  @breaches 6
+  # TEST BRANCH: all nine at once, to place each one in the client.
+  @breaches 9
   # Breaches that do not face the middle of the bay (a community tester in the client, the two on the north side a metre
   # above where they measured them, as asked): two look north, the one on the floor looks down into it.
   @breach_facing %{
@@ -184,7 +185,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @impl true
   def on_load(ctx) do
     {patrol(ctx) ++ veteran_cargo(ctx) ++ [{:timer, :tick, @tick_ms}],
-     %{breaches: Enum.take_random(@breach_places, @breaches), opened: 0, victims: %{}, flags: MapSet.new(), meters: %{}, closed: MapSet.new()}}
+     %{breaches: @breach_places, opened: 0, victims: %{}, flags: MapSet.new(), meters: %{}, closed: MapSet.new()}}
   end
 
   # Tagging the cargo (4699) is the veteran mission's (a community tester on retail).
@@ -322,11 +323,11 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   def on_timer(:breach, _data, ctx) do
     s = current(ctx)
 
-    if s.opened < @breaches do
-      open_breach(ctx, s)
-    else
-      :ok
-    end
+    # TEST BRANCH: open every breach at once.
+    Enum.reduce(s.opened..(@breaches - 1)//1, {[], s}, fn _k, {acc, s} ->
+      {actions, s} = open_breach(ctx, s)
+      {acc ++ actions, s}
+    end)
   end
 
   # The lights go down (and come back `ms` later).
@@ -468,12 +469,13 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     actions = warning ++ [
       # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337)
       {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place), stand_state: 4}},
-      {:spawn, creature(ctx, 36_852, 69_089), victim_at, %{tag: victim_tag, faction: 843, level: level(ctx) - 1}}
     ]
+    # TEST BRANCH: no shiphands (nobody pulled, nothing lost).
+    _ = {victim_at, victim_tag}
 
     # (it cries out and starts to drift on the next tick, once it stands in the world)
-    victims = Map.put(s.victims, k, %{tag: victim_tag, breach_tag: breach_tag, at: {bx, by, bz}, state: :new})
-    {actions, %{s | opened: k + 1, victims: victims}}
+    _ = {bx, by, bz}
+    {actions, %{s | opened: k + 1}}
   end
 
   # A shiphand that reaches its breach is sucked out: gone, and the rescue (1006) fails.
