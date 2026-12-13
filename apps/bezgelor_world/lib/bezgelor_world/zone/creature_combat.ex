@@ -1816,19 +1816,22 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     from = current_position(c, now)
     speed = (speed || base_run_speed(c, profile(c))) / 1
 
+    c = move(c, from, to, speed, now)
+
     c
-    |> move(from, to, speed, now)
     |> Map.put(:script_move_until, now + round(distance(from, to) / max(speed, 0.1) * 1000))
+    |> Map.put(:script_move, Map.get(c, :move))
   end
 
   # A script's move still under way: a cast in progress does not stop it (the Cyclopean Parasite steps within
   # its Splattering Slime, Scripts.InfestationCyclopean).
-  defp script_moving?(c, now), do: (Map.get(c, :script_move_until) || 0) > now and Map.get(c, :move) != nil
+  defp script_moving?(c, now), do: (Map.get(c, :script_move_until) || 0) > now and script_moved?(c)
 
-  defp script_moved?(c), do: Map.get(c, :script_move_until) != nil and Map.get(c, :move) != nil
+  # (the move under way is the one the script began, not a chase begun since)
+  defp script_moved?(c), do: Map.get(c, :move) != nil and Map.get(c, :move) == Map.get(c, :script_move)
 
   defp arrived(c, position),
-    do: c |> Map.put(:move, nil) |> Map.put(:script_move_until, nil) |> then(&%{&1 | entity: %{&1.entity | position: position}})
+    do: c |> Map.put(:move, nil) |> Map.put(:script_move_until, nil) |> Map.put(:script_move, nil) |> then(&%{&1 | entity: %{&1.entity | position: position}})
 
   # Movement mode Free (ServerEntityCommand SetMode: 0 Walk, 1 Swim, 2 Slide, 3 Free).
   @mode_free 3
