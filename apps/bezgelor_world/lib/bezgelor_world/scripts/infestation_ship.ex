@@ -48,12 +48,12 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @contamination 29_516
   @medicine 29_487
   @heal 231
-  # A healed shiphand explodes 1.4 s after the heal, the parasites stand 0.3 s later (a community tester on retail, timed in
-  # a video: heal 12:52.633, the shiphand takes ~125k damage and dies 12:54.000, the adds 12:54.333) and the body is
-  # gone four seconds after the heal (as asked).
-  @explode_after_ms 1_400
-  @burst_after_explode_ms 300
-  @gone_after_burst_ms 2_300
+  # A healed shiphand bursts into flesh 1.4 s after the heal and the parasites stand 0.3 s later (a community tester on
+  # retail, timed in a video: heal 12:52.633, the shiphand takes ~125k damage and dies 12:54.000, the adds 12:54.333).
+  # The killing blow is Administering Medicine's own Damage row (1.5 s after its cast, `Spell.Caster`
+  # @friendly_damage_spells), which the client shows as the body bursting; the script kills a shiphand that hit missed
+  # when the adds stand (no burst then).
+  @adds_after_ms 1_700
   # The Cargo Dock's vent closes again a minute after a horror came out, and opens for the next one passing by.
   @dock_vent_reset_ms 60_000
   # After the medical supplies (a community tester on retail, timed in a video from the pick-up at 10:14.367): Tolben's
@@ -247,7 +247,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
           {[
              {:remove_aura, unit, @contamination, :any},
              {:public_event, :advance, @event, @heal, 1},
-             {:timer, {:explode, unit}, @explode_after_ms, burst}
+             {:timer, {:burst, unit}, @adds_after_ms, burst}
            ], Map.put(s, :healed, MapSet.put(healed, at))}
         end
 
@@ -349,14 +349,8 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
         do: {:patrol, {:spawned, :"parasite_#{i}"}, [{x, y, z}, to], %{speed: 2.0, mode: :back_and_forth}}
   end
 
-  # 1.4 s after the heal the shiphand explodes, the parasites stand 0.3 s later, and the body is gone at 4 s.
-  def on_timer({:explode, unit}, data, _ctx),
-    do: [{:kill, unit}, {:timer, {:burst, unit}, @burst_after_explode_ms, data}]
-
-  def on_timer({:burst, unit}, %{at: at}, ctx),
-    do: [{:timer, {:gone, unit}, @gone_after_burst_ms} | out_of_shiphand(ctx, at)]
-
-  def on_timer({:gone, unit}, _data, _ctx), do: [{:despawn, unit}]
+  # 1.7 s after the heal the parasites stand where the shiphand burst (and a shiphand still alive dies).
+  def on_timer({:burst, unit}, %{at: at}, ctx), do: [{:kill, unit} | out_of_shiphand(ctx, at)]
 
   def on_timer(:dock_vent_reset, _data, ctx) do
     s = current(ctx)

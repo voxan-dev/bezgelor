@@ -226,10 +226,8 @@ b.trash = [
     K.trash('lumbering_parasite', 'Lumbering Parasite', 22669, 'lumbering-parasite-25', level=21),
     K.trash('lumbering_parasite_veteran', 'Lumbering Parasite (veteran)', 69018, 'lumbering-parasite-25-veteran', level=50),
     K.trash('lashing_horror', 'Lashing Horror', ids(36506), 'lashing-horror-25', level=21),
-    K.trash('scuttling_shredder', 'Scuttling Shredder', ids(36505), 'scuttling-shredder-25', level=21,
-            add=[('Repugnant Flow', 57288)],
-            add_basis='; Repugnant Flow: the page lists its damage proxy (Spell4 57311), whose chain in the client tables starts at Spell4 57288 '
-                      '"Repugnant Flow" (PBAE telegraph, cooldown 5 s: 57288 -> 70357 -> 57311, derived), the spell the creature casts'),
+    # Scuttling Shredder: no kit. Its page lists Careful Coating and Repugnant Flow, but retail footage shows shredders with
+    # no telegraph at all (a community tester's videos), so they only swing.
 ]
 b.trash = [t for t in b.trash if t]
 

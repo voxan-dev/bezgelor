@@ -4679,7 +4679,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
     {info, new_actions} =
       cond do
-        can_damage?(victim, caster_unit) ->
+        can_damage?(victim, caster_unit) or friendly_hit?(victim, spell4) ->
           damage_target(victim, caster_unit, effect, spell4, info, opts)
 
         # An evading creature (leashed, running home) is immune: the client
@@ -4831,6 +4831,16 @@ defmodule BezgelorWorld.Spell.Caster do
          (not (Map.get(victim, :type) == :player and Map.get(caster_unit, :type) == :player) and
             Faction.units_hostile?(caster_unit, victim)))
   end
+
+  # Spells whose Damage row is meant for a friendly unit, so it lands whatever the factions (derived: the client
+  # tables). Administering Medicine (29487, Infestation's tracker ability) heals a contaminated shiphand, a friendly
+  # unit, and its second row (Damage, physical, 1.5 s after the cast, 10000 + 9 x the target's maximum health) kills
+  # them: the client shows that killing blow as the body bursting into flesh (FinishingMoveDeathVisual, giblets), as
+  # retail footage shows (a community tester).
+  @friendly_damage_spells [29_487]
+
+  defp friendly_hit?(victim, spell4),
+    do: spell4.id in @friendly_damage_spells and Unit.attackable?(victim) and victim.alive? and victim.health > 0
 
   @doc "May `caster_unit`'s spells hurt `victim` (Spell.Unit snapshots)? (`Zone.Traps`.)"
   @spec damageable?(map(), map()) :: boolean()

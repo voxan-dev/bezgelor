@@ -143,6 +143,13 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
   defp contaminated?(zone, guid),
     do: Enum.any?(Map.values(Map.get(Instance.get_creature(zone, guid) || %{}, :auras, %{})), &(&1.spell4_id == 29_516))
 
+  defp dead?(zone, guid) do
+    case Instance.get_creature(zone, guid) do
+      %{entity: %{health: health}} -> health == 0
+      _ -> true
+    end
+  end
+
   test "the supplies give Administering Medicine on the tracker; a healed shiphand loses its contamination and counts" do
     {zone, player} = aboard()
     await_status(zone, @event, 1438, :active)
@@ -177,9 +184,10 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
 
     assert eventually(fn -> match?(%{count: 1}, objective(zone, @event, 231)) end, 6_000)
     assert eventually(fn -> not contaminated?(zone, shiphand) end, 2_000)
-    assert eventually(fn -> adds.() == before + 3 end, 4_000), "two seconds later a Lashing Horror and two Scuttling Shredders"
-    # (four seconds after the heal the shiphand is gone)
-    assert eventually(fn -> creatures_of(zone, 23_837, at, 0.5) == [] end, 4_000)
+    # The medicine's own Damage row kills the friendly shiphand 1.5 s after the cast (the client bursts the body), and
+    # the parasites stand where it was.
+    assert eventually(fn -> dead?(zone, shiphand) end, 3_000), "Administering Medicine's killing blow"
+    assert eventually(fn -> adds.() == before + 3 end, 3_000), "a Lashing Horror and two Scuttling Shredders"
 
     # Another cast reaching the same place counts no more.
     ship(zone, :on_signal, [:medicine, %{player: player, unit: shiphand}])
