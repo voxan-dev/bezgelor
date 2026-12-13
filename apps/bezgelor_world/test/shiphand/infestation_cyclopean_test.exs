@@ -122,7 +122,12 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert eventually(fn -> match?({:ok, %{phase: p}} when p != nil, Instance.scripts(zone, {:state, id})) end, 3_000)
     Instance.scripts(zone, {:trigger, id, :on_timer, [{:ability, 2}, nil]})
 
-    assert eventually(fn -> count_of(zone, 56_572) == 3 end, 9_000)
+    # (each landing on its own: a missing one names the actions the script took instead)
+    assert_action(zone, {:cast, :self, 57_008, _}, 3_000)
+    assert_action(zone, {:spawn, 56_572, _, %{tag: {:slime_landing, 1}}}, 4_000)
+    assert_action(zone, {:spawn, 56_572, _, %{tag: {:slime_landing, 2}}}, 4_000)
+    assert_action(zone, {:spawn, 56_572, _, %{tag: {:slime_landing, 3}}}, 4_000)
+    assert eventually(fn -> count_of(zone, 56_572) == 3 end, 3_000)
   end
 
   test "Splattering Slime's and Burrowing Assault's own ForcedMove rows move the boss nothing and are not listed" do

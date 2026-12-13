@@ -269,7 +269,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     ship(zone, :on_activate, [%{guid: player}, %{creature_id: 36_844, guid: breach.entity.guid}, :activate])
     assert_action(zone, {:timer, :breach, 5_500}, 3_000)
     ship(zone, :on_timer, [:breach, nil])
-    assert_action(zone, {:packet, :players, %BezgelorProtocol.Packets.World.ServerRealmBroadcast{}}, 3_000)
+    assert_action(zone, {:packet, :players, %BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow{}}, 3_000)
     assert eventually(fn -> count_of(zone, 36_844) == 2 end, 3_000)
   end
 
