@@ -33,7 +33,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   """
   use BezgelorWorld.Script, map: 1232
 
-  alias BezgelorProtocol.Packets.World.{ServerHazardAction, ServerHazardList, ServerRealmBroadcast}
+  alias BezgelorProtocol.Packets.World.{ServerHazardAction, ServerHazardList, ServerStoryPanelCustomShow}
   alias BezgelorWorld.Hazard
   alias BezgelorWorld.Script.Context
 
@@ -154,8 +154,9 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @bulkheads 192_063
   @bardlet_hello 192_742
   @bardlet_last 347_437
-  # (LocalizedText 378467, shown as the client's warning, not by Tolben)
-  @field_failed_text "One of the force fields has failed! Quick, seal the breach before it's too late!"
+  # LocalizedText 378467, shown in the client's urgent warning panel (like Icebox Mk. 2's alert), not by Tolben
+  # ("One of the force fields has failed! Quick, seal the breach before it's too late!")
+  @field_failed_text 378_467
 
   # The groups that come in beside the three vents (measured in the client by a community tester): three each, Lashing
   # Horrors and Scuttling Shredders mixed at random, never more than two shredders (retail:
@@ -473,7 +474,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     {bx, by, bz} = place
 
     # (the first comes with Tolben's lockdown; each after it with the client's warning)
-    warning = if k == 0, do: [], else: [{:packet, :players, ServerRealmBroadcast.new(:medium, @field_failed_text)}]
+    warning = if k == 0, do: [], else: [{:packet, :players, ServerStoryPanelCustomShow.new(:urgent, @field_failed_text)}]
 
     actions = warning ++ [
       # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337)
