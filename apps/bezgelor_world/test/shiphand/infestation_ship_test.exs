@@ -16,7 +16,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
 
   @event 95
   @proceed {0.03, -499.88, 26.0}
-  @cargo_bay {-104.96, -506.45, 140.9}
+  @cargo_bay {-97.61, -502.73, 138.69}
   @dock_vent {-8.22, -496.30, 131.73}
   # 1438 "Find the Medical Bay" completes at its door (measured in the client).
   @medbay_door {-34.41, -522.47, 87.21}
@@ -274,11 +274,11 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
   end
 
   test "Tolben's warning comes on the line down into the Cargo Bay, at any height, not before" do
-    a = {-107.23, -507.55, 164.89}
-    b = {-102.69, -505.35, 116.92}
-    assert InfestationShip.line_distance({-104.96, -497.0, 140.9}, a, b) < 0.5, "jumping down from the walkway above"
+    a = {-98.95, -503.42, 171.13}
+    b = {-96.27, -502.04, 106.24}
+    assert InfestationShip.line_distance({-97.61, -497.0, 138.69}, a, b) < 0.5, "jumping down from the walkway above"
     assert InfestationShip.line_distance({-57.87, -497.28, 139.00}, a, b) > 40.0, "the old point at the entrance"
-    assert InfestationShip.line_distance({-107.23, -507.55, 170.0}, a, b) > 5.0, "past the end of the line"
+    assert InfestationShip.line_distance({-98.95, -503.42, 180.0}, a, b) > 5.0, "past the end of the line"
   end
 
   test "a vent's group: three Lashing Horrors and Scuttling Shredders at random, never more than two shredders" do
