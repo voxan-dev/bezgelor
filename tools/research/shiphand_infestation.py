@@ -94,10 +94,15 @@ for prop, p, what in DOORS:
     d['active_prop_id'] = prop
 # The journals (Datacube volumes 145-147 by their Creature2 rows: derived), at their Jabbithole sightings (reference): Captain
 # Lairdell's Log (22780, four entries, four places), the Shipping Manifest Cassette (41188) and the Medical Log (41190).
-JOURNALS = [(22780, (-13.0, -496.0, 120.0)), (22780, (-95.0, -492.0, 140.0)), (22780, (12.0, -498.0, 79.0)), (22780, (-41.0, -512.0, 146.0)),
-            (41188, (-73.0, -495.0, 103.0)), (41190, (-23.0, -523.0, 34.0))]
-for cid, p in JOURNALS:
-    b.add(0, cid, p, 0.0, basis='Creature2 %d (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a %s' % (cid, JH_BASIS), prov='reference')
+# The four Captain Lairdell's Log objects are one Creature2 for the four entries of DatacubeVolume 145 (Datacube 404-407):
+# the spawn's quest_checklist_idx says which entry an object opens (Lore.Datacubes). Which place holds which entry is a
+# guess: the entries in the order a group passes the places.
+JOURNALS = [(22780, (12.0, -498.0, 79.0), 0), (22780, (-13.0, -496.0, 120.0), 1), (22780, (-95.0, -492.0, 140.0), 2),
+            (22780, (-41.0, -512.0, 146.0), 3), (41188, (-73.0, -495.0, 103.0), None), (41190, (-23.0, -523.0, 34.0), None)]
+for cid, p, entry in JOURNALS:
+    j = b.add(0, cid, p, 0.0, basis='Creature2 %d (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a %s' % (cid, JH_BASIS), prov='reference')
+    if entry is not None:
+        j['quest_checklist_idx'] = entry
 # Ensign Bardlet (Creature2 22686 "W1232 - Ensign Bartlett"), hiding in the Medical Bay at his Jabbithole sighting (reference): he
 # speaks when a player comes near and is killed by a Lumbering Parasite when they come (Scripts.InfestationShip; a community
 # tester on retail).
