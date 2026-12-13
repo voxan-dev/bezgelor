@@ -18,13 +18,19 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
   use BezgelorWorld.ScriptCase, async: false
   import BezgelorWorld.ShiphandHelpers
 
-  alias BezgelorWorld.Instances
+  alias BezgelorData.Instances
   alias BezgelorWorld.Script.Registry
   alias BezgelorWorld.Scripts.InfestationCyclopean, as: Cyclopean
 
   @boss 26_833
   @spawnling 53_325
   @at {0.0, -499.0, 45.0}
+
+  # (the boss's own binding, as the registry has it: the test zone binds only what it is given)
+  defp zone do
+    [{Cyclopean, args}] = Registry.lookup(:creature, @boss)
+    start_zone(scripts: [{:map, :all, BezgelorWorld.Shiphand.InfestationCyclopeanTest.Spawner, nil}, {:creature, [@boss], Cyclopean, args}])
+  end
 
   defp near({ax, ay, az}, {bx, by, bz}), do: abs(ax - bx) < 1.0e-6 and abs(ay - by) < 1.0e-6 and abs(az - bz) < 1.0e-6
 
@@ -48,7 +54,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
   end
 
   test "Divide and Conquer: three Spawnlings, the boss stays down until they are dead" do
-    zone = start_zone(scripts: [{:map, :all, BezgelorWorld.Shiphand.InfestationCyclopeanTest.Spawner, nil}])
+    zone = zone()
     :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {@boss, @at}])
     assert eventually(fn -> count_of(zone, @boss) == 1 end, 3_000)
 
@@ -68,7 +74,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
   end
 
   test "Divide and Conquer comes once, when the boss's health reaches 25 %" do
-    zone = start_zone(scripts: [{:map, :all, BezgelorWorld.Shiphand.InfestationCyclopeanTest.Spawner, nil}])
+    zone = zone()
     :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {@boss, @at}])
     assert eventually(fn -> count_of(zone, @boss) == 1 end, 3_000)
     [boss] = creatures_of(zone, @boss, @at, 10.0)
@@ -84,7 +90,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
   end
 
   test "Splattering Slime: an invisible unit at each landing, 0.9 and 1.8 s after the slam" do
-    zone = start_zone(scripts: [{:map, :all, BezgelorWorld.Shiphand.InfestationCyclopeanTest.Spawner, nil}])
+    zone = zone()
     :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {@boss, @at}])
     assert eventually(fn -> count_of(zone, @boss) == 1 end, 3_000)
 
