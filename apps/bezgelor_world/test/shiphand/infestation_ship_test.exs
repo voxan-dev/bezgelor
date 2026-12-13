@@ -15,7 +15,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
   alias BezgelorWorld.Scripts.{Infestation, InfestationMedicine, InfestationShip}
 
   @event 95
-  @proceed {0.03, -499.88, 20.49}
+  @proceed {0.03, -499.88, 26.0}
   @cargo_bay {-104.96, -506.45, 140.9}
   @dock_vent {-8.22, -496.30, 131.73}
   # 1438 "Find the Medical Bay" completes at its door (measured in the client).

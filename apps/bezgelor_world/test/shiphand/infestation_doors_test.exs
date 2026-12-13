@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
 
   @event 95
   @door 22_494
-  @proceed {0.03, -499.88, 20.49}
+  @proceed {0.03, -499.88, 26.0}
   # (area prop => where it stands)
   @doors %{1_070_889 => {0.01, -497.2, 100.75}, 2_209_465 => {-72.39, -512.68, 139.18}, 1_070_904 => {-34.13, -522.84, 86.57}}
 
