@@ -108,7 +108,7 @@
    "yaw": 0.0,
    "phase": 0,
    "provenance": "guess",
-   "basis": "Objective 228 (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); a vent on the unreferenced Blue Sparrow anchor 33178 is a guess",
+   "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); a vent on the unreferenced Blue Sparrow anchor 33178 is a guess",
    "faction1": 219,
    "faction2": 219
   },
@@ -124,7 +124,7 @@
    "yaw": 0.0,
    "phase": 0,
    "provenance": "guess",
-   "basis": "Objective 228 (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); a vent on the unreferenced Blue Sparrow anchor 33177 is a guess",
+   "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); a vent on the unreferenced Blue Sparrow anchor 33177 is a guess",
    "faction1": 219,
    "faction2": 219
   },
@@ -140,7 +140,7 @@
    "yaw": 0.0,
    "phase": 0,
    "provenance": "guess",
-   "basis": "Objective 228 (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); a vent on the unreferenced Blue Sparrow anchor 33179 is a guess",
+   "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3, TargetGroup 2324 = Creature2 22493 \"Vent\") (derived); a vent on the unreferenced Blue Sparrow anchor 33179 is a guess",
    "faction1": 219,
    "faction2": 219
   },
@@ -149,14 +149,14 @@
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
-    -117.7,
-    -509.96,
-    138.92
+    -22.0,
+    -515.0,
+    131.0
    ],
    "yaw": 0.0,
    "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4699 (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); a container on the unreferenced Cargo Bay anchor 29049 is a guess",
+   "provenance": "reference",
+   "basis": "Objective 4699 \"Tag valuable cargo scattered around the ship\" (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 219,
    "faction2": 219
   },
@@ -165,14 +165,14 @@
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
-    -130.04,
-    -510.28,
-    145.71
+    -88.0,
+    -497.0,
+    101.0
    ],
    "yaw": 0.0,
    "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4699 (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); a container on the unreferenced Cargo Bay anchor 29082 is a guess",
+   "provenance": "reference",
+   "basis": "Objective 4699 \"Tag valuable cargo scattered around the ship\" (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 219,
    "faction2": 219
   },
@@ -181,14 +181,14 @@
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
-    -122.75,
-    -503.46,
-    126.84
+    -89.0,
+    -494.0,
+    134.0
    ],
    "yaw": 0.0,
    "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4699 (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); a container on the unreferenced Cargo Bay anchor 29086 is a guess",
+   "provenance": "reference",
+   "basis": "Objective 4699 \"Tag valuable cargo scattered around the ship\" (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 219,
    "faction2": 219
   },
@@ -197,14 +197,14 @@
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
-    -121.84,
-    -510.26,
-    131.28
+    -120.0,
+    -498.0,
+    180.0
    ],
    "yaw": 0.0,
    "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4699 (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); a container on the unreferenced Cargo Bay anchor 29088 is a guess",
+   "provenance": "reference",
+   "basis": "Objective 4699 \"Tag valuable cargo scattered around the ship\" (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 219,
    "faction2": 219
   },
@@ -213,14 +213,14 @@
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
-    -131.09,
-    -505.38,
-    131.1
+    13.0,
+    -497.0,
+    138.0
    ],
    "yaw": 0.0,
    "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4699 (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); a container on the unreferenced Cargo Bay anchor 29089 is a guess",
+   "provenance": "reference",
+   "basis": "Objective 4699 \"Tag valuable cargo scattered around the ship\" (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 219,
    "faction2": 219
   },
@@ -229,14 +229,14 @@
    "creature_id": 69877,
    "name": "Cargo Container",
    "position": [
-    -99.76,
-    -512.96,
-    127.28
+    -11.0,
+    -497.0,
+    113.0
    ],
    "yaw": 0.0,
    "phase": 0,
-   "provenance": "guess",
-   "basis": "Objective 4699 (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); a container on the unreferenced Cargo Bay anchor 29091 is a guess",
+   "provenance": "reference",
+   "basis": "Objective 4699 \"Tag valuable cargo scattered around the ship\" (6, TargetGroup 12593 = Creature2 69877 \"Cargo Container\") (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 219,
    "faction2": 219
   },
@@ -284,7 +284,7 @@
    "yaw": 0.0,
    "phase": 1,
    "provenance": "guess",
-   "basis": "Objective 1007 (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 33169 is a guess",
+   "basis": "Objective 1007 \"Seal Hull Breaches aboard the X-82 Cargo Ship\" (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 33169 is a guess",
    "faction1": 219,
    "faction2": 219
   },
@@ -300,7 +300,7 @@
    "yaw": 0.0,
    "phase": 1,
    "provenance": "guess",
-   "basis": "Objective 1007 (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 49449 is a guess",
+   "basis": "Objective 1007 \"Seal Hull Breaches aboard the X-82 Cargo Ship\" (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 49449 is a guess",
    "faction1": 219,
    "faction2": 219
   },
@@ -316,7 +316,7 @@
    "yaw": 0.0,
    "phase": 1,
    "provenance": "guess",
-   "basis": "Objective 1007 (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 33173 is a guess",
+   "basis": "Objective 1007 \"Seal Hull Breaches aboard the X-82 Cargo Ship\" (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 33173 is a guess",
    "faction1": 219,
    "faction2": 219
   },
@@ -332,7 +332,7 @@
    "yaw": 0.0,
    "phase": 1,
    "provenance": "guess",
-   "basis": "Objective 1007 (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 49450 is a guess",
+   "basis": "Objective 1007 \"Seal Hull Breaches aboard the X-82 Cargo Ship\" (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 49450 is a guess",
    "faction1": 219,
    "faction2": 219
   },
@@ -348,7 +348,7 @@
    "yaw": 0.0,
    "phase": 1,
    "provenance": "guess",
-   "basis": "Objective 1007 (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 33167 is a guess",
+   "basis": "Objective 1007 \"Seal Hull Breaches aboard the X-82 Cargo Ship\" (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 33167 is a guess",
    "faction1": 219,
    "faction2": 219
   },
@@ -364,7 +364,7 @@
    "yaw": 0.0,
    "phase": 1,
    "provenance": "guess",
-   "basis": "Objective 1007 (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 33168 is a guess",
+   "basis": "Objective 1007 \"Seal Hull Breaches aboard the X-82 Cargo Ship\" (6, TargetGroup 4516 = Creature2 36844 \"Hull Breach\") (derived); a breach on the unreferenced Cargo Dock / Cargo Bay anchor 33168 is a guess",
    "faction1": 219,
    "faction2": 219
   },
@@ -383,7 +383,7 @@
    "yaw": 0.0,
    "phase": 1,
    "provenance": "guess",
-   "basis": "Objective 1006 (derived); Creature2 36852 \"Hull Breach Victim\" (faction 843, level 18-19: derived) beside a breach is a guess",
+   "basis": "Objective 1006 \"Rescue the Shiphands from Hull Breaches\" (derived); Creature2 36852 \"Hull Breach Victim\" (faction 843, level 18-19: derived) beside a breach is a guess",
    "faction1": 843,
    "faction2": 843
   },
@@ -402,7 +402,7 @@
    "yaw": 0.0,
    "phase": 1,
    "provenance": "guess",
-   "basis": "Objective 1006 (derived); Creature2 36852 \"Hull Breach Victim\" (faction 843, level 18-19: derived) beside a breach is a guess",
+   "basis": "Objective 1006 \"Rescue the Shiphands from Hull Breaches\" (derived); Creature2 36852 \"Hull Breach Victim\" (faction 843, level 18-19: derived) beside a breach is a guess",
    "faction1": 843,
    "faction2": 843
   },
@@ -421,7 +421,7 @@
    "yaw": 0.0,
    "phase": 1,
    "provenance": "guess",
-   "basis": "Objective 1006 (derived); Creature2 36852 \"Hull Breach Victim\" (faction 843, level 18-19: derived) beside a breach is a guess",
+   "basis": "Objective 1006 \"Rescue the Shiphands from Hull Breaches\" (derived); Creature2 36852 \"Hull Breach Victim\" (faction 843, level 18-19: derived) beside a breach is a guess",
    "faction1": 843,
    "faction2": 843
   },
@@ -622,7 +622,7 @@
    "yaw": -90.0,
    "phase": 2,
    "provenance": "guess",
-   "basis": "Objective 229 (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); four round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
+   "basis": "Objective 229 \"Kill Lumbering Parasites aboard the X-82 Cargo Ship\" (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); four round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
    "faction1": 218,
    "faction2": 218
   },
@@ -641,7 +641,7 @@
    "yaw": 180.0,
    "phase": 2,
    "provenance": "guess",
-   "basis": "Objective 229 (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); four round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
+   "basis": "Objective 229 \"Kill Lumbering Parasites aboard the X-82 Cargo Ship\" (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); four round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
    "faction1": 218,
    "faction2": 218
   },
@@ -660,7 +660,7 @@
    "yaw": 90.0,
    "phase": 2,
    "provenance": "guess",
-   "basis": "Objective 229 (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); four round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
+   "basis": "Objective 229 \"Kill Lumbering Parasites aboard the X-82 Cargo Ship\" (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); four round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
    "faction1": 218,
    "faction2": 218
   },
@@ -679,7 +679,7 @@
    "yaw": 0.0,
    "phase": 2,
    "provenance": "guess",
-   "basis": "Objective 229 (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); four round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
+   "basis": "Objective 229 \"Kill Lumbering Parasites aboard the X-82 Cargo Ship\" (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); four round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
    "faction1": 218,
    "faction2": 218
   },
@@ -736,14 +736,14 @@
    "creature_id": 22489,
    "name": "Medical Supplies",
    "position": [
-    -64.71,
-    -512.9,
-    138.77
+    -78.0,
+    -525.0,
+    51.0
    ],
    "yaw": 0.0,
    "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 230 (TargetGroup 2323 = Creature2 22489 \"Medical Supplies\") (derived); on the Medical Hallway anchor 45841 (r5) is a guess",
+   "provenance": "reference",
+   "basis": "Objective 230 \"Find Medical Supplies aboard the X-82 Cargo Ship\" (TargetGroup 2323 = Creature2 22489 \"Medical Supplies\") (derived); in the Medical Bay, the place is the Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 219,
    "faction2": 219
   },
@@ -807,7 +807,7 @@
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 231 (derived; Exterminate, optional); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); four along the Medical Hallway is a guess",
+   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); four along the Medical Hallway is a guess",
    "faction1": 843,
    "faction2": 843
   },
@@ -823,7 +823,7 @@
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 231 (derived; Exterminate, optional); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); four along the Medical Hallway is a guess",
+   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); four along the Medical Hallway is a guess",
    "faction1": 843,
    "faction2": 843
   },
@@ -839,7 +839,7 @@
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 231 (derived; Exterminate, optional); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); four along the Medical Hallway is a guess",
+   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); four along the Medical Hallway is a guess",
    "faction1": 843,
    "faction2": 843
   },
@@ -855,7 +855,7 @@
    "yaw": 0.0,
    "phase": 3,
    "provenance": "guess",
-   "basis": "Objective 231 (derived; Exterminate, optional); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); four along the Medical Hallway is a guess",
+   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); four along the Medical Hallway is a guess",
    "faction1": 843,
    "faction2": 843
   },
@@ -1254,7 +1254,7 @@
    "yaw": 180.0,
    "phase": 5,
    "provenance": "derived",
-   "basis": "Objective 4698 (TargetGroup 12905 = Creature2 69871 \"Lashing Fiend (Veteran) - Infestation Shiphand Holdout\", at WorldLocation2 16400 r25) (derived); the tables hold only the veteran fiend and veteran \"Lashing Spawn\" (69870): the normal version has none, so the normal mission uses three Lashing Terrors as the attack (designed, guess)",
+   "basis": "Objective 4698 \"Defeat the attack on medbay\" (TargetGroup 12905 = Creature2 69871 \"Lashing Fiend (Veteran) - Infestation Shiphand Holdout\", at WorldLocation2 16400 r25) (derived); the tables hold only the veteran fiend and veteran \"Lashing Spawn\" (69870): the normal version has none, so the normal mission uses three Lashing Terrors as the attack (designed, guess)",
    "faction1": 218,
    "faction2": 218,
    "role": "boss",
@@ -1363,14 +1363,14 @@
    },
    "name": "Cyclopean Parasite",
    "position": [
-    -34.46,
-    -522.66,
-    69.11
+    0.0,
+    -499.0,
+    46.5
    ],
-   "yaw": -143.0,
+   "yaw": -0.3,
    "phase": 6,
    "provenance": "derived",
-   "basis": "Objective 1500 (Exterminate, flags 0x2000020; Creature2 26833, faction 845, level 21, difficulty 5: derived); in the middle of the Medical Bay (anchor 32902, r16) is a guess",
+   "basis": "Objective 1500 \"Kill the Cyclopean Parasite aboard the X-82 Cargo Ship\" (Exterminate, flags 0x2000020; Creature2 26833, faction 845, level 21, difficulty 5: derived); on the Blue Sparrow by the entrance: the median of the 166 Jabbithole sightings of the normal and veteran rows (reference) and \"grab the medical supplies and make your way back to the entrance\" (reference: https://wildstar.fandom.com/wiki/Infestation)",
    "faction1": 845,
    "faction2": 845,
    "role": "boss",
@@ -1738,7 +1738,7 @@
      "status": "succeeded"
     },
     "provenance": "guess",
-    "basis": "Objective 228 (3) and the spells \"Toxic Fumes - Sky Change\" (Spell4 30461) and \"Bio Contamination - Infestation\" (42376: damage every second, tooltip \"Inflicts around... damage every...s\") and \"Closing Vent\" (42366: a 4 s cast within 2 m) (derived); the vents leak the contamination onto whoever stands within 12 m of an open one, every 3 s, until all three are closed: how far and how often are guesses"
+    "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3) and the spells \"Toxic Fumes - Sky Change\" (Spell4 30461) and \"Bio Contamination - Infestation\" (42376: damage every second, tooltip \"Inflicts around ... damage every ...s\") and \"Closing Vent\" (42366: a 4 s cast within 2 m) (derived); the vents leak the contamination onto whoever stands within 12 m of an open one, every 3 s, until all three are closed: how far and how often are guesses"
    }
   ],
   "waves": [
@@ -1776,7 +1776,7 @@
      "status": "succeeded"
     },
     "provenance": "guess",
-    "basis": "Objective 4698 (at WorldLocation2 16400 r25) is the veteran \"Infestation Shiphand Holdout\": Creature2 69870 \"Lashing Spawn (Veteran)\" are the fiend's waves and the 2015-09-29 notes say \"(Veteran) The final boss of the medbay holdout will always properly spawn\" (reference: https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded; derived: the rows); the normal mission has no rows of its own, so Lashing Horrors and Shredders attack in packs of three every 14 s while fewer than nine stand, until the fiend (a Lashing Terror on normal) is dead (guess)"
+    "basis": "Objective 4698 \"Defeat the attack on medbay\" (at WorldLocation2 16400 r25) is the veteran \"Infestation Shiphand Holdout\": Creature2 69870 \"Lashing Spawn (Veteran)\" are the fiend's waves and the 2015-09-29 notes say \"(Veteran) The final boss of the medbay holdout will always properly spawn\" (reference: https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded; derived: the rows); the normal mission has no rows of its own, so Lashing Horrors and Shredders attack in packs of three every 14 s while fewer than nine stand, until the fiend (a Lashing Terror on normal) is dead (guess)"
    }
   ],
   "provenance": "guess",

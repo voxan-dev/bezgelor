@@ -42,7 +42,12 @@ BAY = wl(49445)                                       # Cargo Bay centre (r53)
 HALL = [16461, 33171, 49418, 45841, 49451, 33166]     # Medical Hallway
 MEDBAY = [29168, 32901, 49452, 49507, 49512, 49513, 49514, 49534, 49535, 49804]
 HOLDOUT = wl(16400)
-BOSS_AT = wl(32902)
+BOSS_AT = (0.0, -499.0, 46.5)                         # Jabbithole: the Cyclopean Parasite's 166 sightings, median (on the Blue Sparrow)
+
+# Retail places from the archived Jabbithole sightings (zone 21, world 1232; D:/.../jh-infestation.json): x, y, z as recorded.
+JH_CONTAINERS = [(-22.0, -515.0, 131.0), (-88.0, -497.0, 101.0), (-89.0, -494.0, 134.0), (-120.0, -498.0, 180.0), (13.0, -497.0, 138.0), (-11.0, -497.0, 113.0)]
+JH_SUPPLIES = (-78.0, -525.0, 51.0)
+JH_BASIS = 'Jabbithole sighting (archived database, zone 21 "Shiphand: Infestation", world 1232) (reference)'
 
 
 def pack(phase, anchor, kinds, radius, basis, prov='guess'):
@@ -54,8 +59,8 @@ def pack(phase, anchor, kinds, radius, basis, prov='guess'):
 # Phase 0 (the Blue Sparrow and the cargo bay).
 for a in VENTS:
     b.add(0, 22493, wl(a), 0.0, basis='Objective 228 "Close the ship vents on the Blue Sparrow" (3, TargetGroup 2324 = Creature2 22493 "Vent") (derived); a vent on the unreferenced Blue Sparrow anchor %d is a guess' % a)
-for a in CONTAINERS:
-    b.add(0, 69877, wl(a), 0.0, basis='Objective 4699 "Tag valuable cargo scattered around the ship" (6, TargetGroup 12593 = Creature2 69877 "Cargo Container") (derived); a container on the unreferenced Cargo Bay anchor %d is a guess' % a)
+for p in JH_CONTAINERS:
+    b.add(0, 69877, p, 0.0, basis='Objective 4699 "Tag valuable cargo scattered around the ship" (6, TargetGroup 12593 = Creature2 69877 "Cargo Container") (derived); the place is a ' + JH_BASIS, prov='reference')
 for k, a in enumerate((33170, 50724)):
     b.add(0, 22778, wl(a), 0.0, basis='Creature2 22778 "Dead Shiphand" (W1232: "Shiphand Corpse") on the Blue Sparrow: flavour, a guess')
 
@@ -74,7 +79,7 @@ pack(2, BAY, [22669] * 4, 11.0, 'Objective 229 "Kill Lumbering Parasites aboard 
 pack(2, 32908, [22670] * 3, 3.5, 'Creature2 22670 Virulent Parasite; a pack in the Cargo Bay is a guess')
 
 # Phase 3 (active:230): the medical supplies in the hallway, the contaminated shiphands.
-b.add(3, 22489, wl(45841), 0.0, basis='Objective 230 "Find Medical Supplies aboard the X-82 Cargo Ship" (TargetGroup 2323 = Creature2 22489 "Medical Supplies") (derived); on the Medical Hallway anchor 45841 (r5) is a guess')
+b.add(3, 22489, JH_SUPPLIES, 0.0, basis='Objective 230 "Find Medical Supplies aboard the X-82 Cargo Ship" (TargetGroup 2323 = Creature2 22489 "Medical Supplies") (derived); in the Medical Bay, the place is the ' + JH_BASIS, prov='reference')
 for a in HALL[:3]:
     b.add(3, 22864, off(wl(a), 2.0, 0.0), 0.0, basis='Creature2 22864 "Medical Supply Carton" (W1232): flavour beside the supplies, a guess')
 for k, a in enumerate(HALL[:4]):
@@ -96,7 +101,7 @@ for s in b.spawns[-5:]:
     s['creature_id'] = {'normal': 53820, 'veteran': 69870}
 
 # Phase 6 (active:1500): the Cyclopean Parasite.
-b.add(6, 26833, BOSS_AT, facing(BOSS_AT, wl(16400)), basis='Objective 1500 "Kill the Cyclopean Parasite aboard the X-82 Cargo Ship" (Exterminate, flags 0x2000020; Creature2 26833, faction 845, level 21, difficulty 5: derived); in the middle of the Medical Bay (anchor 32902, r16) is a guess',
+b.add(6, 26833, BOSS_AT, facing(BOSS_AT, wl(33174)), basis='Objective 1500 "Kill the Cyclopean Parasite aboard the X-82 Cargo Ship" (Exterminate, flags 0x2000020; Creature2 26833, faction 845, level 21, difficulty 5: derived); on the Blue Sparrow by the entrance: the median of the 166 Jabbithole sightings of the normal and veteran rows (reference) and "grab the medical supplies and make your way back to the entrance" (reference: https://wildstar.fandom.com/wiki/Infestation)',
       prov='derived', role='boss', encounter='cyclopean_parasite')
 
 # -- the event ----------------------------------------------------------------------------------------------------------------
