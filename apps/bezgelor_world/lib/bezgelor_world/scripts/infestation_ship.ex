@@ -186,10 +186,14 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   defp veteran_cargo(ctx), do: if(veteran?(ctx), do: [{:public_event, :activate, @event, 4699}], else: [])
 
   @impl true
-  # The vents open: the groups beside them, and the contamination meter starts.
+  # The vents open: the groups beside them, and the contamination meter starts. Once: each closed vent reports 228 as
+  # :active again with its new count.
   def on_public_event_objective(@event, 228, :active, _count, ctx) do
     s = current(ctx)
-    {vent_groups(ctx) ++ [{:timer, :gas, @gas_ms}], mark(s, :venting)}
+
+    if MapSet.member?(s.flags, :vent_groups),
+      do: :ok,
+      else: {vent_groups(ctx) ++ [{:timer, :gas, @gas_ms}], s |> mark(:venting) |> mark(:vent_groups)}
   end
 
   # The vents closed: Tolben sends the group on to find medical supplies.

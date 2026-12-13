@@ -288,5 +288,10 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     assert eventually(fn -> length(creatures_of(zone, 36_505, group, 4.0)) + length(creatures_of(zone, 36_506, group, 4.0)) == 3 end, 3_000)
     move(zone, player, {-5.154, -500.0, 30.836})
     assert eventually(fn -> Map.has_key?(script_state(zone, "InfestationShip").meters, player) end, 3_000)
+
+    # Closing a vent reports 228 as active again (its count): no second group.
+    advance(zone, @event, 228)
+    Process.sleep(500)
+    assert length(creatures_of(zone, 36_505, group, 4.0)) + length(creatures_of(zone, 36_506, group, 4.0)) == 3
   end
 end
