@@ -114,12 +114,12 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     {-166.0, -493.0, 139.0},
     {-132.0, -504.0, 90.4},
     {-141.0, -510.0, 119.0},
-    {-98.42, -500.71, 171.43},
+    {-98.42, -499.71, 171.43},
     {-132.0, -504.0, 186.0},
     {-84.19, -509.68, 160.10},
     {-122.92, -510.25, 107.52},
     {-153.0, -503.0, 104.0},
-    {-84.0, -488.0, 100.2}
+    {-84.0, -488.0, 103.2}
   ]
   @breaches 6
   # Breaches that do not face the middle of the bay, upright (a community tester in the client, all nine shown at once).
@@ -128,11 +128,11 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   # face down into it (tipped a quarter up: tipped down, the back was on top).
   @breach_facing %{
     {-141.0, -510.0, 119.0} => %{yaw: 0.0, pitch: :math.pi() / 2},
-    {-98.42, -500.71, 171.43} => %{yaw: 0.0},
+    {-98.42, -499.71, 171.43} => %{yaw: 0.0},
     {-84.19, -509.68, 160.10} => %{yaw: 0.0},
     {-122.92, -510.25, 107.52} => %{yaw: 0.0, pitch: :math.pi() / 2},
     # (tipped 20 degrees, its top out of the wall: a community tester in the client; the sign is a guess)
-    {-84.0, -488.0, 100.2} => %{yaw: :math.pi(), pitch: 20 * :math.pi() / 180}
+    {-84.0, -488.0, 103.2} => %{yaw: :math.pi(), pitch: 20 * :math.pi() / 180}
   }
   @bay_centre {-124.5, -510.2, 132.2}
   @bay_floor -510.2
