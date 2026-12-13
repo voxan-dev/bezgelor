@@ -117,82 +117,6 @@
   },
   {
    "id": "p7-2",
-   "creature_id": {
-    "normal": 36505,
-    "veteran": 69020
-   },
-   "name": "Scuttling Shredder",
-   "position": [
-    -3.17,
-    -498.87,
-    30.57
-   ],
-   "yaw": -90.0,
-   "phase": 7,
-   "provenance": "reference",
-   "basis": "Creature2 36505 \"Scuttling Shredder\" / 36506 \"Lashing Horror\" (faction 218: derived): 4 come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-3",
-   "creature_id": {
-    "normal": 36505,
-    "veteran": 69020
-   },
-   "name": "Scuttling Shredder",
-   "position": [
-    -5.17,
-    -498.87,
-    32.57
-   ],
-   "yaw": 180.0,
-   "phase": 7,
-   "provenance": "reference",
-   "basis": "Creature2 36505 \"Scuttling Shredder\" / 36506 \"Lashing Horror\" (faction 218: derived): 4 come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-4",
-   "creature_id": {
-    "normal": 36505,
-    "veteran": 69020
-   },
-   "name": "Scuttling Shredder",
-   "position": [
-    -7.17,
-    -498.87,
-    30.57
-   ],
-   "yaw": 90.0,
-   "phase": 7,
-   "provenance": "reference",
-   "basis": "Creature2 36505 \"Scuttling Shredder\" / 36506 \"Lashing Horror\" (faction 218: derived): 4 come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-5",
-   "creature_id": {
-    "normal": 36505,
-    "veteran": 69020
-   },
-   "name": "Scuttling Shredder",
-   "position": [
-    -5.17,
-    -498.87,
-    28.57
-   ],
-   "yaw": 0.0,
-   "phase": 7,
-   "provenance": "reference",
-   "basis": "Creature2 36505 \"Scuttling Shredder\" / 36506 \"Lashing Horror\" (faction 218: derived): 4 come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-6",
    "creature_id": 22493,
    "name": "Vent",
    "position": [
@@ -211,45 +135,7 @@
    "stand_state": 4
   },
   {
-   "id": "p7-7",
-   "creature_id": {
-    "normal": 36506,
-    "veteran": 69021
-   },
-   "name": "Lashing Horror",
-   "position": [
-    12.58,
-    -498.92,
-    67.77
-   ],
-   "yaw": -90.0,
-   "phase": 7,
-   "provenance": "reference",
-   "basis": "Creature2 36505 \"Scuttling Shredder\" / 36506 \"Lashing Horror\" (faction 218: derived): 2 come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-8",
-   "creature_id": {
-    "normal": 36506,
-    "veteran": 69021
-   },
-   "name": "Lashing Horror",
-   "position": [
-    8.58,
-    -498.92,
-    67.77
-   ],
-   "yaw": 90.0,
-   "phase": 7,
-   "provenance": "reference",
-   "basis": "Creature2 36505 \"Scuttling Shredder\" / 36506 \"Lashing Horror\" (faction 218: derived): 2 come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-9",
+   "id": "p7-3",
    "creature_id": 22493,
    "name": "Vent",
    "position": [
@@ -266,82 +152,6 @@
    "quest_checklist_idx": 2,
    "active_prop_id": 1070941,
    "stand_state": 4
-  },
-  {
-   "id": "p7-10",
-   "creature_id": {
-    "normal": 36505,
-    "veteran": 69020
-   },
-   "name": "Scuttling Shredder",
-   "position": [
-    -9.09,
-    -498.92,
-    78.27
-   ],
-   "yaw": -90.0,
-   "phase": 7,
-   "provenance": "reference",
-   "basis": "Creature2 36505 \"Scuttling Shredder\" / 36506 \"Lashing Horror\" (faction 218: derived): 4 come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-11",
-   "creature_id": {
-    "normal": 36505,
-    "veteran": 69020
-   },
-   "name": "Scuttling Shredder",
-   "position": [
-    -11.09,
-    -498.92,
-    80.27
-   ],
-   "yaw": 180.0,
-   "phase": 7,
-   "provenance": "reference",
-   "basis": "Creature2 36505 \"Scuttling Shredder\" / 36506 \"Lashing Horror\" (faction 218: derived): 4 come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-12",
-   "creature_id": {
-    "normal": 36505,
-    "veteran": 69020
-   },
-   "name": "Scuttling Shredder",
-   "position": [
-    -13.09,
-    -498.92,
-    78.27
-   ],
-   "yaw": 90.0,
-   "phase": 7,
-   "provenance": "reference",
-   "basis": "Creature2 36505 \"Scuttling Shredder\" / 36506 \"Lashing Horror\" (faction 218: derived): 4 come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-13",
-   "creature_id": {
-    "normal": 36505,
-    "veteran": 69020
-   },
-   "name": "Scuttling Shredder",
-   "position": [
-    -11.09,
-    -498.92,
-    76.27
-   ],
-   "yaw": 0.0,
-   "phase": 7,
-   "provenance": "reference",
-   "basis": "Creature2 36505 \"Scuttling Shredder\" / 36506 \"Lashing Horror\" (faction 218: derived): 4 come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)",
-   "faction1": 218,
-   "faction2": 218
   },
   {
    "id": "p0-1",
@@ -498,6 +308,118 @@
   },
   {
    "id": "p0-10",
+   "creature_id": 22780,
+   "name": "Captain Lairdell's Log",
+   "position": [
+    -13.0,
+    -496.0,
+    120.0
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "reference",
+   "basis": "Creature2 22780 (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "faction1": 466,
+   "faction2": 466
+  },
+  {
+   "id": "p0-11",
+   "creature_id": 22780,
+   "name": "Captain Lairdell's Log",
+   "position": [
+    -95.0,
+    -492.0,
+    140.0
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "reference",
+   "basis": "Creature2 22780 (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "faction1": 466,
+   "faction2": 466
+  },
+  {
+   "id": "p0-12",
+   "creature_id": 22780,
+   "name": "Captain Lairdell's Log",
+   "position": [
+    12.0,
+    -498.0,
+    79.0
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "reference",
+   "basis": "Creature2 22780 (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "faction1": 466,
+   "faction2": 466
+  },
+  {
+   "id": "p0-13",
+   "creature_id": 22780,
+   "name": "Captain Lairdell's Log",
+   "position": [
+    -41.0,
+    -512.0,
+    146.0
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "reference",
+   "basis": "Creature2 22780 (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "faction1": 466,
+   "faction2": 466
+  },
+  {
+   "id": "p0-14",
+   "creature_id": 41188,
+   "name": "Shipping Manifest Cassette",
+   "position": [
+    -73.0,
+    -495.0,
+    103.0
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "reference",
+   "basis": "Creature2 41188 (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-15",
+   "creature_id": 41190,
+   "name": "Medical Log",
+   "position": [
+    -23.0,
+    -523.0,
+    34.0
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "reference",
+   "basis": "Creature2 41190 (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-16",
+   "creature_id": 22686,
+   "name": "Ensign Bardlet",
+   "position": [
+    -34.0,
+    -522.0,
+    57.0
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "reference",
+   "basis": "Creature2 22686 \"Ensign Bardlet\" (W1232) (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-17",
    "creature_id": 22778,
    "name": "Dead Shiphand",
    "position": [
@@ -513,7 +435,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-11",
+   "id": "p0-18",
    "creature_id": 22778,
    "name": "Dead Shiphand",
    "position": [
@@ -529,7 +451,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-12",
+   "id": "p0-19",
    "creature_id": {
     "normal": 36505,
     "veteran": 69020
@@ -548,7 +470,7 @@
    "faction2": 218
   },
   {
-   "id": "p0-13",
+   "id": "p0-20",
    "creature_id": {
     "normal": 36505,
     "veteran": 69020
@@ -567,7 +489,7 @@
    "faction2": 218
   },
   {
-   "id": "p0-14",
+   "id": "p0-21",
    "creature_id": {
     "normal": 36505,
     "veteran": 69020
@@ -586,7 +508,7 @@
    "faction2": 218
   },
   {
-   "id": "p0-15",
+   "id": "p0-22",
    "creature_id": {
     "normal": 36505,
     "veteran": 69020
@@ -605,7 +527,7 @@
    "faction2": 218
   },
   {
-   "id": "p0-16",
+   "id": "p0-23",
    "creature_id": {
     "normal": 36505,
     "veteran": 69020
@@ -624,7 +546,7 @@
    "faction2": 218
   },
   {
-   "id": "p0-17",
+   "id": "p0-24",
    "creature_id": {
     "normal": 36505,
     "veteran": 69020
@@ -643,7 +565,7 @@
    "faction2": 218
   },
   {
-   "id": "p0-18",
+   "id": "p0-25",
    "creature_id": {
     "normal": 36506,
     "veteran": 69021
@@ -662,7 +584,7 @@
    "faction2": 218
   },
   {
-   "id": "p0-19",
+   "id": "p0-26",
    "creature_id": 22662,
    "name": "Control Panel",
    "position": [
@@ -679,7 +601,7 @@
    "keep_height": true
   },
   {
-   "id": "p0-20",
+   "id": "p0-27",
    "creature_id": 22662,
    "name": "Control Panel",
    "position": [
@@ -696,7 +618,7 @@
    "keep_height": true
   },
   {
-   "id": "p0-21",
+   "id": "p0-28",
    "creature_id": 22489,
    "name": "Medical Supplies",
    "position": [
@@ -952,7 +874,7 @@
        "name": "Corrosive Filth",
        "spell4_id": 57878,
        "first_ms": 5000,
-       "every_ms": 24000,
+       "every_ms": 28500,
        "jitter_ms": 1500,
        "target": "target",
        "provenance": "guess",
@@ -962,7 +884,7 @@
        "name": "Muck Rake",
        "spell4_id": 57744,
        "first_ms": 9500,
-       "every_ms": 24000,
+       "every_ms": 28500,
        "jitter_ms": 1500,
        "target": "target",
        "provenance": "guess",
@@ -972,7 +894,7 @@
        "name": "Splattering Slime",
        "spell4_id": 57008,
        "first_ms": 14000,
-       "every_ms": 24000,
+       "every_ms": 28500,
        "jitter_ms": 1500,
        "target": "target",
        "provenance": "guess",
@@ -982,7 +904,7 @@
        "name": "Burrowing Assault",
        "spell4_id": 38501,
        "first_ms": 18500,
-       "every_ms": 24000,
+       "every_ms": 28500,
        "jitter_ms": 1500,
        "target": "random_player",
        "hazard": {
@@ -993,6 +915,16 @@
        },
        "provenance": "guess",
        "basis": "Spell4 38501 \"Burrowing Assault\" ([TELEGRAPH](ct) Dracus Boss (Base - Tank) - Burrowing Assault - GTAE -): cast 3.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of cyclopean-parasite-25 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Divide and Conquer",
+       "spell4_id": 57345,
+       "first_ms": 23000,
+       "every_ms": 28500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 57345 \"Divide and Conquer\" ([TELEGRAPH](ct) Dracus (Base - Tank) - Divide and Conquer - Summon - T): cast 2.0 s, cooldown 0 s (derived); listed on the archived page of cyclopean-parasite-25 (reference); the order and the timing are ours (guess)"
       }
      ],
      "phases": [
@@ -1093,17 +1025,17 @@
   "provenance": "guess",
   "basis": "Designed rooms (tools/research/infestation.py): see public_event_expeditions.json phase_on",
   "counts": {
-   "0": 21,
+   "0": 28,
    "3": 5,
    "5": 6,
    "6": 1,
-   "7": 13
+   "7": 3
   }
  },
  "notes": [
   "Infestation is a shiphand (renamed expedition by the 2015 Reloaded patch). Matching maps 74 (normal), 81 (veteran), 117 (Prime); entered through the group finder, the Transport to Blue Sparrow doors of the Galeras (Exile) and Auroria (Dominion) quests, or !instance enter 1232.",
   "The retail spawn list does not survive; creatures stand on the client's anchors of the Blue Sparrow and the X-82 (objective anchors and the unreferenced rows between them). The positions are guesses.",
-  "Not built: the Bartlett vignette (a Lumbering Parasite kills Ensign Bartlett), the toxic fumes sky change, the explosive decompression of the hull breaches (Spell4 39978), the corrupt vending machine boss (Creature2 36472, in no objective), journals."
+  "Not built: the corrupt vending machine boss (Creature2 36472, in no objective). The ship's lights going down (at the lockdown and after the supplies) are the black vignette FullScreenEffect 19 (designed): no table names the retail effect."
  ],
  "sources": [
   "http://web.archive.org/web/20140804035723/http://www.jabbithole.com/public-events/shiphand-infestation-95 (event page: objectives and NPCs)",
@@ -1344,41 +1276,6 @@
  ],
  "shiphand": {
   "auras": [
-   {
-    "id": "fumes",
-    "points": [
-     [
-      -5.154,
-      -500.0,
-      30.836
-     ],
-     [
-      11.23,
-      -500.0,
-      67.815
-     ],
-     [
-      -10.986,
-      -500.0,
-      78.821
-     ]
-    ],
-    "range": 12.0,
-    "spell": 42376,
-    "every_ms": 1000,
-    "start": {
-     "event": 95,
-     "objective": 228,
-     "status": "active"
-    },
-    "stop": {
-     "event": 95,
-     "objective": 228,
-     "status": "succeeded"
-    },
-    "provenance": "guess",
-    "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3) and the spells \"Toxic Fumes - Sky Change\" (Spell4 30461) and \"Bio Contamination - Infestation\" (42376: damage every second, tooltip \"Inflicts around ... damage every ...s\") and \"Closing Vent\" (42366: a 4 s cast within 2 m) (derived); the vents leak the contamination (until removed) onto whoever comes within 12 m of an open one, checked every second, and it comes off when they leave or all three are closed: how far and how often are guesses"
-   },
    {
     "id": "toxic_sky",
     "points": [

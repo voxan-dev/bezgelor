@@ -113,9 +113,9 @@ def scale_basis(scale):
 
 def boss(eid, name, objective, creature, slug, slug_vet=None, level=None, phases=None, notes=None, role='boss', abilities=None, extra=None,
          leash=70.0, scale=None, label_extra='', phases_basis='one phase: the archived page lists abilities, not health thresholds', yells=None, auto=True,
-         skip=(), only=None, tune=True, record_basis=None, hp_normal=None):
+         skip=(), only=None, tune=True, record_basis=None, hp_normal=None, add=()):
     """A boss's encounter block from its archived page(s)."""
-    abil = abilities if abilities is not None else rotation(slug, '', skip=skip, only=only, level=level)
+    abil = abilities if abilities is not None else rotation(slug, '', skip=skip, only=only, level=level, add=add)
     cite = jh_cite(slug)
     if slug_vet and slug_vet in J.JH:
         cite += '; ' + jh_cite(slug_vet)

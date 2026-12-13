@@ -75,7 +75,8 @@ for k, (prop, p, yaw, measured, guards) in enumerate(VENT_PLACES):
     # (created open: StandState 4, State1, as a door the client opens; the map's prop and a unit in StandState 3 are shut, a
     # community tester saw them shut in the client)
     v['stand_state'] = 4
-    pack(7, measured, guards, 2.0, 'Creature2 36505 "Scuttling Shredder" / 36506 "Lashing Horror" (faction 218: derived): %d come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)' % len(guards), prov='reference')
+# What comes in beside each vent is Scripts.InfestationShip's: a group mixed at random of Lashing Horrors and Scuttling
+# Shredders, never more than two shredders (a community tester on retail: https://youtu.be/TlsLQkC2tno?t=177).
 for p in JH_CONTAINERS:
     b.add(0, 69877, p, 0.0, basis='Objective 4699 "Tag valuable cargo scattered around the ship" (6, TargetGroup 12593 = Creature2 69877 "Cargo Container") (derived); the place is a ' + JH_BASIS, prov='reference')
 # The ship's three doors: Map/ShiphandInfestation places PRP_Shiphand_Door_000.m3 as area props 1070889 (the Blue Sparrow's
@@ -91,6 +92,17 @@ for prop, p, what in DOORS:
     d = b.add(0, 22494, p, 0.0, basis='Creature2 22494 "Shiphand Door - W1232" bound to area prop %d (PRP_Shiphand_Door_000.m3, identity rotation), %s (derived: the client\'s area files); shut until Scripts.InfestationDoors opens it' % (prop, what),
               prov='derived', entity_type=4, display=24764)
     d['active_prop_id'] = prop
+# The journals (Datacube volumes 145-147 by their Creature2 rows: derived), at their Jabbithole sightings (reference): Captain
+# Lairdell's Log (22780, four entries, four places), the Shipping Manifest Cassette (41188) and the Medical Log (41190).
+JOURNALS = [(22780, (-13.0, -496.0, 120.0)), (22780, (-95.0, -492.0, 140.0)), (22780, (12.0, -498.0, 79.0)), (22780, (-41.0, -512.0, 146.0)),
+            (41188, (-73.0, -495.0, 103.0)), (41190, (-23.0, -523.0, 34.0))]
+for cid, p in JOURNALS:
+    b.add(0, cid, p, 0.0, basis='Creature2 %d (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a %s' % (cid, JH_BASIS), prov='reference')
+# Ensign Bardlet (Creature2 22686 "W1232 - Ensign Bartlett"), hiding in the Medical Bay at his Jabbithole sighting (reference): he
+# speaks when a player comes near and is killed by a Lumbering Parasite when they come (Scripts.InfestationShip; a community
+# tester on retail).
+bard = b.add(0, 22686, (-34.0, -522.0, 57.0), 0.0, basis='Creature2 22686 "Ensign Bardlet" (W1232) (derived); the place is a ' + JH_BASIS, prov='reference')
+bard['faction1'] = bard['faction2'] = 219
 for k, a in enumerate((33170, 50724)):
     b.add(0, 22778, wl(a), 0.0, basis='Creature2 22778 "Dead Shiphand" (W1232: "Shiphand Corpse") on the Blue Sparrow: flavour, a guess')
 
@@ -174,6 +186,9 @@ b.definition = definition(
 # -- the encounters -------------------------------------------------------------------------------------------------------------
 b.encounters = [
     K.boss('cyclopean_parasite', 'Cyclopean Parasite', 1500, ids(26833), 'cyclopean-parasite-25', 'cyclopean-parasite-25-veteran', level=21, scale=1.0,
+           # Divide and Conquer: three Spawnlings come out of its telegraphs (a community tester on retail); the archived page
+           # missed it. Spell4 57345 "Divide and Conquer" (Dracus, Summon: 3x SummonCreature 53325 "Spawnling") (derived).
+           add=[('Divide and Conquer', 57345)],
            notes='The final boss of the cargo ship: a Dracus parasite the size of the medical bay.'),
     K.boss('lashing_fiend', 'Lashing Fiend', 4698, {'normal': 53820, 'veteran': 69871}, 'lashing-terror-25', 'lashing-fiend-25-veteran', level=21, role='miniboss', scale=1.0,
            hp_normal=K.J.JH['lashing-terror-25'][0],
@@ -187,12 +202,8 @@ for enc in b.encounters:
             a['hazard'].pop('damage_scale', None)
 # -- Level 2: what else the mission does ---------------------------------------------------------------------------------------------
 b.extra['shiphand'] = {
+    # The vents' contamination is the client's hazard meter 51 "Contamination" (Scripts.InfestationShip).
     'auras': [{
-        'id': 'fumes', 'points': [list(p) for p in VENTS], 'range': 12.0, 'spell': 42376, 'every_ms': 1000,
-        'start': {'event': EV, 'objective': 228, 'status': 'active'}, 'stop': {'event': EV, 'objective': 228, 'status': 'succeeded'},
-        'provenance': 'guess',
-        'basis': ('Objective 228 "Close the ship vents on the Blue Sparrow" (3) and the spells "Toxic Fumes - Sky Change" (Spell4 30461) and "Bio Contamination - Infestation" (42376: damage every second, tooltip "Inflicts around ... damage every ...s") and '
-                  '"Closing Vent" (42366: a 4 s cast within 2 m) (derived); the vents leak the contamination (until removed) onto whoever comes within 12 m of an open one, checked every second, and it comes off when they leave or all three are closed: how far and how often are guesses')}, {
         'id': 'toxic_sky', 'points': [list(p) for p in VENTS], 'range': 60.0, 'spell': 30461, 'every_ms': 1000,
         'start': {'event': EV, 'objective': 228, 'status': 'active'}, 'stop': {'event': EV, 'objective': 228, 'status': 'succeeded'},
         'provenance': 'guess',
@@ -225,7 +236,7 @@ b.trash = [t for t in b.trash if t]
 b.notes = [
     'Infestation is a shiphand (renamed expedition by the 2015 Reloaded patch). Matching maps 74 (normal), 81 (veteran), 117 (Prime); entered through the group finder, the Transport to Blue Sparrow doors of the Galeras (Exile) and Auroria (Dominion) quests, or !instance enter 1232.',
     'The retail spawn list does not survive; creatures stand on the client\'s anchors of the Blue Sparrow and the X-82 (objective anchors and the unreferenced rows between them). The positions are guesses.',
-    'Not built: the Bartlett vignette (a Lumbering Parasite kills Ensign Bartlett), the toxic fumes sky change, the explosive decompression of the hull breaches (Spell4 39978), the corrupt vending machine boss (Creature2 36472, in no objective), journals.',
+    'Not built: the corrupt vending machine boss (Creature2 36472, in no objective). The ship\'s lights going down (at the lockdown and after the supplies) are the black vignette FullScreenEffect 19 (designed): no table names the retail effect.',
 ]
 
 if __name__ == '__main__':

@@ -106,49 +106,8 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
 
   defp map_hook(zone, hook, args), do: trigger(zone, "Infestation", hook, args)
 
-  defp contaminations(zone, player), do: Enum.count(actions(zone), &match?({_, {:apply_aura, ^player, 42_376}}, &1))
-  defp decontaminations(zone, player), do: Enum.count(actions(zone), &match?({_, {:remove_aura, ^player, 42_376}}, &1))
 
   describe "Level 2: what else the mission does" do
-    test "an open vent contaminates whoever comes by it, until they leave or the three are closed" do
-      zone = zone()
-      player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_701)
-      flush()
-      assert eventually(fn -> event(zone, @event) end, 3_000)
-      vent = {-5.154, -500.0, 30.836}
-
-      # (the vents open with their step, after the first few metres)
-      move(zone, player, @proceed)
-      await_status(zone, @event, 228, :active)
-      move(zone, player, vent)
-
-      map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
-      assert eventually(fn -> contaminations(zone, player) == 1 end, 3_000)
-
-      # Bio Contamination lasts until removed: it is not put on again while the player stays.
-      map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
-      Process.sleep(200)
-      assert contaminations(zone, player) == 1
-
-      # out of reach of the vents (the start, 20 m from the nearest): it comes off
-      move(zone, player, wl(49_654))
-      map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
-      assert eventually(fn -> decontaminations(zone, player) >= 1 end, 3_000)
-      assert contaminations(zone, player) == 1
-
-      # back by a vent: on again; the vents closed: off, and no more
-      move(zone, player, vent)
-      map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
-      assert eventually(fn -> contaminations(zone, player) == 2 end, 3_000)
-      off = decontaminations(zone, player)
-      advance(zone, @event, 228, 3)
-      await_status(zone, @event, 228, :succeeded)
-      assert eventually(fn -> decontaminations(zone, player) == off + 1 end, 3_000)
-      map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
-      Process.sleep(200)
-      assert contaminations(zone, player) == 2, "closed: no more"
-    end
-
     test "the medical bay is attacked in waves until its fiend is dead" do
       zone = zone()
       player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_701)

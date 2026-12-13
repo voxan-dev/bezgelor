@@ -7,7 +7,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
       out (Creature2 22663 "Open Vent", the same model, bound to the prop);
     * a patrol of two Scuttling Shredders and a Lashing Horror walks between the dock and the Cargo Bay;
     * entering the Cargo Bay (-57.87 -497.28 139.00) Captain Tolben warns of hull breaches; five seconds later the bay
-      goes into lockdown and the hull breaches begin (1007 "Seal Hull Breaches", with the optional 1006 "Rescue the
+      goes into lockdown (the lights go down) and the hull breaches begin (1007 "Seal Hull Breaches", with the optional 1006 "Rescue the
       Shiphands"): one after the other on the bay's sides, each with a shiphand about 20 m away whom the breach pulls slowly
       through the air towards it. Sealing the breach drops the shiphand to the floor; a shiphand who reaches it is lost to
       space, and with them the rescue;
@@ -21,15 +21,20 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
       haze, which the spell asks of its target: prerequisite 7406), and each one healed loses it and counts once
       (`Scripts.InfestationMedicine` reports the cast); out of each healed shiphand come a Lashing Horror and two
       Scuttling Shredders;
-    * seven seconds after the medical supplies the six Lumbering Parasites of 229 appear along the way back, four of them
-      walking back and forth.
+    * after the medical supplies Tolben's "we have meds", a quake, the six Lumbering Parasites of 229 along the way back
+      (four of them walking back and forth), the lights going down with Tolben's warning of something in the walls, and
+      Ensign Bardlet, hiding in the Medical Bay, is killed by a parasite;
+    * the vents of the Blue Sparrow: beside each a group of Lashing Horrors and Scuttling Shredders mixed at random, and
+      the contamination meter (the client's hazard 51) that fills by an open vent and poisons at 100.
 
   The breach places are the nine of the archived Jabbithole sightings (reference); six of them are drawn for a run (retail
-  showed six of several possible places). How often a breach comes, how fast it pulls and the 1.5 m that counts as reached
+  showed six of several possible places). The next breach comes 5.5 s after the last was dealt with (retail, timed); how fast it pulls and the 1.5 m that counts as reached
   are guesses.
   """
   use BezgelorWorld.Script, map: 1232
 
+  alias BezgelorProtocol.Packets.World.{ServerHazardAction, ServerHazardList, ServerRealmBroadcast}
+  alias BezgelorWorld.Hazard
   alias BezgelorWorld.Script.Context
 
   @event 95
@@ -43,13 +48,38 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @contamination 29_516
   @medicine 29_487
   @heal 231
-  # The parasites burst out of a healed shiphand two seconds after the heal (a community tester on retail).
-  @burst_after_ms 2_000
-  # ... and the shiphand despawns four seconds after the heal.
-  @gone_after_burst_ms 2_000
+  # A healed shiphand explodes 1.4 s after the heal, the parasites stand 0.3 s later (a community tester on retail, timed in
+  # a video: heal 12:52.633, the shiphand takes ~125k damage and dies 12:54.000, the adds 12:54.333) and the body is
+  # gone four seconds after the heal (as asked).
+  @explode_after_ms 1_400
+  @burst_after_explode_ms 300
+  @gone_after_burst_ms 2_300
   # The Cargo Dock's vent closes again a minute after a horror came out, and opens for the next one passing by.
   @dock_vent_reset_ms 60_000
-  @parasites_after_ms 7_000
+  # After the medical supplies (a community tester on retail, timed in a video from the pick-up at 10:14.367): Tolben's
+  # "we have meds" at once, a quake at +6.0 s, the parasites at +7.4 s, the lights going down from +8.7 s for six seconds
+  # with Tolben's second line at the darkest point (+11.7 s).
+  @parasites_after_ms 7_400
+  @quake_after_ms 6_000
+  @dark_after_ms 8_700
+  @dark_ms 6_000
+  @bulkheads_after_ms 11_700
+  # (Spell4 33672 "Generic Camera Shake (25m)"; the dark: FullScreenEffect 19, the black vignette, designed: the ship's own
+  # lights going out are no spell the tables name)
+  @quake 33_672
+  @dark 19
+  # Ensign Bardlet, hiding in the Medical Bay: his line when a player comes near, and his last when the parasites come.
+  @bardlet 22_686
+  @bardlet_near 10.0
+  @bardlet_kill 42_383
+  # The vents' contamination: the client's hazard 51 "Contamination" (Hazard.tbl: meter 100, rate 2.5, at 100 Spell4 42376
+  # "Bio Contamination"), stepped every 0.5 s within 12 m of an open vent; it rises 2.5 a step and falls 10 (a community
+  # tester on retail: 5, 8, 10, 13 at 0.43-0.55 s by a vent, then -10 each 0.5 s once it was closed). The 12 m are a guess.
+  @gas_hazard 51
+  @gas_ms 500
+  @gas_range 12.0
+  # (the rise is the table's 2.5 a step, the fall four times that)
+  @gas_fall 4
   # The parasites notice no one on another deck (the walkway over the bay: a community tester pulled one through the floor).
   @deck_height 4.0
 
@@ -99,13 +129,27 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @pull_speed 1.0
   @decompression 39_978
   @reached 1.5
-  @breach_every_ms 20_000
+  # The next breach fails 5.5 s after the last was sealed (or its shiphand lost) (a community tester on retail: sealed
+  # 07:09.767, the next 07:15.267).
+  @breach_after_ms 5_500
 
   # The lines (LocalizedText): Tolben's warning, the lockdown, a failed force field, the shiphand's cry.
   @warning 378_413
   @lockdown 378_281
-  @field_failed 378_467
   @cry 347_444
+  @toxic_gas 192_061
+  @meds 192_064
+  @bulkheads 192_063
+  @bardlet_hello 192_742
+  @bardlet_last 347_437
+  # (LocalizedText 378467, shown as the client's warning, not by Tolben)
+  @field_failed_text "One of the force fields has failed! Quick, seal the breach before it's too late!"
+
+  # The groups that come in beside the three vents (measured in the client by a community tester): three each, Lashing
+  # Horrors and Scuttling Shredders mixed at random, never more than two shredders (retail:
+  # https://youtu.be/TlsLQkC2tno?t=177). Three a group is a guess.
+  @vent_groups [{-5.17, -498.87, 30.57}, {10.58, -498.92, 67.77}, {-11.09, -498.92, 78.27}]
+  @vent_group_size 3
 
   @doc "The places a hull breach can appear (Jabbithole)."
   def breach_places, do: @breach_places
@@ -135,23 +179,39 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @impl true
   def on_load(ctx) do
     {patrol(ctx) ++ veteran_cargo(ctx) ++ [{:timer, :tick, @tick_ms}],
-     %{breaches: Enum.take_random(@breach_places, @breaches), opened: 0, victims: %{}, flags: MapSet.new()}}
+     %{breaches: Enum.take_random(@breach_places, @breaches), opened: 0, victims: %{}, flags: MapSet.new(), meters: %{}, closed: MapSet.new()}}
   end
 
   # Tagging the cargo (4699) is the veteran mission's (a community tester on retail).
   defp veteran_cargo(ctx), do: if(veteran?(ctx), do: [{:public_event, :activate, @event, 4699}], else: [])
 
   @impl true
-  def on_public_event_objective(@event, 228, :succeeded, _count, ctx), do: flag(ctx, :airlock)
+  # The vents open: the groups beside them, and the contamination meter starts.
+  def on_public_event_objective(@event, 228, :active, _count, ctx) do
+    s = current(ctx)
+    {vent_groups(ctx) ++ [{:timer, :gas, @gas_ms}], mark(s, :venting)}
+  end
+
+  # The vents closed: Tolben sends the group on to find medical supplies.
+  def on_public_event_objective(@event, 228, :succeeded, _count, ctx) do
+    s = current(ctx)
+    {[{:talking_head, :players, {:text, @toxic_gas, @tolben}}], s |> mark(:airlock) |> unmark(:venting)}
+  end
 
   # After the medical supplies: on veteran the attack on the medbay (4698, whose target group holds only the veteran
   # fiend), after which the door opens again; on normal there is no attack, and the door opens again at once (guess).
   def on_public_event_objective(@event, 230, :succeeded, _count, ctx) do
-    parasites = {:timer, :parasites, @parasites_after_ms}
+    parasites = [
+      {:talking_head, :players, {:text, @meds, @tolben}},
+      {:timer, :quake, @quake_after_ms},
+      {:timer, :parasites, @parasites_after_ms},
+      {:timer, :dark, @dark_after_ms, %{ms: @dark_ms}},
+      {:timer, :bulkheads, @bulkheads_after_ms}
+    ]
 
     if veteran?(ctx),
-      do: {[parasites, {:public_event, :activate, @event, 4698}], current(ctx)},
-      else: {[parasites | door(ctx, :open)], current(ctx)}
+      do: {parasites ++ [{:public_event, :activate, @event, 4698}], current(ctx)},
+      else: {parasites ++ door(ctx, :open), current(ctx)}
   end
 
   def on_public_event_objective(@event, 4698, :succeeded, _count, ctx), do: {door(ctx, :open), current(ctx)}
@@ -187,7 +247,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
           {[
              {:remove_aura, unit, @contamination, :any},
              {:public_event, :advance, @event, @heal, 1},
-             {:timer, {:burst, unit}, @burst_after_ms, burst}
+             {:timer, {:explode, unit}, @explode_after_ms, burst}
            ], Map.put(s, :healed, MapSet.put(healed, at))}
         end
 
@@ -214,7 +274,10 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   def on_activate(_player, %{creature_id: @breach, guid: guid}, _kind, ctx), do: sealed(ctx, guid)
 
   # A vent closed shuts for everyone (StandState 3; it was created open).
-  def on_activate(_player, %{creature_id: @vent, guid: guid}, _kind, _ctx), do: [{:stand_state, guid, 3}]
+  def on_activate(_player, %{creature_id: @vent, guid: guid}, _kind, ctx) do
+    s = current(ctx)
+    {[{:stand_state, guid, 3}], Map.put(s, :closed, MapSet.put(Map.get(s, :closed, MapSet.new()), guid))}
+  end
   def on_activate(_player, _unit, _kind, _ctx), do: :ok
 
   @impl true
@@ -225,7 +288,8 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     {a3, s} = medbay_door(ctx, s)
     {a4, s} = pull(ctx, s)
     {a5, s} = walk(s)
-    {a1 ++ a2 ++ a3 ++ a4 ++ a5 ++ [{:timer, :tick, @tick_ms}], s}
+    {a6, s} = bardlet(ctx, s)
+    {a1 ++ a2 ++ a3 ++ a4 ++ a5 ++ a6 ++ [{:timer, :tick, @tick_ms}], s}
   end
 
   def on_timer(:lockdown, _data, ctx) do
@@ -235,18 +299,36 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
        {:talking_head, :players, {:text, @lockdown, @tolben}},
        {:public_event, :activate, @event, 1007},
        {:public_event, :activate, @event, 1006}
-     ] ++ next_breach_timer(0), s}
+     ] ++ darkness(@dark_ms) ++ next_breach_timer(0), s}
   end
 
+  # The next breach: the first with the lockdown, each other 5.5 s after the one before was dealt with.
   def on_timer(:breach, _data, ctx) do
     s = current(ctx)
 
     if s.opened < @breaches do
-      {actions, s} = open_breach(ctx, s)
-      {actions ++ next_breach_timer(@breach_every_ms), s}
+      open_breach(ctx, s)
     else
       :ok
     end
+  end
+
+  # The lights go down (and come back `ms` later).
+  def on_timer(:dark, %{ms: ms}, _ctx), do: darkness(ms)
+  def on_timer(:light, _data, _ctx), do: [{:screen_effect_end, :players, @dark}]
+  def on_timer(:quake, _data, _ctx), do: [{:visual, :players, @quake}]
+  def on_timer(:bulkheads, _data, _ctx), do: [{:talking_head, :players, {:text, @bulkheads, @tolben}}]
+
+  def on_timer(:gas, _data, ctx) do
+    s = current(ctx)
+    {actions, s} = gas(ctx, s)
+    more = MapSet.member?(s.flags, :venting) or map_size(Map.get(s, :meters, %{})) > 0
+    {actions ++ if(more, do: [{:timer, :gas, @gas_ms}], else: []), s}
+  end
+
+  # Ensign Bardlet's last words, and the parasite by him kills him.
+  def on_timer(:bardlet_dies, _data, _ctx) do
+    [{:cast, {:spawned, :parasite_3}, @bardlet_kill, {:creature_id, @bardlet}}, {:kill, {:creature_id, @bardlet}}]
   end
 
   def on_timer(:parasites, _data, ctx) do
@@ -258,7 +340,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
          %{tag: :"parasite_#{i}", level: level(ctx), faction: 218, yaw: yaw * :math.pi() / 180, aggro_height: @deck_height}}
       end
 
-    spawns ++ [{:timer, :parasites_walk, 500}]
+    spawns ++ [{:timer, :parasites_walk, 500}, {:say, {:creature_id, @bardlet}, {:line, @bardlet_last}}, {:timer, :bardlet_dies, 1_500}]
   end
 
   # (they set off once they stand in the world)
@@ -267,7 +349,10 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
         do: {:patrol, {:spawned, :"parasite_#{i}"}, [{x, y, z}, to], %{speed: 2.0, mode: :back_and_forth}}
   end
 
-  # Two seconds after the heal the parasites burst out; two seconds later the shiphand is gone (a community tester on retail).
+  # 1.4 s after the heal the shiphand explodes, the parasites stand 0.3 s later, and the body is gone at 4 s.
+  def on_timer({:explode, unit}, data, _ctx),
+    do: [{:kill, unit}, {:timer, {:burst, unit}, @burst_after_explode_ms, data}]
+
   def on_timer({:burst, unit}, %{at: at}, ctx),
     do: [{:timer, {:gone, unit}, @gone_after_burst_ms} | out_of_shiphand(ctx, at)]
 
@@ -367,8 +452,10 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     victim_tag = :"breach_victim_#{k}"
     {bx, by, bz} = place
 
-    actions = [
-      {:talking_head, :players, {:text, @field_failed, @tolben}},
+    # (the first comes with Tolben's lockdown; each after it with the client's warning)
+    warning = if k == 0, do: [], else: [{:packet, :players, ServerRealmBroadcast.new(:medium, @field_failed_text)}]
+
+    actions = warning ++ [
       # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337)
       {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place), stand_state: 4}},
       {:spawn, creature(ctx, 36_852, 69_089), victim_at, %{tag: victim_tag, faction: 843, level: level(ctx) - 1}}
@@ -396,7 +483,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
         case Context.spawned(ctx, tag) |> Enum.map(&Context.creature(ctx, &1)) |> Enum.reject(&is_nil/1) do
           [%{position: p} | _] ->
             if Context.distance(p, at) <= @reached do
-              {acc ++ [{:despawn, {:spawned, tag}}] ++ rescue_failed(s),
+              {acc ++ [{:despawn, {:spawned, tag}}] ++ rescue_failed(s) ++ next_breach_timer(@breach_after_ms),
                %{s | victims: Map.put(s.victims, k, %{v | state: :lost}), flags: MapSet.put(s.flags, :lost)}}
             else
               {acc, s}
@@ -436,7 +523,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
             do: [{:public_event, :succeed, @event, 1006}],
             else: []
 
-        {drop ++ rescued, s}
+        {drop ++ rescued ++ next_breach_timer(@breach_after_ms), s}
 
       _ ->
         :ok
@@ -445,14 +532,123 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
   # -- helpers -----------------------------------------------------------------------------------------------------------
 
-  defp current(ctx), do: Context.state(ctx) || %{breaches: @breach_places, opened: 0, victims: %{}, flags: MapSet.new()}
-
-  defp flag(ctx, name) do
-    s = current(ctx)
-    {[], mark(s, name)}
-  end
+  defp current(ctx),
+    do: Context.state(ctx) || %{breaches: @breach_places, opened: 0, victims: %{}, flags: MapSet.new(), meters: %{}, closed: MapSet.new()}
 
   defp mark(s, name), do: %{s | flags: MapSet.put(s.flags, name)}
+  defp unmark(s, name), do: %{s | flags: MapSet.delete(s.flags, name)}
+
+  defp darkness(ms), do: [{:screen_effect, :players, @dark}, {:timer, :light, ms}]
+
+  # -- the vents' groups and contamination --------------------------------------------------------------------------------
+
+  defp vent_groups(ctx) do
+    for at <- @vent_groups, {cid, p} <- Enum.zip(vent_group(ctx), ring(at, 2.0, @vent_group_size)) do
+      {:spawn, cid, p, %{level: level(ctx), faction: 218}}
+    end
+  end
+
+  @doc "A vent's group: `@vent_group_size` Lashing Horrors and Scuttling Shredders at random, at most two shredders."
+  def vent_group_kinds do
+    shredders = Enum.random(0..min(2, @vent_group_size))
+    Enum.shuffle(List.duplicate(:shredder, shredders) ++ List.duplicate(:horror, @vent_group_size - shredders))
+  end
+
+  defp vent_group(ctx) do
+    for kind <- vent_group_kinds(),
+        do: if(kind == :shredder, do: creature(ctx, 36_505, 69_020), else: creature(ctx, 36_506, 69_021))
+  end
+
+  defp ring({x, y, z}, r, n) do
+    for i <- 0..(n - 1) do
+      a = 2 * :math.pi() * i / n
+      {x + r * :math.sin(a), y, z + r * :math.cos(a)}
+    end
+  end
+
+  @doc """
+  One step (0.5 s) of a player's contamination meter (nil while they have none) by whether they stand by an open vent:
+  the meter and what to do (`BezgelorWorld.Hazard.step/4`: up the table's 2.5, down four times that).
+  """
+  def gas_step(entry, meter, exposed?),
+    do: Hazard.step(entry, meter, exposed?, if(exposed?, do: 1, else: @gas_fall))
+
+  defp gas(ctx, s) do
+    case Hazard.entry(@gas_hazard) do
+      nil ->
+        {[], s}
+
+      entry ->
+        open = open_vents(ctx, s)
+        players = Map.new(Context.players(ctx), &{&1.guid, &1})
+        meters = Map.take(Map.get(s, :meters, %{}), Map.keys(players))
+
+        {meters, actions} =
+          Enum.reduce(players, {meters, []}, fn {guid, p}, {meters, acc} ->
+            exposed? = p.alive? and Enum.any?(open, &(Context.distance(&1, p.position) <= @gas_range))
+            {meter, out} = gas_step(entry, Map.get(meters, guid), exposed?)
+            meters = if meter, do: Map.put(meters, guid, meter), else: Map.delete(meters, guid)
+            {meters, acc ++ hazard_actions(entry, meter, out, guid)}
+          end)
+
+        {actions, Map.put(s, :meters, meters)}
+    end
+  end
+
+  defp open_vents(ctx, s) do
+    if MapSet.member?(s.flags, :venting) do
+      closed = Map.get(s, :closed, MapSet.new())
+      for v <- Context.creatures(ctx, @vent), v.guid not in closed, do: v.position
+    else
+      []
+    end
+  end
+
+  # (as the Everstar Grove's pools: the list goes before each action, the client fails an action for a hazard it has no
+  # entry for)
+  defp hazard_actions(entry, meter, actions, guid) do
+    Enum.flat_map(actions, fn
+      :enable -> [{:packet, guid, hazard_list(entry, meter)}, hazard_action(guid, ServerHazardAction.enable())]
+      :update -> [{:packet, guid, hazard_list(entry, meter)}, hazard_action(guid, ServerHazardAction.updated())]
+      :remove -> [{:packet, guid, %ServerHazardList{hazards: []}}, hazard_action(guid, ServerHazardAction.remove())]
+      {:start_spell, spell} -> [{:apply_aura, guid, spell}]
+      {:end_spell, spell} -> [{:remove_aura, guid, spell}]
+      _ -> []
+    end)
+  end
+
+  defp hazard_action(guid, action),
+    do: {:packet, guid, %ServerHazardAction{hazard_id: @gas_hazard, action: action}}
+
+  defp hazard_list(entry, meter) do
+    %ServerHazardList{
+      hazards: [
+        ServerHazardList.hazard(
+          hazard_id: @gas_hazard,
+          type: entry.hazardTypeEnum,
+          meter: meter.value,
+          max: entry.meterMaxValue,
+          current_threshold: meter.tier,
+          proc_spell4_id: Hazard.spell(entry, meter.tier) || 0
+        )
+      ]
+    }
+  end
+
+  # -- Ensign Bardlet -----------------------------------------------------------------------------------------------------
+
+  defp bardlet(ctx, s) do
+    if MapSet.member?(s.flags, :bardlet) do
+      {[], s}
+    else
+      near =
+        for b <- Context.creatures(ctx, @bardlet), near?(ctx, b.position, @bardlet_near), do: b
+
+      if near != [],
+        do: {[{:talking_head, :players, {:text, @bardlet_hello, @bardlet}}], mark(s, :bardlet)},
+        else: {[], s}
+    end
+  end
 
   # (`ready` is set and `done` is not)
   defp once?(s, ready, done), do: MapSet.member?(s.flags, ready) and not MapSet.member?(s.flags, done)

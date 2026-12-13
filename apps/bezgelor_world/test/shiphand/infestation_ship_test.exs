@@ -198,7 +198,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     move(zone, player, @medbay_door)
     await_status(zone, @event, 230, :active)
     advance(zone, @event, 230)
-    assert_action(zone, {:timer, :parasites, 7_000})
+    assert_action(zone, {:timer, :parasites, 7_400})
     assert count_of(zone, 22_669) == 0
 
     ship(zone, :on_timer, [:parasites, nil])
@@ -213,5 +213,72 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
       {:patrol, {:spawned, :parasite_0}, [{-65.16, -497.23, 113.12}, {-68.52, -497.2, 165.34}],
        %{speed: 2.0, mode: :back_and_forth}}
     )
+  end
+
+  test "after the supplies: Tolben's two lines, the quake and the lights going down, timed as on retail" do
+    {zone, player} = aboard()
+    await_status(zone, @event, 1438, :active)
+    move(zone, player, @medbay_door)
+    await_status(zone, @event, 230, :active)
+    advance(zone, @event, 230)
+    assert_action(zone, {:talking_head, :players, {:text, 192_064, 71_764}})
+    assert_action(zone, {:timer, :quake, 6_000})
+    assert_action(zone, {:timer, :dark, 8_700, %{ms: 6_000}})
+    assert_action(zone, {:timer, :bulkheads, 11_700})
+
+    ship(zone, :on_timer, [:dark, %{ms: 6_000}])
+    assert_action(zone, {:screen_effect, :players, 19})
+    assert_action(zone, {:timer, :light, 6_000})
+    ship(zone, :on_timer, [:bulkheads, nil])
+    assert_action(zone, {:talking_head, :players, {:text, 192_063, 71_764}})
+  end
+
+  test "the lockdown darkens the ship; a sealed breach brings the next 5.5 s later, with the client's warning" do
+    {zone, player} = aboard()
+    move(zone, player, @cargo_bay)
+    await_status(zone, @event, 1007, :active)
+    assert_action(zone, {:screen_effect, :players, 19}, 3_000)
+    assert eventually(fn -> count_of(zone, 36_844) == 1 end, 3_000)
+    [breach] = creatures_of(zone, 36_844, {0.0, 0.0, 0.0}, 100_000.0)
+
+    ship(zone, :on_activate, [%{guid: player}, %{creature_id: 36_844, guid: breach.entity.guid}, :activate])
+    assert_action(zone, {:timer, :breach, 5_500}, 3_000)
+    ship(zone, :on_timer, [:breach, nil])
+    assert_action(zone, {:packet, :players, %BezgelorProtocol.Packets.World.ServerRealmBroadcast{}}, 3_000)
+    assert eventually(fn -> count_of(zone, 36_844) == 2 end, 3_000)
+  end
+
+  test "a vent's group: three Lashing Horrors and Scuttling Shredders at random, never more than two shredders" do
+    for _ <- 1..200 do
+      kinds = InfestationShip.vent_group_kinds()
+      assert length(kinds) == 3
+      assert Enum.count(kinds, &(&1 == :shredder)) <= 2
+    end
+  end
+
+  test "the contamination meter (hazard 51) rises 2.5 a step by an open vent, falls 10 away, and poisons at 100" do
+    entry = BezgelorWorld.Hazard.entry(51)
+    assert %{meterChangeRate: 2.5, meterMaxValue: 100} = entry
+
+    assert {%{value: 2.5}, [:enable, :update]} = InfestationShip.gas_step(entry, nil, true)
+    {full, actions} = InfestationShip.gas_step(entry, %{hazard_id: 51, value: 97.5, tier: 0}, true)
+    assert full.value == 100.0
+    assert {:start_spell, 42_376} in actions
+    {lower, actions} = InfestationShip.gas_step(entry, full, false)
+    assert lower.value == 90.0
+    assert {:end_spell, 42_376} in actions
+  end
+
+  test "the meter starts by an open vent, with the groups beside the vents" do
+    zone = zone()
+    player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_723)
+    flush()
+    assert eventually(fn -> event(zone, @event) end, 3_000)
+    move(zone, player, @proceed)
+    await_status(zone, @event, 228, :active)
+    group = {-5.17, -498.87, 30.57}
+    assert eventually(fn -> length(creatures_of(zone, 36_505, group, 4.0)) + length(creatures_of(zone, 36_506, group, 4.0)) == 3 end, 3_000)
+    move(zone, player, {-5.154, -500.0, 30.836})
+    assert eventually(fn -> Map.has_key?(script_state(zone, "InfestationShip").meters, player) end, 3_000)
   end
 end
