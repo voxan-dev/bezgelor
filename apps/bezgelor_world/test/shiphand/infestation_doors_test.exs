@@ -66,6 +66,8 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
     refute open?(door(zone, 2_209_465))
     refute open?(door(zone, 1_070_904))
 
+    # (entering the Cargo Bay brings the hull breaches: Scripts.InfestationShip)
+    move(zone, player, {-57.87, -497.28, 139.00})
     await_status(zone, @event, 1007, :active)
     advance(zone, @event, 1007, 6)
     await_status(zone, @event, 1007, :succeeded)
