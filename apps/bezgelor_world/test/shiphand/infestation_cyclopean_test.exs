@@ -32,6 +32,24 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     start_zone(scripts: [{:map, :all, BezgelorWorld.Shiphand.InfestationCyclopeanTest.Spawner, nil}, {:creature, [@boss], Cyclopean, args}])
   end
 
+  # Hurt the boss in small blows until its health is at most `fraction` of its maximum.
+  defp hurt_to(zone, guid, health, fraction, blows \\ 200) do
+    e = health.()
+
+    cond do
+      e.health <= e.max_health * fraction ->
+        :ok
+
+      blows == 0 ->
+        flunk("the boss stays at #{e.health}/#{e.max_health}")
+
+      true ->
+        damage(zone, guid, player_guid(), max(round(e.max_health * 0.04), 1))
+        Process.sleep(20)
+        hurt_to(zone, guid, health, fraction, blows - 1)
+    end
+  end
+
   defp near({ax, ay, az}, {bx, by, bz}), do: abs(ax - bx) < 1.0e-6 and abs(ay - by) < 1.0e-6 and abs(az - bz) < 1.0e-6
 
   test "the boss runs its own module, both difficulties" do
@@ -80,12 +98,15 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     [boss] = creatures_of(zone, @boss, @at, 10.0)
     %{id: id} = Enum.find(script_list(zone), &(&1.module == Cyclopean))
 
-    max = boss.entity.max_health
-    damage(zone, boss.entity.guid, player_guid(), round(max * 0.5))
+    guid = boss.entity.guid
+    health = fn -> hd(creatures_of(zone, @boss, @at, 50.0)).entity end
+
+    # Down to half (its shield goes first): nothing yet.
+    hurt_to(zone, guid, health, 0.5)
     Process.sleep(500)
     assert {:ok, %{divided: false}} = Instance.scripts(zone, {:state, id})
 
-    damage(zone, boss.entity.guid, player_guid(), round(max * 0.3))
+    hurt_to(zone, guid, health, 0.24)
     assert eventually(fn -> match?({:ok, %{divided: true}}, Instance.scripts(zone, {:state, id})) end, 3_000)
   end
 
