@@ -44,6 +44,9 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @breach 36_844
   # the hazard Hull Breach (Creature2 31631, "w1606 - Hull Breach - Hazard"): the same model, shown sealed
   @sealed_breach 31_631
+  # Its StandStates, tried in the client by a community tester: 4 the open breach pulling, 5 nothing drawn, 1-3 and 6-8
+  # the honeycomb force field.
+  @sealed_state 3
   @vent 22_493
   @tolben 71_764
   @contaminated 23_837
@@ -568,7 +571,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
           end
           |> List.flatten()
 
-        # (sealed: the wind stops and the blue honeycomb field covers the hole, StandState 5 = State2; retail video
+        # (sealed: the wind stops and the blue honeycomb field covers the hole, StandState @sealed_state; retail video
         # seen by a community tester: the field shows after sealing). The objective's breach cannot show it: the client
         # draws 36844 only while its own bit of 1007 is clear (prerequisiteIdAnimState 14337), so the sealed one went
         # from view (the server still had it, a client test). In its place the hazard Hull Breach of the same model
@@ -580,7 +583,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
           {:despawn, {:spawned, v.breach_tag}},
           {:spawn, @sealed_breach, place,
            %{tag: sealed_tag, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place),
-             roll: breach_roll(place), stand_state: 5, scale: 0.8}},
+             roll: breach_roll(place), stand_state: @sealed_state, scale: 0.8}},
           {:set_flags, {:spawned, sealed_tag}, %{passive: true, stationary: true, invulnerable: true, untargetable: true}}
         ]
 
