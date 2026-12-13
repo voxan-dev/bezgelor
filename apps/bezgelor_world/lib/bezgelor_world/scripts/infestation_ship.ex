@@ -124,13 +124,14 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @breaches 6
   # Breaches that do not face the middle of the bay, upright (a community tester in the client, all nine shown at once).
   # The breach's broken face is on its back: at yaw 0 (a unit's forward is north) the face looks south, at pi north.
-  # The third and the ninth face north, the seventh west, the fourth and the sixth south.
+  # The third and the ninth face north (the ninth tipped back), the seventh west, the fourth and the sixth south.
   @breach_facing %{
     {-141.0, -510.0, 119.0} => %{yaw: :math.pi()},
     {-98.42, -500.71, 171.43} => %{yaw: 0.0},
     {-84.19, -509.68, 160.10} => %{yaw: 0.0},
     {-122.92, -510.25, 107.52} => %{yaw: -:math.pi() / 2},
-    {-84.0, -488.0, 100.2} => %{yaw: :math.pi()}
+    # (tipped 20 degrees, its top out of the wall: a community tester in the client; the sign is a guess)
+    {-84.0, -488.0, 100.2} => %{yaw: :math.pi(), pitch: 20 * :math.pi() / 180}
   }
   @bay_centre {-124.5, -510.2, 132.2}
   @bay_floor -510.2
