@@ -299,6 +299,9 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   # (test branch: no victims, so sealing only shows the sealed look)
   def on_activate(_player, %{creature_id: @breach, guid: guid}, _kind, _ctx), do: [{:stand_state, guid, 5}]
 
+  # (the real sealing, kept as on the work branch)
+  @compile {:nowarn_unused_function, sealed: 2}
+
   # A vent closed shuts for everyone (StandState 3; it was created open).
   def on_activate(_player, %{creature_id: @vent, guid: guid}, _kind, ctx) do
     s = current(ctx)
