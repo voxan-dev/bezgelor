@@ -16,8 +16,9 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       down 10 s per cast).
     * **Splattering Slime** (Spell4 57008, cast 5.25 s): the slam (TelegraphDamage 8275, 10 m round the boss),
       then two jumps of 15 m (two ForcedMove rows, 900 ms each: derived) and at each landing Splattering Slime
-      57129 (TelegraphDamage 8276, 8 m): three circles in a line (retail screenshot). The jumps go the way the boss
-      faces (a client test: a player in the slam's circle was hit when the landings were put behind it). The
+      57129 (TelegraphDamage 8276, 8 m): three circles in a line (retail screenshot). The jumps go away from the
+      boss's target (the rows are ForcedMove kinds 5 and 4, 4 being away; the retail screenshot has the circles
+      behind the boss; two client tests had them along the server's stale rotation, then towards the target). The
       spell's Proxy row is the script's (`scripted_proxies`): an invisible unit casts 57129 at each landing, 0.9
       and 1.8 s after the cast ends, timed from the cast's start (derived from the rows' 900 ms), and the boss is
       put at the second landing. The encounter's leash is 200 m (designed): the jumps carried it past 70 m.
@@ -66,7 +67,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
     end
   end
 
-  @doc "Splattering Slime's two landings: 15 and 30 m ahead of where the boss stood, the way it faced."
+  @doc "Splattering Slime's two landings: 15 and 30 m along `yaw` from where the boss stood (the script passes the way away from its target)."
   def slime_landings(position, yaw), do: for(k <- 1..2, do: forward(position, yaw, @jump * k))
 
   # (Spell.SupportEffects' forward: yaw 0 looks towards -z)
@@ -119,7 +120,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       if Enum.any?(actions, &match?({:cast, :self, @slime, _}, &1)) do
         case Context.owner(ctx) do
           %{position: p} = owner ->
-            yaw = facing(ctx, owner)
+            yaw = facing(ctx, owner) + :math.pi()
             [l1, l2] = slime_landings(p, yaw)
 
             {actions ++

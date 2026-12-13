@@ -2370,7 +2370,9 @@ table or NF data has drop rates) and **to tune**.
   (`{:set_flags, who, %{no_loot: true}}`) drops nothing when it dies. Basis: Infestation's Contaminated Shiphands
   (Creature2 23837) die of the medicine that heals them (Administering Medicine 29487 and its own Damage row) and
   dropped credits; on retail the healed shiphand bursts into parasites and leaves no loot (a community tester).
-  Where: `Zone.Loot` (`killed/4`), `Scripts.InfestationShip`, `test/loot/zone_loot_test.exs`. Status: designed.
+  Likewise a creature whose faction is friendly to the killing player drops nothing (only a spell allowed to hurt a
+  friend kills one; the medicine's killing blow lands before the script's flag). Where: `Zone.Loot` (`killed/4`),
+  `Scripts.InfestationShip`, `test/loot/zone_loot_test.exs`. Status: designed.
 - **Credits per kill:** 1.25 x level^2 x Creature2Difficulty
   `clusterContributionValueDifficulty`, +-25%, at least 1 copper (about 9 copper
   for a level 3 Challenger, 1 silver at 10, 25 silver at 50; a level 20 dungeon
