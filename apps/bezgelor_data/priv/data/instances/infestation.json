@@ -844,14 +844,14 @@
    },
    "name": "Cyclopean Parasite",
    "position": [
-    0.0,
-    -499.0,
-    46.5
+    0.58,
+    -499.98,
+    32.55
    ],
-   "yaw": -0.3,
+   "yaw": 178.75,
    "phase": 6,
    "provenance": "derived",
-   "basis": "Objective 1500 \"Kill the Cyclopean Parasite aboard the X-82 Cargo Ship\" (Exterminate, flags 0x2000020; Creature2 26833, faction 845, level 21, difficulty 5: derived); on the Blue Sparrow by the entrance: the median of the 166 Jabbithole sightings of the normal and veteran rows (reference) and \"grab the medical supplies and make your way back to the entrance\" (reference: https://wildstar.fandom.com/wiki/Infestation)",
+   "basis": "Objective 1500 \"Kill the Cyclopean Parasite aboard the X-82 Cargo Ship\" (Exterminate, flags 0x2000020; Creature2 26833, faction 845, level 21, difficulty 5: derived); on the Blue Sparrow by the entrance, where a community tester placed it in the client (retail; the 166 Jabbithole sightings lie around it) and \"grab the medical supplies and make your way back to the entrance\" (reference: https://wildstar.fandom.com/wiki/Infestation)",
    "faction1": 845,
    "faction2": 845,
    "role": "boss",

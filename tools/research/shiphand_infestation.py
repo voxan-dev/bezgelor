@@ -41,7 +41,7 @@ BAY = wl(49445)                                       # Cargo Bay centre (r53)
 HALL = [16461, 33171, 49418, 45841, 49451, 33166]     # Medical Hallway
 MEDBAY = [29168, 32901, 49452, 49507, 49512, 49513, 49514, 49534, 49535, 49804]
 HOLDOUT = wl(16400)
-BOSS_AT = (0.0, -499.0, 46.5)                         # Jabbithole: the Cyclopean Parasite's 166 sightings, median (on the Blue Sparrow)
+BOSS_AT = (0.58, -499.98, 32.55)                      # measured in the client by a community tester (retail); the Jabbithole sightings' median was 0/-499/46.5
 
 # Retail places from the archived Jabbithole sightings (zone 21, world 1232; D:/.../jh-infestation.json): x, y, z as recorded.
 JH_CONTAINERS = [(-22.0, -515.0, 131.0), (-88.0, -497.0, 101.0), (-89.0, -494.0, 134.0), (-120.0, -498.0, 180.0), (13.0, -497.0, 138.0), (-11.0, -497.0, 113.0)]
@@ -164,7 +164,7 @@ for s in b.spawns[-5:]:
     s['creature_id'] = {'normal': 53820, 'veteran': 69870}
 
 # Phase 6 (active:1500): the Cyclopean Parasite.
-b.add(6, 26833, BOSS_AT, facing(BOSS_AT, wl(33174)), basis='Objective 1500 "Kill the Cyclopean Parasite aboard the X-82 Cargo Ship" (Exterminate, flags 0x2000020; Creature2 26833, faction 845, level 21, difficulty 5: derived); on the Blue Sparrow by the entrance: the median of the 166 Jabbithole sightings of the normal and veteran rows (reference) and "grab the medical supplies and make your way back to the entrance" (reference: https://wildstar.fandom.com/wiki/Infestation)',
+b.add(6, 26833, BOSS_AT, 178.75, basis='Objective 1500 "Kill the Cyclopean Parasite aboard the X-82 Cargo Ship" (Exterminate, flags 0x2000020; Creature2 26833, faction 845, level 21, difficulty 5: derived); on the Blue Sparrow by the entrance, where a community tester placed it in the client (retail; the 166 Jabbithole sightings lie around it) and "grab the medical supplies and make your way back to the entrance" (reference: https://wildstar.fandom.com/wiki/Infestation)',
       prov='derived', role='boss', encounter='cyclopean_parasite')
 
 # -- the event ----------------------------------------------------------------------------------------------------------------
