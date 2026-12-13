@@ -101,8 +101,8 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
       map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
       assert eventually(fn -> contaminations(zone, player) == 1 end, 3_000)
 
-      # out of reach of the vents: nothing
-      move(zone, player, @proceed)
+      # out of reach of the vents (the start, 20 m from the nearest): nothing
+      move(zone, player, wl(49_654))
       map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
       Process.sleep(200)
       assert contaminations(zone, player) == 1
