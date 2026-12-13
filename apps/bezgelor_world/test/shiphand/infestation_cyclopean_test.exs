@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
   @moduledoc """
   Infestation's Cyclopean Parasite (`BezgelorWorld.Scripts.InfestationCyclopean`): Divide and Conquer's three
   Spawnlings come out of its telegraphs and the boss stays in the ground until they are dead (a community tester on
-  retail); Splattering Slime lands where the boss stands in its phases 4 and 7.
+  retail); Splattering Slime lands three times along its steps, and its own ForcedMove rows move nothing on the server.
   """
   use BezgelorWorld.ScriptCase, async: false
   import BezgelorWorld.ShiphandHelpers
@@ -21,6 +21,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
   alias BezgelorData.Instances
   alias BezgelorWorld.Script.Registry
   alias BezgelorWorld.Scripts.InfestationCyclopean, as: Cyclopean
+  alias BezgelorWorld.Spell.SupportEffects
 
   @boss 26_833
   @spawnling 53_325
@@ -60,15 +61,15 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert enc["script"]["module"] == "InfestationCyclopean"
   end
 
-  test "the Spawnlings come 6 m ahead and 6 m to either side; the points 15 and 30 m ahead" do
+  test "the Spawnlings come 6 m ahead and 6 m to either side; the slime lands 0, 7 and 14 m ahead" do
     # yaw 0 looks towards -z (Spell.SupportEffects, BezgelorCore.Telegraph)
     [ahead, side_a, side_b] = Cyclopean.spawnling_places({0.0, 0.0, 0.0}, 0.0)
     assert near(ahead, {0.0, 0.0, -6.0})
     assert near(side_a, {-6.0, 0.0, 0.0}) or near(side_a, {6.0, 0.0, 0.0})
     assert near(side_b, {-elem(side_a, 0), 0.0, 0.0})
 
-    [l1, l2] = Cyclopean.slime_landings({0.0, 0.0, 0.0}, 0.0)
-    assert near(l1, {0.0, 0.0, -15.0}) and near(l2, {0.0, 0.0, -30.0})
+    [l0, l1, l2] = Cyclopean.slime_landings({0.0, 0.0, 0.0}, 0.0)
+    assert near(l0, {0.0, 0.0, 0.0}) and near(l1, {0.0, 0.0, -7.0}) and near(l2, {0.0, 0.0, -14.0})
   end
 
   test "Divide and Conquer: three Spawnlings, the boss stays down until they are dead" do
@@ -110,7 +111,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert eventually(fn -> match?({:ok, %{divided: true}}, Instance.scripts(zone, {:state, id})) end, 3_000)
   end
 
-  test "Splattering Slime: an invisible unit where the boss stands in phases 4 and 7" do
+  test "Splattering Slime: an invisible unit at each of its three landings" do
     zone = zone()
     :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {@boss, @at}])
     assert eventually(fn -> count_of(zone, @boss) == 1 end, 3_000)
@@ -121,6 +122,22 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert eventually(fn -> match?({:ok, %{phase: p}} when p != nil, Instance.scripts(zone, {:state, id})) end, 3_000)
     Instance.scripts(zone, {:trigger, id, :on_timer, [{:ability, 2}, nil]})
 
-    assert eventually(fn -> count_of(zone, 56_572) == 2 end, 9_000)
+    assert eventually(fn -> count_of(zone, 56_572) == 3 end, 9_000)
+  end
+
+  test "Splattering Slime's own ForcedMove rows move the boss nothing on the server; kind 5 is still listed" do
+    boss = %{guid: 0x4000_0001, type: :creature, position: {0.0, 0.0, 0.0}, rotation: {0.0, 0.0, 0.0}, scripted_moves: [57_008]}
+    t = %{unit: boss, flags: 0x01, effects: []}
+    row = fn kind -> %{spellId: 57_008, effectType: 3, dataBits00: kind, dataBits01: 1_097_859_072, dataBits02: 1_097_859_072, dataBits03: 900} end
+    apply_row = fn kind, unit, spell -> SupportEffects.apply(0x03, row.(kind), 1, %{t | unit: unit}, 0, %{id: spell}, unit, [], {[%{t | unit: unit}], [], []}) end
+
+    # kind 4 (back 15 m): no move, not listed
+    assert {[%{effects: []}], [], []} = apply_row.(4, boss, 57_008)
+    # kind 5 (in place): listed for the client, no move
+    assert {[%{effects: [%{entry: %{dataBits00: 5}}]}], [], []} = apply_row.(5, boss, 57_008)
+    # another spell of the boss, or a boss without the flag: moved as before
+    assert {_, [{:forced_move, _, {_, _, z}}], _} = apply_row.(4, boss, 1)
+    assert_in_delta z, 15.0, 1.0e-6
+    assert {_, [{:forced_move, _, _}], _} = apply_row.(4, Map.delete(boss, :scripted_moves), 57_008)
   end
 end
