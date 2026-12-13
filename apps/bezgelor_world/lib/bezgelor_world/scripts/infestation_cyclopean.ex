@@ -118,7 +118,8 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
       if Enum.any?(actions, &match?({:cast, :self, @slime, _}, &1)) do
         case Context.owner(ctx) do
-          %{position: p, rotation: {yaw, _, _}} ->
+          %{position: p} = owner ->
+            yaw = facing(ctx, owner)
             [l1, l2] = slime_landings(p, yaw)
 
             {actions ++
@@ -130,6 +131,18 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       else
         actions
       end
+    end
+  end
+
+  # Where the boss looks in the client: at its target (the client turns it, SetRotationFaceUnit, while the server's
+  # own rotation stays the one it was last given); without one, that rotation.
+  defp facing(ctx, %{position: p, rotation: {yaw, _, _}} = owner) do
+    target = Map.get(owner, :target)
+    seen = is_integer(target) && (Context.player(ctx, target) || Context.creature(ctx, target))
+
+    case seen do
+      %{position: at} when at != p -> BezgelorCore.Telegraph.angle_to(p, at)
+      _ -> yaw / 1
     end
   end
 
