@@ -948,7 +948,8 @@
        "health": 117596
       }
      }
-    }
+    },
+    "module": "InfestationCyclopean"
    },
    "objective_id": 1500,
    "notes": "The final boss of the cargo ship: a Dracus parasite the size of the medical bay."

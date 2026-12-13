@@ -4464,7 +4464,7 @@ defmodule BezgelorWorld.Spell.Caster do
     fired = Enum.count(proxies, &(&1.proxy_effect_id == effect_id))
 
     proxies =
-      if fired < proxy_limit(effect) and
+      if fired < proxy_limit(effect) and not scripted_proxy?(effect, caster_unit) and
            Prerequisite.met?(Map.get(effect, :dataBits06, 0), caster_unit) and
            proxy_target_holds?(Map.get(effect, :dataBits07, 0), t.unit, caster_unit) do
         target =
@@ -4814,6 +4814,14 @@ defmodule BezgelorWorld.Spell.Caster do
       proxied -> proxied
     end)
   end
+
+  # A creature whose script casts this proxied spell itself (`scripted_proxies` in its script flags): the
+  # row casts nothing. The Cyclopean Parasite's Splattering Slime (57008) jumps twice and lands 57129 at each
+  # landing; the row would cast it once, where the jumps begin (Scripts.InfestationCyclopean).
+  defp scripted_proxy?(effect, %{scripted_proxies: [_ | _] = ids}),
+    do: Map.get(effect, :dataBits08, 0) != 1 and Map.get(effect, :dataBits00, 0) in ids
+
+  defp scripted_proxy?(_effect, _unit), do: false
 
   defp proxy_limit(effect) do
     case Map.get(effect, :dataBits04, 0) do

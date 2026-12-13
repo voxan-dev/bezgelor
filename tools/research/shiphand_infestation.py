@@ -204,6 +204,9 @@ b.encounters = [
            notes='The attack on the medical bay. Retail: the veteran fiend of the holdout (Creature2 69871, no normal row); here a Lashing Terror stands in on normal (designed): its abilities and low-end health (the page pools its normal and veteran rows) are the Lashing Terror\'s, the veteran fiend\'s health is its own page\'s.',
            record_basis='Creature2 69871 Lashing Fiend (Veteran) - Infestation Shiphand Holdout; archived pages lashing-fiend-25-veteran (health) and lashing-terror-25 (abilities, normal health); 53820 Lashing Terror stands in on normal (designed)'),
 ]
+# The Cyclopean Parasite's Spawnlings (Divide and Conquer) and the landings of its Splattering Slime are its own module's
+# (Scripts.InfestationCyclopean): a creature with a script leaves its summons to that script.
+b.encounters[0]['script']['module'] = 'InfestationCyclopean'
 # Retail damage (a community tester: the dungeons' 0.08 hit far too softly): the bosses' ground hazards too.
 for enc in b.encounters:
     for a in enc['script']['encounter']['abilities']:
