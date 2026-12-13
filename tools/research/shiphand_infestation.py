@@ -60,9 +60,13 @@ def pack(phase, anchor, kinds, radius, basis, prov='guess'):
 # The vents come with their step, open (a community tester on retail): phase 7, when 228 opens. Each is an entry of the
 # checklist objective 228 (QuestChecklistIdx 0 to 2): the client draws a vent open while 228 is active and its bit is clear
 # (Creature2 22493 prerequisiteIdAnimState 7393: PublicEventObjectiveObject 228 NotEqual, PublicEventObjective 228 Active).
-for k, a in enumerate(VENTS):
-    v = b.add(7, 22493, wl(a), 0.0, basis='Objective 228 "Close the ship vents on the Blue Sparrow" (3, TargetGroup 2324 = Creature2 22493 "Vent") (derived); on the unreferenced Blue Sparrow anchor %d, where the archived Jabbithole database saw the three vents (within 1 m) (reference); checklist entry %d (designed)' % (a, k), prov='reference')
+# Measured in the client by a community tester (x y z yaw), with what comes in beside each vent (retail).
+VENT_PLACES = [((-5.17, -498.87, 30.57), 179.69, [36505] * 4), ((10.58, -498.92, 67.77), -83.40, [36506] * 2),
+               ((-11.09, -498.92, 78.27), -176.51, [36505] * 4)]
+for k, (p, yaw, guards) in enumerate(VENT_PLACES):
+    v = b.add(7, 22493, p, yaw, basis='Objective 228 "Close the ship vents on the Blue Sparrow" (3, TargetGroup 2324 = Creature2 22493 "Vent") (derived); the place is measured in the client by a community tester and matches the archived Jabbithole sightings within 1 m (reference); checklist entry %d (designed)' % k, prov='reference')
     v['quest_checklist_idx'] = k
+    pack(7, p, guards, 2.0, 'Creature2 36505 "Scuttling Shredder" / 36506 "Lashing Horror" (faction 218: derived): %d come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)' % len(guards), prov='reference')
 for p in JH_CONTAINERS:
     b.add(0, 69877, p, 0.0, basis='Objective 4699 "Tag valuable cargo scattered around the ship" (6, TargetGroup 12593 = Creature2 69877 "Cargo Container") (derived); the place is a ' + JH_BASIS, prov='reference')
 for k, a in enumerate((33170, 50724)):

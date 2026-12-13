@@ -29,7 +29,7 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
     move(zone, player, @proceed)
     await_status(zone, @event, 1005, :succeeded)
     await_status(zone, @event, 228, :active)
-    assert eventually(fn -> count_of(zone, 22_493) == 3 end, 10_000)
+    assert eventually(fn -> count_of(zone, 22_493) == 3 and count_of(zone, 36_505) >= 8 end, 10_000)
     advance(zone, @event, 228, 3)
     await_status(zone, @event, 228, :succeeded)
 
