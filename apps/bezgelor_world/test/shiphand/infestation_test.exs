@@ -38,9 +38,10 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
     flush()
 
     assert eventually(fn -> event(zone, @event) end, 3_000)
-    for id <- [1005, 4703], do: assert(%{status: :active} = objective(zone, @event, id))
+    # (the rescue, 1006, is on the tracker from the start, as on retail; it goes when a shiphand is lost)
+    for id <- [1005, 4703, 1006], do: assert(%{status: :active} = objective(zone, @event, id))
     # (the cargo, 4699, and the attack on the medbay, 4698, are the veteran mission's)
-    for id <- [228, 1007, 1006, 231, 4699, 4698], do: assert(%{status: :inactive} = objective(zone, @event, id))
+    for id <- [228, 1007, 231, 4699, 4698], do: assert(%{status: :inactive} = objective(zone, @event, id))
     assert count_of(zone, 22_493) == 0, "the vents come with their step"
 
     # A few steps onto the ship (retail: the first step), then the vents of the Blue Sparrow (phase 7), each on its hinged
