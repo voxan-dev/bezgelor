@@ -122,9 +122,7 @@ for p in JH_CONTAMINATED:
 pack(3, 33166, [36506, 36506, 36505], 3.5, 'Creature2 36506 "Lashing Horror" / 36505 "Scuttling Shredder" (faction 218, level 20-21: derived); a pack in the Medical Hallway is a guess')
 pack(3, 49451, [36506, 36506], 3.0, 'Creature2 36506 "Lashing Horror" (faction 218, level 20-21: derived); a pair in the Medical Hallway is a guess')
 
-# Phase 4 (active:1438): the medical bay.
-for k, a in enumerate(MEDBAY[:6]):
-    pack(4, a, [36506, 36505, 53820][:2 + k % 2], 3.0, 'Creature2 36506 "Lashing Horror" / 36505 "Scuttling Shredder" / 53820 "Lashing Terror" (faction 218, level 20-21: derived); a pack on the unreferenced Medical Bay anchor is a guess')
+# The Medical Bay holds no pack (a community tester on retail).
 
 # Phase 5 (active:4698): the attack on the medical bay.
 b.add(5, 69871, off(HOLDOUT, 0.0, 8.0), facing(off(HOLDOUT, 0.0, 8.0), HOLDOUT), basis='Objective 4698 "Defeat the attack on medbay" (TargetGroup 12905 = Creature2 69871 "Lashing Fiend (Veteran) - Infestation Shiphand Holdout", at WorldLocation2 16400 r25) (derived); '
@@ -152,7 +150,7 @@ CREDIT = {
     4698: {'kill': [53820, 69871, 69023]},
     231: {'activate': [23837]},
 }
-PHASE_ON = [{'phase': 7, 'on': 'active:228'}, {'phase': 2, 'on': 'active:229'}, {'phase': 3, 'on': 'active:231'}, {'phase': 4, 'on': 'active:1438'},
+PHASE_ON = [{'phase': 7, 'on': 'active:228'}, {'phase': 2, 'on': 'active:229'}, {'phase': 3, 'on': 'active:231'},
             {'phase': 5, 'on': 'active:4698'}, {'phase': 6, 'on': 'active:1500'}]
 b.definition = definition(
     EV, 'Infestation (shiphand, world 1232)',
