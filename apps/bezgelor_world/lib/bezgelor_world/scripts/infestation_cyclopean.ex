@@ -108,7 +108,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   # -- the rotation: nothing while it is in the ground; Splattering Slime remembers where it began --------------
 
   @impl true
-  def on_timer({:ability, index} = name, data, ctx) do
+  def on_timer({:ability, _index} = name, data, ctx) do
     s = state(ctx)
 
     if s.burrowed do
