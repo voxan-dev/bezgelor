@@ -110,8 +110,8 @@ bard = b.add(0, 22686, (-34.0, -522.0, 57.0), 0.0, basis='Creature2 22686 "Ensig
 bard['faction1'] = bard['faction2'] = 219
 # The way out: Creature2 22806 "Return to Nexus - W1232 Shiphand Infestation - Instance Exit" (InstancePortal 8, an exit) on the
 # Blue Sparrow, where a corpse (WorldLocation2 33170) was guessed before (a community tester on retail, measured in the client:
-# 4.49 -500.00 -12.24 yaw 98.25; the panel 2 m above the floor, 0.4 m east and 1 m back from its face, as the tester placed it).
-ext = b.add(0, 22806, (5.88, -498.0, -12.38), 98.25, basis='Creature2 22806 "Return to Nexus" (W1232 instance exit, InstancePortal 8 type 3, activate 29644) (derived); the place is measured in the client by a community tester on retail', prov='reference', entity_type=14)
+# 4.49 -500.00 -12.24 yaw 98.25; the panel 2 m above the floor, 0.4 m east and 0.8 m back from its face, as the tester placed it).
+ext = b.add(0, 22806, (5.68, -498.0, -12.35), 98.25, basis='Creature2 22806 "Return to Nexus" (W1232 instance exit, InstancePortal 8 type 3, activate 29644) (derived); the place is measured in the client by a community tester on retail', prov='reference', entity_type=14)
 ext['keep_height'] = True
 # Captain Tolben (Creature2 71764 "W1232 - Q10127 - Quest Giver - Captain Tolben", gives and takes quest 10127) stands next to the
 # start on the Blue Sparrow, where a corpse (WorldLocation2 50724) was guessed before (a community tester on retail, measured in
