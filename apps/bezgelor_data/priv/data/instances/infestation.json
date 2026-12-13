@@ -858,54 +858,6 @@
   },
   {
    "id": "p3-1",
-   "creature_id": 22864,
-   "name": "Medical Supply Carton",
-   "position": [
-    -26.25,
-    -521.0,
-    88.99
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Creature2 22864 \"Medical Supply Carton\" (W1232): flavour beside the supplies, a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p3-2",
-   "creature_id": 22864,
-   "name": "Medical Supply Carton",
-   "position": [
-    -33.75,
-    -521.14,
-    97.23
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Creature2 22864 \"Medical Supply Carton\" (W1232): flavour beside the supplies, a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p3-3",
-   "creature_id": 22864,
-   "name": "Medical Supply Carton",
-   "position": [
-    -37.7,
-    -514.26,
-    120.63
-   ],
-   "yaw": 0.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Creature2 22864 \"Medical Supply Carton\" (W1232): flavour beside the supplies, a guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
-   "id": "p3-4",
    "creature_id": 23837,
    "name": "Contaminated Shiphand",
    "position": [
@@ -921,7 +873,7 @@
    "faction2": 843
   },
   {
-   "id": "p3-5",
+   "id": "p3-2",
    "creature_id": 23837,
    "name": "Contaminated Shiphand",
    "position": [
@@ -937,7 +889,7 @@
    "faction2": 843
   },
   {
-   "id": "p3-6",
+   "id": "p3-3",
    "creature_id": 23837,
    "name": "Contaminated Shiphand",
    "position": [
@@ -953,7 +905,7 @@
    "faction2": 843
   },
   {
-   "id": "p3-7",
+   "id": "p3-4",
    "creature_id": 23837,
    "name": "Contaminated Shiphand",
    "position": [
@@ -969,7 +921,7 @@
    "faction2": 843
   },
   {
-   "id": "p3-8",
+   "id": "p3-5",
    "creature_id": 23837,
    "name": "Contaminated Shiphand",
    "position": [
@@ -985,7 +937,7 @@
    "faction2": 843
   },
   {
-   "id": "p3-9",
+   "id": "p3-6",
    "creature_id": {
     "normal": 36506,
     "veteran": 69021
@@ -1004,7 +956,7 @@
    "faction2": 218
   },
   {
-   "id": "p3-10",
+   "id": "p3-7",
    "creature_id": {
     "normal": 36506,
     "veteran": 69021
@@ -1023,7 +975,7 @@
    "faction2": 218
   },
   {
-   "id": "p3-11",
+   "id": "p3-8",
    "creature_id": {
     "normal": 36505,
     "veteran": 69020
@@ -1042,7 +994,7 @@
    "faction2": 218
   },
   {
-   "id": "p3-12",
+   "id": "p3-9",
    "creature_id": {
     "normal": 36506,
     "veteran": 69021
@@ -1061,7 +1013,7 @@
    "faction2": 218
   },
   {
-   "id": "p3-13",
+   "id": "p3-10",
    "creature_id": {
     "normal": 36506,
     "veteran": 69021
@@ -1668,7 +1620,7 @@
   "counts": {
    "0": 20,
    "2": 9,
-   "3": 13,
+   "3": 10,
    "4": 15,
    "5": 6,
    "6": 1,
