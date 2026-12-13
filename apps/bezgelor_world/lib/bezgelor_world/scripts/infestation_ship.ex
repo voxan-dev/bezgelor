@@ -259,6 +259,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
           {[
              {:remove_aura, unit, @contamination, :any},
+             {:set_flags, unit, %{no_loot: true}},
              {:public_event, :advance, @event, @heal, 1},
              {:timer, {:burst, unit}, @adds_after_ms, burst}
            ], Map.put(s, :healed, MapSet.put(healed, at))}

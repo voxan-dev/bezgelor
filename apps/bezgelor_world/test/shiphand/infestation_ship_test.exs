@@ -191,6 +191,8 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
 
     assert eventually(fn -> match?(%{count: 1}, objective(zone, @event, 231)) end, 6_000)
     assert eventually(fn -> not contaminated?(zone, shiphand) end, 2_000)
+    # The medicine's kill drops no loot.
+    assert_action(zone, {:set_flags, ^shiphand, %{no_loot: true}})
     # The medicine's own Damage row kills the friendly shiphand 1.5 s after the cast (the client bursts the body), and
     # the parasites stand where it was.
     assert eventually(fn -> dead?(zone, shiphand) end, 3_000), "Administering Medicine's killing blow"

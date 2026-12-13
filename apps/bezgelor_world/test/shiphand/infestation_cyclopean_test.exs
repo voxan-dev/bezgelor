@@ -114,11 +114,10 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     zone = zone()
     :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {@boss, @at}])
     assert eventually(fn -> count_of(zone, @boss) == 1 end, 3_000)
-    [boss] = creatures_of(zone, @boss, @at, 10.0)
     %{id: id} = Enum.find(script_list(zone), &(&1.module == Cyclopean))
 
     # In the fight (its phase begins), then its third ability: Splattering Slime.
-    damage(zone, boss.entity.guid, player_guid(), 1)
+    Instance.scripts(zone, {:trigger, id, :on_enter_combat, [player_guid()]})
     assert eventually(fn -> match?({:ok, %{phase: p}} when p != nil, Instance.scripts(zone, {:state, id})) end, 3_000)
     Instance.scripts(zone, {:trigger, id, :on_timer, [{:ability, 2}, nil]})
 

@@ -2366,6 +2366,11 @@ table or NF data has drop rates) and **to tune**.
   source). No static instance spawn is affected (none is Prime for a group or raid without being named a boss);
   world bosses (`kind` "world_boss") and instances that name no boss are left as they were. Where: `Zone.Loot`
   (`instance_add/2`), `test/loot/instance_adds_loot_test.exs`. Status: designed.
+- **A script can take a creature's loot away** (2026-12-13). A creature whose script flags hold `no_loot: true`
+  (`{:set_flags, who, %{no_loot: true}}`) drops nothing when it dies. Basis: Infestation's Contaminated Shiphands
+  (Creature2 23837) die of the medicine that heals them (Administering Medicine 29487 and its own Damage row) and
+  dropped credits; on retail the healed shiphand bursts into parasites and leaves no loot (a community tester).
+  Where: `Zone.Loot` (`killed/4`), `Scripts.InfestationShip`, `test/loot/zone_loot_test.exs`. Status: designed.
 - **Credits per kill:** 1.25 x level^2 x Creature2Difficulty
   `clusterContributionValueDifficulty`, +-25%, at least 1 copper (about 9 copper
   for a level 3 Challenger, 1 silver at 10, 25 silver at 50; a level 20 dungeon
