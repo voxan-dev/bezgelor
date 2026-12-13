@@ -108,31 +108,30 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @patrol [{-70.80, -497.24, 166.03}, {-124.21, -510.20, 164.04}]
 
   # The archived Jabbithole sightings of the Hull Breach (zone 21, world 1232), each placed in the client by a community
-  # tester (all nine shown at once): moved 0.4 m south (the second), 1 m south and 0.5 m up (the fourth), 1 m south and
-  # 1 m up (the sixth), 0.2 m south (the ninth); the others as recorded.
+  # tester (all nine shown at once): moved 0.4 m south (the second), 1 m south and 1.5 m up (the fourth), 1 m south and
+  # 2 m up (the sixth), 0.2 m south (the ninth); the others as recorded.
   @breach_places [
     {-166.0, -493.0, 139.0},
     {-132.0, -504.0, 90.4},
     {-141.0, -510.0, 119.0},
-    {-98.42, -501.71, 171.43},
+    {-98.42, -500.71, 171.43},
     {-132.0, -504.0, 186.0},
-    {-84.19, -510.68, 160.10},
+    {-84.19, -509.68, 160.10},
     {-122.92, -510.25, 107.52},
     {-153.0, -503.0, 104.0},
     {-84.0, -488.0, 100.2}
   ]
   # TEST BRANCH: all nine at once, to place each one in the client.
   @breaches 9
-  # Breaches that do not face the middle of the bay (a community tester in the client, all nine shown at once; yaw 0 looks
-  # north, pi south): the fourth and the ninth look north, the sixth south, the third looks down into the floor, and the
-  # seventh, which lay face down, is turned a quarter about the north-south line: it looks west, its top to the north
-  # (`roll`).
+  # Breaches that do not face the middle of the bay, upright (a community tester in the client, all nine shown at once).
+  # The breach's broken face is on its back: at yaw 0 (a unit's forward is north) the face looks south, at pi north.
+  # The third and the ninth face north, the seventh west, the fourth and the sixth south.
   @breach_facing %{
-    {-141.0, -510.0, 119.0} => %{yaw: 0.0, pitch: -:math.pi() / 2},
-    {-98.42, -501.71, 171.43} => %{yaw: 0.0},
-    {-84.19, -510.68, 160.10} => %{yaw: :math.pi()},
-    {-122.92, -510.25, 107.52} => %{yaw: :math.pi() / 2, roll: :math.pi() / 2},
-    {-84.0, -488.0, 100.2} => %{yaw: 0.0}
+    {-141.0, -510.0, 119.0} => %{yaw: :math.pi()},
+    {-98.42, -500.71, 171.43} => %{yaw: 0.0},
+    {-84.19, -509.68, 160.10} => %{yaw: 0.0},
+    {-122.92, -510.25, 107.52} => %{yaw: -:math.pi() / 2},
+    {-84.0, -488.0, 100.2} => %{yaw: :math.pi()}
   }
   @bay_centre {-124.5, -510.2, 132.2}
   @bay_floor -510.2
