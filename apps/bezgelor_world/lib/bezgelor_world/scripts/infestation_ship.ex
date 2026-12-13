@@ -564,29 +564,41 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   One step (0.5 s) of a player's contamination meter (nil while they have none) by whether they stand by an open vent:
   the meter and what to do (`BezgelorWorld.Hazard.step/4`: up the table's 2.5, down four times that).
   """
+  # Hazard.tbl row 51, for a server whose extracted client data has no Hazard.json (the store loads it from there).
+  @gas_row %{
+    id: 51,
+    hazardTypeEnum: 1,
+    meterChangeRate: 2.5,
+    meterMaxValue: 100,
+    meterThreshold00: 100.0,
+    meterThreshold01: 0.0,
+    meterThreshold02: 0.0,
+    spell4IdThresholdProc00: 42_376,
+    spell4IdThresholdProc01: 0,
+    spell4IdThresholdProc02: 0
+  }
+
+  @doc "The contamination hazard's row: the store's (Hazard.json), else the same row of Hazard.tbl kept here."
+  def gas_entry, do: Hazard.entry(@gas_hazard) || @gas_row
+
   def gas_step(entry, meter, exposed?),
     do: Hazard.step(entry, meter, exposed?, if(exposed?, do: 1, else: @gas_fall))
 
   defp gas(ctx, s) do
-    case Hazard.entry(@gas_hazard) do
-      nil ->
-        {[], s}
+    entry = gas_entry()
+    open = open_vents(ctx, s)
+    players = Map.new(Context.players(ctx), &{&1.guid, &1})
+    meters = Map.take(Map.get(s, :meters, %{}), Map.keys(players))
 
-      entry ->
-        open = open_vents(ctx, s)
-        players = Map.new(Context.players(ctx), &{&1.guid, &1})
-        meters = Map.take(Map.get(s, :meters, %{}), Map.keys(players))
+    {meters, actions} =
+      Enum.reduce(players, {meters, []}, fn {guid, p}, {meters, acc} ->
+        exposed? = p.alive? and Enum.any?(open, &(Context.distance(&1, p.position) <= @gas_range))
+        {meter, out} = gas_step(entry, Map.get(meters, guid), exposed?)
+        meters = if meter, do: Map.put(meters, guid, meter), else: Map.delete(meters, guid)
+        {meters, acc ++ hazard_actions(entry, meter, out, guid)}
+      end)
 
-        {meters, actions} =
-          Enum.reduce(players, {meters, []}, fn {guid, p}, {meters, acc} ->
-            exposed? = p.alive? and Enum.any?(open, &(Context.distance(&1, p.position) <= @gas_range))
-            {meter, out} = gas_step(entry, Map.get(meters, guid), exposed?)
-            meters = if meter, do: Map.put(meters, guid, meter), else: Map.delete(meters, guid)
-            {meters, acc ++ hazard_actions(entry, meter, out, guid)}
-          end)
-
-        {actions, Map.put(s, :meters, meters)}
-    end
+    {actions, Map.put(s, :meters, meters)}
   end
 
   defp open_vents(ctx, s) do

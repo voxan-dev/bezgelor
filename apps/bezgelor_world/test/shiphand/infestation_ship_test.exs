@@ -265,7 +265,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
   end
 
   test "the contamination meter (hazard 51) rises 2.5 a step by an open vent, falls 10 away, and poisons at 100" do
-    entry = BezgelorWorld.Hazard.entry(51)
+    entry = InfestationShip.gas_entry()
     assert %{meterChangeRate: 2.5, meterMaxValue: 100} = entry
 
     assert {%{value: 2.5}, [:enable, :update]} = InfestationShip.gas_step(entry, nil, true)
