@@ -180,14 +180,6 @@ defmodule BezgelorWorld.CommandPermissions do
     {"scene", "world.scripts", []},
     {"place", "world.scripts", []},
     {"creature", "world.creatures", []},
-
-    # Building: the server's own spawns and moves from the game (BezgelorWorld.Builder.Commands)
-    {"build", "content.edit",
-     [
-       {["scan"], "content.view"},
-       {["select"], "content.view"},
-       {["search"], "content.view"}
-     ]},
     {"events", "stream.debug", [{["status"], "stream.view"}]}
   ]
 

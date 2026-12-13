@@ -24,7 +24,6 @@ local ktQuickOps = {
 	NextBtn = "tp.next",
 	GoNpcBtn = "tp.npc",
 	SetLevelBtn = "character.level",
-	BuilderBtn = "build.scan",
 }
 
 function FieldKit:TesterInit()
@@ -359,8 +358,4 @@ function FieldKit:OnQuickLevel()
 		return
 	end
 	self:RequestLoading(self.wndTester:FindChild("ResultsLoading"), nil, "character.level", { level = nLevel }, function(tReply) self:AddReply(tReply, "Level") end)
-end
-
-function FieldKit:OnQuickBuilder()
-	self:BuilderOpen()
 end
