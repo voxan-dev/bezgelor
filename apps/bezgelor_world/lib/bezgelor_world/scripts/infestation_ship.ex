@@ -15,7 +15,11 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
       group (-34.19 -522.65 82.23); it opens again with the medical supplies on normal, after the attack on the medbay
       on veteran (guess);
     * the veteran objectives: tagging the cargo (4699) from the start, the attack on the medbay (4698) after the
-      supplies (a community tester: only on veteran).
+      supplies (a community tester: only on veteran);
+    * the medical supplies give "Administering Medicine" (Spell4 29487, 2 s, 3 m: the button beside 231 "Heal Contaminated
+      Shiphands" on the tracker, retail screenshot); the contaminated shiphands wear "Contamination" (29516, the yellow
+      haze, which the spell asks of its target: prerequisite 7406), and each one healed loses it and counts once
+      (`Scripts.InfestationMedicine` reports the cast).
 
   The breach places are the nine of the archived Jabbithole sightings (reference); six of them are drawn for a run (retail
   showed six of several possible places). How often a breach comes, how fast it pulls and the 1.5 m that counts as reached
@@ -32,6 +36,10 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @breach 36_844
   @vent 22_493
   @tolben 71_764
+  @contaminated 23_837
+  @contamination 29_516
+  @medicine 29_487
+  @heal 231
 
   @medbay_door {-34.13, -522.84, 86.57}
   @behind_medbay_door {-34.19, -522.65, 82.23}
@@ -107,7 +115,43 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   end
 
   def on_public_event_objective(@event, 4698, :succeeded, _count, ctx), do: {door(ctx, :open), current(ctx)}
+
+  # 231 opens with the supplies: Administering Medicine on the tracker, and the shiphands (phase 3, spawned with it) take
+  # on their contamination once they are in.
+  def on_public_event_objective(@event, @heal, :active, _count, _ctx),
+    do: [{:event_ability, :players, @medicine, @heal, true}, {:timer, :contaminate, 500}]
+
+  def on_public_event_objective(@event, @heal, status, _count, _ctx) when status in [:succeeded, :failed],
+    do: [{:event_ability, :players, @medicine, @heal, false}]
+
   def on_public_event_objective(_event, _objective, _status, _count, _ctx), do: :ok
+
+  @impl true
+  def on_public_event_finish(@event, _how, _ctx), do: [{:event_ability, :players, @medicine, @heal, false}]
+  def on_public_event_finish(_event, _how, _ctx), do: :ok
+
+  # Administering Medicine reached a unit (Scripts.InfestationMedicine): a contaminated shiphand not yet healed loses its
+  # contamination and counts for 231.
+  @impl true
+  def on_signal(:medicine, %{unit: unit}, ctx) do
+    s = current(ctx)
+    healed = Map.get(s, :healed, MapSet.new())
+
+    case Context.creature(ctx, unit) do
+      %{creature_id: @contaminated} ->
+        if MapSet.member?(healed, unit) do
+          :ok
+        else
+          {[{:remove_aura, unit, @contamination, :any}, {:public_event, :advance, @event, @heal, 1}],
+           Map.put(s, :healed, MapSet.put(healed, unit))}
+        end
+
+      _ ->
+        :ok
+    end
+  end
+
+  def on_signal(_name, _data, _ctx), do: :ok
 
   @impl true
   def on_activate(_player, %{creature_id: @panel}, _kind, ctx) do
@@ -153,6 +197,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     end
   end
 
+  def on_timer(:contaminate, _data, _ctx), do: [{:apply_aura, {:creature_id, @contaminated}, @contamination}]
   def on_timer(_name, _data, _ctx), do: :ok
 
   # -- the dock vent, the warning, the medbay door ----------------------------------------------------------------------

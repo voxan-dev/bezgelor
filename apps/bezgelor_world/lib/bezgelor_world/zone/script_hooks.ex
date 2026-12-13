@@ -1938,6 +1938,22 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
+  # `{:remove_aura, who, spell4_id, :any}`: off every unit named, creatures included (a contaminated
+  # shiphand of Infestation a player healed). Opt-in, so the three-element form above keeps its rule.
+  defp apply_action(state, key, {:remove_aura, who, spell4_id, :any}, effect) do
+    Enum.reduce(units(state, key, who), state, &effect.(&2, {:remove_aura, &1, spell4_id}))
+  end
+
+  # A public event objective's ability on the players' tracker (`{:event_ability, who, spell4_id,
+  # objective_id, add?}`): the button beside the objective, cast with the quest ability key.
+  defp apply_action(state, key, {:event_ability, who, spell4_id, objective_id, add?}, effect) do
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      if Map.has_key?(state.player_info, guid),
+        do: effect.(state, {:event_ability, guid, spell4_id, objective_id, add?}),
+        else: state
+    end)
+  end
+
   defp apply_action(state, key, {:award, who, achievement_id, bit}, effect) do
     Enum.reduce(units(state, key, who), state, fn guid, state ->
       if Map.has_key?(state.player_info, guid),

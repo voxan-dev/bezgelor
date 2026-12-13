@@ -3,14 +3,16 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
   What happens aboard Infestation's cargo ship (`BezgelorWorld.Scripts.InfestationShip`), as a community tester saw it on
   retail: Captain Tolben's warning on entering the Cargo Bay, the hull breaches one after the other five seconds later, each
   with a shiphand that it pulls towards it, sealing a breach drops its shiphand; the Cargo Dock's vent opens with a Lashing
-  Horror when a player passes; the cargo bay patrol.
+  Horror when a player passes; the cargo bay patrol; the medical supplies' Administering Medicine, which heals the
+  contaminated shiphands.
   """
   use BezgelorWorld.ScriptCase, async: false
   import BezgelorWorld.ShiphandHelpers
 
   alias BezgelorProtocol.Packets.World.ServerEntityCreate
   alias BezgelorWorld.Script.Context
-  alias BezgelorWorld.Scripts.{Infestation, InfestationShip}
+  alias BezgelorProtocol.PacketReader
+  alias BezgelorWorld.Scripts.{Infestation, InfestationMedicine, InfestationShip}
 
   @event 95
   @proceed {0.03, -499.88, 20.49}
@@ -23,7 +25,8 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
         scripts: [
           {:map, :all, Infestation, nil},
           {:map, :all, InfestationShip, nil},
-          {:public_event, [@event], Infestation.Event, nil}
+          {:public_event, [@event], Infestation.Event, nil},
+          {:spell, [29_487], InfestationMedicine, nil}
         ]
       )
 
@@ -118,5 +121,49 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     _player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_722)
     assert eventually(fn -> length(creatures_of(zone, 36_505, {-70.80, -497.24, 166.03}, 3.0)) >= 2 end, 3_000)
     assert_action(zone, {:patrol, {:spawned, :cargo_patrol_0}, _, %{mode: :back_and_forth}}, 3_000)
+  end
+
+  defp contaminated?(zone, guid),
+    do: Enum.any?(Map.values(Instance.get_creature(zone, guid).auras), &(&1.spell4_id == 29_516))
+
+  test "the supplies give Administering Medicine on the tracker; a healed shiphand loses its contamination and counts" do
+    {zone, player} = aboard()
+    for id <- [1438, 230], do: :ok = activity(zone, {:advance, @event, id, 60})
+    await_status(zone, @event, 231, :active)
+
+    # The button beside 231 (ServerQuestSpellShortcut, reason 3 = a public event objective, source = its id).
+    shortcut = PacketReader.new(await_packet(:server_quest_spell_shortcut))
+    assert {:ok, 29_487, shortcut} = PacketReader.read_bits(shortcut, 18)
+    assert {:ok, 3, shortcut} = PacketReader.read_bits(shortcut, 3)
+    assert {:ok, 231, shortcut} = PacketReader.read_uint32(shortcut)
+    assert {:ok, 1, _} = PacketReader.read_bits(shortcut, 1)
+
+    assert eventually(fn -> count_of(zone, 23_837) == 5 end, 10_000)
+    shiphands = creatures_of(zone, 23_837, {-60.0, -505.0, 130.0}, 120.0)
+    assert eventually(fn -> Enum.all?(shiphands, &contaminated?(zone, &1.entity.guid)) end, 3_000),
+           "the yellow haze of Contamination (29516)"
+
+    [%{entity: %{guid: shiphand, position: at}} | _] = shiphands
+    move(zone, player, at)
+
+    Instance.cast_objective_ability(zone, player, %{
+      spell4_id: 29_487,
+      target_id: shiphand,
+      client_cast_id: 9,
+      confirm_cast: true
+    })
+
+    assert eventually(fn -> match?(%{count: 1}, objective(zone, @event, 231)) end, 6_000)
+    assert eventually(fn -> not contaminated?(zone, shiphand) end, 2_000)
+
+    # The same shiphand again counts no more.
+    ship(zone, :on_signal, [:medicine, %{player: player, unit: shiphand}])
+    Process.sleep(200)
+    assert %{count: 1} = objective(zone, @event, 231)
+
+    # 231 done: the button goes.
+    advance(zone, @event, 231, 3)
+    await_status(zone, @event, 231, :succeeded)
+    assert_action(zone, {:event_ability, :players, 29_487, 231, false})
   end
 end

@@ -148,7 +148,7 @@ CREDIT = {
     229: {'kill': [22669, 41722, 69018, 69022]},
     1500: {'kill': [26833, 69019]},
     4698: {'kill': [53820, 69871, 69023]},
-    231: {'activate': [23837]},
+    # 231 counts the shiphands healed with Administering Medicine (Spell4 29487): Scripts.InfestationShip advances it.
 }
 PHASE_ON = [{'phase': 7, 'on': 'active:228'}, {'phase': 2, 'on': 'active:229'}, {'phase': 3, 'on': 'active:231'},
             {'phase': 5, 'on': 'active:4698'}, {'phase': 6, 'on': 'active:1500'}]
