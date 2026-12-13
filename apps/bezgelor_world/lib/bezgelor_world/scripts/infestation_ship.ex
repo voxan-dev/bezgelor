@@ -81,12 +81,12 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
   @impl true
   def on_public_event_objective(@event, 228, :succeeded, _count, ctx), do: flag(ctx, :airlock)
-  def on_public_event_objective(@event, 4698, :succeeded, _count, ctx), do: {door(ctx, :open), state(ctx)}
+  def on_public_event_objective(@event, 4698, :succeeded, _count, ctx), do: {door(ctx, :open), current(ctx)}
   def on_public_event_objective(_event, _objective, _status, _count, _ctx), do: :ok
 
   @impl true
   def on_activate(_player, %{creature_id: @panel}, _kind, ctx) do
-    s = state(ctx)
+    s = current(ctx)
     {door(ctx, :open), %{s | flags: MapSet.put(s.flags, :medbay_open)}}
   end
 
@@ -95,7 +95,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
   @impl true
   def on_timer(:tick, _data, ctx) do
-    s = state(ctx)
+    s = current(ctx)
     {a1, s} = dock_vent(ctx, s)
     {a2, s} = tolben(ctx, s)
     {a3, s} = medbay_door(ctx, s)
@@ -105,7 +105,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   end
 
   def on_timer(:lockdown, _data, ctx) do
-    s = state(ctx)
+    s = current(ctx)
 
     {[
        {:talking_head, :players, {:text, @lockdown, @tolben}},
@@ -115,7 +115,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   end
 
   def on_timer(:breach, _data, ctx) do
-    s = state(ctx)
+    s = current(ctx)
 
     if s.opened < @breaches do
       {actions, s} = open_breach(ctx, s)
@@ -248,7 +248,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
   # Sealing a breach drops its shiphand to the floor, where it stands; all six sealed with nobody lost is the rescue.
   defp sealed(ctx, guid) do
-    s = state(ctx)
+    s = current(ctx)
 
     case Enum.find(s.victims, fn {_k, v} -> guid in Context.spawned(ctx, v.breach_tag) end) do
       {k, %{state: state, tag: tag} = v} when state in [:new, :pulled] ->
@@ -275,10 +275,10 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
   # -- helpers -----------------------------------------------------------------------------------------------------------
 
-  defp state(ctx), do: Context.state(ctx) || %{breaches: @breach_places, opened: 0, victims: %{}, flags: MapSet.new()}
+  defp current(ctx), do: Context.state(ctx) || %{breaches: @breach_places, opened: 0, victims: %{}, flags: MapSet.new()}
 
   defp flag(ctx, name) do
-    s = state(ctx)
+    s = current(ctx)
     {[], mark(s, name)}
   end
 
