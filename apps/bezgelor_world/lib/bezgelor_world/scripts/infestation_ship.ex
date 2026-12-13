@@ -532,8 +532,9 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
           end
           |> List.flatten()
 
-        # (sealed: the wind stops)
-        drop = [{:stand_state, guid, 3} | drop]
+        # (sealed: the wind stops and the blue honeycomb field covers the hole, StandState 5 = State2; retail video
+        # seen by a community tester: the field shows after sealing)
+        drop = [{:stand_state, guid, 5} | drop]
 
         s = %{s | victims: Map.put(s.victims, k, %{v | state: :saved})}
         saved = Enum.count(s.victims, fn {_, v} -> v.state == :saved end)
