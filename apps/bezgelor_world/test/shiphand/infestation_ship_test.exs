@@ -18,6 +18,8 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
   @proceed {0.03, -499.88, 20.49}
   @cargo_bay {-57.87, -497.28, 139.00}
   @dock_vent {-8.22, -496.30, 131.73}
+  # 1438 "Find the Medical Bay" completes at its door (measured in the client).
+  @medbay_door {-34.41, -522.47, 87.21}
 
   defp zone,
     do:
@@ -129,7 +131,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
   test "the supplies give Administering Medicine on the tracker; a healed shiphand loses its contamination and counts" do
     {zone, player} = aboard()
     await_status(zone, @event, 1438, :active)
-    advance(zone, @event, 1438)
+    move(zone, player, @medbay_door)
     await_status(zone, @event, 230, :active)
     advance(zone, @event, 230)
     await_status(zone, @event, 231, :active)
@@ -174,9 +176,9 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
   end
 
   test "seven seconds after the supplies the six Lumbering Parasites appear on the way back, four of them walking" do
-    {zone, _player} = aboard()
+    {zone, player} = aboard()
     await_status(zone, @event, 1438, :active)
-    advance(zone, @event, 1438)
+    move(zone, player, @medbay_door)
     await_status(zone, @event, 230, :active)
     advance(zone, @event, 230)
     assert_action(zone, {:timer, :parasites, 7_000})
