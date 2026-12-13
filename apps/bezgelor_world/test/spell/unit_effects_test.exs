@@ -114,4 +114,9 @@ defmodule BezgelorWorld.Spell.UnitEffectsPureTest do
     assert EffectCoverage.outcome(%{effectType: 0x5F, durationTime: 5000}) == :visual
     assert EffectCoverage.outcome(%{effectType: 0x1F, flags: 2}) == :visual
   end
+
+  test "ModifyCreatureFlags (0x3C): the Dracus burrows are listed for the client (Burrowing Assault 38501)" do
+    [row] = for e <- Store.get_spell4_effects(38_501), Map.get(e, :effectType) == 0x3C, do: e
+    assert EffectCoverage.outcome(row) == :visual
+  end
 end

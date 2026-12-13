@@ -420,6 +420,13 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Spells: auras and effects
 
+- **ModifyCreatureFlags (60) is listed for the client** (2026-12-13). The row (NexusForever's name; dataBits03 the
+  Creature2 flags, dataBits02 1 to set them) is put in ServerSpellGo as a client look, an aura while it lasts, the way
+  Disguise and FullScreenEffect are; the server keeps no flag. Basis: the Dracus bosses' burrows (Burrowing Assault
+  38501, 1.4 s; Divide and Conquer 57345, 10 s; flags 0x4020) showed no going into the ground or coming out in a
+  client test of Infestation's Cyclopean Parasite (a community tester). Where: `Spell.AuraEffects`,
+  `test/spell/unit_effects_test.exs`. Status: designed, client check pending.
+
 - **A snared creature chases slower** (2026-12-08). The share is the client's (CCStateAdditionalData `dataFloat00` of
   the row the Snare names; Chill's tooltip, text 405870, prints it as the Movement Speed it takes off). Ours: the
   strongest Snare counts (they do not add up), never under 0.5 m a second. The chase of a fight is slowed, and a snared

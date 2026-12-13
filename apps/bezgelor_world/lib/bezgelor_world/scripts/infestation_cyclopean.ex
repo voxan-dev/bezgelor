@@ -16,12 +16,12 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       down 10 s per cast).
     * **Splattering Slime** (Spell4 57008, cast 5.25 s): the slam (TelegraphDamage 8275, 10 m round the boss),
       then two jumps of 15 m (two ForcedMove rows, 900 ms each: derived) and at each landing Splattering Slime
-      57129 (TelegraphDamage 8276, 8 m): three circles in a line (retail screenshot). The jumps go away from the
-      boss's target (the rows are ForcedMove kinds 5 and 4, 4 being away; the retail screenshot has the circles
-      behind the boss; two client tests had them along the server's stale rotation, then towards the target). The
-      spell's Proxy row is the script's (`scripted_proxies`): an invisible unit casts 57129 at each landing, 0.9
-      and 1.8 s after the cast ends, timed from the cast's start (derived from the rows' 900 ms), and the boss is
-      put at the second landing. The encounter's leash is 200 m (designed): the jumps carried it past 70 m.
+      57129 (TelegraphDamage 8276, 8 m): three circles in a line (retail screenshot). On retail (a community tester) it all
+      happens within the cast: a spin, a step a little less than the circle's radius towards its target, a spin,
+      another step, a last spin. The steps go where the boss looks in the client, at its target (the server's own
+      rotation stays the one it was given). The spell's Proxy row is the script's (`scripted_proxies`): the boss
+      steps 7 m at 2.0 and 3.6 s, and an invisible unit casts 57129 at each landing at 3.5 and 5.25 s from the
+      cast's start (designed). The encounter's leash is 200 m (designed): the jumps carried it past 70 m.
 
   Script state: `divided` (Divide and Conquer was cast this fight), `burrowed` (the Spawnlings live), `slime_from`
   (where the boss stood and faced when it began Splattering Slime).
@@ -44,10 +44,16 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
   @slime 57_008
   @slime_landing 57_129
-  @jump 15.0
+  # A community tester's account of retail: spin, a little less than a telegraph's radius forward, spin, forward
+  # again, spin, all within the cast. The step (7 m, under the 8 m of TelegraphDamage 8276) and the times are designed
+  # from that account: the slam's circle lasts 2 s (TelegraphDamage 8275, 0-2000 ms), each step takes the ForcedMove
+  # rows' 900 ms, the second spin ends with the cast.
+  @jump 7.0
   @jump_ms 900
+  @first_step_ms 2_000
+  @second_step_ms 3_600
+  @landing_ms [3_500, 5_250]
   # Splattering Slime's cast and Divide and Conquer's (derived: Spell4 castTime).
-  @slime_cast_ms 5_250
   @divide_cast_ms 2_000
   @leash 200.0
   # The invisible unit that lands 57129, as the boss's Burrowing Assault does (Creature2 56572).
@@ -67,7 +73,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
     end
   end
 
-  @doc "Splattering Slime's two landings: 15 and 30 m along `yaw` from where the boss stood (the script passes the way away from its target)."
+  @doc "Splattering Slime's two landings: one and two steps (7 m) along `yaw` from where the boss stood."
   def slime_landings(position, yaw), do: for(k <- 1..2, do: forward(position, yaw, @jump * k))
 
   # (Spell.SupportEffects' forward: yaw 0 looks towards -z)
@@ -120,11 +126,16 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       if Enum.any?(actions, &match?({:cast, :self, @slime, _}, &1)) do
         case Context.owner(ctx) do
           %{position: p} = owner ->
-            yaw = facing(ctx, owner) + :math.pi()
+            yaw = facing(ctx, owner)
             [l1, l2] = slime_landings(p, yaw)
 
             {actions ++
-               [{:timer, {:landing, 1}, @slime_cast_ms + @jump_ms, l1}, {:timer, {:landing, 2}, @slime_cast_ms + 2 * @jump_ms, l2}],
+               [
+                 {:timer, {:step, 1}, @first_step_ms, l1},
+                 {:timer, {:step, 2}, @second_step_ms, l2},
+                 {:timer, {:landing, 1}, Enum.at(@landing_ms, 0), l1},
+                 {:timer, {:landing, 2}, Enum.at(@landing_ms, 1), l2}
+               ],
              %{s | slime_from: {p, yaw}}}
 
           _ -> actions
@@ -193,6 +204,14 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
   # -- Splattering Slime ------------------------------------------------------------------------------------------
 
+  # A step forward between two spins: the boss goes to the next landing in the rows' 900 ms.
+  def on_timer({:step, _k}, at, ctx) do
+    case {state(ctx).burrowed, Context.owner(ctx)} do
+      {false, %{position: p}} -> [{:move_to, :self, at, max(Context.distance(p, at) / (@jump_ms / 1000), 1.0)}]
+      _ -> :ok
+    end
+  end
+
   def on_timer({:landing, k}, at, ctx) do
     tag = {:slime_landing, k}
 
@@ -202,7 +221,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       {:auto_attack, {:spawned, tag}, false},
       {:cast, {:spawned, tag}, @slime_landing, {:spawned, tag}},
       {:timer, {:landing_gone, k}, @landing_linger_ms}
-    ] ++ if(k == 2 and state(ctx).burrowed == false, do: [{:move_to, :self, at, 90.0}], else: [])
+    ]
   end
 
   def on_timer({:landing_gone, k}, _data, _ctx), do: [{:despawn, {:spawned, {:slime_landing, k}}}]
@@ -239,7 +258,8 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
     cond do
       @slime in spell4_ids ->
-        {[{:cancel_timer, {:landing, 1}}, {:cancel_timer, {:landing, 2}}], %{s | slime_from: nil}}
+        {[{:cancel_timer, {:landing, 1}}, {:cancel_timer, {:landing, 2}}, {:cancel_timer, {:step, 1}}, {:cancel_timer, {:step, 2}}],
+         %{s | slime_from: nil}}
 
       @divide in spell4_ids and not s.burrowed ->
         {[{:cancel_timer, :burrow}], %{s | divided: false}}

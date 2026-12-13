@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
   @moduledoc """
   Infestation's Cyclopean Parasite (`BezgelorWorld.Scripts.InfestationCyclopean`): Divide and Conquer's three
   Spawnlings come out of its telegraphs and the boss stays in the ground until they are dead (a community tester on
-  retail); Splattering Slime lands twice, 15 and 30 m ahead of the boss.
+  retail); Splattering Slime steps twice, 7 m each, towards its target, a landing at each step.
   """
   use BezgelorWorld.ScriptCase, async: false
   import BezgelorWorld.ShiphandHelpers
@@ -60,7 +60,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert enc["script"]["module"] == "InfestationCyclopean"
   end
 
-  test "the Spawnlings come 6 m ahead and 6 m to either side; the landings 15 and 30 m ahead" do
+  test "the Spawnlings come 6 m ahead and 6 m to either side; the landings 7 and 14 m ahead" do
     # yaw 0 looks towards -z (Spell.SupportEffects, BezgelorCore.Telegraph)
     [ahead, side_a, side_b] = Cyclopean.spawnling_places({0.0, 0.0, 0.0}, 0.0)
     assert near(ahead, {0.0, 0.0, -6.0})
@@ -68,7 +68,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert near(side_b, {-elem(side_a, 0), 0.0, 0.0})
 
     [l1, l2] = Cyclopean.slime_landings({0.0, 0.0, 0.0}, 0.0)
-    assert near(l1, {0.0, 0.0, -15.0}) and near(l2, {0.0, 0.0, -30.0})
+    assert near(l1, {0.0, 0.0, -7.0}) and near(l2, {0.0, 0.0, -14.0})
   end
 
   test "Divide and Conquer: three Spawnlings, the boss stays down until they are dead" do
@@ -110,7 +110,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert eventually(fn -> match?({:ok, %{divided: true}}, Instance.scripts(zone, {:state, id})) end, 3_000)
   end
 
-  test "Splattering Slime: an invisible unit at each landing, 0.9 and 1.8 s after the 5.25 s cast" do
+  test "Splattering Slime: an invisible unit at each landing, 3.5 and 5.25 s into the cast" do
     zone = zone()
     :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {@boss, @at}])
     assert eventually(fn -> count_of(zone, @boss) == 1 end, 3_000)
