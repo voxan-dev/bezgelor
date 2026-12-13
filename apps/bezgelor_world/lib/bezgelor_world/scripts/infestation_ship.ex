@@ -54,8 +54,6 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     {-84.0, -488.0, 100.0}
   ]
   @breaches 6
-  # (turned a quarter: at 0 they stood edge-on in the wall and floor, a community tester saw in the client; script yaws are radians)
-  @breach_yaw :math.pi() / 2
   @bay_centre {-124.5, -510.2, 132.2}
   @bay_floor -510.2
   @victim_distance 20.0
@@ -79,6 +77,12 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     len = max(:math.sqrt(dx * dx + dz * dz), 0.001)
     {bx + dx / len * @victim_distance, @bay_floor, bz + dz / len * @victim_distance}
   end
+
+  @doc """
+  A breach faces across the Cargo Bay, towards the wall opposite (a community tester in the client: at a fixed yaw they
+  stood edge-on in the wall and floor): the yaw (radians, as the server's) from its place to the middle of the bay.
+  """
+  def breach_yaw(place), do: BezgelorCore.Telegraph.angle_to(place, @bay_centre)
 
   @impl true
   def on_load(ctx) do
@@ -231,7 +235,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     actions = [
       {:talking_head, :players, {:text, @field_failed, @tolben}},
       # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337)
-      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: @breach_yaw}},
+      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place)}},
       {:spawn, creature(ctx, 36_852, 69_089), victim_at, %{tag: victim_tag, faction: 843, level: level(ctx) - 1}}
     ]
 
