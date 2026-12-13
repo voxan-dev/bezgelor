@@ -36,7 +36,8 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @medbay_door {-34.13, -522.84, 86.57}
   @behind_medbay_door {-34.19, -522.65, 82.23}
 
-  @dock_vent %{at: {-8.22, -496.30, 131.73}, prop: 1_070_940, place: {-9.07, -497.34, 131.90}, yaw: 42.69}
+  # (the yaw in radians: the area prop's 42.69 degrees)
+  @dock_vent %{at: {-8.22, -496.30, 131.73}, prop: 1_070_940, place: {-9.07, -497.34, 131.90}, yaw: 0.7451}
   @tolben_point {-57.87, -497.28, 139.00}
   @patrol [{-70.80, -497.24, 166.03}, {-124.21, -510.20, 164.04}]
 
@@ -53,6 +54,8 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     {-84.0, -488.0, 100.0}
   ]
   @breaches 6
+  # (turned a quarter: at 0 they stood edge-on in the wall and floor, a community tester saw in the client; script yaws are radians)
+  @breach_yaw :math.pi() / 2
   @bay_centre {-124.5, -510.2, 132.2}
   @bay_floor -510.2
   @victim_distance 20.0
@@ -188,7 +191,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
       tag = :"cargo_patrol_#{i}"
       route = [shift(a, dz), shift(b, dz)]
 
-      {:spawn, cid, hd(route), %{tag: tag, level: level(ctx), faction: 218, yaw: 90.0}}
+      {:spawn, cid, hd(route), %{tag: tag, level: level(ctx), faction: 218, yaw: :math.pi() / 2}}
     end
   end
 
@@ -228,7 +231,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     actions = [
       {:talking_head, :players, {:text, @field_failed, @tolben}},
       # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337)
-      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true}},
+      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: @breach_yaw}},
       {:spawn, creature(ctx, 36_852, 69_089), victim_at, %{tag: victim_tag, faction: 843, level: level(ctx) - 1}}
     ]
 
