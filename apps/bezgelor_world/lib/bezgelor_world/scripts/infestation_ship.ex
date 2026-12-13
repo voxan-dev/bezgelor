@@ -107,25 +107,31 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @breach_line_range 3.0
   @patrol [{-70.80, -497.24, 166.03}, {-124.21, -510.20, 164.04}]
 
-  # The archived Jabbithole sightings of the Hull Breach (zone 21, world 1232): x, y, z as recorded.
+  # The archived Jabbithole sightings of the Hull Breach (zone 21, world 1232), each placed in the client by a community
+  # tester (all nine shown at once): moved 0.4 m south (the second), 1 m south and 0.5 m up (the fourth), 1 m south and
+  # 1 m up (the sixth), 0.2 m south (the ninth); the others as recorded.
   @breach_places [
     {-166.0, -493.0, 139.0},
-    {-132.0, -504.0, 90.0},
+    {-132.0, -504.0, 90.4},
     {-141.0, -510.0, 119.0},
-    {-98.42, -502.21, 170.43},
+    {-98.42, -501.71, 171.43},
     {-132.0, -504.0, 186.0},
-    {-84.19, -511.68, 159.10},
+    {-84.19, -510.68, 160.10},
     {-122.92, -510.25, 107.52},
     {-153.0, -503.0, 104.0},
-    {-84.0, -488.0, 100.0}
+    {-84.0, -488.0, 100.2}
   ]
   @breaches 6
-  # Breaches that do not face the middle of the bay (a community tester in the client, the two on the north side a metre
-  # above where they measured them, as asked): two look north, the one on the floor looks down into it.
+  # Breaches that do not face the middle of the bay (a community tester in the client, all nine shown at once; yaw 0 looks
+  # north, pi south): the fourth and the ninth look north, the sixth south, the third looks down into the floor, and the
+  # seventh, which lay face down, is turned a quarter about the north-south line: it looks west, its top to the north
+  # (`roll`).
   @breach_facing %{
-    {-98.42, -502.21, 170.43} => %{yaw: :math.pi()},
-    {-84.19, -511.68, 159.10} => %{yaw: :math.pi()},
-    {-122.92, -510.25, 107.52} => %{yaw: 0.0, pitch: -:math.pi() / 2}
+    {-141.0, -510.0, 119.0} => %{yaw: 0.0, pitch: -:math.pi() / 2},
+    {-98.42, -501.71, 171.43} => %{yaw: 0.0},
+    {-84.19, -510.68, 160.10} => %{yaw: :math.pi()},
+    {-122.92, -510.25, 107.52} => %{yaw: :math.pi() / 2, roll: :math.pi() / 2},
+    {-84.0, -488.0, 100.2} => %{yaw: 0.0}
   }
   @bay_centre {-124.5, -510.2, 132.2}
   @bay_floor -510.2
@@ -178,8 +184,11 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     end
   end
 
-  @doc "How far a breach at `place` tips up (radians): only the one on the floor."
+  @doc "How far a breach at `place` tips up (radians)."
   def breach_pitch(place), do: get_in(@breach_facing, [place, :pitch]) || 0.0
+
+  @doc "How far a breach at `place` is turned about the way it looks (radians)."
+  def breach_roll(place), do: get_in(@breach_facing, [place, :roll]) || 0.0
 
   @impl true
   def on_load(ctx) do
@@ -467,7 +476,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
     actions = warning ++ [
       # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337)
-      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place), stand_state: 4}},
+      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place), roll: breach_roll(place), stand_state: 4}},
       {:spawn, creature(ctx, 36_852, 69_089), victim_at, %{tag: victim_tag, faction: 843, level: level(ctx) - 1}}
     ]
 

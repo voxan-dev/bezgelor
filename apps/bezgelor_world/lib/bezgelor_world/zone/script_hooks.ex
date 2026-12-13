@@ -2169,8 +2169,8 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         %{
           creature_id: creature_id,
           position: [x, y, z],
-          # (`pitch`: a unit tipped over, a hull breach lying on the floor)
-          rotation: {Map.get(opts, :yaw, 0.0) / 1, Map.get(opts, :pitch, 0.0) / 1, 0.0}
+          # (`pitch`: a unit tipped over, a hull breach lying on the floor; `roll`: turned about the way it looks)
+          rotation: {Map.get(opts, :yaw, 0.0) / 1, Map.get(opts, :pitch, 0.0) / 1, Map.get(opts, :roll, 0.0) / 1}
         }
         |> then(
           &if(f = opts[:faction] || table_faction(creature_id, opts),
