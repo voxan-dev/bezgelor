@@ -132,8 +132,8 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     {-98.42, -499.71, 171.43} => %{yaw: 0.0},
     {-84.19, -509.68, 160.10} => %{yaw: 0.0},
     {-122.92, -510.25, 107.52} => %{yaw: 0.0, pitch: :math.pi() / 2},
-    # (tipped 20 degrees, its top out of the wall: a community tester in the client; the sign is a guess)
-    {-84.0, -488.0, 103.2} => %{yaw: :math.pi(), pitch: 20 * :math.pi() / 180}
+    # (tipped and turned out of the wall: placed in the client by a community tester with /c place)
+    {-84.0, -488.0, 103.2} => %{yaw: :math.pi(), pitch: -40 * :math.pi() / 180, roll: 30 * :math.pi() / 180}
   }
   @bay_centre {-124.5, -510.2, 132.2}
   @bay_floor -510.2

@@ -61,7 +61,8 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     assert_in_delta InfestationShip.breach_yaw({-84.0, -488.0, 103.2}), :math.pi(), 1.0e-6
     assert_in_delta InfestationShip.breach_pitch({-141.0, -510.0, 119.0}), :math.pi() / 2, 1.0e-6
     assert_in_delta InfestationShip.breach_pitch({-122.92, -510.25, 107.52}), :math.pi() / 2, 1.0e-6
-    assert_in_delta InfestationShip.breach_pitch({-84.0, -488.0, 103.2}), 20 * :math.pi() / 180, 1.0e-6
+    assert_in_delta InfestationShip.breach_pitch({-84.0, -488.0, 103.2}), -40 * :math.pi() / 180, 1.0e-6
+    assert_in_delta InfestationShip.breach_roll({-84.0, -488.0, 103.2}), 30 * :math.pi() / 180, 1.0e-6
 
     for place <- InfestationShip.breach_places() -- [{-84.0, -488.0, 103.2}, {-141.0, -510.0, 119.0}, {-122.92, -510.25, 107.52}] do
       assert InfestationShip.breach_pitch(place) == 0.0
