@@ -395,8 +395,8 @@
    "creature_id": 41190,
    "name": "Medical Log",
    "position": [
-    -23.0,
-    -523.0,
+    -23.5,
+    -524.35,
     34.0
    ],
    "yaw": 0.0,
@@ -404,7 +404,9 @@
    "provenance": "reference",
    "basis": "Creature2 41190 (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "roll": -90.0,
+   "keep_height": true
   },
   {
    "id": "p0-16",

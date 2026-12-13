@@ -136,4 +136,16 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
       assert standing.() == after_fiend, "the fiend is dead: no more"
     end
   end
+
+  test "the Medical Log lies flat on its desk: rolled a quarter turn, created in the Free mode at its own height" do
+    doc = BezgelorData.Instances.for_world(1232)
+    defs = BezgelorWorld.Zone.InstanceHooks.spawn_defs(doc, :normal)
+    log = Enum.find(defs, &(&1.creature_id == 41_190))
+
+    [_yaw, pitch, roll] = log.rotation
+    assert_in_delta pitch, 0.0, 1.0e-6
+    assert_in_delta roll, -:math.pi() / 2, 1.0e-6
+    assert log.mode == 3 and log.keep_height
+    assert Enum.all?(defs -- [log], &(&1[:mode] == nil)), "nothing else is tipped"
+  end
 end

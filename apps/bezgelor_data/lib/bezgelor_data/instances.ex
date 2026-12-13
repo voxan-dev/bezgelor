@@ -167,6 +167,9 @@ defmodule BezgelorData.Instances do
         creature_id: creature_id,
         position: {x / 1, y / 1, z / 1},
         yaw: (s["yaw"] || 0) * :math.pi() / 180,
+        # (a unit placed tipped over, degrees in the file: a journal lying flat on a desk)
+        pitch: (s["pitch"] || 0) * :math.pi() / 180,
+        roll: (s["roll"] || 0) * :math.pi() / 180,
         role: s["role"],
         encounter: s["encounter"],
         phase: s["phase"] || 0,
