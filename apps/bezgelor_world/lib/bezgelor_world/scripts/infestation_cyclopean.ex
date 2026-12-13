@@ -20,9 +20,10 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       27350 and the Proxy row are in phases 1, 4 and 7: derived). Its own ForcedMove rows (kind 5 in phases 1 and
       7, kind 4 in phase 4) took the boss 15 m back on the server, so the circles came behind it, and listed for
       the client the kind 5 rows turned it only half a turn (client tests): they move nothing now
-      (`scripted_moves`). The script turns the boss to its target as the cast begins; in phases 1, 4 and 7 it
-      turns it a whole turn (450 ms), lets an invisible unit cast 57129 where it stands, and after
-      the first two it steps 7 m towards the target (designed from that account). The encounter's leash is 200 m
+      (`scripted_moves`). The client spins the boss itself in phases 1, 4 and 7 (the visual); a turn of the
+      script's own on top made it two and three quarter turns, and a turn to its target as the cast began half
+      a turn more (a client test), so the script only lets an invisible unit cast 57129 where it stands in those
+      phases and after the first two steps it 7 m towards the target (designed from that account). The encounter's leash is 200 m
       (designed): the jumps carried it past 70 m.
     * **Burrowing Assault** (Spell4 38501, cast 3 s, at a random player): multiphase, phase 1 at 2000 ms takes
       the boss into the ground and to its target (ForcedMove kind 9, no time), phase 2 at 3100 ms brings it out
@@ -57,7 +58,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   # the ForcedMove rows' 900 ms (dataBits03: derived).
   @step 7.0
   @landing_ms [2_000, 3_125, 4_250]
-  # A whole turn, then the step, both before the next phase (1125 ms on): designed.
+  # The client's spin, then the step, both before the next phase (1125 ms on): designed.
   @spin_ms 450
   @step_ms 600
   @burrowing 38_501
@@ -163,7 +164,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
     end
   end
 
-  # Splattering Slime begins: the boss turns to its target and the three spins are timed from the cast's start.
+  # Splattering Slime begins: the three spins are timed from the cast's start, the steps go towards its target.
   defp slime(actions, s, ctx) do
     case Context.owner(ctx) do
       %{position: p} = owner ->
@@ -174,7 +175,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
           for {{at, ms}, k} <- Enum.with_index(Enum.zip(landings, @landing_ms), 1),
               do: {:timer, {:landing, k}, ms, {at, Enum.at(landings, k)}}
 
-        {[{:face, :self, Enum.at(landings, 1)} | actions] ++ timers, %{s | slime_from: {p, yaw}}}
+        {actions ++ timers, %{s | slime_from: {p, yaw}}}
 
       _ ->
         actions
@@ -219,7 +220,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
   # -- Splattering Slime ------------------------------------------------------------------------------------------
 
-  # A spin of phases 1, 4 and 7: a whole turn, and the slime lands at the boss's planned place (height from where it
+  # A spin of phases 1, 4 and 7: the slime lands at the boss's planned place (height from where it
   # stands); after the turn it steps to the next one (none after the last).
   def on_timer({:landing, k}, {{x, _y, z}, next}, ctx) do
     tag = {:slime_landing, k}
@@ -227,7 +228,6 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
     case Context.owner(ctx) do
       %{position: {_, y, _}, alive?: true} ->
         [
-          {:turn, :self, 2 * :math.pi(), @spin_ms},
           {:spawn, @invisible, {x, y, z}, %{tag: tag, count: 1, level: @level, faction: @hazard_faction}},
           {:set_flags, {:spawned, tag}, %{passive: true, stationary: true, invulnerable: true}},
           {:auto_attack, {:spawned, tag}, false},
