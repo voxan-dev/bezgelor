@@ -136,7 +136,8 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
   test "a shiphand gone before its breach is sealed (the spell's DespawnUnit, or dead) is lost: the rescue fails" do
     {zone, player} = aboard()
     move(zone, player, @cargo_bay)
-    await_status(zone, @event, 1006, :active)
+    # (1006 is on the tracker from the start; the breaches come with the lockdown, 1007)
+    await_status(zone, @event, 1007, :active)
     assert eventually(fn -> count_of(zone, 36_852) == 1 end, 3_000)
     assert eventually(fn -> match?(%{0 => %{state: :pulled}}, script_state(zone, "InfestationShip").victims) end, 3_000)
 
