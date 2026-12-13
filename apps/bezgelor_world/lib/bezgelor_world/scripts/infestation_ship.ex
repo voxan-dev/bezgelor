@@ -57,7 +57,9 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @bay_centre {-124.5, -510.2, 132.2}
   @bay_floor -510.2
   @victim_distance 20.0
-  @pull_speed 0.6
+  # (Explosive Decompression, Spell4 39978, the breach's pull: a forced move of 20 s, so 20 m in 20 s)
+  @pull_speed 1.0
+  @decompression 39_978
   @reached 1.5
   @breach_every_ms 20_000
 
@@ -235,7 +237,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     actions = [
       {:talking_head, :players, {:text, @field_failed, @tolben}},
       # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337)
-      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place)}},
+      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), stand_state: 4}},
       {:spawn, creature(ctx, 36_852, 69_089), victim_at, %{tag: victim_tag, faction: 843, level: level(ctx) - 1}}
     ]
 
@@ -247,8 +249,14 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   # A shiphand that reaches its breach is sucked out: gone, and the rescue (1006) fails.
   defp pull(ctx, s) do
     Enum.reduce(s.victims, {[], s}, fn
-      {k, %{state: :new, tag: tag, at: at} = v}, {acc, s} ->
-        {acc ++ [{:say, {:spawned, tag}, {:line, @cry}}, {:move_to, {:spawned, tag}, at, @pull_speed}],
+      {k, %{state: :new, tag: tag, at: at, breach_tag: breach_tag} = v}, {acc, s} ->
+        # (the breach casts Explosive Decompression at it: the wind and the pull's visuals)
+        {acc ++
+           [
+             {:say, {:spawned, tag}, {:line, @cry}},
+             {:cast, {:spawned, breach_tag}, @decompression, {:spawned, tag}},
+             {:move_to, {:spawned, tag}, at, @pull_speed}
+           ],
          %{s | victims: Map.put(s.victims, k, %{v | state: :pulled})}}
 
       {k, %{state: :pulled, tag: tag, at: at} = v}, {acc, s} ->
@@ -280,9 +288,12 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
       {k, %{state: state, tag: tag} = v} when state in [:new, :pulled] ->
         drop =
           for g <- Context.spawned(ctx, tag), %{position: {x, _y, z}} <- [Context.creature(ctx, g)] do
-            [{:stop, g}, {:move_to, g, {x, @bay_floor, z}, 8.0}]
+            [{:stop, g}, {:remove_aura, g, @decompression}, {:move_to, g, {x, @bay_floor, z}, 8.0}]
           end
           |> List.flatten()
+
+        # (sealed: the wind stops)
+        drop = [{:stand_state, guid, 3} | drop]
 
         s = %{s | victims: Map.put(s.victims, k, %{v | state: :saved})}
         saved = Enum.count(s.victims, fn {_, v} -> v.state == :saved end)

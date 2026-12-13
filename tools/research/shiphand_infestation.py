@@ -103,8 +103,9 @@ pack(0, (-132.34, -510.26, 106.77), [36505, 36505, 36506], 2.5, 'Creature2 36505
 # Creature2 22662 "Control Panel - W1232" (the model of M-13's Door Controls, 41221). Placed as M-13's controls stand by their
 # gate (area prop 2502137, turned -26.1 degrees: the controls 4.98 m to one side, 2.49 m out from it and 2.43 m up), turned to
 # the hallway side of this door (area prop 1070904, not turned); the archived Jabbithole sighting of the panel (-28 -521 88)
-# agrees within 1.5 m (reference). Kept at that height: it hangs on the wall.
-pnl = b.add(0, 22662, (-29.15, -520.41, 89.06), 158.4, basis='Creature2 22662 "Control Panel - W1232 - Quest NPC" (activate spell 1817, 2 s) (derived); by the door to the Medical Bay at the distances of Outpost M-13\'s Door Controls from their gate (a community tester; derived from the two maps\' area props), the Jabbithole sighting agrees within 1.5 m (reference); Scripts.InfestationShip opens the door', prov='reference')
+# agrees within 1.5 m (reference); moved 0.5 m east and 0.4 m north where a community tester saw it in the client. Kept at that
+# height: it hangs on the wall.
+pnl = b.add(0, 22662, (-28.65, -520.41, 88.66), 158.4, basis='Creature2 22662 "Control Panel - W1232 - Quest NPC" (activate spell 1817, 2 s) (derived); by the door to the Medical Bay at the distances of Outpost M-13\'s Door Controls from their gate (a community tester; derived from the two maps\' area props), the Jabbithole sighting agrees within 1.5 m (reference); Scripts.InfestationShip opens the door', prov='reference')
 pnl['keep_height'] = True
 
 # Phase 2 (active:229): Lumbering Parasites in the cargo bay.

@@ -81,7 +81,7 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
     flush()
     assert eventually(fn -> event(zone, @event) end, 3_000)
 
-    [panel] = creatures_of(zone, 22_662, {-29.15, -520.41, 89.06}, 1.0)
+    [panel] = creatures_of(zone, 22_662, {-28.65, -520.41, 88.66}, 1.0)
     assert ServerEntityCreate.from_creature(panel).initial_commands == :explicit, "kept at its height on the wall"
     refute open?(door(zone, 1_070_904))
 

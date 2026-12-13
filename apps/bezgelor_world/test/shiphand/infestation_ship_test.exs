@@ -71,7 +71,8 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
 
     # the shiphand cries out and drifts towards it
     assert_action(zone, {:say, _, {:line, 347_444}}, 3_000)
-    assert_action(zone, {:move_to, _, _, 0.6}, 3_000)
+    assert_action(zone, {:move_to, _, _, 1.0}, 3_000)
+    assert_action(zone, {:cast, {:spawned, :hull_breach_0}, 39_978, {:spawned, :breach_victim_0}}, 3_000)
 
     # the next breach (its own checklist entry)
     ship(zone, :on_timer, [:breach, nil])
