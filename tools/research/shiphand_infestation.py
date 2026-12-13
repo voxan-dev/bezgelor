@@ -103,7 +103,8 @@ for cid, p, entry in JOURNALS:
     j = b.add(0, cid, p, 0.0, basis='Creature2 %d (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a %s' % (cid, JH_BASIS), prov='reference')
     if entry is not None:
         j['quest_checklist_idx'] = entry
-    # The Medical Log lies flat on a desk (placed in the client by a community tester with /c place: roll -90 degrees).
+    # The Medical Log stood upright in the air at its archived spot; tipped by roll -90 degrees it lies flat on the desk
+    # (placed in the client by a community tester with /c place).
     if cid == 41190:
         j['roll'] = -90.0
         j['keep_height'] = True
