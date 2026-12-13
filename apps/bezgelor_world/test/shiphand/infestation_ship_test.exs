@@ -145,6 +145,8 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
 
     [%{entity: %{guid: shiphand, position: at}} | _] = shiphands
     move(zone, player, at)
+    adds = fn -> length(creatures_of(zone, 36_506, at, 5.0)) + length(creatures_of(zone, 36_505, at, 5.0)) end
+    before = adds.()
 
     Instance.cast_objective_ability(zone, player, %{
       spell4_id: 29_487,
@@ -155,6 +157,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
 
     assert eventually(fn -> match?(%{count: 1}, objective(zone, @event, 231)) end, 6_000)
     assert eventually(fn -> not contaminated?(zone, shiphand) end, 2_000)
+    assert eventually(fn -> adds.() == before + 3 end, 2_000), "a Lashing Horror and two Scuttling Shredders come out"
 
     # The same shiphand again counts no more.
     ship(zone, :on_signal, [:medicine, %{player: player, unit: shiphand}])
@@ -165,5 +168,27 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     advance(zone, @event, 231, 3)
     await_status(zone, @event, 231, :succeeded)
     assert_action(zone, {:event_ability, :players, 29_487, 231, false})
+  end
+
+  test "seven seconds after the supplies the six Lumbering Parasites appear on the way back, four of them walking" do
+    {zone, _player} = aboard()
+    for id <- [1438], do: :ok = activity(zone, {:advance, @event, id, 60})
+    await_status(zone, @event, 230, :active)
+    advance(zone, @event, 230)
+    assert_action(zone, {:timer, :parasites, 7_000})
+    assert count_of(zone, 22_669) == 0
+
+    ship(zone, :on_timer, [:parasites, nil])
+    assert eventually(fn -> count_of(zone, 22_669) == 6 end, 3_000)
+    assert [_] = creatures_of(zone, 22_669, {-106.51, -507.24, 116.61}, 3.0)
+    assert [_] = creatures_of(zone, 22_669, {-34.29, -522.66, 74.92}, 3.0)
+    assert_action(zone, {:timer, :parasites_walk, 500})
+    ship(zone, :on_timer, [:parasites_walk, nil])
+
+    assert_action(
+      zone,
+      {:patrol, {:spawned, :parasite_0}, [{-65.16, -497.23, 113.12}, {-68.52, -497.2, 165.34}],
+       %{speed: 2.0, mode: :back_and_forth}}
+    )
   end
 end

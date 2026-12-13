@@ -680,120 +680,6 @@
   },
   {
    "id": "p2-1",
-   "creature_id": {
-    "normal": 22669,
-    "veteran": 69018
-   },
-   "name": "Lumbering Parasite",
-   "position": [
-    -113.52,
-    -510.27,
-    132.22
-   ],
-   "yaw": -90.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 229 \"Kill Lumbering Parasites aboard the X-82 Cargo Ship\" (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); six (retail: \"6 remaining\", a community tester) round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-2",
-   "creature_id": {
-    "normal": 22669,
-    "veteran": 69018
-   },
-   "name": "Lumbering Parasite",
-   "position": [
-    -119.02,
-    -510.27,
-    141.75
-   ],
-   "yaw": -150.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 229 \"Kill Lumbering Parasites aboard the X-82 Cargo Ship\" (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); six (retail: \"6 remaining\", a community tester) round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-3",
-   "creature_id": {
-    "normal": 22669,
-    "veteran": 69018
-   },
-   "name": "Lumbering Parasite",
-   "position": [
-    -130.02,
-    -510.27,
-    141.75
-   ],
-   "yaw": 150.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 229 \"Kill Lumbering Parasites aboard the X-82 Cargo Ship\" (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); six (retail: \"6 remaining\", a community tester) round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-4",
-   "creature_id": {
-    "normal": 22669,
-    "veteran": 69018
-   },
-   "name": "Lumbering Parasite",
-   "position": [
-    -135.52,
-    -510.27,
-    132.22
-   ],
-   "yaw": 90.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 229 \"Kill Lumbering Parasites aboard the X-82 Cargo Ship\" (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); six (retail: \"6 remaining\", a community tester) round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-5",
-   "creature_id": {
-    "normal": 22669,
-    "veteran": 69018
-   },
-   "name": "Lumbering Parasite",
-   "position": [
-    -130.02,
-    -510.27,
-    122.69
-   ],
-   "yaw": 30.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 229 \"Kill Lumbering Parasites aboard the X-82 Cargo Ship\" (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); six (retail: \"6 remaining\", a community tester) round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-6",
-   "creature_id": {
-    "normal": 22669,
-    "veteran": 69018
-   },
-   "name": "Lumbering Parasite",
-   "position": [
-    -119.02,
-    -510.27,
-    122.69
-   ],
-   "yaw": -30.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 229 \"Kill Lumbering Parasites aboard the X-82 Cargo Ship\" (Exterminate; Creature2 22669 \"Lumbering Parasite\", faction 218, level 21-22, difficulty 4: derived); six (retail: \"6 remaining\", a community tester) round the centre of the Cargo Bay (anchor 49445, r53) is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-7",
    "creature_id": 22670,
    "name": "Virulent Parasite",
    "position": [
@@ -809,7 +695,7 @@
    "faction2": 849
   },
   {
-   "id": "p2-8",
+   "id": "p2-2",
    "creature_id": 22670,
    "name": "Virulent Parasite",
    "position": [
@@ -825,7 +711,7 @@
    "faction2": 849
   },
   {
-   "id": "p2-9",
+   "id": "p2-3",
    "creature_id": 22670,
    "name": "Virulent Parasite",
    "position": [
@@ -1334,7 +1220,7 @@
   "basis": "Designed rooms (tools/research/infestation.py): see public_event_expeditions.json phase_on",
   "counts": {
    "0": 20,
-   "2": 9,
+   "2": 3,
    "3": 10,
    "5": 6,
    "6": 1,

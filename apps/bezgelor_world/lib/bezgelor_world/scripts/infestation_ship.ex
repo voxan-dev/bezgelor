@@ -19,7 +19,10 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     * the medical supplies give "Administering Medicine" (Spell4 29487, 2 s, 3 m: the button beside 231 "Heal Contaminated
       Shiphands" on the tracker, retail screenshot); the contaminated shiphands wear "Contamination" (29516, the yellow
       haze, which the spell asks of its target: prerequisite 7406), and each one healed loses it and counts once
-      (`Scripts.InfestationMedicine` reports the cast).
+      (`Scripts.InfestationMedicine` reports the cast); out of each healed shiphand come a Lashing Horror and two
+      Scuttling Shredders;
+    * seven seconds after the medical supplies the six Lumbering Parasites of 229 appear along the way back, four of them
+      walking back and forth.
 
   The breach places are the nine of the archived Jabbithole sightings (reference); six of them are drawn for a run (retail
   showed six of several possible places). How often a breach comes, how fast it pulls and the 1.5 m that counts as reached
@@ -40,6 +43,18 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @contamination 29_516
   @medicine 29_487
   @heal 231
+  @parasites_after_ms 7_000
+
+  # The Lumbering Parasites after the supplies (measured in the client, yaw in degrees): a patrol between two points, or
+  # standing.
+  @parasites [
+    {:patrol, {-65.16, -497.23, 113.12, 6.80}, {-68.52, -497.20, 165.34}},
+    {:stand, {-106.51, -507.24, 116.61, 113.89}},
+    {:patrol, {-84.36, -512.91, 139.16, 89.27}, {-52.34, -514.16, 138.63}},
+    {:stand, {-34.29, -522.66, 74.92, 1.76}},
+    {:patrol, {0.35, -497.18, 113.74, 177.45}, {-0.64, -499.99, 88.87}},
+    {:patrol, {-7.62, -500.00, 84.35, 89.15}, {9.47, -500.01, 83.53}}
+  ]
 
   @medbay_door {-34.13, -522.84, 86.57}
   @behind_medbay_door {-34.19, -522.65, 82.23}
@@ -109,9 +124,11 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   # After the medical supplies: on veteran the attack on the medbay (4698, whose target group holds only the veteran
   # fiend), after which the door opens again; on normal there is no attack, and the door opens again at once (guess).
   def on_public_event_objective(@event, 230, :succeeded, _count, ctx) do
+    parasites = {:timer, :parasites, @parasites_after_ms}
+
     if veteran?(ctx),
-      do: {[{:public_event, :activate, @event, 4698}], current(ctx)},
-      else: {door(ctx, :open), current(ctx)}
+      do: {[parasites, {:public_event, :activate, @event, 4698}], current(ctx)},
+      else: {[parasites | door(ctx, :open)], current(ctx)}
   end
 
   def on_public_event_objective(@event, 4698, :succeeded, _count, ctx), do: {door(ctx, :open), current(ctx)}
@@ -138,12 +155,12 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     healed = Map.get(s, :healed, MapSet.new())
 
     case Context.creature(ctx, unit) do
-      %{creature_id: @contaminated} ->
+      %{creature_id: @contaminated, position: at} ->
         if MapSet.member?(healed, unit) do
           :ok
         else
-          {[{:remove_aura, unit, @contamination, :any}, {:public_event, :advance, @event, @heal, 1}],
-           Map.put(s, :healed, MapSet.put(healed, unit))}
+          {[{:remove_aura, unit, @contamination, :any}, {:public_event, :advance, @event, @heal, 1}] ++
+             out_of_shiphand(ctx, at), Map.put(s, :healed, MapSet.put(healed, unit))}
         end
 
       _ ->
@@ -152,6 +169,13 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   end
 
   def on_signal(_name, _data, _ctx), do: :ok
+
+  # A healed shiphand: a Lashing Horror and two Scuttling Shredders burst out of them (a community tester on retail).
+  defp out_of_shiphand(ctx, {x, y, z}) do
+    for {cid, dx} <- [{creature(ctx, 36_506, 69_021), 0.0}, {creature(ctx, 36_505, 69_020), 1.5},
+                      {creature(ctx, 36_505, 69_020), -1.5}],
+        do: {:spawn, cid, {x + dx, y, z}, %{level: level(ctx), faction: 218, aggro: true}}
+  end
 
   @impl true
   def on_activate(_player, %{creature_id: @panel}, _kind, ctx) do
@@ -195,6 +219,24 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     else
       :ok
     end
+  end
+
+  def on_timer(:parasites, _data, ctx) do
+    spawns =
+      for {parasite, i} <- Enum.with_index(@parasites) do
+        {x, y, z, yaw} = elem(parasite, 1)
+
+        {:spawn, creature(ctx, 22_669, 69_018), {x, y, z},
+         %{tag: :"parasite_#{i}", level: level(ctx), faction: 218, yaw: yaw * :math.pi() / 180}}
+      end
+
+    spawns ++ [{:timer, :parasites_walk, 500}]
+  end
+
+  # (they set off once they stand in the world)
+  def on_timer(:parasites_walk, _data, _ctx) do
+    for {{:patrol, {x, y, z, _}, to}, i} <- Enum.with_index(@parasites),
+        do: {:patrol, {:spawned, :"parasite_#{i}"}, [{x, y, z}, to], %{speed: 2.0, mode: :back_and_forth}}
   end
 
   def on_timer(:contaminate, _data, _ctx), do: [{:apply_aura, {:creature_id, @contaminated}, @contamination}]

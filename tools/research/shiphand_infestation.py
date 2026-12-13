@@ -108,8 +108,7 @@ pack(0, (-132.34, -510.26, 106.77), [36505, 36505, 36506], 2.5, 'Creature2 36505
 pnl = b.add(0, 22662, (-28.65, -520.41, 88.66), 158.4, basis='Creature2 22662 "Control Panel - W1232 - Quest NPC" (activate spell 1817, 2 s) (derived); by the door to the Medical Bay at the distances of Outpost M-13\'s Door Controls from their gate (a community tester; derived from the two maps\' area props), the Jabbithole sighting agrees within 1.5 m (reference); Scripts.InfestationShip opens the door', prov='reference')
 pnl['keep_height'] = True
 
-# Phase 2 (active:229): Lumbering Parasites in the cargo bay.
-pack(2, BAY, [22669] * 6, 11.0, 'Objective 229 "Kill Lumbering Parasites aboard the X-82 Cargo Ship" (Exterminate; Creature2 22669 "Lumbering Parasite", faction 218, level 21-22, difficulty 4: derived); six (retail: "6 remaining", a community tester) round the centre of the Cargo Bay (anchor 49445, r53) is a guess')
+# The six Lumbering Parasites of 229 come seven seconds after the medical supplies, at places measured on retail: Scripts.InfestationShip.
 pack(2, 32908, [22670] * 3, 3.5, 'Creature2 22670 Virulent Parasite; a pack in the Cargo Bay is a guess')
 
 # Phase 3 (active:230): the medical supplies in the hallway, the contaminated shiphands.
@@ -150,7 +149,7 @@ CREDIT = {
     4698: {'kill': [53820, 69871, 69023]},
     # 231 counts the shiphands healed with Administering Medicine (Spell4 29487): Scripts.InfestationShip advances it.
 }
-PHASE_ON = [{'phase': 7, 'on': 'active:228'}, {'phase': 2, 'on': 'active:229'}, {'phase': 3, 'on': 'active:231'},
+PHASE_ON = [{'phase': 7, 'on': 'active:228'}, {'phase': 3, 'on': 'active:231'},
             {'phase': 5, 'on': 'active:4698'}, {'phase': 6, 'on': 'active:1500'}]
 b.definition = definition(
     EV, 'Infestation (shiphand, world 1232)',
