@@ -167,25 +167,6 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
     end
   end
 
-  # Splattering Slime begins: half a turn while the circle charges; the three spins are timed from the cast's start,
-  # the steps go towards its target.
-  defp slime(actions, s, ctx) do
-    case Context.owner(ctx) do
-      %{position: p} = owner ->
-        yaw = facing(ctx, owner)
-        landings = slime_landings(p, yaw)
-
-        timers =
-          for {{at, ms}, k} <- Enum.with_index(Enum.zip(landings, @landing_ms), 1),
-              do: {:timer, {:landing, k}, ms, {at, Enum.at(landings, k)}}
-
-        {[{:turn, :self, :math.pi(), @charge_turn_ms} | actions] ++ timers, %{s | slime_from: {p, yaw}}}
-
-      _ ->
-        actions
-    end
-  end
-
   # -- Divide and Conquer -----------------------------------------------------------------------------------------
 
   def on_timer({:spawnling, k}, _data, ctx) do
@@ -291,6 +272,25 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   end
 
   def on_timer(name, data, ctx), do: super(name, data, ctx)
+
+  # Splattering Slime begins: half a turn while the circle charges; the three spins are timed from the cast's start,
+  # the steps go towards its target.
+  defp slime(actions, s, ctx) do
+    case Context.owner(ctx) do
+      %{position: p} = owner ->
+        yaw = facing(ctx, owner)
+        landings = slime_landings(p, yaw)
+
+        timers =
+          for {{at, ms}, k} <- Enum.with_index(Enum.zip(landings, @landing_ms), 1),
+              do: {:timer, {:landing, k}, ms, {at, Enum.at(landings, k)}}
+
+        {[{:turn, :self, :math.pi(), @charge_turn_ms} | actions] ++ timers, %{s | slime_from: {p, yaw}}}
+
+      _ ->
+        actions
+    end
+  end
 
   # An interrupted cast lands nothing: Splattering Slime's landings are called off; Divide and Conquer comes again
   # with the next blow.
