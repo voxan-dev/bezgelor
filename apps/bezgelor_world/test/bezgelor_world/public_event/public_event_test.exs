@@ -426,7 +426,7 @@ defmodule BezgelorWorld.PublicEventTest do
 
       sent = fn e, at ->
         {e, out} = PublicEvent.tick(e, at)
-        [%{objective: %{status: %{count: count}}}] = packets(out, World.ServerPublicEventObjectiveUpdate)
+        [count] = for %{objective: %{id: 228, status: %{count: count}}} <- packets(out, World.ServerPublicEventObjectiveUpdate), do: count
         {e, count}
       end
 
