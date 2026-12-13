@@ -427,11 +427,11 @@
    "creature_id": 22806,
    "name": "Return to Nexus",
    "position": [
-    4.89,
-    -498.5,
-    -12.24
+    3.41,
+    -499.49,
+    -9.88
    ],
-   "yaw": 98.25,
+   "yaw": -0.53,
    "phase": 0,
    "provenance": "reference",
    "basis": "Creature2 22806 \"Return to Nexus\" (W1232 instance exit, InstancePortal 8 type 3, activate 29644) (derived); the place is measured in the client by a community tester on retail",
