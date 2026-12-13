@@ -527,7 +527,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
          %{s | victims: Map.put(s.victims, k, %{v | state: :pulled})}}
 
       {k, %{state: :pulled, tag: tag, at: at} = v}, {acc, s} ->
-        case Context.spawned(ctx, tag) |> Enum.map(&Context.creature(ctx, &1)) |> Enum.reject(&is_nil/1) do
+        case Context.spawned(ctx, tag) |> Enum.map(&Context.creature(ctx, &1)) |> Enum.filter(&match?(%{alive?: true}, &1)) do
           [%{position: p} | _] ->
             if Context.distance(p, at) <= @reached do
               {acc ++ [{:despawn, {:spawned, tag}}] ++ rescue_failed(s) ++ next_breach_timer(@breach_after_ms),
@@ -536,8 +536,11 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
               {acc, s}
             end
 
+          # Explosive Decompression's own DespawnUnit (20 s after its cast, Spell4Effects 88494) took it out first, or it
+          # died: lost as well.
           [] ->
-            {acc, s}
+            {acc ++ rescue_failed(s) ++ next_breach_timer(@breach_after_ms),
+             %{s | victims: Map.put(s.victims, k, %{v | state: :lost}), flags: MapSet.put(s.flags, :lost)}}
         end
 
       _, acc ->
@@ -553,9 +556,15 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
     case Enum.find(s.victims, fn {_k, v} -> guid in Context.spawned(ctx, v.breach_tag) end) do
       {k, %{state: state, tag: tag} = v} when state in [:new, :pulled] ->
+        # (a fresh shiphand where it hung: Explosive Decompression's DespawnUnit, 20 s after the cast, would still take
+        # the one it was cast at)
         drop =
-          for g <- Context.spawned(ctx, tag), %{position: {x, _y, z}} <- [Context.creature(ctx, g)] do
-            [{:stop, g}, {:remove_aura, g, @decompression}, {:move_to, g, {x, @bay_floor, z}, 8.0}]
+          for g <- Context.spawned(ctx, tag), %{position: {x, y, z}} <- [Context.creature(ctx, g)] do
+            [
+              {:despawn, g},
+              {:spawn, creature(ctx, 36_852, 69_089), {x, y, z}, %{tag: tag, faction: 843, level: level(ctx) - 1}},
+              {:move_to, {:spawned, tag}, {x, @bay_floor, z}, 8.0}
+            ]
           end
           |> List.flatten()
 

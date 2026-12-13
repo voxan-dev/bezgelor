@@ -121,7 +121,8 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
 
     ship(zone, :on_activate, [%{guid: player}, %{creature_id: 36_844, guid: breach.entity.guid}, :activate])
     assert eventually(fn -> match?(%{0 => %{state: :saved}}, script_state(zone, "InfestationShip").victims) end, 3_000)
-    assert_action(zone, {:stop, _}, 3_000)
+    # (a fresh one falls to the floor: the spell's own DespawnUnit would take the one it was cast at)
+    assert_action(zone, {:move_to, {:spawned, :breach_victim_0}, _, 8.0}, 3_000)
 
     # (the objective's breach goes: the client draws it only while its bit of 1007 is clear)
     assert eventually(fn -> count_of(zone, 36_844) == 0 and count_of(zone, 31_631) == 1 end, 3_000)
@@ -130,6 +131,20 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     packet = ServerEntityCreate.from_creature(field)
     assert packet.scale == 0.8
     assert Enum.any?(packet.stats, &match?({12, _, 5}, &1)), "created sealed (StandState 5)"
+  end
+
+  test "a shiphand gone before its breach is sealed (the spell's DespawnUnit, or dead) is lost: the rescue fails" do
+    {zone, player} = aboard()
+    move(zone, player, @cargo_bay)
+    await_status(zone, @event, 1006, :active)
+    assert eventually(fn -> count_of(zone, 36_852) == 1 end, 3_000)
+    assert eventually(fn -> match?(%{0 => %{state: :pulled}}, script_state(zone, "InfestationShip").victims) end, 3_000)
+
+    [victim] = creatures_of(zone, 36_852, {0.0, 0.0, 0.0}, 100_000.0)
+    damage(zone, victim.entity.guid, player, 1_000_000)
+
+    await_status(zone, @event, 1006, :failed)
+    assert match?(%{0 => %{state: :lost}}, script_state(zone, "InfestationShip").victims)
   end
 
   test "the Cargo Dock's vent opens with a Lashing Horror when a player passes, and again a minute later" do
