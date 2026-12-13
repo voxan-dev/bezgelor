@@ -55,7 +55,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       last (259 until removed, 145 timed); "Grant Tether" 72904 (Datascape) gives set 420.
     * Visual lasting effects listed for the client: DisguiseOutfit (112),
       Scale (18), ItemVisualSwap (76), FacilityModification (71), ChangePlane (133),
-      Disguise (31), FullScreenEffect (95) and ModifyCreatureFlags (60) (client looks: the server keeps no display
+      Disguise (31) and FullScreenEffect (95) (client looks: the server keeps no display
       change). ItemVisualSwap: the client's effect factory (0x140718120) builds an effect
       object of its own for type 76 (case 11, vtable 0x140b6df10), so it draws the swap.
 
@@ -108,7 +108,6 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   @effect_delay_death 0x79
   @effect_disguise 0x1F
   @effect_full_screen_effect 0x5F
-  @effect_modify_creature_flags 0x3C
   @effect_remove_stealth 0x54
   @effect_summon_pet 0x62
   @effect_disguise_outfit 0x70
@@ -169,8 +168,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       @effect_disguise_outfit,
       @effect_change_plane,
       @effect_disguise,
-      @effect_full_screen_effect,
-      @effect_modify_creature_flags
+      @effect_full_screen_effect
     ]
 
   @doc """
@@ -184,7 +182,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     cond do
       type in [@effect_heal, @effect_proxy, @effect_vital_modifier, @effect_heal_shields] -> periodic?(effect)
       type == @effect_cc_state_set -> true
-      type in [@effect_disguise, @effect_full_screen_effect, @effect_modify_creature_flags] -> true
+      type in [@effect_disguise, @effect_full_screen_effect] -> true
       type == @effect_modify_spell_cooldown -> lasting?(effect) and shortens_cooldown?(effect)
       type in @lasting -> lasting?(effect)
       type in @instant -> true
@@ -485,12 +483,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # client-side looks: listed in ServerSpellGo so the client plays them, and an aura while
   # the row lasts (the 544 Disguise and 136 FullScreenEffect rows nearly all have a duration or
   # flag 0x2). The server does not change the unit's display.
-  # ModifyCreatureFlags (60, NexusForever's name; dataBits03 the Creature2 flags, dataBits02 1 to set them) is listed
-  # the same way: the Dracus bosses' burrows (Burrowing Assault 38501, 1.4 s; Divide and Conquer 57345, 10 s) go into
-  # the ground and come out by it, and without the row in ServerSpellGo the client showed neither (a client test of
-  # Infestation's Cyclopean Parasite). Designed: docs/design/designed-values.md ("ModifyCreatureFlags").
   defp run(type, effect, effect_id, t, index, spell4, caster, acc)
-       when type in [@effect_disguise, @effect_full_screen_effect, @effect_modify_creature_flags] do
+       when type in [@effect_disguise, @effect_full_screen_effect] do
     if lasting?(effect),
       do: lasting(effect, effect_id, t, index, spell4, caster, acc, %{}),
       else: listed(acc, t, index, effect, effect_id)

@@ -110,7 +110,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert eventually(fn -> match?({:ok, %{divided: true}}, Instance.scripts(zone, {:state, id})) end, 3_000)
   end
 
-  test "Splattering Slime: an invisible unit at each landing, 3.5 and 5.25 s into the cast" do
+  test "Splattering Slime: an invisible unit at each landing, 3.125 and 4.25 s into the cast (phases 4 and 7)" do
     zone = zone()
     :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {@boss, @at}])
     assert eventually(fn -> count_of(zone, @boss) == 1 end, 3_000)

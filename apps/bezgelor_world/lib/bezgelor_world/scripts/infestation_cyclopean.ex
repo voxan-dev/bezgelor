@@ -18,8 +18,9 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       happens within the cast: a spin, a step a little less than the circle's radius towards its target, a spin,
       another step, a last spin. The steps go where the boss looks in the client, at its target (the server's own
       rotation stays the one it was given). The spell's Proxy row is the script's (`scripted_proxies`): the boss
-      steps 7 m at 2.0 and 3.6 s, and an invisible unit casts 57129 at each landing at 3.5 and 5.25 s from the
-      cast's start (designed). The encounter's leash is 200 m (designed): the jumps carried it past 70 m.
+      steps 7 m at 2.0 and 3.125 s, and an invisible unit casts 57129 at each landing at 3.125 and 4.25 s from
+      the cast's start: the spell is multiphase (SpellPhase: phases at 2000 ms, then 375 ms apart, the last 250 ms;
+      the spin's visual 27350 and the Proxy row are in phases 1, 4 and 7: derived). The encounter's leash is 200 m (designed): the jumps carried it past 70 m.
 
   Script state: `divided` (Divide and Conquer was cast this fight), `burrowed` (the Spawnlings live), `slime_from`
   (where the boss stood and faced when it began Splattering Slime).
@@ -42,14 +43,13 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   @slime 57_008
   @slime_landing 57_129
   # A community tester's account of retail: spin, a little less than a telegraph's radius forward, spin, forward
-  # again, spin, all within the cast. The step (7 m, under the 8 m of TelegraphDamage 8276) and the times are designed
-  # from that account: the slam's circle lasts 2 s (TelegraphDamage 8275, 0-2000 ms), each step takes the ForcedMove
-  # rows' 900 ms, the second spin ends with the cast.
+  # again, spin, all within the cast. The step (7 m, under the 8 m of TelegraphDamage 8276) is designed from that
+  # account; the times are the spell's phases 1, 4 and 7 (SpellPhase of 57008: 2000, 3125 and 4250 ms, derived).
   @jump 7.0
   @jump_ms 900
   @first_step_ms 2_000
-  @second_step_ms 3_600
-  @landing_ms [3_500, 5_250]
+  @second_step_ms 3_125
+  @landing_ms [3_125, 4_250]
   # Splattering Slime's cast and Divide and Conquer's (derived: Spell4 castTime).
   @divide_cast_ms 2_000
   @leash 200.0
