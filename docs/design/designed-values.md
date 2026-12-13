@@ -12724,8 +12724,11 @@ how the steps are ordered where the tables do not say, every wave size and caden
 - **Fragment Zero's wings in order: the Incubation Complex (Xenobyte: three prototypes, Crewmate Jo), the Biomatics Chamber (Gronyx: Project "Matron", Crewmate Syrus, three panels), the
   Life-Overseer's Creche (Pell: the Life-Overseer, Captain Hugo), then the way back.** Basis: derived (the zone ids 4625, 4627-4631, 4633-4635 in order; objective 4430 names Hugo, the last search), guess
   (that the retail order was fixed). Where: `shiphand_fragment_zero.py`. Status: guess.
-- **Infestation: vents and boarding together, the six hull breaches (with the optional rescue), the Lumbering Parasites, the medical supplies, the medical bay, the attack on it, the Cyclopean Parasite.**
-  Basis: derived (the anchors run from the Blue Sparrow through the Cargo Dock, Cargo Bay, Medical Hallway to the Medical Bay), guess (the order of the first steps). Status: guess.
+- **Infestation: proceed, the vents, find the Medical Bay (the hull breaches and the optional rescue come in on the way, when the group enters the Cargo Bay), the medical supplies, the attack on the medbay, then the Lumbering Parasites and the Cyclopean Parasite on the way back.**
+  Basis: reference (the order seen on retail by a community tester; the places of the proceed point, the warning, the medbay door and the packs measured in the client), guess (the attack on the medbay before the way back). Status: reference for the order seen, guess for the rest.
+- **Infestation's hull breaches (`Scripts.InfestationShip`): six of the nine Jabbithole places, drawn for a run, one every 20 s (the first five seconds after Captain Tolben's warning); each brings a shiphand 20 m from it towards the middle of the Cargo Bay that drifts to it at 0.6 m/s and is lost within 1.5 m of it (the rescue, 1006, fails); sealing it drops the shiphand; all six sealed with none lost is the rescue.**
+  Basis: reference (breaches one after the other, the shiphands about 20 m away pulled slowly through the air, dropped when the breach is sealed: a community tester on retail; the places: Jabbithole), guess (the interval, the speed, the 1.5 m, the rescue rule). Status: guess.
+- **Infestation's medbay door: shuts behind the group (-34.19 -522.65 82.23, within 2 m) and opens again when the attack on the medbay (4698) is beaten.** Basis: reference (it shuts: a community tester on retail), guess (when it opens again). Status: guess.
 - **Infestation's "Defeat the attack on medbay" (4698) is a veteran objective (its target group holds only the veteran Lashing Fiend, Creature2 69871): the normal mission uses a Lashing Terror
   (53820) as the fiend, with the Terror's abilities and low-end health.** Basis: derived (the rows), reference (the Reloaded notes say the veteran holdout boss always spawns). Status: guess.
 - **Rage Logic's two events: the map script starts 213 (choose a vehicle) on load; its success starts 214 and takes the group to WorldLocation2 24756; the teleporter takes it to 49650 when 790 succeeds.**
@@ -12765,7 +12768,7 @@ how the steps are ordered where the tables do not say, every wave size and caden
   projections stand, they do not walk). One of each stands at a time (a visibility prerequisite shows or hides one unit; it cannot show copies), and when the event ends (done, failed or
   reset) none is left standing (designed, 1.1.5; retest A27 of 1.1.4 saw stacked copies of the ambush projection). Where: `fragment-zero.json`
   `shiphand.projections`, `Scripts.Shiphand`. Status: guess.
-- **Infestation (Level 2): open vents contaminate (Bio Contamination, Spell4 42376) whoever stands within 12 m of one, every 3 s, until all three are closed; the medical bay is attacked by Lashing Horrors and
+- **Infestation (Level 2): open vents contaminate (Bio Contamination, Spell4 42376, which lasts until removed) whoever comes within 12 m of one (checked every second) until they leave or all three are closed; the medical bay is attacked by Lashing Horrors and
   Shredders in packs of three every 14 s while fewer than nine of the attackers stand, until the fiend is dead.** Basis: derived (the spells), guess (range, interval, cap, pack). Where: `infestation.json`
   `shiphand`. Status: guess.
 - **Fragment Zero's way out: the client's exit object (Creature2 69013 "Transport from Fragment Zero", InstancePortal 185, type 3) stands on the surface when the mission's event has ended, in

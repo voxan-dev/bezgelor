@@ -1,18 +1,19 @@
 defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
   @moduledoc """
   Infestation's doors (`BezgelorWorld.Scripts.InfestationDoors`): a Creature2 22494 on each of the map's three door props
-  keeps it shut; the airlock off the Blue Sparrow opens by itself when the vents are closed (retail), the way on to the
-  Medical Bay when the hull breaches are sealed.
+  keeps it shut; the airlock off the Blue Sparrow opens by itself when the vents are closed (retail), the way into the
+  Medical Hallway when the hull breaches are sealed, the Medical Bay's door at its panel (`Scripts.InfestationShip`, retail),
+  which shuts again behind the group.
   """
   use BezgelorWorld.ScriptCase, async: false
   import BezgelorWorld.ShiphandHelpers
 
   alias BezgelorProtocol.Packets.World.ServerEntityCreate
-  alias BezgelorWorld.Scripts.{Infestation, InfestationDoors}
+  alias BezgelorWorld.Scripts.{Infestation, InfestationDoors, InfestationShip}
 
   @event 95
   @door 22_494
-  @proceed {0.09, -499.89, 21.03}
+  @proceed {0.03, -499.88, 20.49}
   # (area prop => where it stands)
   @doors %{1_070_889 => {0.01, -497.2, 100.75}, 2_209_465 => {-72.39, -512.68, 139.18}, 1_070_904 => {-34.13, -522.84, 86.57}}
 
@@ -25,6 +26,7 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
       scripts: [
         {:map, :all, Infestation, nil},
         {:map, :all, InfestationDoors, nil},
+        {:map, :all, InfestationShip, nil},
         {:public_event, [@event], Infestation.Event, nil}
       ]
     )
@@ -49,7 +51,7 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
     end
   end
 
-  test "the airlock opens when the vents are closed; the way to the Medical Bay when the breaches are sealed" do
+  test "the airlock opens when the vents are closed; the way into the hallway when the breaches are sealed" do
     zone = zone()
     player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_712)
     flush()
@@ -67,6 +69,25 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
     await_status(zone, @event, 1007, :active)
     advance(zone, @event, 1007, 6)
     await_status(zone, @event, 1007, :succeeded)
-    assert eventually(fn -> open?(door(zone, 2_209_465)) and open?(door(zone, 1_070_904)) end, 5_000)
+    assert eventually(fn -> open?(door(zone, 2_209_465)) end, 5_000)
+    refute open?(door(zone, 1_070_904)), "the Medical Bay's door waits for its panel"
+  end
+
+  test "the Medical Bay's door opens at its panel and shuts behind the group" do
+    zone = zone()
+    player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_713)
+    flush()
+    assert eventually(fn -> event(zone, @event) end, 3_000)
+
+    [panel] = creatures_of(zone, 22_662, {-29.15, -520.41, 89.06}, 1.0)
+    assert ServerEntityCreate.from_creature(panel).initial_commands == :explicit, "kept at its height on the wall"
+    refute open?(door(zone, 1_070_904))
+
+    trigger(zone, "InfestationShip", :on_activate, [%{guid: player}, %{creature_id: 22_662, guid: panel.entity.guid}, :activate])
+    assert eventually(fn -> open?(door(zone, 1_070_904)) end, 5_000)
+
+    # (a step inside: the door shuts behind)
+    move(zone, player, {-34.19, -522.65, 82.23})
+    assert eventually(fn -> not open?(door(zone, 1_070_904)) end, 5_000)
   end
 end

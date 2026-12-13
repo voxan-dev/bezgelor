@@ -27,8 +27,9 @@ defmodule BezgelorWorld.Scripts.InfestationDoors do
 
     * 1070889, the airlock from the Blue Sparrow to the cargo ship: opens by itself when the three vents are closed
       (objective 228 succeeded; a community tester on retail);
-    * 2209465 (the Cargo Bay to the Medical Hallway) and 1070904 (the hallway to the Medical Bay): open when the hull
-      breaches are sealed (1007 succeeded; guess: the Medical Bay is the step after them).
+    * 2209465 (the Cargo Bay to the Medical Hallway): opens when the hull breaches are sealed (1007 succeeded; guess);
+    * 1070904 (the hallway to the Medical Bay): opens at its panel (`Scripts.InfestationShip`; a community tester on
+      retail).
   """
   use BezgelorWorld.Script, map: 1232
 
@@ -38,10 +39,9 @@ defmodule BezgelorWorld.Scripts.InfestationDoors do
   @door 22_494
   @airlock {0.01, -497.2, 100.75}
   @to_hallway {-72.39, -512.68, 139.18}
-  @to_medbay {-34.13, -522.84, 86.57}
 
   @doc "The doors each objective opens: `%{objective_id => [position of the door]}`."
-  def opens, do: %{228 => [@airlock], 1007 => [@to_hallway, @to_medbay]}
+  def opens, do: %{228 => [@airlock], 1007 => [@to_hallway]}
 
   @impl true
   def on_public_event_objective(@event, objective, :succeeded, _count, ctx) do

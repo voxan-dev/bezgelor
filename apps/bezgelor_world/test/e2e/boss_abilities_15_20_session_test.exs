@@ -24,7 +24,9 @@ defmodule BezgelorWorld.E2E.BossAbilities1520SessionTest do
   @moduletag :database
   @moduletag timeout: 900_000
   # Objective 1005 "Proceed onto the cargo ship" completes within 5 m of this point, a few metres ahead of the start (measured in the client).
-  @proceed {0.09, -499.89, 21.03}
+  @proceed {0.03, -499.88, 20.49}
+  @cargo_bay {-57.87, -497.28, 139.00}
+  @medbay_door {-34.41, -522.47, 87.21}
 
   @lair 382
   @lair_event 145
@@ -295,27 +297,24 @@ defmodule BezgelorWorld.E2E.BossAbilities1520SessionTest do
     killer = hd(group)
 
     # The way to the medical bay, as `infestation_session_test.exs` takes it: the vents, the airlock (a walk),
-    # the breaches and the shiphands advanced, the Lumbering Parasites killed, the supplies advanced, the bay
-    # reached by a walk.
+    # the walk into the Cargo Bay that brings the breaches, the breaches and the shiphands advanced, the bay found
+    # at its door (a walk), the supplies advanced.
     clients = Enum.map(clients, &GroupRun.move(&1, @proceed))
     infestation_status(zone, 1005, :succeeded)
     infestation_status(zone, 228, :active)
     advance(zone, 228, 3)
     infestation_status(zone, 228, :succeeded)
+    infestation_status(zone, 1438, :active)
+    clients = Enum.map(clients, &GroupRun.move(&1, @cargo_bay))
     infestation_status(zone, 1007, :active)
     advance(zone, 1007, 6)
     advance(zone, 1006)
-    wait_alive(zone, [22_669], 4)
-
-    for c <- GroupRun.alive(zone, 22_669),
-        do: Instance.damage_creature(zone, c.entity.guid, killer, 100_000_000)
-
+    clients = Enum.map(clients, &GroupRun.move(&1, @medbay_door))
+    infestation_status(zone, 1438, :succeeded)
     infestation_status(zone, 230, :active)
     advance(zone, 230)
     advance(zone, 231, 4)
-    infestation_status(zone, 1438, :active)
     clients = Enum.map(clients, &GroupRun.move(&1, wl(16_400)))
-    infestation_status(zone, 1438, :succeeded)
 
     # -- The Lashing Fiends (the Lashing Terror pack of the normal mode): Slashing Frenzy (5 s), Tainted Frenzy
     # (9.5 s), Fetid Gnash (14 s), each a telegraph at the one it fights.

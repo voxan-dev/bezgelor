@@ -1,0 +1,119 @@
+defmodule BezgelorWorld.Shiphand.InfestationShipTest do
+  @moduledoc """
+  What happens aboard Infestation's cargo ship (`BezgelorWorld.Scripts.InfestationShip`), as a community tester saw it on
+  retail: Captain Tolben's warning on entering the Cargo Bay, the hull breaches one after the other five seconds later, each
+  with a shiphand that it pulls towards it, sealing a breach drops its shiphand; the Cargo Dock's vent opens with a Lashing
+  Horror when a player passes; the cargo bay patrol.
+  """
+  use BezgelorWorld.ScriptCase, async: false
+  import BezgelorWorld.ShiphandHelpers
+
+  alias BezgelorProtocol.Packets.World.ServerEntityCreate
+  alias BezgelorWorld.Script.Context
+  alias BezgelorWorld.Scripts.{Infestation, InfestationShip}
+
+  @event 95
+  @proceed {0.03, -499.88, 20.49}
+  @cargo_bay {-57.87, -497.28, 139.00}
+  @dock_vent {-8.22, -496.30, 131.73}
+
+  defp zone,
+    do:
+      start_zone(
+        scripts: [
+          {:map, :all, Infestation, nil},
+          {:map, :all, InfestationShip, nil},
+          {:public_event, [@event], Infestation.Event, nil}
+        ]
+      )
+
+  defp ship(zone, hook, args), do: trigger(zone, "InfestationShip", hook, args)
+
+  # (on board, the vents closed: the airlock is open)
+  defp aboard do
+    zone = zone()
+    player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_721)
+    flush()
+    assert eventually(fn -> event(zone, @event) end, 3_000)
+    move(zone, player, @proceed)
+    await_status(zone, @event, 228, :active)
+    advance(zone, @event, 228, 3)
+    await_status(zone, @event, 228, :succeeded)
+    {zone, player}
+  end
+
+  test "a shiphand stands about 20 m from its breach, towards the middle of the Cargo Bay" do
+    for place <- InfestationShip.breach_places() do
+      {x, _, z} = InfestationShip.victim_place(place)
+      {bx, _, bz} = place
+      assert_in_delta :math.sqrt((x - bx) ** 2 + (z - bz) ** 2), 20.0, 0.01
+    end
+  end
+
+  test "entering the Cargo Bay: Tolben's warning, then the lockdown and the breaches one after the other" do
+    {zone, player} = aboard()
+    assert %{status: :inactive} = objective(zone, @event, 1007)
+
+    move(zone, player, @cargo_bay)
+    assert_action(zone, {:talking_head, :players, {:text, 378_413, 71_764}}, 3_000)
+    refute match?(%{status: :active}, objective(zone, @event, 1007)), "five seconds later"
+
+    await_status(zone, @event, 1007, :active)
+    await_status(zone, @event, 1006, :active)
+    assert_action(zone, {:talking_head, :players, {:text, 378_281, 71_764}})
+    assert eventually(fn -> count_of(zone, 36_844) == 1 and count_of(zone, 36_852) == 1 end, 3_000)
+
+    [breach] = creatures_of(zone, 36_844, {0.0, 0.0, 0.0}, 100_000.0)
+    create = ServerEntityCreate.from_creature(breach)
+    assert create.quest_checklist_idx == 0
+    assert create.initial_commands == :explicit, "kept at its height on the wall"
+    assert Enum.any?(InfestationShip.breach_places(), &(Context.distance(&1, breach.entity.position) < 0.1))
+
+    # the shiphand cries out and drifts towards it
+    assert_action(zone, {:say, _, {:line, 347_444}}, 3_000)
+    assert_action(zone, {:move_to, _, _, 0.6}, 3_000)
+
+    # the next breach (its own checklist entry)
+    ship(zone, :on_timer, [:breach, nil])
+    assert eventually(fn -> count_of(zone, 36_844) == 2 and count_of(zone, 36_852) == 2 end, 3_000)
+
+    idx =
+      for c <- creatures_of(zone, 36_844, {0.0, 0.0, 0.0}, 100_000.0),
+          do: ServerEntityCreate.from_creature(c).quest_checklist_idx
+
+    assert Enum.sort(idx) == [0, 1]
+  end
+
+  test "sealing a breach drops its shiphand" do
+    {zone, player} = aboard()
+    move(zone, player, @cargo_bay)
+    await_status(zone, @event, 1007, :active)
+    assert eventually(fn -> count_of(zone, 36_844) == 1 end, 3_000)
+    [breach] = creatures_of(zone, 36_844, {0.0, 0.0, 0.0}, 100_000.0)
+
+    ship(zone, :on_activate, [%{guid: player}, %{creature_id: 36_844, guid: breach.entity.guid}, :activate])
+    assert eventually(fn -> match?(%{0 => %{state: :saved}}, script_state(zone, "InfestationShip").victims) end, 3_000)
+    assert_action(zone, {:stop, _}, 3_000)
+  end
+
+  test "the Cargo Dock's vent opens with a Lashing Horror when a player passes, once" do
+    {zone, player} = aboard()
+    assert count_of(zone, 22_663) == 0
+
+    move(zone, player, @dock_vent)
+    assert eventually(fn -> count_of(zone, 22_663) == 1 end, 3_000)
+    [vent] = creatures_of(zone, 22_663, {0.0, 0.0, 0.0}, 100_000.0)
+    assert ServerEntityCreate.from_creature(vent).active_prop_id == 1_070_940
+    assert eventually(fn -> length(creatures_of(zone, 36_506, @dock_vent, 5.0)) == 1 end, 3_000)
+
+    Process.sleep(1_500)
+    assert count_of(zone, 22_663) == 1
+  end
+
+  test "a patrol of two Scuttling Shredders and a Lashing Horror walks the cargo bay" do
+    zone = zone()
+    _player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_722)
+    assert eventually(fn -> length(creatures_of(zone, 36_505, {-70.80, -497.24, 166.03}, 3.0)) >= 2 end, 3_000)
+    assert_action(zone, {:patrol, {:spawned, :cargo_patrol_0}, _, %{mode: :back_and_forth}}, 3_000)
+  end
+end

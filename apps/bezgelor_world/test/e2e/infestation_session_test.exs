@@ -28,7 +28,9 @@ defmodule BezgelorWorld.E2E.InfestationSessionTest do
   @position {4150.8, -724.1, -5382.8}
   @world 1232
   # Objective 1005 "Proceed onto the cargo ship" completes within 5 m of this point, a few metres ahead of the start (measured in the client).
-  @proceed {0.09, -499.89, 21.03}
+  @proceed {0.03, -499.88, 20.49}
+  @cargo_bay {-57.87, -497.28, 139.00}
+  @medbay_door {-34.41, -522.47, 87.21}
   @event 95
   @map 74
   # Warrior, Medic, Esper, Stalker, Spellslinger.
@@ -245,7 +247,7 @@ defmodule BezgelorWorld.E2E.InfestationSessionTest do
     for id <- ids, do: :ok = Instance.update_entity(zone, BezgelorCore.EntityId.player(id), &%{&1 | health: 1_000_000_000, max_health: 1_000_000_000})
 
     until(fn -> match?(%{status: :active}, event(zone)) end, "event 95")
-    for id <- [1005, 1006, 231, 4699, 4703], do: assert(%{status: :active} = objective(zone, id))
+    for id <- [1005, 231, 4699, 4703], do: assert(%{status: :active} = objective(zone, id))
 
     # A few steps onto the ship (a walk, over the wire), then the vents.
     all = Enum.map(all, fn c -> move(c, @proceed) end)
@@ -254,28 +256,31 @@ defmodule BezgelorWorld.E2E.InfestationSessionTest do
     advance(zone, 228, 3)
     status(zone, 228, :succeeded)
 
-    # Hull breaches and the trapped shiphands (simulated steps), the Lumbering Parasites (killed).
+    # Find the Medical Bay: entering the Cargo Bay brings the hull breaches and the trapped shiphands (simulated steps).
+    status(zone, 1438, :active)
+    all = Enum.map(all, fn c -> move(c, @cargo_bay) end)
     status(zone, 1007, :active)
-    until(fn -> length(alive(zone, 36_844)) == 6 and length(alive(zone, 36_852)) == 3 end, "the breaches")
+    until(fn -> length(alive(zone, 36_844)) >= 1 and length(alive(zone, 36_852)) >= 1 end, "the first breach")
     advance(zone, 1007, 6)
     status(zone, 1007, :succeeded)
     advance(zone, 1006)
-    status(zone, 229, :active)
-    wait_count(zone, 22_669, 4)
-    kill_all(zone, 22_669, killer)
-    status(zone, 229, :succeeded)
 
-    # Medical supplies, then the bay is found by arriving and attacked; the Lashing Terror stands in on normal.
+    # The bay is found at its door; the medical supplies; the attack, where the Lashing Terror stands in on normal.
+    all = Enum.map(all, fn c -> move(c, @medbay_door) end)
+    status(zone, 1438, :succeeded)
     status(zone, 230, :active)
     advance(zone, 230)
     advance(zone, 231, 4)
-    status(zone, 1438, :active)
-    all = Enum.map(all, fn c -> move(c, wl(16_400)) end)
-    status(zone, 1438, :succeeded)
     status(zone, 4698, :active)
     wait_count(zone, 53_820, 3)
     kill_all(zone, 53_820, killer)
     status(zone, 4698, :succeeded)
+
+    # On the way back: the Lumbering Parasites (killed).
+    status(zone, 229, :active)
+    wait_count(zone, 22_669, 6)
+    kill_all(zone, 22_669, killer)
+    status(zone, 229, :succeeded)
 
     # The Cyclopean Parasite ends the mission.
     status(zone, 1500, :active)

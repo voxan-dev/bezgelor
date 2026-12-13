@@ -1,0 +1,296 @@
+defmodule BezgelorWorld.Scripts.InfestationShip do
+  @moduledoc """
+  What happens aboard the X-82 cargo ship of Infestation (world 1232) as the group walks through it, as a community tester
+  saw it on retail (places measured in the client):
+
+    * the hinged vent of the Cargo Dock (area prop 1070940) swings open when a player passes it and a Lashing Horror comes
+      out (Creature2 22663 "Open Vent", the same model, bound to the prop);
+    * a patrol of two Scuttling Shredders and a Lashing Horror walks between the dock and the Cargo Bay;
+    * entering the Cargo Bay (-57.87 -497.28 139.00) Captain Tolben warns of hull breaches; five seconds later the bay
+      goes into lockdown and the hull breaches begin (1007 "Seal Hull Breaches", with the optional 1006 "Rescue the
+      Shiphands"): one after the other on the bay's sides, each with a shiphand about 20 m away whom the breach pulls slowly
+      through the air towards it. Sealing the breach drops the shiphand to the floor; a shiphand who reaches it is lost to
+      space, and with them the rescue;
+    * the door to the Medical Bay opens at its panel (Creature2 22662, as on Outpost M-13) and shuts again behind the
+      group (-34.19 -522.65 82.23); it opens again when the attack on the medbay is beaten (guess).
+
+  The breach places are the nine of the archived Jabbithole sightings (reference); six of them are drawn for a run (retail
+  showed six of several possible places). How often a breach comes, how fast it pulls and the 1.5 m that counts as reached
+  are guesses.
+  """
+  use BezgelorWorld.Script, map: 1232
+
+  alias BezgelorWorld.Script.Context
+
+  @event 95
+  @tick_ms 1_000
+  @door 22_494
+  @panel 22_662
+  @breach 36_844
+  @tolben 71_764
+
+  @medbay_door {-34.13, -522.84, 86.57}
+  @behind_medbay_door {-34.19, -522.65, 82.23}
+
+  @dock_vent %{at: {-8.22, -496.30, 131.73}, prop: 1_070_940, place: {-9.07, -497.34, 131.90}, yaw: 42.69}
+  @tolben_point {-57.87, -497.28, 139.00}
+  @patrol [{-70.80, -497.24, 166.03}, {-124.21, -510.20, 164.04}]
+
+  # The archived Jabbithole sightings of the Hull Breach (zone 21, world 1232): x, y, z as recorded.
+  @breach_places [
+    {-166.0, -493.0, 139.0},
+    {-132.0, -504.0, 90.0},
+    {-141.0, -510.0, 119.0},
+    {-99.0, -500.0, 171.0},
+    {-132.0, -504.0, 186.0},
+    {-83.0, -508.0, 160.0},
+    {-123.0, -509.0, 105.0},
+    {-153.0, -503.0, 104.0},
+    {-84.0, -488.0, 100.0}
+  ]
+  @breaches 6
+  @bay_centre {-124.5, -510.2, 132.2}
+  @bay_floor -510.2
+  @victim_distance 20.0
+  @pull_speed 0.6
+  @reached 1.5
+  @breach_every_ms 20_000
+
+  # The lines (LocalizedText): Tolben's warning, the lockdown, a failed force field, the shiphand's cry.
+  @warning 378_413
+  @lockdown 378_281
+  @field_failed 378_467
+  @cry 347_444
+
+  @doc "The places a hull breach can appear (Jabbithole)."
+  def breach_places, do: @breach_places
+
+  @doc "Where the shiphand of a breach at `place` stands: about 20 m from it towards the middle of the Cargo Bay, on the floor."
+  def victim_place({bx, _by, bz}) do
+    {cx, _, cz} = @bay_centre
+    {dx, dz} = {cx - bx, cz - bz}
+    len = max(:math.sqrt(dx * dx + dz * dz), 0.001)
+    {bx + dx / len * @victim_distance, @bay_floor, bz + dz / len * @victim_distance}
+  end
+
+  @impl true
+  def on_load(ctx) do
+    {patrol(ctx) ++ [{:timer, :tick, @tick_ms}],
+     %{breaches: Enum.take_random(@breach_places, @breaches), opened: 0, victims: %{}, flags: MapSet.new()}}
+  end
+
+  @impl true
+  def on_public_event_objective(@event, 228, :succeeded, _count, ctx), do: flag(ctx, :airlock)
+  def on_public_event_objective(@event, 4698, :succeeded, _count, ctx), do: {door(ctx, :open), state(ctx)}
+  def on_public_event_objective(_event, _objective, _status, _count, _ctx), do: :ok
+
+  @impl true
+  def on_activate(_player, %{creature_id: @panel}, _kind, ctx) do
+    s = state(ctx)
+    {door(ctx, :open), %{s | flags: MapSet.put(s.flags, :medbay_open)}}
+  end
+
+  def on_activate(_player, %{creature_id: @breach, guid: guid}, _kind, ctx), do: sealed(ctx, guid)
+  def on_activate(_player, _unit, _kind, _ctx), do: :ok
+
+  @impl true
+  def on_timer(:tick, _data, ctx) do
+    s = state(ctx)
+    {a1, s} = dock_vent(ctx, s)
+    {a2, s} = tolben(ctx, s)
+    {a3, s} = medbay_door(ctx, s)
+    {a4, s} = pull(ctx, s)
+    {a5, s} = walk(s)
+    {a1 ++ a2 ++ a3 ++ a4 ++ a5 ++ [{:timer, :tick, @tick_ms}], s}
+  end
+
+  def on_timer(:lockdown, _data, ctx) do
+    s = state(ctx)
+
+    {[
+       {:talking_head, :players, {:text, @lockdown, @tolben}},
+       {:public_event, :activate, @event, 1007},
+       {:public_event, :activate, @event, 1006}
+     ] ++ next_breach_timer(0), s}
+  end
+
+  def on_timer(:breach, _data, ctx) do
+    s = state(ctx)
+
+    if s.opened < @breaches do
+      {actions, s} = open_breach(ctx, s)
+      {actions ++ next_breach_timer(@breach_every_ms), s}
+    else
+      :ok
+    end
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
+
+  # -- the dock vent, the warning, the medbay door ----------------------------------------------------------------------
+
+  defp dock_vent(ctx, s) do
+    if once?(s, :airlock, :dock_vent) and near?(ctx, @dock_vent.at, 7.0) do
+      {[
+         {:spawn, 22_663, @dock_vent.place,
+          %{yaw: @dock_vent.yaw, active_prop_id: @dock_vent.prop, faction: 219, level: 1}},
+         {:spawn, creature(ctx, 36_506, 69_021), @dock_vent.place,
+          %{tag: :dock_vent_horror, level: level(ctx), faction: 218, aggro: true}}
+       ], mark(s, :dock_vent)}
+    else
+      {[], s}
+    end
+  end
+
+  defp tolben(ctx, s) do
+    if once?(s, :airlock, :warned) and near?(ctx, @tolben_point, 5.0) do
+      {[{:talking_head, :players, {:text, @warning, @tolben}}, {:timer, :lockdown, 5_000}], mark(s, :warned)}
+    else
+      {[], s}
+    end
+  end
+
+  defp medbay_door(ctx, s) do
+    if once?(s, :medbay_open, :medbay_shut) and near?(ctx, @behind_medbay_door, 2.0),
+      do: {door(ctx, :close), mark(s, :medbay_shut)},
+      else: {[], s}
+  end
+
+  defp door(ctx, how) do
+    for d <- Context.creatures(ctx, @door), Context.distance(d.position, @medbay_door) <= 1.0, do: {:door, d.guid, how}
+  end
+
+  defp patrol(ctx) do
+    [a, b] = @patrol
+
+    for {cid, i} <-
+          Enum.with_index([creature(ctx, 36_505, 69_020), creature(ctx, 36_505, 69_020), creature(ctx, 36_506, 69_021)]) do
+      dz = (i - 1) * 1.5
+      tag = :"cargo_patrol_#{i}"
+      route = [shift(a, dz), shift(b, dz)]
+
+      {:spawn, cid, hd(route), %{tag: tag, level: level(ctx), faction: 218, yaw: 90.0}}
+    end
+  end
+
+  # (the patrol sets off on the first tick, once it stands in the world)
+  defp walk(s) do
+    if MapSet.member?(s.flags, :walking) do
+      {[], s}
+    else
+      [a, b] = @patrol
+
+      walks =
+        for i <- 0..2 do
+          dz = (i - 1) * 1.5
+
+          {:patrol, {:spawned, :"cargo_patrol_#{i}"}, [shift(a, dz), shift(b, dz)],
+           %{speed: 2.5, mode: :back_and_forth}}
+        end
+
+      {walks, mark(s, :walking)}
+    end
+  end
+
+  defp shift({x, y, z}, dz), do: {x, y, z + dz}
+
+  # -- the hull breaches -----------------------------------------------------------------------------------------------
+
+  defp next_breach_timer(ms), do: [{:timer, :breach, max(ms, 1)}]
+
+  defp open_breach(ctx, s) do
+    k = s.opened
+    place = Enum.at(s.breaches, k)
+    victim_at = victim_place(place)
+    breach_tag = :"hull_breach_#{k}"
+    victim_tag = :"breach_victim_#{k}"
+    {bx, by, bz} = place
+
+    actions = [
+      {:talking_head, :players, {:text, @field_failed, @tolben}},
+      # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337)
+      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true}},
+      {:spawn, creature(ctx, 36_852, 69_089), victim_at, %{tag: victim_tag, faction: 843, level: level(ctx) - 1}}
+    ]
+
+    # (it cries out and starts to drift on the next tick, once it stands in the world)
+    victims = Map.put(s.victims, k, %{tag: victim_tag, breach_tag: breach_tag, at: {bx, by, bz}, state: :new})
+    {actions, %{s | opened: k + 1, victims: victims}}
+  end
+
+  # A shiphand that reaches its breach is sucked out: gone, and the rescue (1006) fails.
+  defp pull(ctx, s) do
+    Enum.reduce(s.victims, {[], s}, fn
+      {k, %{state: :new, tag: tag, at: at} = v}, {acc, s} ->
+        {acc ++ [{:say, {:spawned, tag}, {:line, @cry}}, {:move_to, {:spawned, tag}, at, @pull_speed}],
+         %{s | victims: Map.put(s.victims, k, %{v | state: :pulled})}}
+
+      {k, %{state: :pulled, tag: tag, at: at} = v}, {acc, s} ->
+        case Context.spawned(ctx, tag) |> Enum.map(&Context.creature(ctx, &1)) |> Enum.reject(&is_nil/1) do
+          [%{position: p} | _] ->
+            if Context.distance(p, at) <= @reached do
+              {acc ++ [{:despawn, {:spawned, tag}}] ++ rescue_failed(s),
+               %{s | victims: Map.put(s.victims, k, %{v | state: :lost}), flags: MapSet.put(s.flags, :lost)}}
+            else
+              {acc, s}
+            end
+
+          [] ->
+            {acc, s}
+        end
+
+      _, acc ->
+        acc
+    end)
+  end
+
+  defp rescue_failed(s), do: if(MapSet.member?(s.flags, :lost), do: [], else: [{:public_event, :fail, @event, 1006}])
+
+  # Sealing a breach drops its shiphand to the floor, where it stands; all six sealed with nobody lost is the rescue.
+  defp sealed(ctx, guid) do
+    s = state(ctx)
+
+    case Enum.find(s.victims, fn {_k, v} -> guid in Context.spawned(ctx, v.breach_tag) end) do
+      {k, %{state: state, tag: tag} = v} when state in [:new, :pulled] ->
+        drop =
+          for g <- Context.spawned(ctx, tag), %{position: {x, _y, z}} <- [Context.creature(ctx, g)] do
+            [{:stop, g}, {:move_to, g, {x, @bay_floor, z}, 8.0}]
+          end
+          |> List.flatten()
+
+        s = %{s | victims: Map.put(s.victims, k, %{v | state: :saved})}
+        saved = Enum.count(s.victims, fn {_, v} -> v.state == :saved end)
+
+        rescued =
+          if saved == @breaches and not MapSet.member?(s.flags, :lost),
+            do: [{:public_event, :succeed, @event, 1006}],
+            else: []
+
+        {drop ++ rescued, s}
+
+      _ ->
+        :ok
+    end
+  end
+
+  # -- helpers -----------------------------------------------------------------------------------------------------------
+
+  defp state(ctx), do: Context.state(ctx) || %{breaches: @breach_places, opened: 0, victims: %{}, flags: MapSet.new()}
+
+  defp flag(ctx, name) do
+    s = state(ctx)
+    {[], mark(s, name)}
+  end
+
+  defp mark(s, name), do: %{s | flags: MapSet.put(s.flags, name)}
+
+  # (`ready` is set and `done` is not)
+  defp once?(s, ready, done), do: MapSet.member?(s.flags, ready) and not MapSet.member?(s.flags, done)
+
+  defp near?(ctx, at, range),
+    do: Enum.any?(Context.players(ctx), &(&1.alive? and Context.distance(&1.position, at) <= range))
+
+  defp veteran?(ctx), do: match?(%{difficulty: 1}, Context.instance(ctx))
+  defp creature(ctx, normal, veteran), do: if(veteran?(ctx), do: veteran, else: normal)
+  defp level(ctx), do: if(veteran?(ctx), do: 50, else: 20)
+end

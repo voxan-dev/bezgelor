@@ -184,7 +184,9 @@ defmodule BezgelorData.Instances do
         stand_state: s["stand_state"],
         # (the unit's entry of a checklist objective, ServerEntityCreate's QuestChecklistIdx: 0 to 31; the client draws
         # the unit by whether the objective's bitmask holds that bit, Infestation's vents open or closed)
-        quest_checklist_idx: s["quest_checklist_idx"]
+        quest_checklist_idx: s["quest_checklist_idx"],
+        # (sent at its own height: a console on a wall, which the client would otherwise set on the floor)
+        keep_height: s["keep_height"] == true
       }
     end
   end
