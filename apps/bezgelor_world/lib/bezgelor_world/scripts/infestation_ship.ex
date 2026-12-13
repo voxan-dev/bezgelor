@@ -557,6 +557,13 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
         do: if(kind == :shredder, do: creature(ctx, 36_505, 69_020), else: creature(ctx, 36_506, 69_021))
   end
 
+  # Contamination at 100: three of the vents' kind come at the player (guess: a community tester's impression of retail;
+  # no table names it: 42376, the poison at 100, only deals damage).
+  defp overflow_group(ctx, at) do
+    for {cid, p} <- Enum.zip(vent_group(ctx), ring(at, 3.0, @vent_group_size)),
+        do: {:spawn, cid, p, %{level: level(ctx), faction: 218, aggro: true}}
+  end
+
   defp ring({x, y, z}, r, n) do
     for i <- 0..(n - 1) do
       a = 2 * :math.pi() * i / n
@@ -564,10 +571,6 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     end
   end
 
-  @doc """
-  One step (0.5 s) of a player's contamination meter (nil while they have none) by whether they stand by an open vent:
-  the meter and what to do (`BezgelorWorld.Hazard.step/4`: up the table's 2.5, down four times that).
-  """
   # Hazard.tbl row 51, for a server whose extracted client data has no Hazard.json (the store loads it from there).
   @gas_row %{
     id: 51,
@@ -585,6 +588,10 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @doc "The contamination hazard's row: the store's (Hazard.json), else the same row of Hazard.tbl kept here."
   def gas_entry, do: Hazard.entry(@gas_hazard) || @gas_row
 
+  @doc """
+  One step (0.5 s) of a player's contamination meter (nil while they have none) by whether they stand by an open vent:
+  the meter and what to do (`BezgelorWorld.Hazard.step/4`: up the table's 2.5, down four times that).
+  """
   def gas_step(entry, meter, exposed?),
     do: Hazard.step(entry, meter, exposed?, if(exposed?, do: 1, else: @gas_fall))
 
@@ -602,7 +609,15 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
         {meters, acc ++ hazard_actions(entry, meter, out, guid)}
       end)
 
-    {actions, Map.put(s, :meters, meters)}
+    # A player whose meter first reaches the top: a group of three at them (once a run each).
+    overflowed = Map.get(s, :overflowed, MapSet.new())
+
+    full =
+      for {guid, %{value: v}} <- meters, v >= entry.meterMaxValue, guid not in overflowed, do: players[guid]
+
+    adds = Enum.flat_map(full, &overflow_group(ctx, &1.position))
+    overflowed = Enum.reduce(full, overflowed, &MapSet.put(&2, &1.guid))
+    {actions ++ adds, s |> Map.put(:meters, meters) |> Map.put(:overflowed, overflowed)}
   end
 
   defp open_vents(ctx, s) do

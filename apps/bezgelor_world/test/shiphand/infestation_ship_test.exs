@@ -293,5 +293,9 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     advance(zone, @event, 228)
     Process.sleep(500)
     assert length(creatures_of(zone, 36_505, group, 4.0)) + length(creatures_of(zone, 36_506, group, 4.0)) == 3
+
+    # At 100 (40 steps of 0.5 s) three more come at the player, once.
+    assert eventually(fn -> MapSet.member?(Map.get(script_state(zone, "InfestationShip"), :overflowed, MapSet.new()), player) end, 25_000)
+    assert eventually(fn -> count_of(zone, 36_505) + count_of(zone, 36_506) >= 12 end, 3_000)
   end
 end
