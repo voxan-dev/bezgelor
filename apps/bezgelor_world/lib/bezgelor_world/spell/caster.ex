@@ -2815,8 +2815,9 @@ defmodule BezgelorWorld.Spell.Caster do
         parent_spell4_id: Map.get(request, :parent_spell4_id, 0),
         caster_id: unit.guid,
         # NexusForever sends the caster as primary target for player casts; a
-        # creature's attack names its victim (the client animates it at them).
-        primary_target_id: primary_target(unit, request),
+        # creature's attack names its victim (the client animates it at them), unless
+        # the spell targets its caster (`self_cast?/2`).
+        primary_target_id: if(self_cast?(unit, spell4), do: unit.guid, else: primary_target(unit, request)),
         field_position: ground || unit.position,
         yaw: yaw(unit),
         initial_positions: [start_initial_position(unit)],
@@ -3463,6 +3464,16 @@ defmodule BezgelorWorld.Spell.Caster do
   defp line_of_sight_result(_unit, _spell4_id), do: []
 
   @target_mechanic_self_or_ally 4
+
+  # A creature's spell whose target mechanic is the caster itself (Spell4TargetMechanics targetType 2: the
+  # tooltip's "Self", a Lashing Horror's Slashing Frenzy 39866, Tainted Frenzy 72400, Fetid Gnash 72401) names the
+  # caster as its primary target. The client draws a TelegraphDamage row with targetTypeFlags 0 (Slashing Frenzy's
+  # cone 2310) on the primary target: with the victim named, the horror's cone stood on the player, pointing away
+  # from the horror (a community tester's screenshot, 2026-12-13).
+  @target_type_self 2
+
+  defp self_cast?(%{type: :creature}, spell4), do: Store.spell4_target_type(spell4) == @target_type_self
+  defp self_cast?(_unit, _spell4), do: false
 
   defp self_or_ally?(%{base_spell_id: base}) do
     case Store.get_spell4_base(base) do
