@@ -38,8 +38,9 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
     flush()
 
     assert eventually(fn -> event(zone, @event) end, 3_000)
-    for id <- [1005, 231, 4699, 4703], do: assert(%{status: :active} = objective(zone, @event, id))
-    for id <- [228, 1007, 1006], do: assert(%{status: :inactive} = objective(zone, @event, id))
+    for id <- [1005, 4703], do: assert(%{status: :active} = objective(zone, @event, id))
+    # (the cargo, 4699, and the attack on the medbay, 4698, are the veteran mission's)
+    for id <- [228, 1007, 1006, 231, 4699, 4698], do: assert(%{status: :inactive} = objective(zone, @event, id))
     assert count_of(zone, 22_493) == 0, "the vents come with their step"
 
     # A few steps onto the ship (retail: the first step), then the vents of the Blue Sparrow (phase 7), each on its hinged
@@ -54,6 +55,9 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
           do: ServerEntityCreate.from_creature(c).active_prop_id
 
     assert Enum.sort(props) == [1_070_941, 1_070_942, 1_070_943]
+
+    for c <- creatures_of(zone, 22_493, {0.0, -500.0, 50.0}, 100.0),
+        do: assert(Enum.any?(ServerEntityCreate.from_creature(c).stats, &match?({12, _, 4}, &1)), "created open")
     advance(zone, @event, 228, 3)
     await_status(zone, @event, 228, :succeeded)
 
@@ -67,27 +71,23 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
     await_status(zone, @event, 1007, :succeeded)
     advance(zone, @event, 1006)
 
-    # The Medical Bay is found at its door; the supplies, the contaminated shiphands.
+    # The Medical Bay is found at its door; the supplies.
     move(zone, player, @medbay_door)
     await_status(zone, @event, 1438, :succeeded)
     await_status(zone, @event, 230, :active)
-    assert eventually(fn -> count_of(zone, 23_837) == 5 end, 10_000)
     advance(zone, @event, 230)
+
+    # On the way back: healing the contaminated shiphands (phase 3), the cargo bay's Lumbering Parasites (phase 2) and
+    # the Cyclopean Parasite (phase 6), which ends the mission. No attack on the medbay on normal.
+    await_status(zone, @event, 231, :active)
+    assert eventually(fn -> count_of(zone, 23_837) == 5 end, 10_000)
     advance(zone, @event, 231, 4)
-
-    # The attack on the medbay (phase 5): a Lashing Terror stands in on normal.
-    await_status(zone, @event, 4698, :active)
-    assert eventually(fn -> count_of(zone, 53_820) >= 3 end, 10_000)
-    kill_all(zone, [53_820])
-    await_status(zone, @event, 4698, :succeeded)
-
-    # On the way back: the cargo bay's Lumbering Parasites (phase 2) and the Cyclopean Parasite (phase 6) end the mission.
+    assert %{status: :inactive} = objective(zone, @event, 4698)
     await_status(zone, @event, 229, :active)
     await_status(zone, @event, 1500, :active)
     assert eventually(fn -> count_of(zone, 22_669) == 6 and count_of(zone, 26_833) == 1 end, 10_000)
     kill_all(zone, [22_669])
     await_status(zone, @event, 229, :succeeded)
-    advance(zone, @event, 4699, 6)
     kill_all(zone, [26_833])
     assert eventually(fn -> match?(%{status: :success}, event(zone, @event)) end, 10_000)
     assert event(zone, @event).medals == %{7_701 => 3}
@@ -156,6 +156,8 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
       assert eventually(fn -> event(zone, @event) end, 3_000)
       move(zone, player, wl(16_400))
       for id <- [1005, 228, 1438, 230], do: :ok = activity(zone, {:advance, @event, id, 60})
+      # (on veteran Scripts.InfestationShip activates it after the supplies)
+      :ok = activity(zone, {:activate, @event, 4698})
       await_status(zone, @event, 4698, :active)
 
       # (the phases' own packs stand there too: the waves count only what they spawned)

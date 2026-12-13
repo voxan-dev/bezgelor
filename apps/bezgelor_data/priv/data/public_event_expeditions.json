@@ -10,8 +10,6 @@
       "scope": "instance",
       "medal": "bonus",
       "bonus": [
-        231,
-        4699,
         4703
       ],
       "hold_unless_failed": [],
@@ -36,9 +34,7 @@
           230
         ],
         [
-          4698
-        ],
-        [
+          231,
           229,
           1500
         ]
@@ -82,7 +78,7 @@
         },
         {
           "phase": 3,
-          "on": "active:230"
+          "on": "active:231"
         },
         {
           "phase": 4,
@@ -100,6 +96,9 @@
       "locations": {
         "1438": 16400
       },
+      "not_required": [
+        4698
+      ],
       "centers": {
         "1005": [
           0.03,

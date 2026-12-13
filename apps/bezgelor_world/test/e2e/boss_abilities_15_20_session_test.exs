@@ -313,7 +313,8 @@ defmodule BezgelorWorld.E2E.BossAbilities1520SessionTest do
     infestation_status(zone, 1438, :succeeded)
     infestation_status(zone, 230, :active)
     advance(zone, 230)
-    advance(zone, 231, 4)
+    # (the attack on the medbay is the veteran mission's: activated here to meet its fiends on normal)
+    :ok = Instance.activity(zone, {:activate, @infestation_event, 4698})
     clients = Enum.map(clients, &GroupRun.move(&1, wl(16_400)))
 
     # -- The Lashing Fiends (the Lashing Terror pack of the normal mode): Slashing Frenzy (5 s), Tainted Frenzy

@@ -2184,6 +2184,14 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
             else: &1
           )
         )
+        # `stand_state`: the StandState it is created in (an animated prop's look: 3 State0, 4 State1, 5 State2;
+        # Infestation's hinged vents open).
+        |> then(
+          &if(is_integer(opts[:stand_state]),
+            do: Map.update(&1, :stat_overrides, [%{stat_id: 12, value: opts[:stand_state]}], fn o -> o ++ [%{stat_id: 12, value: opts[:stand_state]}] end),
+            else: &1
+          )
+        )
 
       case Creatures.spawn_dynamic(state.zone_creatures, spawn_def) do
         {{:ok, guid}, cs} ->

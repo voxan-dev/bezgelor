@@ -12,7 +12,10 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
       through the air towards it. Sealing the breach drops the shiphand to the floor; a shiphand who reaches it is lost to
       space, and with them the rescue;
     * the door to the Medical Bay opens at its panel (Creature2 22662, as on Outpost M-13) and shuts again behind the
-      group (-34.19 -522.65 82.23); it opens again when the attack on the medbay is beaten (guess).
+      group (-34.19 -522.65 82.23); it opens again with the medical supplies on normal, after the attack on the medbay
+      on veteran (guess);
+    * the veteran objectives: tagging the cargo (4699) from the start, the attack on the medbay (4698) after the
+      supplies (a community tester: only on veteran).
 
   The breach places are the nine of the archived Jabbithole sightings (reference); six of them are drawn for a run (retail
   showed six of several possible places). How often a breach comes, how fast it pulls and the 1.5 m that counts as reached
@@ -27,6 +30,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @door 22_494
   @panel 22_662
   @breach 36_844
+  @vent 22_493
   @tolben 71_764
 
   @medbay_door {-34.13, -522.84, 86.57}
@@ -75,12 +79,24 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
   @impl true
   def on_load(ctx) do
-    {patrol(ctx) ++ [{:timer, :tick, @tick_ms}],
+    {patrol(ctx) ++ veteran_cargo(ctx) ++ [{:timer, :tick, @tick_ms}],
      %{breaches: Enum.take_random(@breach_places, @breaches), opened: 0, victims: %{}, flags: MapSet.new()}}
   end
 
+  # Tagging the cargo (4699) is the veteran mission's (a community tester on retail).
+  defp veteran_cargo(ctx), do: if(veteran?(ctx), do: [{:public_event, :activate, @event, 4699}], else: [])
+
   @impl true
   def on_public_event_objective(@event, 228, :succeeded, _count, ctx), do: flag(ctx, :airlock)
+
+  # After the medical supplies: on veteran the attack on the medbay (4698, whose target group holds only the veteran
+  # fiend), after which the door opens again; on normal there is no attack, and the door opens again at once (guess).
+  def on_public_event_objective(@event, 230, :succeeded, _count, ctx) do
+    if veteran?(ctx),
+      do: {[{:public_event, :activate, @event, 4698}], current(ctx)},
+      else: {door(ctx, :open), current(ctx)}
+  end
+
   def on_public_event_objective(@event, 4698, :succeeded, _count, ctx), do: {door(ctx, :open), current(ctx)}
   def on_public_event_objective(_event, _objective, _status, _count, _ctx), do: :ok
 
@@ -91,6 +107,9 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   end
 
   def on_activate(_player, %{creature_id: @breach, guid: guid}, _kind, ctx), do: sealed(ctx, guid)
+
+  # A vent closed shuts for everyone (StandState 3; it was created open).
+  def on_activate(_player, %{creature_id: @vent, guid: guid}, _kind, _ctx), do: [{:stand_state, guid, 3}]
   def on_activate(_player, _unit, _kind, _ctx), do: :ok
 
   @impl true
@@ -133,7 +152,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     if once?(s, :airlock, :dock_vent) and near?(ctx, @dock_vent.at, 7.0) do
       {[
          {:spawn, 22_663, @dock_vent.place,
-          %{yaw: @dock_vent.yaw, active_prop_id: @dock_vent.prop, faction: 219, level: 1}},
+          %{yaw: @dock_vent.yaw, active_prop_id: @dock_vent.prop, stand_state: 4, faction: 219, level: 1}},
          {:spawn, creature(ctx, 36_506, 69_021), @dock_vent.place,
           %{tag: :dock_vent_horror, level: level(ctx), faction: 218, aggro: true}}
        ], mark(s, :dock_vent)}

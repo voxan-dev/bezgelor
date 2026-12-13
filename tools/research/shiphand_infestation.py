@@ -72,6 +72,9 @@ for k, (prop, p, yaw, measured, guards) in enumerate(VENT_PLACES):
     v = b.add(7, 22493, p, yaw, basis='Objective 228 "Close the ship vents on the Blue Sparrow" (3, TargetGroup 2324 = Creature2 22493 "Vent") (derived); on area prop %d, the map\'s hinged vent of the same model (derived: the client\'s area files), where a community tester measured it in the client (reference); checklist entry %d (designed)' % (prop, k), prov='derived')
     v['quest_checklist_idx'] = k
     v['active_prop_id'] = prop
+    # (created open: StandState 4, State1, as a door the client opens; the map's prop and a unit in StandState 3 are shut, a
+    # community tester saw them shut in the client)
+    v['stand_state'] = 4
     pack(7, measured, guards, 2.0, 'Creature2 36505 "Scuttling Shredder" / 36506 "Lashing Horror" (faction 218: derived): %d come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)' % len(guards), prov='reference')
 for p in JH_CONTAINERS:
     b.add(0, 69877, p, 0.0, basis='Objective 4699 "Tag valuable cargo scattered around the ship" (6, TargetGroup 12593 = Creature2 69877 "Cargo Container") (derived); the place is a ' + JH_BASIS, prov='reference')
@@ -116,7 +119,7 @@ for a in HALL[:3]:
 # Jabbithole sightings (Contaminated Shiphand, level 19, faction 843); 231 counts four of them.
 JH_CONTAMINATED = [(-33.0, -515.0, 139.0), (-100.0, -512.0, 147.0), (-53.0, -514.0, 146.0), (-71.0, -497.0, 114.0), (3.0, -497.0, 111.0)]
 for p in JH_CONTAMINATED:
-    b.add(3, 23837, p, 0.0, basis='Objective 231 "Use medicine to heal Contaminated Shiphands" (derived; Exterminate, optional, 4); Creature2 23837 "Contaminated Shiphand" (faction 843, level 19: derived); with the medical supplies\' step (guess); the place is a ' + JH_BASIS, prov='reference')
+    b.add(3, 23837, p, 0.0, basis='Objective 231 "Use medicine to heal Contaminated Shiphands" (derived; Exterminate, optional, 4); Creature2 23837 "Contaminated Shiphand" (faction 843, level 19: derived); when healing them opens (231, after the medical supplies: a community tester on retail); the place is a ' + JH_BASIS, prov='reference')
 pack(3, 33166, [36506, 36506, 36505], 3.5, 'Creature2 36506 "Lashing Horror" / 36505 "Scuttling Shredder" (faction 218, level 20-21: derived); a pack in the Medical Hallway is a guess')
 pack(3, 49451, [36506, 36506], 3.0, 'Creature2 36506 "Lashing Horror" (faction 218, level 20-21: derived); a pair in the Medical Hallway is a guess')
 
@@ -139,16 +142,18 @@ b.add(6, 26833, BOSS_AT, facing(BOSS_AT, wl(33174)), basis='Objective 1500 "Kill
 
 # -- the event ----------------------------------------------------------------------------------------------------------------
 # Retail (a community tester): proceed, the vents, find the Medical Bay (the hull breaches, 1007 with the optional rescue 1006, come
-# in on the way: Scripts.InfestationShip), the medical supplies, the attack on the medbay, then the Lumbering Parasites and the
-# Cyclopean Parasite on the way back to the entrance.
-SEQ = [[1005], [228], [1438], [230], [4698], [229, 1500]]
+# in on the way: Scripts.InfestationShip), the medical supplies, then healing the contaminated shiphands (optional) with the
+# Lumbering Parasites and the Cyclopean Parasite on the way back to the entrance. The attack on the medbay (4698) and the cargo
+# (4699) are the veteran mission's (a community tester; 4698's target group holds only the veteran fiend): Scripts.InfestationShip
+# activates them on veteran, and 4698 does not hold up the end (not_required).
+SEQ = [[1005], [228], [1438], [230], [231, 229, 1500]]
 CREDIT = {
     229: {'kill': [22669, 41722, 69018, 69022]},
     1500: {'kill': [26833, 69019]},
     4698: {'kill': [53820, 69871, 69023]},
     231: {'activate': [23837]},
 }
-PHASE_ON = [{'phase': 7, 'on': 'active:228'}, {'phase': 2, 'on': 'active:229'}, {'phase': 3, 'on': 'active:230'}, {'phase': 4, 'on': 'active:1438'},
+PHASE_ON = [{'phase': 7, 'on': 'active:228'}, {'phase': 2, 'on': 'active:229'}, {'phase': 3, 'on': 'active:231'}, {'phase': 4, 'on': 'active:1438'},
             {'phase': 5, 'on': 'active:4698'}, {'phase': 6, 'on': 'active:1500'}]
 b.definition = definition(
     EV, 'Infestation (shiphand, world 1232)',
@@ -156,9 +161,9 @@ b.definition = definition(
     '(the rule of the client\'s event table); the order (vents and boarding, the hull breaches, the lumbering parasites, the medical supplies, the medical bay, the attack on the medbay, the Cyclopean Parasite) follows the objective texts and the '
     'ship\'s geography (the anchors run from the Blue Sparrow through the Cargo Dock, Cargo Bay and Medical Hallway to the Medical Bay) (guess). The creature that completes each objective is read from the target groups (derived) or named in credit (guess); '
     'the gold medal needs the rescue, the healing, the cargo and the 18 minute timer 4703',
-    SEQ, CREDIT, PHASE_ON, bonus=[231, 4699, 4703], hold=[],
+    SEQ, CREDIT, PHASE_ON, bonus=[4703], hold=[],
     enter=[], counts={229: 6, 231: 4, 1006: 1, 1500: 1},
-    extra={'locations': {'1438': 16400},
+    extra={'locations': {'1438': 16400}, 'not_required': [4698],
            # 1005 "Proceed onto the cargo ship": the table's marker (WorldLocation2 33174, r1) lies at the far end of the Blue Sparrow;
            # in retail the step completes a few metres ahead of the start (measured in the client by a community tester: 0.03 -499.88 20.49, 5 m).
            # 1438 "Find the Medical Bay" completes at the door to it, in the hallway (a community tester: -34.41 -522.47 87.21).
@@ -180,7 +185,12 @@ b.extra['shiphand'] = {
         'start': {'event': EV, 'objective': 228, 'status': 'active'}, 'stop': {'event': EV, 'objective': 228, 'status': 'succeeded'},
         'provenance': 'guess',
         'basis': ('Objective 228 "Close the ship vents on the Blue Sparrow" (3) and the spells "Toxic Fumes - Sky Change" (Spell4 30461) and "Bio Contamination - Infestation" (42376: damage every second, tooltip "Inflicts around ... damage every ...s") and '
-                  '"Closing Vent" (42366: a 4 s cast within 2 m) (derived); the vents leak the contamination (until removed) onto whoever comes within 12 m of an open one, checked every second, and it comes off when they leave or all three are closed: how far and how often are guesses')}],
+                  '"Closing Vent" (42366: a 4 s cast within 2 m) (derived); the vents leak the contamination (until removed) onto whoever comes within 12 m of an open one, checked every second, and it comes off when they leave or all three are closed: how far and how often are guesses')}, {
+        'id': 'toxic_sky', 'points': [list(p) for p in VENTS], 'range': 60.0, 'spell': 30461, 'every_ms': 1000,
+        'start': {'event': EV, 'objective': 228, 'status': 'active'}, 'stop': {'event': EV, 'objective': 228, 'status': 'succeeded'},
+        'provenance': 'guess',
+        'basis': ('Spell4 30461 "Toxic Fumes - Sky Change - W1232" (visual group 4662: the fumes seen) (derived) on whoever is aboard the Blue Sparrow (within 60 m of its vents) '
+                  'while they are open (guess: no table says who casts it)')}],
     'waves': [{
         'id': 'medbay', 'creatures': [{'normal': 36506, 'veteran': 69870}, {'normal': 36505, 'veteran': 69870}], 'sites': [16400, 29168, 32901, 49452], 'pack': 3, 'cap': 9, 'radius': 6.0, 'every_ms': 14000, 'aggro': True,
         'start': {'event': EV, 'objective': 4698, 'status': 'active'}, 'stop': {'event': EV, 'objective': 4698, 'status': 'succeeded'},

@@ -112,7 +112,8 @@
    "faction1": 219,
    "faction2": 219,
    "quest_checklist_idx": 0,
-   "active_prop_id": 1070943
+   "active_prop_id": 1070943,
+   "stand_state": 4
   },
   {
    "id": "p7-2",
@@ -206,7 +207,8 @@
    "faction1": 219,
    "faction2": 219,
    "quest_checklist_idx": 1,
-   "active_prop_id": 1070942
+   "active_prop_id": 1070942,
+   "stand_state": 4
   },
   {
    "id": "p7-7",
@@ -262,7 +264,8 @@
    "faction1": 219,
    "faction2": 219,
    "quest_checklist_idx": 2,
-   "active_prop_id": 1070941
+   "active_prop_id": 1070941,
+   "stand_state": 4
   },
   {
    "id": "p7-10",
@@ -913,7 +916,7 @@
    "yaw": 0.0,
    "phase": 3,
    "provenance": "reference",
-   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional, 4); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); with the medical supplies' step (guess); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional, 4); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); when healing them opens (231, after the medical supplies: a community tester on retail); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 843,
    "faction2": 843
   },
@@ -929,7 +932,7 @@
    "yaw": 0.0,
    "phase": 3,
    "provenance": "reference",
-   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional, 4); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); with the medical supplies' step (guess); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional, 4); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); when healing them opens (231, after the medical supplies: a community tester on retail); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 843,
    "faction2": 843
   },
@@ -945,7 +948,7 @@
    "yaw": 0.0,
    "phase": 3,
    "provenance": "reference",
-   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional, 4); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); with the medical supplies' step (guess); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional, 4); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); when healing them opens (231, after the medical supplies: a community tester on retail); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 843,
    "faction2": 843
   },
@@ -961,7 +964,7 @@
    "yaw": 0.0,
    "phase": 3,
    "provenance": "reference",
-   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional, 4); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); with the medical supplies' step (guess); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional, 4); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); when healing them opens (231, after the medical supplies: a community tester on retail); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 843,
    "faction2": 843
   },
@@ -977,7 +980,7 @@
    "yaw": 0.0,
    "phase": 3,
    "provenance": "reference",
-   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional, 4); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); with the medical supplies' step (guess); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
+   "basis": "Objective 231 \"Use medicine to heal Contaminated Shiphands\" (derived; Exterminate, optional, 4); Creature2 23837 \"Contaminated Shiphand\" (faction 843, level 19: derived); when healing them opens (231, after the medical supplies: a community tester on retail); the place is a Jabbithole sighting (archived database, zone 21 \"Shiphand: Infestation\", world 1232) (reference)",
    "faction1": 843,
    "faction2": 843
   },
@@ -1877,6 +1880,41 @@
     },
     "provenance": "guess",
     "basis": "Objective 228 \"Close the ship vents on the Blue Sparrow\" (3) and the spells \"Toxic Fumes - Sky Change\" (Spell4 30461) and \"Bio Contamination - Infestation\" (42376: damage every second, tooltip \"Inflicts around ... damage every ...s\") and \"Closing Vent\" (42366: a 4 s cast within 2 m) (derived); the vents leak the contamination (until removed) onto whoever comes within 12 m of an open one, checked every second, and it comes off when they leave or all three are closed: how far and how often are guesses"
+   },
+   {
+    "id": "toxic_sky",
+    "points": [
+     [
+      -5.154,
+      -500.0,
+      30.836
+     ],
+     [
+      11.23,
+      -500.0,
+      67.815
+     ],
+     [
+      -10.986,
+      -500.0,
+      78.821
+     ]
+    ],
+    "range": 60.0,
+    "spell": 30461,
+    "every_ms": 1000,
+    "start": {
+     "event": 95,
+     "objective": 228,
+     "status": "active"
+    },
+    "stop": {
+     "event": 95,
+     "objective": 228,
+     "status": "succeeded"
+    },
+    "provenance": "guess",
+    "basis": "Spell4 30461 \"Toxic Fumes - Sky Change - W1232\" (visual group 4662: the fumes seen) (derived) on whoever is aboard the Blue Sparrow (within 60 m of its vents) while they are open (guess: no table says who casts it)"
    }
   ],
   "waves": [

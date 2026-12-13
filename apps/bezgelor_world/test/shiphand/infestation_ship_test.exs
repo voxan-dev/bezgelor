@@ -103,7 +103,9 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     move(zone, player, @dock_vent)
     assert eventually(fn -> count_of(zone, 22_663) == 1 end, 3_000)
     [vent] = creatures_of(zone, 22_663, {0.0, 0.0, 0.0}, 100_000.0)
-    assert ServerEntityCreate.from_creature(vent).active_prop_id == 1_070_940
+    create = ServerEntityCreate.from_creature(vent)
+    assert create.active_prop_id == 1_070_940
+    assert Enum.any?(create.stats, &match?({12, _, 4}, &1)), "created open (StandState 4)"
     assert eventually(fn -> length(creatures_of(zone, 36_506, @dock_vent, 5.0)) == 1 end, 3_000)
 
     Process.sleep(1_500)

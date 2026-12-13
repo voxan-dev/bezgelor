@@ -247,7 +247,7 @@ defmodule BezgelorWorld.E2E.InfestationSessionTest do
     for id <- ids, do: :ok = Instance.update_entity(zone, BezgelorCore.EntityId.player(id), &%{&1 | health: 1_000_000_000, max_health: 1_000_000_000})
 
     until(fn -> match?(%{status: :active}, event(zone)) end, "event 95")
-    for id <- [1005, 231, 4699, 4703], do: assert(%{status: :active} = objective(zone, id))
+    for id <- [1005, 4703], do: assert(%{status: :active} = objective(zone, id))
 
     # A few steps onto the ship (a walk, over the wire), then the vents.
     all = Enum.map(all, fn c -> move(c, @proceed) end)
@@ -265,16 +265,13 @@ defmodule BezgelorWorld.E2E.InfestationSessionTest do
     status(zone, 1007, :succeeded)
     advance(zone, 1006)
 
-    # The bay is found at its door; the medical supplies; the attack, where the Lashing Terror stands in on normal.
+    # The bay is found at its door; the medical supplies; healing the contaminated shiphands (no attack on normal).
     all = Enum.map(all, fn c -> move(c, @medbay_door) end)
     status(zone, 1438, :succeeded)
     status(zone, 230, :active)
     advance(zone, 230)
+    status(zone, 231, :active)
     advance(zone, 231, 4)
-    status(zone, 4698, :active)
-    wait_count(zone, 53_820, 3)
-    kill_all(zone, 53_820, killer)
-    status(zone, 4698, :succeeded)
 
     # On the way back: the Lumbering Parasites (killed).
     status(zone, 229, :active)
@@ -285,7 +282,6 @@ defmodule BezgelorWorld.E2E.InfestationSessionTest do
     # The Cyclopean Parasite ends the mission.
     status(zone, 1500, :active)
     wait_count(zone, 26_833, 1)
-    advance(zone, 4699, 6)
     kill_all(zone, 26_833, killer)
     until(fn -> match?(%{status: :success}, event(zone)) end, "event 95 succeeded")
 
