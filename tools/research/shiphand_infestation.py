@@ -108,8 +108,12 @@ for cid, p, entry in JOURNALS:
 # tester on retail).
 bard = b.add(0, 22686, (-34.0, -522.0, 57.0), 0.0, basis='Creature2 22686 "Ensign Bardlet" (W1232) (derived); the place is a ' + JH_BASIS, prov='reference')
 bard['faction1'] = bard['faction2'] = 219
-for k, a in enumerate((33170, 50724)):
-    b.add(0, 22778, wl(a), 0.0, basis='Creature2 22778 "Dead Shiphand" (W1232: "Shiphand Corpse") on the Blue Sparrow: flavour, a guess')
+b.add(0, 22778, wl(33170), 0.0, basis='Creature2 22778 "Dead Shiphand" (W1232: "Shiphand Corpse") on the Blue Sparrow: flavour, a guess')
+# Captain Tolben (Creature2 71764 "W1232 - Q10127 - Quest Giver - Captain Tolben", gives and takes quest 10127) stands next to the
+# start on the Blue Sparrow, where a corpse (WorldLocation2 50724) was guessed before (a community tester on retail, measured in
+# the client: 4.27 -499.99 13.61 yaw 55.83).
+tolben = b.add(0, 71764, (4.27, -499.99, 13.61), 55.83, basis='Creature2 71764 "Captain Tolben" (W1232, quest giver of 10127); the place is measured in the client by a community tester on retail', prov='reference')
+tolben['faction1'] = tolben['faction2'] = 219
 
 # The hull breaches (1007) and the shiphands they pull out (1006), the dock vent, Captain Tolben's warning and the medbay
 # door's panel are Scripts.InfestationShip's. The cargo bay's packs, measured in the client by a community tester (retail):
@@ -184,9 +188,9 @@ b.definition = definition(
     enter=[], counts={229: 6, 231: 4, 1006: 1, 1500: 1},
     extra={'locations': {'1438': 16400}, 'not_required': [4698],
            # 1005 "Proceed onto the cargo ship": the table's marker (WorldLocation2 33174, r1) lies at the far end of the Blue Sparrow;
-           # in retail the step completes a few metres ahead of the start (measured in the client by a community tester: 0.03 -499.88 20.49; 10 m: 5 m was too small to notice).
+           # in retail the step completes a few metres into the Blue Sparrow (a community tester: 0.03 -499.88 20.49 with 10 m fired already at the start point 0.03 -499.92 11.48; now 26.0 with 5 m).
            # 1438 "Find the Medical Bay" completes at the door to it, in the hallway (a community tester: -34.41 -522.47 87.21; 6 m: 3 m was too small to notice).
-           'centers': {'1005': [0.03, -499.88, 20.49], '1438': [-34.41, -522.47, 87.21]}, 'radii': {'1005': 10.0, '1438': 6.0}})
+           'centers': {'1005': [0.03, -499.88, 26.0], '1438': [-34.41, -522.47, 87.21]}, 'radii': {'1005': 5.0, '1438': 6.0}})
 
 # -- the encounters -------------------------------------------------------------------------------------------------------------
 b.encounters = [

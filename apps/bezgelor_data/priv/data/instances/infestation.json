@@ -440,17 +440,17 @@
   },
   {
    "id": "p0-18",
-   "creature_id": 22778,
-   "name": "Dead Shiphand",
+   "creature_id": 71764,
+   "name": "Captain Tolben",
    "position": [
-    4.41,
-    -500.0,
-    14.01
+    4.27,
+    -499.99,
+    13.61
    ],
-   "yaw": 0.0,
+   "yaw": 55.83,
    "phase": 0,
-   "provenance": "guess",
-   "basis": "Creature2 22778 \"Dead Shiphand\" (W1232: \"Shiphand Corpse\") on the Blue Sparrow: flavour, a guess",
+   "provenance": "reference",
+   "basis": "Creature2 71764 \"Captain Tolben\" (W1232, quest giver of 10127); the place is measured in the client by a community tester on retail",
    "faction1": 219,
    "faction2": 219
   },
