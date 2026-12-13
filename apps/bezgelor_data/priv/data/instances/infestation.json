@@ -913,14 +913,8 @@
        "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "random_player",
-       "hazard": {
-        "creature": 56572,
-        "linger_ms": 7000,
-        "faction": 691,
-        "level": 21
-       },
        "provenance": "guess",
-       "basis": "Spell4 38501 \"Burrowing Assault\" ([TELEGRAPH](ct) Dracus Boss (Base - Tank) - Burrowing Assault - GTAE -): cast 3.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of cyclopean-parasite-25 (reference); the order and the timing are ours (guess)"
+       "basis": "Spell4 38501 \"Burrowing Assault\" ([TELEGRAPH](ct) Dracus Boss (Base - Tank) - Burrowing Assault - GTAE -): cast 3.0 s, cooldown 0 s, cast by the boss at a random player: it burrows to the player and comes up there (derived); listed on the archived page of cyclopean-parasite-25 (reference); the order and the timing are ours (guess)"
       }
      ],
      "phases": [

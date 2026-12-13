@@ -338,18 +338,13 @@ defmodule BezgelorWorld.E2E.BossAbilities1520SessionTest do
     infestation_status(zone, 4698, :succeeded)
 
     # -- The Cyclopean Parasite: Corrosive Filth (5 s), Muck Rake (9.5 s), Splattering Slime (14 s) at the one it
-    # fights, and Burrowing Assault (18.5 s): a unit (56572) comes up under a player and casts it there.
+    # fights, and Burrowing Assault (18.5 s), its own, at a player; Splattering Slime lands through a unit (56572).
     infestation_status(zone, 1500, :active)
     [parasite] = wait_alive(zone, [@parasite])
     p_guid = parasite.entity.guid
-    kit = [57_878, 57_744, 57_008]
+    kit = [57_878, 57_744, 57_008, 38_501]
 
-    done? = fn per_client ->
-      Enum.all?(
-        per_client,
-        &(kit -- BossWire.cast_ids(&1, p_guid) == [] and 38_501 in BossWire.cast_ids(&1))
-      )
-    end
+    done? = fn per_client -> Enum.all?(per_client, &(kit -- BossWire.cast_ids(&1, p_guid) == [])) end
 
     clients = BossWire.gather(clients, parasite.entity.position, 4.0)
     [leader | members] = clients
@@ -358,8 +353,7 @@ defmodule BezgelorWorld.E2E.BossAbilities1520SessionTest do
     {clients, more} = BossWire.watch(clients, 4_000)
     seen = Enum.zip_with(seen, more, &(&1 ++ &2))
     BossWire.assert_cast(seen, p_guid, kit, "the Cyclopean Parasite")
-    BossWire.assert_cast(seen, :any, [38_501], "Burrowing Assault")
-    BossWire.assert_created(seen, [56_572], "Burrowing Assault's unit")
+    BossWire.assert_created(seen, [56_572], "Splattering Slime's landing")
     BossWire.assert_hurt(seen, p_guid, group, "the Cyclopean Parasite", BossWire.autos(@parasite))
 
     advance(zone, 4699, 6)

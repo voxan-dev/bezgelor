@@ -215,6 +215,15 @@ for enc in b.encounters:
     for a in enc['script']['encounter']['abilities']:
         if isinstance(a.get('hazard'), dict):
             a['hazard'].pop('damage_scale', None)
+# Burrowing Assault (Spell4 38501) is the boss's own: phase 1 takes it into the ground and to its target (ForcedMove kind 9,
+# ModifyCreatureFlags 60 and a 1.4 s property row), phase 2 brings it out (the burrow visual 14091) and hits 5 m round it
+# (TelegraphDamage 9299 at the caster; 9298 marks the target from the cast's start) (derived: Spell4Effects, SpellPhase). An
+# invisible caster on the player drew the circle and hit there, but the boss never went into the ground (a client test).
+for a in b.encounters[0]['script']['encounter']['abilities']:
+    if a['spell4_id'] == 38501:
+        a.pop('hazard', None)
+        a['basis'] = a['basis'].replace(', ground-targeted: an invisible caster on the player',
+                                        ', cast by the boss at a random player: it burrows to the player and comes up there')
 # -- Level 2: what else the mission does ---------------------------------------------------------------------------------------------
 b.extra['shiphand'] = {
     # The vents' contamination is the client's hazard meter 51 "Contamination" (Scripts.InfestationShip).

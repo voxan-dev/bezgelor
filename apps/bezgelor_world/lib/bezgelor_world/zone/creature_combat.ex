@@ -887,8 +887,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           # A script's cast in progress (a boss ability): stand, face the
           # target, no swings, no chase (NF: NPCs stand still to cast).
           # And a moment after it, holding the cast's facing (`cast_done/2`).
+          # A script's own move within the cast goes on (`script_moving?/2`).
           casting?(c, now) or Map.has_key?(c, :facing_held) ->
-            {c |> stop(position, target_guid) |> touch(target_guid, now), []}
+            if script_moving?(c, now),
+              do: {touch(c, target_guid, now), []},
+              else: {c |> stop(position, target_guid) |> touch(target_guid, now), []}
 
           # Nothing to hit with (no swing, no ability, no script): it stands where it is rather
           # than run after its target (`no_attack?/2`).
@@ -1806,8 +1809,17 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   """
   @spec script_move(map(), {float(), float(), float()}, number() | nil, integer()) :: map()
   def script_move(c, to, speed, now) do
-    move(c, current_position(c, now), to, (speed || base_run_speed(c, profile(c))) / 1, now)
+    from = current_position(c, now)
+    speed = (speed || base_run_speed(c, profile(c))) / 1
+
+    c
+    |> move(from, to, speed, now)
+    |> Map.put(:script_move_until, now + round(distance(from, to) / max(speed, 0.1) * 1000))
   end
+
+  # A script's move still under way: a cast in progress does not stop it (the Cyclopean Parasite steps within
+  # its Splattering Slime, Scripts.InfestationCyclopean).
+  defp script_moving?(c, now), do: (Map.get(c, :script_move_until) || 0) > now and Map.get(c, :move) != nil
 
   # Movement mode Free (ServerEntityCommand SetMode: 0 Walk, 1 Swim, 2 Slide, 3 Free).
   @mode_free 3
