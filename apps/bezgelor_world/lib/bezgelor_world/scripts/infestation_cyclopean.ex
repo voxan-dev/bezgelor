@@ -9,18 +9,18 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       either side; they end 2.8, 3.05 and 3.3 s after the cast begins, so the Spawnlings come 0.8, 1.05 and
       1.3 s after it is done: derived). The spell's SummonCreature rows are the engine's, but a creature with a
       script of its own leaves its summons to that script, so they never came. The boss stays in the ground,
-      cannot be hurt and casts nothing until all three Spawnlings are dead (a community tester on retail). The
+      cannot be hurt and casts nothing until all three Spawnlings are dead (a community tester on retail); all
+      timed from the cast's start, since the cast-completed hook came seconds late in a client test. The
       spell's own burrowed state (Spell4Effects type 60, 10 s) is all the client has to show it, so while they
       live the boss casts the spell again, unseen telegraphs, 8 s after each time (guess: the client keeps him
       down 10 s per cast).
     * **Splattering Slime** (Spell4 57008, cast 5.25 s): the slam (TelegraphDamage 8275, 10 m round the boss),
       then two jumps of 15 m (two ForcedMove rows, 900 ms each: derived) and at each landing Splattering Slime
-      57129 (TelegraphDamage 8276, 8 m). Retail draws three circles in a line (retail screenshot); the jumps go
-      backwards from the way the boss faces (the screenshot; the server reads ForcedMove kind 4 that way). The
-      spell's Proxy row would cast 57129 once, where the jumps begin, and a player in the slam's circle took the
-      landings' hits there (a community tester): the row is the script's (`scripted_proxies`), and an invisible
-      unit casts 57129 at each landing, 0.9 and 1.8 s after the slam (derived from the rows' 900 ms). After the
-      second landing the boss is put there.
+      57129 (TelegraphDamage 8276, 8 m): three circles in a line (retail screenshot). The jumps go the way the boss
+      faces (a client test: a player in the slam's circle was hit when the landings were put behind it). The
+      spell's Proxy row is the script's (`scripted_proxies`): an invisible unit casts 57129 at each landing, 0.9
+      and 1.8 s after the cast ends, timed from the cast's start (derived from the rows' 900 ms), and the boss is
+      put at the second landing. The encounter's leash is 200 m (designed): the jumps carried it past 70 m.
 
   Script state: `divided` (Divide and Conquer was cast this fight), `burrowed` (the Spawnlings live), `slime_from`
   (where the boss stood and faced when it began Splattering Slime).
@@ -45,6 +45,10 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   @slime_landing 57_129
   @jump 15.0
   @jump_ms 900
+  # Splattering Slime's cast and Divide and Conquer's (derived: Spell4 castTime).
+  @slime_cast_ms 5_250
+  @divide_cast_ms 2_000
+  @leash 200.0
   # The invisible unit that lands 57129, as the boss's Burrowing Assault does (Creature2 56572).
   @invisible 56_572
   @hazard_faction 691
@@ -62,8 +66,8 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
     end
   end
 
-  @doc "Splattering Slime's two landings: 15 and 30 m behind where the boss stood, the way it faced."
-  def slime_landings(position, yaw), do: for(k <- 1..2, do: forward(position, yaw, -@jump * k))
+  @doc "Splattering Slime's two landings: 15 and 30 m ahead of where the boss stood, the way it faced."
+  def slime_landings(position, yaw), do: for(k <- 1..2, do: forward(position, yaw, @jump * k))
 
   # (Spell.SupportEffects' forward: yaw 0 looks towards -z)
   defp forward({x, y, z}, yaw, distance), do: {x - :math.sin(yaw) * distance, y, z - :math.cos(yaw) * distance}
@@ -75,6 +79,13 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
     end)
   end
 
+  # Splattering Slime moves the boss 30 m each time, and a run of them took it past the encounter's leash (70 m
+  # from where the fight began): it reset, health and all (a client test). The room is the leash.
+  @impl true
+  def on_enter_combat(target, ctx) do
+    Encounter.chain(super(target, ctx), ctx, fn _ctx -> [{:set_leash, :self, @leash}] end)
+  end
+
   # -- Divide and Conquer at 25 % ---------------------------------------------------------------------------------
 
   @impl true
@@ -84,7 +95,9 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
       case Context.owner(ctx) do
         %{health_pct: pct, alive?: true} when pct <= @divide_at_pct ->
-          if Map.get(s, :divided, false), do: :ok, else: {[{:cast, :self, @divide, :self}], Map.put(s, :divided, true)}
+          if Map.get(s, :divided, false),
+            do: :ok,
+            else: {[{:cast, :self, @divide, :self}, {:timer, :burrow, @divide_cast_ms}], Map.put(s, :divided, true)}
 
         _ ->
           :ok
@@ -105,7 +118,13 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
       if Enum.any?(actions, &match?({:cast, :self, @slime, _}, &1)) do
         case Context.owner(ctx) do
-          %{position: p, rotation: {yaw, _, _}} -> {actions, %{s | slime_from: {p, yaw}}}
+          %{position: p, rotation: {yaw, _, _}} ->
+            [l1, l2] = slime_landings(p, yaw)
+
+            {actions ++
+               [{:timer, {:landing, 1}, @slime_cast_ms + @jump_ms, l1}, {:timer, {:landing, 2}, @slime_cast_ms + 2 * @jump_ms, l2}],
+             %{s | slime_from: {p, yaw}}}
+
           _ -> actions
         end
       else
@@ -142,7 +161,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
         {[
            {:cancel_timer, :reburrow},
-           {:set_flags, :self, %{invulnerable: false, untargetable: false, passive: false, stationary: false}},
+           {:set_flags, :self, %{invulnerable: false, untargetable: false, stationary: false}},
            {:auto_attack, :self, true}
          ], %{s | burrowed: false}}
 
@@ -174,14 +193,12 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
   def on_timer({:landing_gone, k}, _data, _ctx), do: [{:despawn, {:spawned, {:slime_landing, k}}}]
 
-  def on_timer(name, data, ctx), do: super(name, data, ctx)
 
-  @impl true
-  def on_cast_completed(@divide, _hit, ctx) do
+  # Divide and Conquer's cast is done (timed from its start: the cast-completed hook came seconds late in a client test).
+  def on_timer(:burrow, _data, ctx) do
     s = state(ctx)
 
     if s.burrowed do
-      # (the boss keeping itself in the ground)
       :ok
     else
       Logger.info("[Script] Cyclopean Parasite: Divide and Conquer, three Spawnlings", zone_id: ctx.world_id)
@@ -189,42 +206,41 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
 
       spawns = for {{_off, ms}, k} <- Enum.with_index(@spawnling_offsets), do: {:timer, {:spawnling, k}, ms}
 
+      # (not passive: a passive boss drops its threat and resets, health and all)
       {[
          {:despawn, {:spawned, :spawnlings}},
-         {:set_flags, :self, %{invulnerable: true, untargetable: true, passive: true, stationary: true}},
+         {:set_flags, :self, %{invulnerable: true, untargetable: true, stationary: true}},
          {:auto_attack, :self, false}
        ] ++ spawns ++ [{:timer, :spawnlings_check, 2_000}, {:timer, :reburrow, @reburrow_ms}], %{s | burrowed: true}}
     end
   end
 
-  def on_cast_completed(@slime, _hit, ctx) do
+  def on_timer(name, data, ctx), do: super(name, data, ctx)
+
+  # An interrupted cast lands nothing: Splattering Slime's landings are called off; Divide and Conquer comes again
+  # with the next blow.
+  @impl true
+  def on_interrupted(spell4_ids, ctx) do
     s = state(ctx)
 
-    from =
-      s.slime_from ||
-        case Context.owner(ctx) do
-          %{position: p, rotation: {yaw, _, _}} -> {p, yaw}
-          _ -> nil
-        end
+    cond do
+      @slime in spell4_ids ->
+        {[{:cancel_timer, {:landing, 1}}, {:cancel_timer, {:landing, 2}}], %{s | slime_from: nil}}
 
-    case from do
-      {p, yaw} ->
-        [l1, l2] = slime_landings(p, yaw)
-        {[{:timer, {:landing, 1}, @jump_ms, l1}, {:timer, {:landing, 2}, 2 * @jump_ms, l2}], %{s | slime_from: nil}}
+      @divide in spell4_ids and not s.burrowed ->
+        {[{:cancel_timer, :burrow}], %{s | divided: false}}
 
-      nil ->
+      true ->
         :ok
     end
   end
-
-  def on_cast_completed(_spell, _hit, _ctx), do: :ok
 
   # -- the end of the fight ---------------------------------------------------------------------------------------
 
   @impl true
   def on_evade(ctx) do
     Encounter.chain(super(ctx), ctx, fn ctx ->
-      {gone() ++ [{:set_flags, :self, %{invulnerable: false, untargetable: false, passive: false, stationary: false}}, {:auto_attack, :self, true}],
+      {gone() ++ [{:set_flags, :self, %{invulnerable: false, untargetable: false, stationary: false}}, {:auto_attack, :self, true}],
        Map.merge(state(ctx), %{divided: false, burrowed: false, slime_from: nil})}
     end)
   end

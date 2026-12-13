@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
   @moduledoc """
   Infestation's Cyclopean Parasite (`BezgelorWorld.Scripts.InfestationCyclopean`): Divide and Conquer's three
   Spawnlings come out of its telegraphs and the boss stays in the ground until they are dead (a community tester on
-  retail); Splattering Slime lands twice, 15 and 30 m behind the boss.
+  retail); Splattering Slime lands twice, 15 and 30 m ahead of the boss.
   """
   use BezgelorWorld.ScriptCase, async: false
   import BezgelorWorld.ShiphandHelpers
@@ -60,7 +60,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert enc["script"]["module"] == "InfestationCyclopean"
   end
 
-  test "the Spawnlings come 6 m ahead and 6 m to either side; the landings 15 and 30 m behind" do
+  test "the Spawnlings come 6 m ahead and 6 m to either side; the landings 15 and 30 m ahead" do
     # yaw 0 looks towards -z (Spell.SupportEffects, BezgelorCore.Telegraph)
     [ahead, side_a, side_b] = Cyclopean.spawnling_places({0.0, 0.0, 0.0}, 0.0)
     assert near(ahead, {0.0, 0.0, -6.0})
@@ -68,7 +68,7 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert near(side_b, {-elem(side_a, 0), 0.0, 0.0})
 
     [l1, l2] = Cyclopean.slime_landings({0.0, 0.0, 0.0}, 0.0)
-    assert near(l1, {0.0, 0.0, 15.0}) and near(l2, {0.0, 0.0, 30.0})
+    assert near(l1, {0.0, 0.0, -15.0}) and near(l2, {0.0, 0.0, -30.0})
   end
 
   test "Divide and Conquer: three Spawnlings, the boss stays down until they are dead" do
@@ -77,13 +77,13 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert eventually(fn -> count_of(zone, @boss) == 1 end, 3_000)
 
     %{id: id} = Enum.find(script_list(zone), &(&1.module == Cyclopean))
-    Instance.scripts(zone, {:trigger, id, :on_cast_completed, [57_345, []]})
+    Instance.scripts(zone, {:trigger, id, :on_timer, [:burrow, nil]})
 
     assert eventually(fn -> alive_of(zone, @spawnling) == 3 end, 3_000)
     assert {:ok, %{burrowed: true}} = Instance.scripts(zone, {:state, id})
 
     # A second Divide and Conquer while they live (the boss keeping itself down) brings no more.
-    Instance.scripts(zone, {:trigger, id, :on_cast_completed, [57_345, []]})
+    Instance.scripts(zone, {:trigger, id, :on_timer, [:burrow, nil]})
     Process.sleep(1_500)
     assert alive_of(zone, @spawnling) == 3
 
@@ -110,14 +110,18 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert eventually(fn -> match?({:ok, %{divided: true}}, Instance.scripts(zone, {:state, id})) end, 3_000)
   end
 
-  test "Splattering Slime: an invisible unit at each landing, 0.9 and 1.8 s after the slam" do
+  test "Splattering Slime: an invisible unit at each landing, 0.9 and 1.8 s after the 5.25 s cast" do
     zone = zone()
     :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {@boss, @at}])
     assert eventually(fn -> count_of(zone, @boss) == 1 end, 3_000)
-
+    [boss] = creatures_of(zone, @boss, @at, 10.0)
     %{id: id} = Enum.find(script_list(zone), &(&1.module == Cyclopean))
-    Instance.scripts(zone, {:trigger, id, :on_cast_completed, [57_008, []]})
 
-    assert eventually(fn -> count_of(zone, 56_572) == 2 end, 3_000)
+    # In the fight (its phase begins), then its third ability: Splattering Slime.
+    damage(zone, boss.entity.guid, player_guid(), 1)
+    assert eventually(fn -> match?({:ok, %{phase: p}} when p != nil, Instance.scripts(zone, {:state, id})) end, 3_000)
+    Instance.scripts(zone, {:trigger, id, :on_timer, [{:ability, 2}, nil]})
+
+    assert eventually(fn -> count_of(zone, 56_572) == 2 end, 9_000)
   end
 end
