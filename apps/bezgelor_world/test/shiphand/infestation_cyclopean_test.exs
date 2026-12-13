@@ -120,13 +120,23 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     # In the fight (its phase begins), then its third ability: Splattering Slime.
     Instance.scripts(zone, {:trigger, id, :on_enter_combat, [player_guid()]})
     assert eventually(fn -> match?({:ok, %{phase: p}} when p != nil, Instance.scripts(zone, {:state, id})) end, 3_000)
+    # (its timers of half a second or more are held, its steps too: the landings are fired by hand below)
+    hold_timers(zone, id, 500)
     Instance.scripts(zone, {:trigger, id, :on_timer, [{:ability, 2}, nil]})
 
-    # (each landing on its own: a missing one names the actions the script took instead)
+    # The cast plans its three landings (timers from the cast's start) ...
     assert_action(zone, {:cast, :self, 57_008, _}, 3_000)
-    assert_action(zone, {:spawn, 56_572, _, %{tag: {:slime_landing, 1}}}, 4_000)
-    assert_action(zone, {:spawn, 56_572, _, %{tag: {:slime_landing, 2}}}, 4_000)
-    assert_action(zone, {:spawn, 56_572, _, %{tag: {:slime_landing, 3}}}, 4_000)
+    for k <- 1..3, do: assert_action(zone, {:timer, {:landing, ^k}, _, _}, 3_000)
+
+    # ... and each one, when it comes, puts the invisible unit down. (Fired here by hand: the test zone's boss is in
+    # the fight only for its script, so the engine walked it home and reset it after its first step.)
+    landings = Cyclopean.slime_landings(@at, 0.0)
+
+    for k <- 1..3 do
+      Instance.scripts(zone, {:trigger, id, :on_timer, [{:landing, k}, {Enum.at(landings, k - 1), Enum.at(landings, k)}]})
+      assert_action(zone, {:spawn, 56_572, _, %{tag: {:slime_landing, ^k}}}, 3_000)
+    end
+
     assert eventually(fn -> count_of(zone, 56_572) == 3 end, 3_000)
   end
 
