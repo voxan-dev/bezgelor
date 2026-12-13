@@ -435,6 +435,63 @@
   },
   {
    "id": "p0-7",
+   "creature_id": 22494,
+   "name": "Expedition Door",
+   "position": [
+    0.01,
+    -497.2,
+    100.75
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "derived",
+   "basis": "Creature2 22494 \"Shiphand Door - W1232\" bound to area prop 1070889 (PRP_Shiphand_Door_000.m3, identity rotation), the airlock from the Blue Sparrow to the cargo ship (derived: the client's area files); shut until Scripts.InfestationDoors opens it",
+   "faction1": 219,
+   "faction2": 219,
+   "entity_type": 4,
+   "display_info": 24764,
+   "active_prop_id": 1070889
+  },
+  {
+   "id": "p0-8",
+   "creature_id": 22494,
+   "name": "Expedition Door",
+   "position": [
+    -72.39,
+    -512.68,
+    139.18
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "derived",
+   "basis": "Creature2 22494 \"Shiphand Door - W1232\" bound to area prop 2209465 (PRP_Shiphand_Door_000.m3, identity rotation), from the Cargo Bay to the Medical Hallway (derived: the client's area files); shut until Scripts.InfestationDoors opens it",
+   "faction1": 219,
+   "faction2": 219,
+   "entity_type": 4,
+   "display_info": 24764,
+   "active_prop_id": 2209465
+  },
+  {
+   "id": "p0-9",
+   "creature_id": 22494,
+   "name": "Expedition Door",
+   "position": [
+    -34.13,
+    -522.84,
+    86.57
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "derived",
+   "basis": "Creature2 22494 \"Shiphand Door - W1232\" bound to area prop 1070904 (PRP_Shiphand_Door_000.m3, identity rotation), from the Medical Hallway to the Medical Bay (derived: the client's area files); shut until Scripts.InfestationDoors opens it",
+   "faction1": 219,
+   "faction2": 219,
+   "entity_type": 4,
+   "display_info": 24764,
+   "active_prop_id": 1070904
+  },
+  {
+   "id": "p0-10",
    "creature_id": 22778,
    "name": "Dead Shiphand",
    "position": [
@@ -450,7 +507,7 @@
    "faction2": 219
   },
   {
-   "id": "p0-8",
+   "id": "p0-11",
    "creature_id": 22778,
    "name": "Dead Shiphand",
    "position": [
@@ -1734,7 +1791,7 @@
   "provenance": "guess",
   "basis": "Designed rooms (tools/research/infestation.py): see public_event_expeditions.json phase_on",
   "counts": {
-   "0": 8,
+   "0": 11,
    "1": 20,
    "2": 7,
    "3": 13,

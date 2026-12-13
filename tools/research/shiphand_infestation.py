@@ -69,6 +69,19 @@ for k, (p, yaw, guards) in enumerate(VENT_PLACES):
     pack(7, p, guards, 2.0, 'Creature2 36505 "Scuttling Shredder" / 36506 "Lashing Horror" (faction 218: derived): %d come in with this vent (a community tester on retail, reference); placed in a ring of 2 m round it (guess)' % len(guards), prov='reference')
 for p in JH_CONTAINERS:
     b.add(0, 69877, p, 0.0, basis='Objective 4699 "Tag valuable cargo scattered around the ship" (6, TargetGroup 12593 = Creature2 69877 "Cargo Container") (derived); the place is a ' + JH_BASIS, prov='reference')
+# The ship's three doors: Map/ShiphandInfestation places PRP_Shiphand_Door_000.m3 as area props 1070889 (the Blue Sparrow's
+# airlock to the cargo ship), 2209465 (Cargo Bay to the Medical Hallway) and 1070904 (the hallway to the Medical Bay) (derived:
+# the client's area files). Creature2 22494 "Shiphand Door - W1232 - Shiphand Infestation - Door" (CreationTypeEnum 4, display
+# group 27351 = display 24764, the model of the door) is bound to each by ActivePropId and keeps it shut until it is opened:
+# Scripts.InfestationDoors opens the airlock when the vents are closed (a community tester on retail: "it opens by itself"),
+# the other two when the hull breaches are sealed (guess).
+DOORS = [(1070889, (0.01, -497.2, 100.75), 'the airlock from the Blue Sparrow to the cargo ship'),
+         (2209465, (-72.39, -512.68, 139.18), 'from the Cargo Bay to the Medical Hallway'),
+         (1070904, (-34.13, -522.84, 86.57), 'from the Medical Hallway to the Medical Bay')]
+for prop, p, what in DOORS:
+    d = b.add(0, 22494, p, 0.0, basis='Creature2 22494 "Shiphand Door - W1232" bound to area prop %d (PRP_Shiphand_Door_000.m3, identity rotation), %s (derived: the client\'s area files); shut until Scripts.InfestationDoors opens it' % (prop, what),
+              prov='derived', entity_type=4, display=24764)
+    d['active_prop_id'] = prop
 for k, a in enumerate((33170, 50724)):
     b.add(0, 22778, wl(a), 0.0, basis='Creature2 22778 "Dead Shiphand" (W1232: "Shiphand Corpse") on the Blue Sparrow: flavour, a guess')
 
