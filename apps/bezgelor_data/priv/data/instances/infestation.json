@@ -680,6 +680,23 @@
   },
   {
    "id": "p0-20",
+   "creature_id": 22662,
+   "name": "Control Panel",
+   "position": [
+    -39.85,
+    -520.41,
+    84.54
+   ],
+   "yaw": -21.599999999999994,
+   "phase": 0,
+   "provenance": "reference",
+   "basis": "Creature2 22662 \"Control Panel - W1232 - Quest NPC\" (derived); the inside panel of the Medical Bay door: placed by a community tester in the client (x), mirrored from the outside panel through the door (height and distance from the door, turned 180 degrees) (designed); Scripts.InfestationShip opens the door",
+   "faction1": 219,
+   "faction2": 219,
+   "keep_height": true
+  },
+  {
+   "id": "p0-21",
    "creature_id": 22489,
    "name": "Medical Supplies",
    "position": [
@@ -1076,7 +1093,7 @@
   "provenance": "guess",
   "basis": "Designed rooms (tools/research/infestation.py): see public_event_expeditions.json phase_on",
   "counts": {
-   "0": 20,
+   "0": 21,
    "3": 5,
    "5": 6,
    "6": 1,

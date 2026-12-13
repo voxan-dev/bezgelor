@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
       Shiphands"): one after the other on the bay's sides, each with a shiphand about 20 m away whom the breach pulls slowly
       through the air towards it. Sealing the breach drops the shiphand to the floor; a shiphand who reaches it is lost to
       space, and with them the rescue;
-    * the door to the Medical Bay opens at its panel (Creature2 22662, as on Outpost M-13) and shuts again behind the
+    * the door to the Medical Bay opens at its panel (Creature2 22662, as on Outpost M-13; a second one inside) and shuts again behind the
       group (-34.19 -522.65 82.23); it opens again with the medical supplies on normal, after the attack on the medbay
       on veteran (guess);
     * the veteran objectives: tagging the cargo (4699) from the start, the attack on the medbay (4698) after the

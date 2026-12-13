@@ -107,6 +107,12 @@ pack(0, (-132.34, -510.26, 106.77), [36505, 36505, 36506], 2.5, 'Creature2 36505
 # height: it hangs on the wall.
 pnl = b.add(0, 22662, (-28.65, -520.41, 88.66), 158.4, basis='Creature2 22662 "Control Panel - W1232 - Quest NPC" (activate spell 1817, 2 s) (derived); by the door to the Medical Bay at the distances of Outpost M-13\'s Door Controls from their gate (a community tester; derived from the two maps\' area props), the Jabbithole sighting agrees within 1.5 m (reference); Scripts.InfestationShip opens the door', prov='reference')
 pnl['keep_height'] = True
+# A second panel inside the Medical Bay, so a player shut in can open the door again (a community tester: "build one at
+# -39.85 -522.53 83.25, at the same height and depth as the panel outside, turned round"): the outside panel stands 2.06 m out
+# from the door (area prop 1070904, z 86.6) and 2.4 m above the deck, so this one stands 2.06 m in from it, at that height,
+# facing the other way.
+pnl2 = b.add(0, 22662, (-39.85, -520.41, 84.54), 158.4 - 180.0, basis='Creature2 22662 "Control Panel - W1232 - Quest NPC" (derived); the inside panel of the Medical Bay door: placed by a community tester in the client (x), mirrored from the outside panel through the door (height and distance from the door, turned 180 degrees) (designed); Scripts.InfestationShip opens the door', prov='reference')
+pnl2['keep_height'] = True
 
 # The six Lumbering Parasites of 229 come seven seconds after the medical supplies, at places measured on retail: Scripts.InfestationShip.
 
@@ -161,9 +167,9 @@ b.definition = definition(
     enter=[], counts={229: 6, 231: 4, 1006: 1, 1500: 1},
     extra={'locations': {'1438': 16400}, 'not_required': [4698],
            # 1005 "Proceed onto the cargo ship": the table's marker (WorldLocation2 33174, r1) lies at the far end of the Blue Sparrow;
-           # in retail the step completes a few metres ahead of the start (measured in the client by a community tester: 0.03 -499.88 20.49, 5 m).
-           # 1438 "Find the Medical Bay" completes at the door to it, in the hallway (a community tester: -34.41 -522.47 87.21).
-           'centers': {'1005': [0.03, -499.88, 20.49], '1438': [-34.41, -522.47, 87.21]}, 'radii': {'1005': 5.0, '1438': 3.0}})
+           # in retail the step completes a few metres ahead of the start (measured in the client by a community tester: 0.03 -499.88 20.49; 10 m: 5 m was too small to notice).
+           # 1438 "Find the Medical Bay" completes at the door to it, in the hallway (a community tester: -34.41 -522.47 87.21; 6 m: 3 m was too small to notice).
+           'centers': {'1005': [0.03, -499.88, 20.49], '1438': [-34.41, -522.47, 87.21]}, 'radii': {'1005': 10.0, '1438': 6.0}})
 
 # -- the encounters -------------------------------------------------------------------------------------------------------------
 b.encounters = [

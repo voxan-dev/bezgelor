@@ -12,7 +12,7 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
   alias BezgelorWorld.Scripts.{Infestation, InfestationShip}
 
   @event 95
-  # Objective 1005 "Proceed onto the cargo ship" completes within 5 m of this point, a few metres ahead of the start (measured in the client).
+  # Objective 1005 "Proceed onto the cargo ship" completes within 10 m of this point, a few metres ahead of the start (measured in the client).
   @proceed {0.03, -499.88, 20.49}
   # Entering the Cargo Bay here, Captain Tolben warns of the hull breaches (measured in the client).
   @cargo_bay {-57.87, -497.28, 139.00}

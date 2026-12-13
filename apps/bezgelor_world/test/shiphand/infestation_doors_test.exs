@@ -91,5 +91,10 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
     # (a step inside: the door shuts behind)
     move(zone, player, {-34.19, -522.65, 82.23})
     assert eventually(fn -> not open?(door(zone, 1_070_904)) end, 5_000)
+
+    # (the panel inside opens it again, for whoever is shut in)
+    [inside] = creatures_of(zone, 22_662, {-39.85, -520.41, 84.54}, 1.0)
+    trigger(zone, "InfestationShip", :on_activate, [%{guid: player}, %{creature_id: 22_662, guid: inside.entity.guid}, :activate])
+    assert eventually(fn -> open?(door(zone, 1_070_904)) end, 5_000)
   end
 end
