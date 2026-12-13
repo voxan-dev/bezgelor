@@ -15,7 +15,7 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
   # Objective 1005 "Proceed onto the cargo ship" completes within 10 m of this point, a few metres ahead of the start (measured in the client).
   @proceed {0.03, -499.88, 26.0}
   # Entering the Cargo Bay here, Captain Tolben warns of the hull breaches (measured in the client).
-  @cargo_bay {-104.96, -506.45, 140.9}
+  @cargo_bay {-97.61, -502.73, 138.69}
   # 1438 "Find the Medical Bay" completes at its door (measured in the client).
   @medbay_door {-34.41, -522.47, 87.21}
 

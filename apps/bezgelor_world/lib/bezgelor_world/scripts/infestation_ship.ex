@@ -6,7 +6,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     * the hinged vent of the Cargo Dock (area prop 1070940) swings open when a player passes it and a Lashing Horror comes
       out (Creature2 22663 "Open Vent", the same model, bound to the prop);
     * a patrol of two Scuttling Shredders and a Lashing Horror walks between the dock and the Cargo Bay;
-    * going down into the Cargo Bay (the line between -107.23 -507.55 164.89 and -102.69 -505.35 116.92) Captain Tolben warns of hull breaches; five seconds later the bay
+    * going down into the Cargo Bay (within 4 m of the line between -98.95 -503.42 171.13 and -96.27 -502.04 106.24) Captain Tolben warns of hull breaches; five seconds later the bay
       goes into lockdown (the lights go down) and the hull breaches begin (1007 "Seal Hull Breaches", with the optional 1006 "Rescue the
       Shiphands"): one after the other on the bay's sides, each with a shiphand about 20 m away whom the breach pulls slowly
       through the air towards it. Sealing the breach drops the shiphand to the floor; a shiphand who reaches it is lost to
@@ -101,10 +101,10 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   # (the yaw in radians: the area prop's 42.69 degrees)
   @dock_vent %{at: {-8.22, -496.30, 131.73}, prop: 1_070_940, place: {-9.07, -497.34, 131.90}, yaw: 0.7451}
   # Tolben's warning: a player crossing the line down into the Cargo Bay, between two points measured on retail by a
-  # community tester (the stairs and the floor below; jumping down from the walkway crosses it too), within 3 m of it
+  # community tester (the stairs and the floor below; jumping down from the walkway crosses it too), within 4 m of it
   # on the ground plan, any height.
-  @breach_line {{-107.23, -507.55, 164.89}, {-102.69, -505.35, 116.92}}
-  @breach_line_range 3.0
+  @breach_line {{-98.95, -503.42, 171.13}, {-96.27, -502.04, 106.24}}
+  @breach_line_range 4.0
   @patrol [{-70.80, -497.24, 166.03}, {-124.21, -510.20, 164.04}]
 
   # The archived Jabbithole sightings of the Hull Breach (zone 21, world 1232), each placed in the client by a community
