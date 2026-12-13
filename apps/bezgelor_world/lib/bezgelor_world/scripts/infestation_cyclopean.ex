@@ -10,10 +10,8 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       1.3 s after it is done: derived). The spell's SummonCreature rows are the engine's, but a creature with a
       script of its own leaves its summons to that script, so they never came. The boss stays in the ground,
       cannot be hurt and casts nothing until all three Spawnlings are dead (a community tester on retail); all
-      timed from the cast's start, since the cast-completed hook came seconds late in a client test. The
-      spell's own burrowed state (Spell4Effects type 60, 10 s) is all the client has to show it, so while they
-      live the boss casts the spell again, unseen telegraphs, 8 s after each time (guess: the client keeps him
-      down 10 s per cast).
+      timed from the cast's start, since the cast-completed hook came seconds late in a client test. It is cast
+      once: casting it again to keep the boss down showed its telegraphs again (a client test).
     * **Splattering Slime** (Spell4 57008, cast 5.25 s): the slam (TelegraphDamage 8275, 10 m round the boss),
       then two jumps of 15 m (two ForcedMove rows, 900 ms each: derived) and at each landing Splattering Slime
       57129 (TelegraphDamage 8276, 8 m): three circles in a line (retail screenshot). On retail (a community tester) it all
@@ -37,7 +35,6 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   # TelegraphDamage 8362-8364: {x offset, z offset} (z ahead of the caster) and the end of each telegraph after the
   # cast begins (derived), less the 2 s cast.
   @spawnling_offsets [{{0.0, 6.0}, 800}, {{6.0, 0.0}, 1_050}, {{-6.0, 0.0}, 1_300}]
-  @reburrow_ms 8_000
   @check_ms 1_000
   @busy_retry_ms 1_000
   @divide_at_pct 25.0
@@ -185,7 +182,6 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
         mechanic(ctx, "divide_and_conquer", "spawnlings_dead")
 
         {[
-           {:cancel_timer, :reburrow},
            {:set_flags, :self, %{invulnerable: false, untargetable: false, stationary: false}},
            {:auto_attack, :self, true}
          ], %{s | burrowed: false}}
@@ -193,13 +189,6 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       true ->
         [{:timer, :spawnlings_check, @check_ms}]
     end
-  end
-
-  # Still Spawnlings: the boss stays in the ground (the client shows the burrowed state 10 s a cast).
-  def on_timer(:reburrow, _data, ctx) do
-    if state(ctx).burrowed,
-      do: [{:cast, :self, @divide, :self, draw_telegraphs: false}, {:timer, :reburrow, @reburrow_ms + 2_000}],
-      else: :ok
   end
 
   # -- Splattering Slime ------------------------------------------------------------------------------------------
@@ -244,7 +233,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
          {:despawn, {:spawned, :spawnlings}},
          {:set_flags, :self, %{invulnerable: true, untargetable: true, stationary: true}},
          {:auto_attack, :self, false}
-       ] ++ spawns ++ [{:timer, :spawnlings_check, 2_000}, {:timer, :reburrow, @reburrow_ms}], %{s | burrowed: true}}
+       ] ++ spawns ++ [{:timer, :spawnlings_check, 2_000}], %{s | burrowed: true}}
     end
   end
 
