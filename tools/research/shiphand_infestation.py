@@ -204,10 +204,17 @@ b.extra['shiphand'] = {
 }
 
 b.trash = [
-    K.trash('lumbering_parasite', 'Lumbering Parasite', ids(22669), 'lumbering-parasite-25', level=21),
+    # The veteran Lumbering Parasite has a kit of its own (its archived page: Muck Rake, Hard Water, Sludge Expulsion, Gurgling Splash,
+    # Slime Trail), so each difficulty gets its own entry.
+    K.trash('lumbering_parasite', 'Lumbering Parasite', 22669, 'lumbering-parasite-25', level=21),
+    K.trash('lumbering_parasite_veteran', 'Lumbering Parasite (veteran)', 69018, 'lumbering-parasite-25-veteran', level=50),
     K.trash('lashing_horror', 'Lashing Horror', ids(36506), 'lashing-horror-25', level=21),
-    K.trash('scuttling_shredder', 'Scuttling Shredder', ids(36505), 'scuttling-shredder-25', level=21),
+    K.trash('scuttling_shredder', 'Scuttling Shredder', ids(36505), 'scuttling-shredder-25', level=21,
+            add=[('Repugnant Flow', 57288)],
+            add_basis='; Repugnant Flow: the page lists its damage proxy (Spell4 57311), whose chain in the client tables starts at Spell4 57288 '
+                      '"Repugnant Flow" (PBAE telegraph, cooldown 5 s: 57288 -> 70357 -> 57311, derived), the spell the creature casts'),
 ]
+b.trash = [t for t in b.trash if t]
 
 b.notes = [
     'Infestation is a shiphand (renamed expedition by the 2015 Reloaded patch). Matching maps 74 (normal), 81 (veteran), 117 (Prime); entered through the group finder, the Transport to Blue Sparrow doors of the Galeras (Exile) and Auroria (Dominion) quests, or !instance enter 1232.',
