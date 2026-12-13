@@ -3,7 +3,8 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   The Cyclopean Parasite (Creature2 26833, veteran 69019), Infestation's last boss: the encounter block in
   `infestation.json` (its abilities on the generic runner) plus the two spells that the runner cannot do alone.
 
-    * **Divide and Conquer** (Spell4 57345, cast 2 s): the boss goes into the ground and three Spawnlings
+    * **Divide and Conquer** (Spell4 57345, cast 2 s), once, when the boss's health reaches 25 % (a community
+      tester on retail; the archived page lists no such spell, so it is not in the rotation): the boss goes into the ground and three Spawnlings
       (Creature2 53325) come out of the spell's three telegraphs (TelegraphDamage 8362-8364: 6 m ahead, 6 m to
       either side; they end 2.8, 3.05 and 3.3 s after the cast begins, so the Spawnlings come 0.8, 1.05 and
       1.3 s after it is done: derived). The spell's SummonCreature rows are the engine's, but a creature with a
@@ -21,8 +22,8 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
       unit casts 57129 at each landing, 0.9 and 1.8 s after the slam (derived from the rows' 900 ms). After the
       second landing the boss is put there.
 
-  Script state: `burrowed` (the Spawnlings live), `slime_from` (where the boss stood and faced when it began
-  Splattering Slime).
+  Script state: `divided` (Divide and Conquer was cast this fight), `burrowed` (the Spawnlings live), `slime_from`
+  (where the boss stood and faced when it began Splattering Slime).
   """
   use BezgelorWorld.Script.Encounter
 
@@ -38,6 +39,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   @reburrow_ms 8_000
   @check_ms 1_000
   @busy_retry_ms 1_000
+  @divide_at_pct 25.0
 
   @slime 57_008
   @slime_landing 57_129
@@ -69,7 +71,24 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   @impl true
   def on_load(ctx) do
     Encounter.chain(super(ctx), ctx, fn ctx ->
-      {[{:set_flags, :self, %{scripted_proxies: [@slime_landing]}}], Map.merge(state(ctx), %{burrowed: false, slime_from: nil})}
+      {[{:set_flags, :self, %{scripted_proxies: [@slime_landing]}}], Map.merge(state(ctx), %{divided: false, burrowed: false, slime_from: nil})}
+    end)
+  end
+
+  # -- Divide and Conquer at 25 % ---------------------------------------------------------------------------------
+
+  @impl true
+  def on_damaged(attacker, amount, ctx) do
+    Encounter.chain(super(attacker, amount, ctx), ctx, fn ctx ->
+      s = state(ctx)
+
+      case Context.owner(ctx) do
+        %{health_pct: pct, alive?: true} when pct <= @divide_at_pct ->
+          if Map.get(s, :divided, false), do: :ok, else: {[{:cast, :self, @divide, :self}], Map.put(s, :divided, true)}
+
+        _ ->
+          :ok
+      end
     end)
   end
 
@@ -206,7 +225,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   def on_evade(ctx) do
     Encounter.chain(super(ctx), ctx, fn ctx ->
       {gone() ++ [{:set_flags, :self, %{invulnerable: false, untargetable: false, passive: false, stationary: false}}, {:auto_attack, :self, true}],
-       Map.merge(state(ctx), %{burrowed: false, slime_from: nil})}
+       Map.merge(state(ctx), %{divided: false, burrowed: false, slime_from: nil})}
     end)
   end
 

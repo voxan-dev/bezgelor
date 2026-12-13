@@ -878,7 +878,7 @@
        "name": "Corrosive Filth",
        "spell4_id": 57878,
        "first_ms": 5000,
-       "every_ms": 28500,
+       "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
        "provenance": "guess",
@@ -888,7 +888,7 @@
        "name": "Muck Rake",
        "spell4_id": 57744,
        "first_ms": 9500,
-       "every_ms": 28500,
+       "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
        "provenance": "guess",
@@ -898,7 +898,7 @@
        "name": "Splattering Slime",
        "spell4_id": 57008,
        "first_ms": 14000,
-       "every_ms": 28500,
+       "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
        "provenance": "guess",
@@ -908,7 +908,7 @@
        "name": "Burrowing Assault",
        "spell4_id": 38501,
        "first_ms": 18500,
-       "every_ms": 28500,
+       "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "random_player",
        "hazard": {
@@ -919,16 +919,6 @@
        },
        "provenance": "guess",
        "basis": "Spell4 38501 \"Burrowing Assault\" ([TELEGRAPH](ct) Dracus Boss (Base - Tank) - Burrowing Assault - GTAE -): cast 3.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of cyclopean-parasite-25 (reference); the order and the timing are ours (guess)"
-      },
-      {
-       "name": "Divide and Conquer",
-       "spell4_id": 57345,
-       "first_ms": 23000,
-       "every_ms": 28500,
-       "jitter_ms": 1500,
-       "target": "target",
-       "provenance": "guess",
-       "basis": "Spell4 57345 \"Divide and Conquer\" ([TELEGRAPH](ct) Dracus (Base - Tank) - Divide and Conquer - Summon - T): cast 2.0 s, cooldown 0 s (derived); listed on the archived page of cyclopean-parasite-25 (reference); the order and the timing are ours (guess)"
       }
      ],
      "phases": [

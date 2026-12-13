@@ -195,9 +195,8 @@ b.definition = definition(
 # -- the encounters -------------------------------------------------------------------------------------------------------------
 b.encounters = [
     K.boss('cyclopean_parasite', 'Cyclopean Parasite', 1500, ids(26833), 'cyclopean-parasite-25', 'cyclopean-parasite-25-veteran', level=21, scale=1.0,
-           # Divide and Conquer: three Spawnlings come out of its telegraphs (a community tester on retail); the archived page
-           # missed it. Spell4 57345 "Divide and Conquer" (Dracus, Summon: 3x SummonCreature 53325 "Spawnling") (derived).
-           add=[('Divide and Conquer', 57345)],
+           # Divide and Conquer (Spell4 57345, Dracus, Summon: 3x SummonCreature 53325 "Spawnling": derived) is not in the
+           # rotation: the boss casts it once, at 25 % health (a community tester on retail), from its module.
            notes='The final boss of the cargo ship: a Dracus parasite the size of the medical bay.'),
     K.boss('lashing_fiend', 'Lashing Fiend', 4698, {'normal': 53820, 'veteran': 69871}, 'lashing-terror-25', 'lashing-fiend-25-veteran', level=21, role='miniboss', scale=1.0,
            hp_normal=K.J.JH['lashing-terror-25'][0],

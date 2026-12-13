@@ -67,6 +67,22 @@ defmodule BezgelorWorld.Shiphand.InfestationCyclopeanTest do
     assert eventually(fn -> match?({:ok, %{burrowed: false}}, Instance.scripts(zone, {:state, id})) end, 3_000)
   end
 
+  test "Divide and Conquer comes once, when the boss's health reaches 25 %" do
+    zone = start_zone(scripts: [{:map, :all, BezgelorWorld.Shiphand.InfestationCyclopeanTest.Spawner, nil}])
+    :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {@boss, @at}])
+    assert eventually(fn -> count_of(zone, @boss) == 1 end, 3_000)
+    [boss] = creatures_of(zone, @boss, @at, 10.0)
+    %{id: id} = Enum.find(script_list(zone), &(&1.module == Cyclopean))
+
+    max = boss.entity.max_health
+    damage(zone, boss.entity.guid, player_guid(), round(max * 0.5))
+    Process.sleep(500)
+    assert {:ok, %{divided: false}} = Instance.scripts(zone, {:state, id})
+
+    damage(zone, boss.entity.guid, player_guid(), round(max * 0.3))
+    assert eventually(fn -> match?({:ok, %{divided: true}}, Instance.scripts(zone, {:state, id})) end, 3_000)
+  end
+
   test "Splattering Slime: an invisible unit at each landing, 0.9 and 1.8 s after the slam" do
     zone = start_zone(scripts: [{:map, :all, BezgelorWorld.Shiphand.InfestationCyclopeanTest.Spawner, nil}])
     :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {@boss, @at}])
