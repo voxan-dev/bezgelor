@@ -73,14 +73,21 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     {-166.0, -493.0, 139.0},
     {-132.0, -504.0, 90.0},
     {-141.0, -510.0, 119.0},
-    {-99.0, -500.0, 171.0},
+    {-98.91, -503.45, 171.00},
     {-132.0, -504.0, 186.0},
-    {-83.0, -508.0, 160.0},
-    {-123.0, -509.0, 105.0},
+    {-84.24, -512.87, 158.31},
+    {-123.90, -510.25, 105.66},
     {-153.0, -503.0, 104.0},
     {-84.0, -488.0, 100.0}
   ]
   @breaches 6
+  # Breaches that do not face the middle of the bay (a community tester in the client): two look north, one on the floor
+  # looks up (pitch: its sign is a guess).
+  @breach_facing %{
+    {-98.91, -503.45, 171.00} => %{yaw: :math.pi()},
+    {-84.24, -512.87, 158.31} => %{yaw: :math.pi()},
+    {-123.90, -510.25, 105.66} => %{yaw: 0.0, pitch: :math.pi() / 2}
+  }
   @bay_centre {-124.5, -510.2, 132.2}
   @bay_floor -510.2
   @victim_distance 20.0
@@ -111,7 +118,15 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   A breach faces across the Cargo Bay, towards the wall opposite (a community tester in the client: at a fixed yaw they
   stood edge-on in the wall and floor): the yaw (radians, as the server's) from its place to the middle of the bay.
   """
-  def breach_yaw(place), do: BezgelorCore.Telegraph.angle_to(place, @bay_centre)
+  def breach_yaw(place) do
+    case @breach_facing[place] do
+      %{yaw: yaw} -> yaw
+      nil -> BezgelorCore.Telegraph.angle_to(place, @bay_centre)
+    end
+  end
+
+  @doc "How far a breach at `place` tips up (radians): only the one on the floor."
+  def breach_pitch(place), do: get_in(@breach_facing, [place, :pitch]) || 0.0
 
   @impl true
   def on_load(ctx) do
@@ -355,7 +370,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     actions = [
       {:talking_head, :players, {:text, @field_failed, @tolben}},
       # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337)
-      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), stand_state: 4}},
+      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place), stand_state: 4}},
       {:spawn, creature(ctx, 36_852, 69_089), victim_at, %{tag: victim_tag, faction: 843, level: level(ctx) - 1}}
     ]
 

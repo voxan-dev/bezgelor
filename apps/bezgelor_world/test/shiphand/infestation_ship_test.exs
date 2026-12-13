@@ -55,6 +55,13 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     end
   end
 
+  test "two breaches look north, the one on the floor looks up, the others towards the middle of the bay" do
+    assert_in_delta InfestationShip.breach_yaw({-98.91, -503.45, 171.00}), :math.pi(), 1.0e-6
+    assert_in_delta InfestationShip.breach_yaw({-84.24, -512.87, 158.31}), :math.pi(), 1.0e-6
+    assert_in_delta InfestationShip.breach_pitch({-123.90, -510.25, 105.66}), :math.pi() / 2, 1.0e-6
+    assert InfestationShip.breach_pitch({-166.0, -493.0, 139.0}) == 0.0
+  end
+
   test "entering the Cargo Bay: Tolben's warning, then the lockdown and the breaches one after the other" do
     {zone, player} = aboard()
     assert %{status: :inactive} = objective(zone, @event, 1007)
