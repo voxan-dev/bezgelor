@@ -76,6 +76,18 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
   @doc "Splattering Slime's two landings: one and two steps (7 m) along `yaw` from where the boss stood."
   def slime_landings(position, yaw), do: for(k <- 1..2, do: forward(position, yaw, @jump * k))
 
+  # Where the boss looks in the client: at its target (the client turns it, SetRotationFaceUnit, while the server's
+  # own rotation stays the one it was last given); without one, that rotation.
+  defp facing(ctx, %{position: p, rotation: {yaw, _, _}} = owner) do
+    target = Map.get(owner, :target)
+    seen = is_integer(target) && (Context.player(ctx, target) || Context.creature(ctx, target))
+
+    case seen do
+      %{position: at} when at != p -> BezgelorCore.Telegraph.angle_to(p, at)
+      _ -> yaw / 1
+    end
+  end
+
   # (Spell.SupportEffects' forward: yaw 0 looks towards -z)
   defp forward({x, y, z}, yaw, distance), do: {x - :math.sin(yaw) * distance, y, z - :math.cos(yaw) * distance}
 
@@ -146,18 +158,6 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
     end
   end
 
-  # Where the boss looks in the client: at its target (the client turns it, SetRotationFaceUnit, while the server's
-  # own rotation stays the one it was last given); without one, that rotation.
-  defp facing(ctx, %{position: p, rotation: {yaw, _, _}} = owner) do
-    target = Map.get(owner, :target)
-    seen = is_integer(target) && (Context.player(ctx, target) || Context.creature(ctx, target))
-
-    case seen do
-      %{position: at} when at != p -> BezgelorCore.Telegraph.angle_to(p, at)
-      _ -> yaw / 1
-    end
-  end
-
   # -- Divide and Conquer -----------------------------------------------------------------------------------------
 
   def on_timer({:spawnling, k}, _data, ctx) do
@@ -212,7 +212,7 @@ defmodule BezgelorWorld.Scripts.InfestationCyclopean do
     end
   end
 
-  def on_timer({:landing, k}, at, ctx) do
+  def on_timer({:landing, k}, at, _ctx) do
     tag = {:slime_landing, k}
 
     [
