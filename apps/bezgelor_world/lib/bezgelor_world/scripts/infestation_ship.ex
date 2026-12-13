@@ -465,7 +465,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
 
   defp next_breach_timer(ms), do: [{:timer, :breach, max(ms, 1)}]
 
-  defp open_breach(ctx, s) do
+  defp open_breach(_ctx, s) do
     k = s.opened
     place = Enum.at(s.breaches, k)
     victim_at = victim_place(place)
