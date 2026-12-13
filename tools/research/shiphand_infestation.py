@@ -98,11 +98,15 @@ for prop, p, what in DOORS:
 # the spawn's quest_checklist_idx says which entry an object opens (Lore.Datacubes). Which place holds which entry is a
 # guess: the entries in the order a group passes the places.
 JOURNALS = [(22780, (12.0, -498.0, 79.0), 0), (22780, (-13.0, -496.0, 120.0), 1), (22780, (-95.0, -492.0, 140.0), 2),
-            (22780, (-41.0, -512.0, 146.0), 3), (41188, (-73.0, -495.0, 103.0), None), (41190, (-23.0, -523.0, 34.0), None)]
+            (22780, (-41.0, -512.0, 146.0), 3), (41188, (-73.0, -495.0, 103.0), None), (41190, (-23.5, -524.35, 34.0), None)]
 for cid, p, entry in JOURNALS:
     j = b.add(0, cid, p, 0.0, basis='Creature2 %d (W1232 journal object, activate 1817, Datacube volume) (derived); the place is a %s' % (cid, JH_BASIS), prov='reference')
     if entry is not None:
         j['quest_checklist_idx'] = entry
+    # The Medical Log lies flat on a desk (placed in the client by a community tester with /c place: roll -90 degrees).
+    if cid == 41190:
+        j['roll'] = -90.0
+        j['keep_height'] = True
 # Ensign Bardlet (Creature2 22686 "W1232 - Ensign Bartlett"), hiding in the Medical Bay at his Jabbithole sighting (reference): he
 # speaks when a player comes near and is killed by a Lumbering Parasite when they come (Scripts.InfestationShip; a community
 # tester on retail).

@@ -48,6 +48,8 @@ defmodule BezgelorWorld.Scripts.Expedition do
           |> put_unless_nil(:active_prop_id, Map.get(s, :active_prop_id))
           |> put_unless_nil(:stand_state, Map.get(s, :stand_state))
           |> put_unless_nil(:keep_height, if(Map.get(s, :keep_height), do: true))
+          |> put_unless_nil(:pitch, if(Map.get(s, :pitch, 0.0) != 0.0, do: s.pitch))
+          |> put_unless_nil(:roll, if(Map.get(s, :roll, 0.0) != 0.0, do: s.roll))
 
         {:spawn, s.creature_id, s.position, opts}
       end
