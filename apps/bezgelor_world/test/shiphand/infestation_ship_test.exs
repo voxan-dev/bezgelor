@@ -55,10 +55,10 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     end
   end
 
-  test "two breaches look north, the one on the floor looks up, the others towards the middle of the bay" do
-    assert_in_delta InfestationShip.breach_yaw({-98.91, -503.45, 171.00}), :math.pi(), 1.0e-6
-    assert_in_delta InfestationShip.breach_yaw({-84.24, -512.87, 158.31}), :math.pi(), 1.0e-6
-    assert_in_delta InfestationShip.breach_pitch({-123.90, -510.25, 105.66}), :math.pi() / 2, 1.0e-6
+  test "two breaches look north, the one on the floor looks down, the others towards the middle of the bay" do
+    assert_in_delta InfestationShip.breach_yaw({-98.42, -502.21, 170.43}), :math.pi(), 1.0e-6
+    assert_in_delta InfestationShip.breach_yaw({-84.19, -511.68, 159.10}), :math.pi(), 1.0e-6
+    assert_in_delta InfestationShip.breach_pitch({-122.92, -510.25, 107.52}), -:math.pi() / 2, 1.0e-6
     assert InfestationShip.breach_pitch({-166.0, -493.0, 139.0}) == 0.0
   end
 
@@ -178,12 +178,11 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     assert eventually(fn -> match?(%{count: 1}, objective(zone, @event, 231)) end, 6_000)
     assert eventually(fn -> not contaminated?(zone, shiphand) end, 2_000)
     assert eventually(fn -> adds.() == before + 3 end, 4_000), "two seconds later a Lashing Horror and two Scuttling Shredders"
-    # (the shiphand stands there again, fresh: no contamination)
-    assert [%{entity: %{guid: fresh}}] = creatures_of(zone, 23_837, at, 0.5)
-    refute contaminated?(zone, fresh)
+    # (four seconds after the heal the shiphand is gone)
+    assert eventually(fn -> creatures_of(zone, 23_837, at, 0.5) == [] end, 4_000)
 
-    # The same shiphand again counts no more.
-    ship(zone, :on_signal, [:medicine, %{player: player, unit: fresh}])
+    # Another cast reaching the same place counts no more.
+    ship(zone, :on_signal, [:medicine, %{player: player, unit: shiphand}])
     Process.sleep(200)
     assert %{count: 1} = objective(zone, @event, 231)
 

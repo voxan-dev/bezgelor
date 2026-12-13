@@ -111,9 +111,9 @@ pnl['keep_height'] = True
 # The six Lumbering Parasites of 229 come seven seconds after the medical supplies, at places measured on retail: Scripts.InfestationShip.
 
 # Phase 3 (active:230): the medical supplies in the hallway, the contaminated shiphands.
-# On the Medical Bay's floor (y -525.68, the floor of its vent prop 1070939), kept there: placed by the terrain it stood on the
-# map's crate below it (a community tester in the client; retail shows one crate).
-sup = b.add(0, 22489, (JH_SUPPLIES[0], -525.68, JH_SUPPLIES[2]), 0.0, basis='Objective 230 "Find Medical Supplies aboard the X-82 Cargo Ship" (TargetGroup 2323 = Creature2 22489 "Medical Supplies") (derived); there from the start (the client lets it be used only while 230 is active and 4698 is not: prerequisite 7404, derived); in the Medical Bay, the place is the ' + JH_BASIS, prov='reference')
+# Where a community tester measured it in the client (retail shows it there, 4 m from the archived Jabbithole sighting, on the
+# floor beside the map's own crate), kept at that height.
+sup = b.add(0, 22489, (-81.54, -525.58, 46.19), -96.77, basis='Objective 230 "Find Medical Supplies aboard the X-82 Cargo Ship" (TargetGroup 2323 = Creature2 22489 "Medical Supplies") (derived); there from the start (the client lets it be used only while 230 is active and 4698 is not: prerequisite 7404, derived); in the Medical Bay where a community tester measured it in the client (the archived Jabbithole sighting -78 -525 51 is 4 m off)', prov='reference')
 sup['keep_height'] = True
 # The contaminated shiphands stand on the way back, in the Cargo Bay and the Cargo Dock: the five places of the archived
 # Jabbithole sightings (Contaminated Shiphand, level 19, faction 843); 231 counts four of them.

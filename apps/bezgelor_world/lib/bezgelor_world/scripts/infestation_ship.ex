@@ -45,9 +45,13 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   @heal 231
   # The parasites burst out of a healed shiphand two seconds after the heal (a community tester on retail).
   @burst_after_ms 2_000
+  # ... and the shiphand despawns four seconds after the heal.
+  @gone_after_burst_ms 2_000
   # The Cargo Dock's vent closes again a minute after a horror came out, and opens for the next one passing by.
   @dock_vent_reset_ms 60_000
   @parasites_after_ms 7_000
+  # The parasites notice no one on another deck (the walkway over the bay: a community tester pulled one through the floor).
+  @deck_height 4.0
 
   # The Lumbering Parasites after the supplies (measured in the client, yaw in degrees): a patrol between two points, or
   # standing.
@@ -73,20 +77,20 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     {-166.0, -493.0, 139.0},
     {-132.0, -504.0, 90.0},
     {-141.0, -510.0, 119.0},
-    {-98.91, -503.45, 171.00},
+    {-98.42, -502.21, 170.43},
     {-132.0, -504.0, 186.0},
-    {-84.24, -512.87, 158.31},
-    {-123.90, -510.25, 105.66},
+    {-84.19, -511.68, 159.10},
+    {-122.92, -510.25, 107.52},
     {-153.0, -503.0, 104.0},
     {-84.0, -488.0, 100.0}
   ]
   @breaches 6
-  # Breaches that do not face the middle of the bay (a community tester in the client): two look north, one on the floor
-  # looks up (pitch: its sign is a guess).
+  # Breaches that do not face the middle of the bay (a community tester in the client, the two on the north side a metre
+  # above where they measured them, as asked): two look north, the one on the floor looks down into it.
   @breach_facing %{
-    {-98.91, -503.45, 171.00} => %{yaw: :math.pi()},
-    {-84.24, -512.87, 158.31} => %{yaw: :math.pi()},
-    {-123.90, -510.25, 105.66} => %{yaw: 0.0, pitch: :math.pi() / 2}
+    {-98.42, -502.21, 170.43} => %{yaw: :math.pi()},
+    {-84.19, -511.68, 159.10} => %{yaw: :math.pi()},
+    {-122.92, -510.25, 107.52} => %{yaw: 0.0, pitch: -:math.pi() / 2}
   }
   @bay_centre {-124.5, -510.2, 132.2}
   @bay_floor -510.2
@@ -173,13 +177,12 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     s = current(ctx)
     healed = Map.get(s, :healed, MapSet.new())
 
-    # (healed is kept by place: the shiphand stands there again, without its contamination, after the burst)
     case Context.creature(ctx, unit) do
-      %{creature_id: @contaminated, position: at} = c ->
+      %{creature_id: @contaminated, position: at} ->
         if Enum.any?(healed, &(Context.distance(&1, at) < 1.0)) do
           :ok
         else
-          burst = %{at: at, yaw: shiphand_yaw(c), level: Map.get(c, :level) || level(ctx)}
+          burst = %{at: at}
 
           {[
              {:remove_aura, unit, @contamination, :any},
@@ -194,9 +197,6 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
   end
 
   def on_signal(_name, _data, _ctx), do: :ok
-
-  defp shiphand_yaw(%{rotation: {yaw, _, _}}), do: yaw
-  defp shiphand_yaw(_), do: 0.0
 
   # A healed shiphand: a Lashing Horror and two Scuttling Shredders burst out of them (a community tester on retail).
   defp out_of_shiphand(ctx, {x, y, z}) do
@@ -255,7 +255,7 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
         {x, y, z, yaw} = elem(parasite, 1)
 
         {:spawn, creature(ctx, 22_669, 69_018), {x, y, z},
-         %{tag: :"parasite_#{i}", level: level(ctx), faction: 218, yaw: yaw * :math.pi() / 180}}
+         %{tag: :"parasite_#{i}", level: level(ctx), faction: 218, yaw: yaw * :math.pi() / 180, aggro_height: @deck_height}}
       end
 
     spawns ++ [{:timer, :parasites_walk, 500}]
@@ -267,11 +267,11 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
         do: {:patrol, {:spawned, :"parasite_#{i}"}, [{x, y, z}, to], %{speed: 2.0, mode: :back_and_forth}}
   end
 
-  # Two seconds after the heal the parasites burst out. The shiphand is put back fresh in the same place: its
-  # contamination's haze stayed on the client when only the aura came off (a community tester in the client).
-  def on_timer({:burst, unit}, %{at: at, yaw: yaw, level: lvl}, ctx) do
-    [{:despawn, unit}, {:spawn, @contaminated, at, %{yaw: yaw, level: lvl, faction: 843}} | out_of_shiphand(ctx, at)]
-  end
+  # Two seconds after the heal the parasites burst out; two seconds later the shiphand is gone (a community tester on retail).
+  def on_timer({:burst, unit}, %{at: at}, ctx),
+    do: [{:timer, {:gone, unit}, @gone_after_burst_ms} | out_of_shiphand(ctx, at)]
+
+  def on_timer({:gone, unit}, _data, _ctx), do: [{:despawn, unit}]
 
   def on_timer(:dock_vent_reset, _data, ctx) do
     s = current(ctx)

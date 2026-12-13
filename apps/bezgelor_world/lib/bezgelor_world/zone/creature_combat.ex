@@ -240,6 +240,15 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     end
   end
 
+  defp within_aggro_height?(creature_state, {_, y, _}, {_, py, _}) do
+    case Map.get(Map.get(creature_state, :spawn_def) || %{}, :aggro_height) do
+      h when is_number(h) -> abs(py - y) <= h
+      _ -> true
+    end
+  end
+
+  defp within_aggro_height?(_creature_state, _position, _player_position), do: true
+
   defp aggro_candidates(creature_state, players, position, flags) do
     # A script's own range keeps its meaning (plus both hit radii); the default is centre to centre.
     aggro_range = Map.get(flags, :aggro_range) || @notice_range
@@ -256,6 +265,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         not Map.get(player, :aggro_immune?, false),
         d = distance(position, player.position),
         d <= max(aggro_range, @aggro_range) + player.hit_radius + 2.0,
+        # A spawn's `aggro_height` (opt-in): no notice through a deck above or below (a ship's walkway over its bay,
+        # where the server has no line of sight to ask).
+        within_aggro_height?(creature_state, position, player.position),
         # Nor those a ReputationModify aura makes friendly or neutral with its faction
         # ("Settler Buff - Auroria Tract 1 - Canimid No Aggro", "q2164 - Friendly To Garr").
         # Asked after the range: it reads faction data.
