@@ -477,8 +477,9 @@ defmodule BezgelorWorld.Scripts.InfestationShip do
     warning = if k == 0, do: [], else: [{:packet, :players, ServerStoryPanelCustomShow.new(:urgent, @field_failed_text)}]
 
     actions = warning ++ [
-      # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337)
-      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place), roll: breach_roll(place), stand_state: 4}},
+      # (its entry of 1007's checklist: the client draws it open while that bit is clear, prerequisite 14337; sealed it
+      # stays, as its force field)
+      {:spawn, @breach, place, %{tag: breach_tag, quest_checklist_idx: k, faction: 219, level: 13, keep_height: true, yaw: breach_yaw(place), pitch: breach_pitch(place), roll: breach_roll(place), stand_state: 4, stays_when_spent: true}},
       {:spawn, creature(ctx, 36_852, 69_089), victim_at, %{tag: victim_tag, faction: 843, level: level(ctx) - 1}}
     ]
 

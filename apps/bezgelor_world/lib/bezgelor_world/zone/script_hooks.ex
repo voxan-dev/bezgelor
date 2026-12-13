@@ -2196,10 +2196,11 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         # its entity type, display and outfit.
         # `active_prop_id`: the prop of the client's own map the unit stands for (a door's gate,
         # ServerEntityCreate's WorldPlacement type 1); the client draws and animates that prop as the unit.
+        # `stays_when_spent`: a used unit stays in the player's view (Zone.Instance, `hide_spent_unit`).
         |> then(
           &Map.merge(
             &1,
-            Map.take(opts, [:entity_type, :display_info, :outfit_info, :birth, :active_prop_id, :quest_checklist_idx, :keep_height, :aggro_height])
+            Map.take(opts, [:entity_type, :display_info, :outfit_info, :birth, :active_prop_id, :quest_checklist_idx, :keep_height, :aggro_height, :stays_when_spent])
           )
         )
         # `only_for`: the player the unit is for, shown to no one else (`CreatureView.shown_to?/2`).
