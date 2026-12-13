@@ -427,8 +427,8 @@
    "creature_id": 22806,
    "name": "Return to Nexus",
    "position": [
-    4.49,
-    -500.0,
+    4.89,
+    -498.5,
     -12.24
    ],
    "yaw": 98.25,
@@ -437,7 +437,8 @@
    "basis": "Creature2 22806 \"Return to Nexus\" (W1232 instance exit, InstancePortal 8 type 3, activate 29644) (derived); the place is measured in the client by a community tester on retail",
    "faction1": 219,
    "faction2": 219,
-   "entity_type": 14
+   "entity_type": 14,
+   "keep_height": true
   },
   {
    "id": "p0-18",
