@@ -152,16 +152,17 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
             {"tp.next", %{}, "characters.teleport"},
             {"character.level", %{"level" => 10}, "characters.modify_level"},
             {"death.revive", %{}, "characters.revive"},
-            {"target.kill", %{}, "loot.pinata"}
+            {"target.kill", %{}, "loot.pinata"},
+            {"place", %{"do" => "nudge", "axis" => "x", "by" => 0.5}, "world.scripts"}
           ] do
         assert %{"ok" => false, "error" => %{"code" => "forbidden", "permission" => ^key}} =
                  reply(state, op, args)
       end
 
-      # Seven refusals of five verbs: a second refusal of a verb within a minute adds to its row.
+      # Eight refusals of six verbs: a second refusal of a verb within a minute adds to its row.
       entries = Authorization.list_audit_log(admin_id: account.id)
-      assert length(entries) == 5
-      assert entries |> Enum.map(&(&1.details["count"] || 1)) |> Enum.sum() == 7
+      assert length(entries) == 6
+      assert entries |> Enum.map(&(&1.details["count"] || 1)) |> Enum.sum() == 8
 
       assert Enum.all?(
                entries,
@@ -223,6 +224,55 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
     end
   end
 
+  describe "the Place window" do
+    # A role that holds only the one permission /c place needs.
+    defp scripter(account) do
+      {:ok, custom} =
+        Authorization.create_role(%{
+          name: "Scripter #{System.unique_integer([:positive])}",
+          description: "test"
+        })
+
+      scripts = Authorization.get_permission_by_key("world.scripts")
+      {:ok, _} = Authorization.set_role_permissions(custom, [scripts.id])
+      {:ok, _} = Authorization.assign_role(account, custom)
+    end
+
+    test "a player is not offered it, an account with world.scripts is", %{
+      account: account,
+      state: state
+    } do
+      refute reply(state, "hello")["data"]["ops"]["place"]
+      scripter(account)
+      assert %{"data" => %{"ops" => %{"place" => true}, "gm" => true}} = reply(state, "hello")
+    end
+
+    test "outside the world it says so, for every request the window sends", %{
+      account: account,
+      state: state
+    } do
+      scripter(account)
+
+      for args <- [
+            %{"do" => "show"},
+            %{"do" => "here"},
+            %{"do" => "list"},
+            %{"do" => "unpick"},
+            %{"do" => "copy"},
+            %{"do" => "copy", "format" => "elixir"},
+            %{"do" => "near"},
+            %{"do" => "near", "metres" => 12.5},
+            %{"do" => "pick", "unit" => 4711},
+            %{"do" => "nudge", "axis" => "pitch", "by" => -10.0},
+            %{"do" => "nudge", "axis" => "x", "by" => 1}
+          ] do
+        assert %{"ok" => false, "error" => %{"code" => "not_in_world"}} =
+                 reply(state, "place", args),
+               inspect(args)
+      end
+    end
+  end
+
   describe "malformed requests" do
     test "missing or wrong arguments are bad requests, with nothing run", %{
       account: account,
@@ -241,6 +291,15 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
             {"tp.npc", %{"creature_id" => -4}},
             {"character.level", %{"level" => 0}},
             {"character.xp", %{}},
+            {"place", %{"do" => "jump"}},
+            {"place", %{"do" => "nudge", "axis" => "w", "by" => 1}},
+            {"place", %{"do" => "nudge", "axis" => "x"}},
+            {"place", %{"do" => "nudge", "axis" => "x", "by" => 1001}},
+            {"place", %{"do" => "nudge", "axis" => "yaw", "by" => "90"}},
+            {"place", %{"do" => "near", "metres" => 0}},
+            {"place", %{"do" => "near", "metres" => 201}},
+            {"place", %{"do" => "pick", "unit" => 0}},
+            {"place", %{"do" => "copy", "format" => "yaml"}},
             {"why", %{"about" => 12}},
             {"bug.submit", %{"area" => "space", "description" => "x"}},
             {"bug.submit", %{"area" => "quest", "issue" => "boring", "description" => "x"}}

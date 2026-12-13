@@ -11,6 +11,7 @@
     <Script Name="News.lua"/>
     <Script Name="Settings.lua"/>
     <Script Name="Tracker.lua"/>
+    <Script Name="Place.lua"/>
     <Script Name="FieldKit.lua"/>
     <Form Name="FieldKit.xml"/>
     <SpriteXMLFile Name="FieldKitSprites.xml"/>

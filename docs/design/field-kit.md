@@ -98,6 +98,7 @@ Error codes: `bad_request` (not JSON, a field missing or of the wrong type), `to
 | `character.level`, `character.xp` | `level`, `amount` | | `/c character level\|xp` | characters.modify_level |
 | `death.revive`, `death.kill` | | | `/c death revive\|kill` | characters.revive, characters.kill |
 | `target.kill` | | | `/c loot pinata kill` | loot.pinata |
+| `place` | `do` (show, here, near, pick, unpick, list, copy, nudge), `unit` (pick), `metres`? (near, up to 200), `axis` (x, y, z, yaw, pitch, roll) and `by` (a step of at most 1000, nudge), `format`? (json or elixir, copy) | `kind` (`unit`, `near`, `list` or `text`); `unit` (`guid`, `creature_id`, `name`, `position`, `yaw`, `pitch`, `roll` in degrees, `mode` walk or free) with `copy` (`json`, `elixir`); `units` (`guid`, `creature_id`, `name`, `position`, `distance`; twelve at most); a list answers `count` and `copy` with one line per unit | `/c place show\|here\|near\|pick\|list\|copy\|nudge` | world.scripts |
 | `store.coins` | `amount`? (1 to 10,000,000, the default) | `amount` | `/c store coins [<amount>]` (refused on production) | economy.grant_currency |
 
 Pushes:
@@ -412,6 +413,27 @@ instance when the event fires (the same assumption the quest-tracker hooks make)
 instance's `wndMain`; `GetDailyLoginRewardsAvailable` returns a count (a non-number is treated as not
 loaded yet).
 
+### The Place window
+
+Opened with `/fk place` or the *Place* button on the Tester page (`Place.lua`, the `PlaceForm` of
+`FieldKit.xml`). It does what `/c place` does, with buttons: the unit is the player's target, or one picked from
+the list of the units near them (*Units near me*, which is what makes a unit the client cannot select, such as a
+ring on the ground, placeable); *My target* goes back to the target. Each of the twelve buttons moves or turns the
+unit by the step or angle in the two boxes: x, y and z in metres (x grows east, z grows south), yaw, pitch and roll
+in degrees. *To me* puts the unit where the player stands, facing as they face. The unit's state is shown above
+the buttons: name, creature id, unit id, position, yaw, pitch, roll and its movement mode (a unit tipped over is in
+the Free mode, otherwise Walk).
+
+The box at the bottom holds the unit's place as one line, to paste into data: *JSON* is a spawn line with the
+angles in degrees (`{"creature_id": 123, "position": [x, y, z], "yaw": 180.0, "pitch": -40.0, "roll": 30.0}`),
+*Elixir* is the map a script's spawn takes, with the angles in radians (`%{at: {x, y, z}, yaw: 3.1416, ...}`);
+pitch and roll are left out of an upright unit. The client has no clipboard call for add-ons, so the line is
+selected and the player presses Ctrl+C. *Placed here* fills the box with one line for every unit placed in this
+world since the list was emptied (`/c place forget`). The typed form is `/c place copy [json|elixir]`.
+
+The client lets an add-on send about 100 bytes a second. A nudge is sent one at a time, and presses of the same
+axis and way while one is on its way are added up and go as one step.
+
 ### The title logo
 
 Our logo (`apps/bezgelor_portal/priv/static/images/bezgelor_logotype_b_squash.png`, our own art)
@@ -480,6 +502,9 @@ page's own explanation stays where it was, the line under its title (`QuestsHint
 
 ## Tests
 
+* `apps/bezgelor_world/test/bezgelor_world/script/place_test.exs`: `/c place` in a zone (each axis, the tilt kept, `copy`,
+  `near` and `pick`) and what the Place window is answered; `test/field_kit/requests_test.exs`: the `place` op's
+  permission and arguments.
 * `apps/bezgelor_protocol/test/client_oracle/ic_comm_packets_test.exs`: every server ICComm message
   through the client's parser; `test/packets/world/ic_comm_packets_test.exs`: the readers.
 * `apps/bezgelor_world/test/field_kit/news_test.exs`: the News data (deployed fixes to check and confirmed;

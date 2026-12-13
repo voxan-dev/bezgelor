@@ -30,6 +30,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   | `character.level`, `character.xp` | `/c character level <n>`, `/c character xp <n>` | characters.modify_level |
   | `death.revive`, `death.kill` | `/c death revive`, `/c death kill` | characters.revive, characters.kill |
   | `target.kill` | `/c loot pinata kill` | loot.pinata |
+  | `place` | `/c place show\\|here\\|near\\|pick\\|list\\|copy\\|nudge ...` | world.scripts |
   | `store.coins` | `/c store coins [<amount>]` (testing server only) | economy.grant_currency |
 
   `handle/2` returns `{messages, packets, state}`: the JSON messages for the addon in order (step
@@ -49,6 +50,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
 
   alias BezgelorWorld.BugReport.Chat, as: BugChat
   alias BezgelorWorld.PlayerCommands
+  alias BezgelorWorld.Script.Commands, as: ScriptCommands
   alias BezgelorWorld.Why.Objective
   alias BezgelorWorld.Death.Commands, as: DeathCommands
   alias BezgelorWorld.FieldKit.Protocol
@@ -90,6 +92,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
     "death.revive" => ["death", "revive"],
     "death.kill" => ["death", "kill"],
     "target.kill" => ["loot", "pinata", "kill"],
+    "place" => ["place"],
     "store.coins" => ["store", "coins"]
   }
 
@@ -106,6 +109,14 @@ defmodule BezgelorWorld.FieldKit.Requests do
   @max_known_quests 40
   @quest_actions Map.keys(QuestShortcuts.verbs())
   @travel %{"none" => :none, "giver" => :giver, "next" => :next}
+  # The Place page: what it may ask (`/c place`'s words), the axes of a nudge, the largest step and the longest search.
+  @place_verbs ~w(show here near pick unpick list copy nudge)
+  @place_axes ~w(x y z yaw pitch roll)
+  @place_max_step 1000
+  @place_max_near 200
+  # (the page lists twelve rows: a reply is one short packet)
+  @place_near_rows 12
+  @place_list_rows 40
 
   @doc "The ops this server answers."
   @spec ops() :: [String.t()]
@@ -602,6 +613,26 @@ defmodule BezgelorWorld.FieldKit.Requests do
     end)
   end
 
+  # The Place page (`/c place`): the unit you target, or picked from the list of those near you, is shown, moved by a
+  # step on one axis (metres, or degrees for yaw, pitch and roll) or put where you stand, and its place is given back
+  # as one line to paste into data (`copy`). The pick is the connection's own, the same one `/c place pick` keeps.
+  defp run("place", args, state) do
+    with {:ok, verb} <- one_of(args, "do", @place_verbs),
+         {:ok, words} <- place_words(verb, args) do
+      guarded(["place" | words], state, fn ->
+        case GmActions.zone(state.session_data) do
+          {:ok, zone, guid} ->
+            {place_outcome(ScriptCommands.place_data(words, zone, guid)), [], [], state}
+
+          :error ->
+            {not_in_world(), [], [], state}
+        end
+      end)
+    else
+      error -> no_state(error, state)
+    end
+  end
+
   # Premium coins for the tester's own account (`/c store coins`; refused on production).
   defp run("store.coins", args, state) do
     max = StoreCommands.max_tester_coins()
@@ -825,6 +856,105 @@ defmodule BezgelorWorld.FieldKit.Requests do
   # A validation error from a `with` becomes the op's result.
   defp no_state({:error, _, _, _} = error, state), do: {error, [], [], state}
   defp no_state(result, _state), do: result
+
+  # -- the Place page --------------------------------------------------------------------------
+
+  defp place_words("nudge", args) do
+    with {:ok, axis} <- one_of(args, "axis", @place_axes),
+         {:ok, by} <- number(args, "by", @place_max_step) do
+      {:ok, ["nudge", axis, Float.to_string(by / 1)]}
+    end
+  end
+
+  defp place_words("near", args) do
+    case args["metres"] do
+      nil ->
+        {:ok, ["near"]}
+
+      m when is_number(m) and m > 0 and m <= @place_max_near ->
+        {:ok, ["near", Float.to_string(m / 1)]}
+
+      _ ->
+        bad_request("metres must be a number from 0 to #{@place_max_near}, or left out.")
+    end
+  end
+
+  defp place_words("pick", args) do
+    with {:ok, unit} <- int(args, "unit", 1, @max_unit_id), do: {:ok, ["pick", "#{unit}"]}
+  end
+
+  defp place_words("unpick", _args), do: {:ok, ["pick"]}
+
+  defp place_words("copy", args) do
+    with {:ok, format} <- optional_one_of(args, "format", ~w(json elixir)),
+         do: {:ok, ["copy", format || "json"]}
+  end
+
+  defp place_words(verb, _args), do: {:ok, [verb]}
+
+  defp number(args, key, max) do
+    case args[key] do
+      n when is_number(n) and n >= -max and n <= max -> {:ok, n}
+      _ -> bad_request("#{key} must be a number from #{-max} to #{max}.")
+    end
+  end
+
+  # `Script.Commands.place_data/3` as the page's reply: the unit's state with both copy lines, the units near, the
+  # list of what was placed in this world, or a line to show.
+  @doc false
+  def place_outcome({:unit, unit}) do
+    copy = %{
+      json: ScriptCommands.copy_text(unit, "json"),
+      elixir: ScriptCommands.copy_text(unit, "elixir")
+    }
+
+    {:ok, %{kind: "unit", unit: unit, copy: copy}, [copy.json]}
+  end
+
+  def place_outcome({:near, units}) do
+    rows =
+      for %{guid: guid, creature_id: id, position: {x, y, z}, distance: d} <-
+            Enum.take(units, @place_near_rows) do
+        %{
+          guid: guid,
+          creature_id: id,
+          name: Context.creature_name(id),
+          position: Enum.map([x, y, z], &Float.round(&1 / 1, 1)),
+          distance: Float.round(d / 1, 1)
+        }
+      end
+
+    {:ok, %{kind: "near", units: rows}, ["#{length(rows)} units near you."]}
+  end
+
+  # The list of this world's placed units: one line each, in both forms, to paste together.
+  def place_outcome({:placed, entries}) do
+    units =
+      for %{"creature_id" => id, "position" => position, "yaw" => yaw} = entry <-
+            Enum.take(entries, @place_list_rows) do
+        %{
+          creature_id: id,
+          position: position,
+          yaw: yaw,
+          pitch: entry["pitch"] || 0.0,
+          roll: entry["roll"] || 0.0
+        }
+      end
+
+    copy =
+      for format <- ~w(json elixir),
+          into: %{},
+          do: {format, Enum.map_join(units, "\n", &ScriptCommands.copy_text(&1, format))}
+
+    {:ok,
+     %{kind: "list", count: length(entries), copy: %{json: copy["json"], elixir: copy["elixir"]}},
+     ["#{length(entries)} units placed in this world."]}
+  end
+
+  def place_outcome({:text, text}), do: {:ok, %{kind: "text"}, [text]}
+
+  def place_outcome({:error, :no_target}),
+    do: {:error, "no_target", "Target a creature first, or pick one from the list.", %{}}
 
   # -- outcomes and argument checks -----------------------------------------------------------
 

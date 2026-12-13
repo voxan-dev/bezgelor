@@ -223,14 +223,15 @@ defmodule BezgelorWorld.Script.Commands do
     if match?(["ui" | _], args), do: nil, else: "/c scene #{Enum.join(args, " ")}"
   end
 
-  @place_usage "Usage: /c place show | here | set <x> <y> <z> [yaw] | nudge <x|y|z|yaw|pitch|roll> <by> | near [metres] | pick [unit] | list | forget (yaw in degrees)"
+  @place_usage "Usage: /c place show | here | set <x> <y> <z> [yaw] | nudge <x|y|z|yaw|pitch|roll> <by> | near [metres] | pick [unit] | list | copy [json|elixir] | forget (yaw in degrees)"
 
   @doc """
   `/c place <words>`: the GM's target (a creature of the zone: a console, a button, a prop) is put somewhere while
   they watch, and where it was put is noted for the instance's data. `show`; `here` (where the GM stands, facing as
   they face); `set <x> <y> <z> [yaw]`; `nudge <x|y|z|yaw|pitch|roll> <by>` (metres, degrees; pitch and roll tip the unit, which
   keeps them through the other words); `list` (what was placed in this
-  world); `forget` (empties that list). A unit the client cannot select (a ring on the ground, an invisible unit) is
+  world); `copy [json|elixir]` (the unit as one line to paste into data: a JSON spawn, degrees, or an Elixir map for a
+  script, radians; `copy_text/2`); `forget` (empties that list). A unit the client cannot select (a ring on the ground, an invisible unit) is
   picked from a list: `near [metres]` (the zone's creatures around the GM, nearest first, 30 m unless told; with `ui`
   one line, `[place:near] ` and then `<guid> <creature id> <x> <y> <z> <metres> <name>` for each of the nearest twelve, separated by ` | `), and
   `pick <guid>` makes that unit the one the other words move, in place of the target, until `pick` without a unit. Every placing is written to `.tmp/places/world-<id>.json` of the checkout
@@ -242,6 +243,25 @@ defmodule BezgelorWorld.Script.Commands do
   def place(_args, nil, _guid), do: "You are not in a zone."
   def place(["ui" | args], zone, guid), do: place_line(place_op(args, zone, guid), zone, true)
   def place(args, zone, guid), do: place_line(place_op(args, zone, guid), zone, false)
+
+  @doc """
+  `place/3` without the wording: what the Field Kit's Place page shows. `{:unit, state}` (the unit's name, ids, position, yaw, pitch, roll in degrees and movement mode; `show`, `here`, `set`,
+  `nudge`, `pick` and `copy` answer with it), `{:near, units}`, `{:placed, entries}` (the `list`) or `{:text, words}`.
+  """
+  @spec place_data([String.t()], {non_neg_integer(), non_neg_integer()} | nil, non_neg_integer() | nil) ::
+          {:unit, map()} | {:near, [map()]} | {:placed, [map()]} | {:text, String.t()} | {:error, :no_target}
+  def place_data(_args, nil, _guid), do: {:text, "You are not in a zone."}
+
+  def place_data(args, zone, guid) do
+    case place_op(args, zone, guid) do
+      {:near, {:ok, units}} -> {:near, units}
+      {:near, _} -> {:text, "You are not in the zone."}
+      {:text, text} -> {:text, text}
+      {:list, _} -> {:placed, for({_, entry} <- placed(zone), do: entry)}
+      {op, {:ok, placed}} -> {:unit, unit_state(placed, op, zone)}
+      {_op, {:error, _}} -> {:error, :no_target}
+    end
+  end
 
   defp place_op(args, zone, guid) do
     number = fn text ->
@@ -280,6 +300,12 @@ defmodule BezgelorWorld.Script.Commands do
         [word] when word in ~w(list forget) ->
           String.to_existing_atom(word)
 
+        ["copy"] ->
+          {:copy, "json"}
+
+        ["copy", format] when format in ~w(json elixir) ->
+          {:copy, format}
+
         ["near" | radius] when length(radius) <= 1 ->
           case Enum.map(radius, number) do
             [] -> {:near, 30.0}
@@ -302,7 +328,7 @@ defmodule BezgelorWorld.Script.Commands do
 
     case op do
       nil -> {:text, @place_usage}
-      :list -> {:text, placed_text(zone)}
+      :list -> {:list, placed_text(zone)}
       :forget -> File.rm(places_path(zone)) && {:text, "The list of placed units is empty."}
       {:near, radius} -> {:near, Instance.scripts(zone, {:place_near, guid, radius})}
       # (the pick is the GM's own, kept by their connection, for the zone they are in)
@@ -314,6 +340,8 @@ defmodule BezgelorWorld.Script.Commands do
         Process.put({:place_pick, zone}, unit)
         {:show, Instance.scripts(zone, {:place_target, guid, :show, unit})}
 
+      # (a copy looks at the unit and moves nothing: the same as `show`)
+      {:copy, _} = op -> {op, Instance.scripts(zone, {:place_target, guid, :show, Process.get({:place_pick, zone})})}
       op -> {op, Instance.scripts(zone, {:place_target, guid, op, Process.get({:place_pick, zone})})}
     end
   end
@@ -338,20 +366,62 @@ defmodule BezgelorWorld.Script.Commands do
   defp place_line({:text, text}, _zone, ui), do: if(ui, do: "[place:msg] " <> text, else: text)
   defp place_line({_op, {:error, _}}, _zone, ui), do: if(ui, do: "[place:msg] Target a unit first.", else: "Target a creature first.")
 
-  defp place_line({op, {:ok, %{guid: guid, creature_id: id, position: {x, y, z}, yaw: yaw} = placed}}, zone, ui) do
-    degrees = Float.round(:math.fmod(yaw * 180 / :math.pi() + 360, 360), 1)
-    # (pitch and roll in degrees, -180..180, as a script's spawn takes them in radians)
-    tilt = fn angle -> Float.round(:math.atan2(:math.sin(angle), :math.cos(angle)) * 180 / :math.pi(), 1) end
-    {pitch, roll} = {tilt.(Map.get(placed, :pitch, 0.0)), tilt.(Map.get(placed, :roll, 0.0))}
-    entry = %{"creature_id" => id, "position" => Enum.map([x, y, z], &Float.round(&1 / 1, 2)), "yaw" => degrees}
-    entry = if pitch != 0.0 or roll != 0.0, do: Map.merge(entry, %{"pitch" => pitch, "roll" => roll}), else: entry
-    if op != :show, do: note_placed(zone, guid, entry)
-    [x, y, z] = entry["position"]
+  defp place_line({:list, text}, _zone, ui), do: place_line({:text, text}, nil, ui)
+
+  defp place_line({{:copy, format}, {:ok, placed}}, _zone, ui) do
+    text = copy_text(unit_state(placed, :show, nil), format)
+    if ui, do: "[place:msg] " <> text, else: text
+  end
+
+  defp place_line({op, {:ok, placed}}, zone, ui) do
+    %{guid: guid, creature_id: id, position: [x, y, z], yaw: degrees, pitch: pitch, roll: roll} = state = unit_state(placed, op, zone)
     tipped = if pitch != 0.0 or roll != 0.0, do: ", pitch #{pitch}, roll #{roll}", else: ""
 
     if ui,
       do: "[place:unit] #{guid} #{id} #{x} #{y} #{z} #{degrees}",
-      else: "Creature #{id} (unit #{guid}) at #{x}, #{y}, #{z}, yaw #{degrees}#{tipped}."
+      else: "Creature #{id} (unit #{guid}) at #{x}, #{y}, #{z}, yaw #{degrees}#{tipped}#{if state.mode == "free", do: " (free movement)", else: ""}."
+  end
+
+  # What the server knows of a placed unit, in degrees (a script's spawn takes radians: `copy_text/2`). `mode` is the
+  # movement mode the client is in: a unit tipped over (pitch or roll) is in Free, else Walk (`CreatureCombat.place/3`).
+  # A placing (not a `show`) is noted for the world's list.
+  defp unit_state(%{guid: guid, creature_id: id, position: {x, y, z}, yaw: yaw} = placed, op, zone) do
+    degrees = Float.round(:math.fmod(yaw * 180 / :math.pi() + 360, 360), 1)
+    # (pitch and roll in degrees, -180..180, as a script's spawn takes them in radians)
+    tilt = fn angle -> Float.round(:math.atan2(:math.sin(angle), :math.cos(angle)) * 180 / :math.pi(), 1) end
+    {pitch, roll} = {tilt.(Map.get(placed, :pitch, 0.0)), tilt.(Map.get(placed, :roll, 0.0))}
+
+    entry = %{"creature_id" => id, "position" => Enum.map([x, y, z], &Float.round(&1 / 1, 2)), "yaw" => degrees}
+    entry = if pitch != 0.0 or roll != 0.0, do: Map.merge(entry, %{"pitch" => pitch, "roll" => roll}), else: entry
+    if zone && op not in [:show, :list] and not match?({:copy, _}, op), do: note_placed(zone, guid, entry)
+
+    %{
+      guid: guid,
+      creature_id: id,
+      name: BezgelorWorld.BugReport.Context.creature_name(id),
+      position: entry["position"],
+      yaw: degrees,
+      pitch: pitch,
+      roll: roll,
+      mode: if(pitch != 0.0 or roll != 0.0, do: "free", else: "walk")
+    }
+  end
+
+  @doc """
+  A placed unit (`place_data/3`'s `{:unit, state}`) as one line to paste into data. `"json"`: a spawn line, the angles in
+  degrees as the places file has them; `"elixir"`: a map as a script's spawn takes it (`at`, and `yaw`, `pitch`, `roll`
+  in radians). `pitch` and `roll` are left out when the unit is upright.
+  """
+  @spec copy_text(map(), String.t()) :: String.t()
+  def copy_text(%{creature_id: id, position: [x, y, z], yaw: yaw, pitch: pitch, roll: roll}, "json") do
+    tilt = if pitch != 0.0 or roll != 0.0, do: ", \"pitch\": #{pitch}, \"roll\": #{roll}", else: ""
+    ~s({"creature_id": #{id}, "position": [#{x}, #{y}, #{z}], "yaw": #{yaw}#{tilt}})
+  end
+
+  def copy_text(%{position: [x, y, z], yaw: yaw, pitch: pitch, roll: roll}, "elixir") do
+    radians = fn degrees -> Float.round(degrees * :math.pi() / 180, 4) end
+    tilt = if pitch != 0.0 or roll != 0.0, do: ", pitch: #{radians.(pitch)}, roll: #{radians.(roll)}", else: ""
+    "%{at: {#{x}, #{y}, #{z}}, yaw: #{radians.(yaw)}#{tilt}}"
   end
 
   defp placed(zone) do

@@ -1113,6 +1113,83 @@ tests["tester: quick actions send their requests; refusals show in red"] = funct
 	check(not addon.wndTester:FindChild("KillBtn").enabled, "kill target is off when the server says so")
 end
 
+-- The Place window (Place.lua): the units near you, a pick, nudges one at a time and the copy lines.
+local function placeUnit(tExtra)
+	local t = { guid = 4711, creature_id = 123, name = "Hull Breach", position = { -84.0, -488.0, 103.2 }, yaw = 180.0,
+		pitch = -40.0, roll = 30.0, mode = "free" }
+	for k, v in pairs(tExtra or {}) do t[k] = v end
+	return t
+end
+
+local kPlaceCopy = { json = '{"creature_id": 123, "position": [-84.0, -488.0, 103.2], "yaw": 180.0, "pitch": -40.0, "roll": 30.0}',
+	elixir = "%{at: {-84.0, -488.0, 103.2}, yaw: 3.1416, pitch: -0.6981, roll: 0.5236}" }
+
+tests["place: units near you are listed, a pick shows its state and the copy line"] = function()
+	local addon = load()
+	connect(addon, true)
+	addon:PlaceOpen()
+	addon.wndPlace:FindChild("Radius"):SetText("20")
+	addon:OnPlaceNear()
+	check(lastRequest().op == "place" and lastRequest().args["do"] == "near" and lastRequest().args.metres == 20, "near asks with the radius")
+	reply({ kind = "near", units = { { guid = 4711, creature_id = 123, name = "Hull Breach", position = { 1, 2, 3 }, distance = 4.5 },
+		{ guid = 4712, creature_id = 9, name = "Console", position = { 1, 2, 3 }, distance = 9 } } })
+	local list = rows(addon.wndPlace:FindChild("UnitList"), "PlaceRow")
+	check(#list == 2 and list[1].text == "Hull Breach (123)  4.5 m", "the units are listed: " .. tostring(list[1] and list[1].text))
+	addon:OnPlaceRow(list[1], list[1])
+	check(lastRequest().args["do"] == "pick" and lastRequest().args.unit == 4711, "a row picks its unit")
+	reply({ kind = "unit", unit = placeUnit(), copy = kPlaceCopy }, { kPlaceCopy.json })
+	local strSelected = addon.wndPlace:FindChild("Selected").text
+	check(strSelected:find("Hull Breach", 1, true) and strSelected:find("pitch -40.0", 1, true) and strSelected:find("free", 1, true),
+		"the unit's state is shown: " .. strSelected)
+	check(addon.wndPlace:FindChild("CopyText").text == kPlaceCopy.json, "the JSON line is in the box")
+	addon:OnPlaceCopyElixir()
+	check(addon.wndPlace:FindChild("CopyText").text == kPlaceCopy.elixir, "Elixir shows the script form")
+	addon:OnPlaceCopyJson()
+	check(addon.wndPlace:FindChild("CopyText").text == kPlaceCopy.json, "JSON again")
+end
+
+tests["place: a nudge goes one at a time, presses meanwhile are added up"] = function()
+	local addon = load()
+	connect(addon, true)
+	addon:PlaceOpen()
+	addon.wndPlace:FindChild("Step"):SetText("0.5")
+	addon.wndPlace:FindChild("Angle"):SetText("10")
+	addon:OnPlace_x_plus()
+	addon:OnPlace_x_plus()
+	addon:OnPlace_x_plus()
+	local nudges = {}
+	for _, r in ipairs(requests()) do if r.op == "place" then nudges[#nudges + 1] = r end end
+	check(#nudges == 1 and nudges[1].args["do"] == "nudge" and nudges[1].args.axis == "x" and nudges[1].args.by == 0.5,
+		"one nudge is on its way: " .. #nudges)
+	answer(nudges[1], { kind = "unit", unit = placeUnit(), copy = kPlaceCopy })
+	nudges = {}
+	for _, r in ipairs(requests()) do if r.op == "place" then nudges[#nudges + 1] = r end end
+	check(#nudges == 2 and nudges[2].args.by == 1.0, "the two others went as one step of 1 m")
+	answer(nudges[2], { kind = "unit", unit = placeUnit(), copy = kPlaceCopy })
+	addon:OnPlace_pitch_minus()
+	local last = lastRequest()
+	check(last.args.axis == "pitch" and last.args.by == -10, "a turn takes the angle, a minus goes the other way")
+end
+
+tests["place: here, show, list, target and a refusal"] = function()
+	local addon = load()
+	connect(addon, true)
+	addon:PlaceOpen()
+	addon:OnPlaceHere()
+	check(lastRequest().args["do"] == "here", "to me")
+	reply({ kind = "unit", unit = placeUnit({ mode = "walk", pitch = 0, roll = 0 }), copy = kPlaceCopy })
+	addon:OnPlaceList()
+	check(lastRequest().args["do"] == "list", "list")
+	reply({ kind = "list", count = 2, copy = { json = "a\nb", elixir = "c\nd" } })
+	check(addon.wndPlace:FindChild("CopyText").text == "a\nb", "the list fills the box")
+	addon:OnPlaceTarget()
+	check(lastRequest().args["do"] == "unpick", "my target first drops the pick")
+	reply({ kind = "text" }, { "Placing your target again." })
+	check(lastRequest().args["do"] == "show", "then shows the target")
+	serverSays({ v = 1, re = lastRequest().id, ok = false, error = { code = "no_target", message = "Target a creature first, or pick one from the list." } })
+	check(addon.wndPlace:FindChild("Status").text:find("Target a creature first", 1, true), "a refusal is said in the window")
+end
+
 tests["wizard: a quest report from area to report number"] = function()
 	local addon = load()
 	env.log = { quest(3480, "Reporting for Duty", true), quest(12, "Other Quest", false) }
