@@ -130,7 +130,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     assert field.entity.position == breach.entity.position
     packet = ServerEntityCreate.from_creature(field)
     assert packet.scale == 0.8
-    assert Enum.any?(packet.stats, &match?({12, _, 3}, &1)), "created sealed (StandState 3, the force field)"
+    assert Enum.any?(packet.stats, &match?({12, _, 1}, &1)), "created sealed (StandState 1, the force field)"
   end
 
   test "a shiphand gone before its breach is sealed (the spell's DespawnUnit, or dead) is lost: the rescue fails" do
