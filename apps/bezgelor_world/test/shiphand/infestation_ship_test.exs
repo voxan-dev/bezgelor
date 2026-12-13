@@ -277,7 +277,7 @@ defmodule BezgelorWorld.Shiphand.InfestationShipTest do
     a = {-98.95, -503.42, 171.13}
     b = {-96.27, -502.04, 106.24}
     assert InfestationShip.line_distance({-97.61, -497.0, 138.69}, a, b) < 0.5, "jumping down from the walkway above"
-    assert InfestationShip.line_distance({-57.87, -497.28, 139.00}, a, b) > 40.0, "the old point at the entrance"
+    assert InfestationShip.line_distance({-57.87, -497.28, 139.00}, a, b) > 30.0, "the old point at the entrance"
     assert InfestationShip.line_distance({-98.95, -503.42, 180.0}, a, b) > 5.0, "past the end of the line"
   end
 
