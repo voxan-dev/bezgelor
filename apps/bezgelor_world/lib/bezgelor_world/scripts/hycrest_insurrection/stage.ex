@@ -28,17 +28,24 @@ defmodule BezgelorWorld.Scripts.HycrestInsurrection.Stage do
 
     * `{"spawn": id | [ids], "wl": 13106, "dx": 0, "dz": 0, "ring": 6, "n": 2, "at": [x, y, z], "group": "guards",
        "aggro": true, "faction": 1452, "yaw": 90, "hp": 12000, "scale": 0.08, "passive": true, "stationary": true,
-       "invulnerable": true}` - creatures at a WorldLocation2 anchor (plus offsets, on a ring of `n`) or a position
+       "invulnerable": true, "keep_height": true}` - creatures at a WorldLocation2 anchor (plus offsets, on a ring of
+       `n`) or a position (`keep_height`: drawn at that height, not lowered onto the terrain; `"ride": 17722`: standing on that platform at
+       the given place of its parked deck, carried along when it flies: the Caretaker and Dawson on the drop ship)
     * `{"despawn": "guards"}`, `{"kill": "guards"}`, `{"flags": "guards", "set": {...}}`, `{"faction": "guards", "to": 1452}`
     * `{"advance": 1768, "n": 1, "event": 419}`, `{"activate": 1768}`, `{"fail": 1768}`, `{"finish": "success"}`
     * `{"timer": "name", "ms": 5000}`, `{"cancel": "name"}`
-    * `{"say": "text", "by": 17778}`, `{"yell": "text", "by": 17778}`
+    * `{"say": "text", "by": 17778}`, `{"yell": "text", "by": 17778}`; a number for the text is a line of the client's
+      texts (`{:line, id}`: shown in the client's language, with its voice-over)
+    * `{"talking_head": 534606, "by": 56685, "ms": 8000}` - a communicator line of the client's texts to every player,
+      with that creature's portrait
     * `{"walk": "family", "path": [{"wl": 24803, "dx": 4} | [x, y, z]], "speed": 4.0, "wait": 30, "id": "escort"}`
     * `{"cast": "guards", "spell": 1234, "target": "players" | "self" | "random"}`
     * `{"hazard": "rocks", "on": true}` - a ground telegraph that falls on random players while it is on
     * `{"hurt": "players", "amount": 100}`, `{"push": "players", "wl": 38945}`, `{"push": "actor", "wl": 49634}`
       (the player that triggered it), `{"signal": "name"}` (to this stage's triggers)
     * `{"aura": "players" | "actor", "spell": 1234}`, `{"unaura": "players", "spell": 1234}`
+    * `{"stand_state": 17722, "state": 4}` - a StandState for the units of that creature (the drop ship's door)
+    * `{"launch": 17722}` - a parked platform of that creature sets off along its spline (the drop ship)
     * `{"log": "text"}`
 
   Group names are global to the stage; their tag is the name as an atom.

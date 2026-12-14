@@ -132,7 +132,9 @@ defmodule BezgelorData.Instances do
       position: {x / 1, y / 1, z / 1},
       yaw: (e["yaw"] || 0) * :math.pi() / 180,
       world_location_id: e["world_location_id"],
-      source: e["provenance"]
+      source: e["provenance"],
+      # (a start on a platform's deck, its Creature2 id: wherever that platform has flown, the same place on it)
+      on_platform: e["on_platform"]
     }
   end
 
@@ -181,7 +183,13 @@ defmodule BezgelorData.Instances do
         active_prop_id: s["active_prop_id"],
         open: s["open"] == true,
         # (the StandState the unit is created in: an animated prop's look, 3 State0, 4 State1, 5 State2)
-        stand_state: s["stand_state"]
+        stand_state: s["stand_state"],
+        # (a unit drawn at its height rather than lowered onto the terrain: a flying ship)
+        keep_height: s["keep_height"] == true,
+        # (a Platform unit players stand on, `BezgelorWorld.Zone.Platforms`: `%{"parked" => true}` stays where it
+        # is spawned, until a script sends it off along its `spline` (`mode`, `speed`; `Zone.Platforms.launch/3`);
+        # `fall_grace_ms`, how long after a player steps off it no fall counts, `Zone.FallDamage`)
+        platform: s["platform"]
       }
     end
   end

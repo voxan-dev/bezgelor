@@ -158,6 +158,36 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
       end
     end)
     |> then(&if(s[:open] == true, do: Map.put(&1, :door_open, true), else: &1))
+    # A unit kept at its height (the explicit state: the client does not lower it onto the terrain).
+    |> then(&if(s[:keep_height] == true, do: Map.put(&1, :keep_height, true), else: &1))
+    # A Platform unit (Zone.Platforms): a plain object at its height; a parked one stays where it is, and a
+    # fall from it is forgiven for `fall_grace_ms` (Zone.FallDamage); `leave_spell` is cast on a player who
+    # steps off it, `leave_spell_delay_ms` later (the drop ship's rocket pack).
+    |> then(fn d ->
+      case s[:platform] do
+        %{} = p ->
+          d
+          |> Map.merge(%{plain: true, keep_height: true, platform_parked: p["parked"] == true})
+          |> then(&if(is_integer(p["fall_grace_ms"]), do: Map.put(&1, :fall_grace_ms, p["fall_grace_ms"]), else: &1))
+          |> then(&if(is_integer(p["leave_spell"]), do: Map.put(&1, :leave_spell, p["leave_spell"]), else: &1))
+          |> then(&if(is_integer(p["leave_spell_delay_ms"]), do: Map.put(&1, :leave_spell_delay_ms, p["leave_spell_delay_ms"]), else: &1))
+          # (a parked one that a script sends off later along its spline: Zone.Platforms.launch/3)
+          |> then(fn d ->
+            if is_integer(p["spline"]),
+              do:
+                Map.put(d, :platform_spline, %{
+                  spline_id: p["spline"],
+                  mode: p["mode"] || 0,
+                  speed: (p["speed"] || -1) / 1,
+                  launched: true
+                }),
+              else: d
+          end)
+
+        _ ->
+          d
+      end
+    end)
     |> then(fn d ->
       # The research spawns carry no capture: the creature's own Creature2
       # factionId (586 for the Pell of Stormtalon's Lair: hostile), unless given.
