@@ -13,6 +13,8 @@ defmodule BezgelorWorld.Zone.OutfitAuras do
   @doc "The visuals `{slot, display_id, colour_set_id, dye_data}` with the outfits of the player's DisguiseOutfit auras over them."
   @spec overlay([tuple()], map() | nil) :: [tuple()]
   def overlay(visuals, info) do
+    require Logger
+    Logger.warning("[DIAG] overlay called; outfits #{inspect(outfit_visuals(info))}; auras #{inspect(info && Map.get(info, :auras) |> then(&(&1 && aura_list(&1) |> Enum.map(fn a -> {Map.get(a, :spell4_id), Map.get(a, :outfit_info)} end))))}")
     Enum.reduce(outfit_visuals(info), visuals, fn {slot, display, colour}, acc ->
       visual = {slot, display, colour, 0}
 
@@ -35,6 +37,8 @@ defmodule BezgelorWorld.Zone.OutfitAuras do
   @doc "A DisguiseOutfit aura came or went: the zone sees the player's visuals again."
   @spec aura_events(map(), non_neg_integer(), list()) :: map()
   def aura_events(state, guid, events) do
+    require Logger
+    if Enum.any?(events, &outfit_event?/1), do: Logger.warning("[DIAG] outfit aura event for #{guid}: #{inspect(events, limit: 5)}")
     if Enum.any?(events, &outfit_event?/1),
       do: EquipmentRefresh.refresh_visuals(state, guid),
       else: state

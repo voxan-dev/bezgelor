@@ -93,6 +93,8 @@ defmodule BezgelorWorld.E2E.NpeUnseenAttackerSessionTest do
         fn
           {spot, ms}, {client, known} ->
             {client, known} = walk(client, zone, guid, spot, known, ms)
+            require Logger
+            Logger.warning("[DIAG] at #{inspect(spot)} hits #{Process.get(:hits)}; player #{inspect(Instance.get_entity(zone, guid) |> then(&(&1 && Map.take(&1, [:health, :position]))))}; near #{inspect(Instance.creatures_in_range(zone, spot, 40.0, true) |> Enum.map(&{&1.entity.creature_id, &1.ai.state, &1.entity.faction1}) |> Enum.frequencies())}")
 
             refute match?(
                      %{ai: %{state: :combat, threat_table: %{^guid => _}}},
