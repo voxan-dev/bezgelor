@@ -1414,6 +1414,11 @@ defmodule BezgelorWorld.Spell.Caster do
       index > 0 and (node_broken?(cast, world) or target_gone?(cast, unit, world)) ->
         drop(caster, cast_id, cast, [finish_packet(cast_id)])
 
+      # A gathering tool's channel ends when its player has walked out of reach of the node: its
+      # pulses no longer land (`primary_reach/4`), and the client kept the tool's beam going.
+      index > 0 and tool_out_of_reach?(cast, unit, world) ->
+        drop(caster, cast_id, cast, [finish_packet(cast_id)])
+
       true ->
         execute_paid_step(
           caster,
@@ -1436,6 +1441,18 @@ defmodule BezgelorWorld.Spell.Caster do
          lookup when is_function(lookup, 1) <- Map.get(world, :unit),
          %{entity_type: 5, alive?: false} <- lookup.(id) do
       true
+    else
+      _ -> false
+    end
+  end
+
+  defp tool_out_of_reach?(cast, unit, world) do
+    with %{type: :player} <- unit,
+         true <- BezgelorWorld.Harvest.Tools.tool_spell?(cast.spell4.id),
+         id when is_integer(id) and id != 0 <- Map.get(cast, :target_id),
+         lookup when is_function(lookup, 1) <- Map.get(world, :unit),
+         %{} = target <- lookup.(id) do
+      primary_reach(cast, unit, target, world) != :ok
     else
       _ -> false
     end
