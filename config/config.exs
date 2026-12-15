@@ -185,6 +185,12 @@ config :bezgelor_world,
   # the client's, BezgelorWorld.Harvest.Tools). GATHERING_TOOL_DAMAGE_MULTIPLIER overrides it
   # when the server starts (config/runtime.exs).
   gathering_tool_damage_multiplier: 1.0,
+  # The chance, in percent, that a gathered relic node wakes up as an active node, and that an active
+  # node sends out a Relic Security Probe (BezgelorWorld.Zone.ActiveRelicNodes,
+  # docs/design/designed-values.md "Active relic nodes"). ACTIVE_RELIC_NODE_CHANCE and
+  # RELIC_PROBE_CHANCE override them when the server starts (config/runtime.exs).
+  active_relic_node_chance: 7,
+  relic_probe_chance: 15,
   # Groups and PvE group finder teams may hold both factions (docs/design/designed-values.md,
   # "Groups"). CROSS_FACTION_GROUPS overrides it when the server starts (config/runtime.exs).
   matching_cross_faction: true,

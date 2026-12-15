@@ -56,7 +56,7 @@ defmodule BezgelorWorld.Zone.Harvest do
   alias BezgelorWorld.Harvest.{Tools, Yields}
   alias BezgelorWorld.Spell.Prerequisite
   alias BezgelorWorld.Tradeskills.Rules
-  alias BezgelorWorld.Zone.{Creatures, HousingPlugs, Loot}
+  alias BezgelorWorld.Zone.{ActiveRelicNodes, Creatures, HousingPlugs, Loot}
   alias Bezgelor.Events
 
   require Logger
@@ -139,11 +139,22 @@ defmodule BezgelorWorld.Zone.Harvest do
       end
 
     state = %{state | zone_creatures: zone_creatures}
-    schedule_respawn(spawn_def)
 
-    # A node on a residence's plot: a neighbour's yield is split with the owner.
-    drops = state |> HousingPlugs.harvested(guid, spawn_def, Yields.roll(info))
+    # An active relic node (`ActiveRelicNodes`) is there once; the plain node it woke from comes back.
+    active? = ActiveRelicNodes.active?(spawn_def)
+    unless active?, do: schedule_respawn(spawn_def)
+
+    # A node on a residence's plot: a neighbour's yield is split with the owner. An active relic node
+    # gives more.
+    yield = if active?, do: ActiveRelicNodes.yield(info), else: Yields.roll(info)
+    drops = state |> HousingPlugs.harvested(guid, spawn_def, yield)
     state = Loot.harvested(state, guid, node, drops)
+
+    # Now and then a gathered relic node wakes up where it stood ("Initiating security protocol!").
+    state =
+      if ActiveRelicNodes.activate?(spawn_def, info),
+        do: ActiveRelicNodes.wake(state, guid, node, spawn_def, info),
+        else: state
 
     {ts, tier} = if info, do: {info.tradeskill_id, info.tier}, else: {nil, nil}
     {xp, packets} = if ts, do: Tradeskills.award_xp(cid, ts, Rules.harvest_xp(ts, tier), :harvest), else: {0, []}

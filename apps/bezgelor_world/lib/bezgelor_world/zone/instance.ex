@@ -3678,6 +3678,10 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_info({:harvest_respawn, spawn_def}, state),
     do: {:noreply, BezgelorWorld.Zone.Harvest.respawn(state, spawn_def)}
 
+  # An active relic node's warning, or an active node's or a probe's time is up (Zone.ActiveRelicNodes).
+  def handle_info({:active_relic, msg}, state),
+    do: {:noreply, BezgelorWorld.Zone.ActiveRelicNodes.info(state, msg)}
+
   # A dug-in node that dug itself out starts running (Zone.Creatures.maybe_scurry/3).
   # It runs away from the nearest player (the one mining it, as a rule).
   def handle_info({:node_scurry_run, guid}, state) do
@@ -4842,6 +4846,8 @@ defmodule BezgelorWorld.Zone.Instance do
     # A gathering node pays no monster loot or experience (Zone.Harvest.destroyed/3 yields it).
     node? = BezgelorWorld.Zone.Harvest.node?(state, creature.guid)
     state = if node?, do: state, else: Loot.killed(state, killer, guids, creature)
+    # A Relic Security Probe gives its Omni-Plasm (Zone.ActiveRelicNodes).
+    state = BezgelorWorld.Zone.ActiveRelicNodes.killed(state, killer, creature)
     state = ActivityHooks.killed(state, guids, creature, &script_effect/2)
 
     # Group members near the kill share it (BezgelorWorld.Group.ZoneHooks).

@@ -218,6 +218,22 @@ case config_env() != :test && String.trim(System.get_env("ORE_NODE_SCURRY_CHANCE
     end
 end
 
+# ACTIVE_RELIC_NODE_CHANCE and RELIC_PROBE_CHANCE: the chance in percent (0 to 100) that a gathered relic
+# node wakes up as an active node, and that an active node sends out a Relic Security Probe
+# (BezgelorWorld.Zone.ActiveRelicNodes). 100 makes every relic node wake up, for a test. Unset: 7 and 15.
+for {name, key} <- [{"ACTIVE_RELIC_NODE_CHANCE", :active_relic_node_chance}, {"RELIC_PROBE_CHANCE", :relic_probe_chance}] do
+  case config_env() != :test && String.trim(System.get_env(name, "")) do
+    value when value in [false, ""] ->
+      :ok
+
+    value ->
+      case Float.parse(value) do
+        {x, ""} when x >= 0 and x <= 100 -> config :bezgelor_world, [{key, x}]
+        _ -> raise "#{name} is not a number from 0 to 100: #{inspect(value)}"
+      end
+  end
+end
+
 # HOVERBOARD_TRAIL: false turns the hoverboard flame trail off (BezgelorWorld.Zone.BoardTrail).
 # Unset keeps config.exs (on).
 case config_env() != :test && String.downcase(String.trim(System.get_env("HOVERBOARD_TRAIL", ""))) do

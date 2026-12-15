@@ -66,6 +66,9 @@ config :bezgelor_world, start_server: false
 # No dug-in node digs itself out and runs unless a test asks (Zone.Creatures.scurry_chance/0).
 config :bezgelor_world, ore_node_scurry_chance: 0
 
+# No gathered relic node wakes up unless a test asks (Zone.ActiveRelicNodes).
+config :bezgelor_world, active_relic_node_chance: 0, relic_probe_chance: 0
+
 # Designed quest links that ship off (the tests of Outing the Mole need its scan).
 config :bezgelor_world, mole_reading: true
 

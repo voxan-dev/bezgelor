@@ -10256,6 +10256,25 @@ the client's items (Item2Types 201, 272, 273, 538; five tiers of power level
   and buildings are not known to the server. Basis: a retail recording
   (youtu.be/3bTTZ3HxRVE at 6:06-6:16) shows such a crab standing and mined on; the chance,
   distance and direction are designed. Status: designed; client check.
+- **Active relic nodes** (`Zone.ActiveRelicNodes`). A gathered relic node of the open world
+  gives its yield and then, with `ACTIVE_RELIC_NODE_CHANCE` percent (default 7; 0 in tests),
+  wakes up where it stood as its tier's active node (Creature2 "... - Epic Node": 26456,
+  27266, 27268, 31814, 31817, Frosted 73405), which calls LocalizedText 285587 "Initiating
+  security protocol!". With `RELIC_PROBE_CHANCE` percent (default 15) one Relic Security
+  Probe of the tier ("... - Epic Add": 32083, 32085-32088, Frosted 73406) comes out 3 m away
+  and goes for the gatherer. The active node stays 60 s and does not come back; gathered, it
+  gives 3 to 5 of its tier's Omni-Plasm and its Eldan part with 50 % (a plain node: 2 to 4,
+  25 %). A killed probe gives 1 to 2 Omni-Plasm; out of combat it goes 180 s after it came.
+  Basis: the client's creatures and line; the Jabbithole archive (Datacube) saw looted active
+  nodes at about 7 % of looted plain ones in Ellevar, Celestion, Algoroc and Deradune
+  (2,467 / 33,673, 2,974 / 38,741, 3,527 / 44,407, 2,361 / 32,461 Standard Omni-Plasm drops),
+  looted probes at 15 % of active nodes (Ellevar 379 / 2,467), the Eldan part in 28 % of
+  active nodes against 13 % of plain ones, and both on the plain nodes' spots; a retail
+  player's account (wildstaronline-archive wiki, "Active standard relic node") says the node
+  wakes once the gathering is done, sometimes with one weak drone, for up to 10 Omni-Plasm in
+  all. The lifetimes and the yields are designed. Not built: the Omni-Plasm laboratories
+  (World 3262, 3284, 3300-3302) and their teleporter 69320. Status: derived (chances),
+  designed (lifetimes, yields); client check.
 - **Pressing F on a node needs the tool of its tradeskill, of its tier** (1.2.2, the
   rule of the contributor's gathering change, owner decision of 2026-12-09). A node of
   Mining, Survivalist or Relic Hunter is gathered by a press only with a matching tool in
