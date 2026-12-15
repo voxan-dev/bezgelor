@@ -119,6 +119,9 @@ defmodule BezgelorWorld.E2E.NpeUnseenAttackerSessionTest do
     :ok = Instance.update_entity(zone, guid, &%{&1 | health: 100_000, max_health: 100_000})
     client = move(client, spot)
     {client, packets} = TestClient.collect(client, max(ms, 300))
+    require Logger
+    logs = for {:server_combat_log, data} <- packets, do: (case PacketReader.read_bits(PacketReader.new(data), 6) do {:ok, type, _} -> {type, hit(data)}; _ -> :bad end)
+    Logger.warning("[DIAG] walk to #{inspect(spot)}: #{length(packets)} packets, combat logs #{inspect(Enum.frequencies(logs))}")
     client = TestClient.clear(client)
 
     known =
