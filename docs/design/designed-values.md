@@ -10256,9 +10256,13 @@ the client's items (Item2Types 201, 272, 273, 538; five tiers of power level
 - **A dug-in node rarely digs itself out and runs** (`Zone.Creatures.maybe_scurry/3`,
   `scurry_run/3`). At its first hit or press a dug-in ore or relic node rolls once: with
   `ORE_NODE_SCURRY_CHANCE` percent (default 2; 0 in tests) it plays Emotes 165
-  (Default_Cast_Burrow_Up), stands as a crab, runs 15 m in a random direction after 1.2 s
-  and stays there; it is fought and mined on, and its last hit is an ordinary death
-  (Default_Death). A press then starts no gathering cast. Basis: a retail recording
+  (Default_Cast_Burrow_Up), stands as a crab, after 1.2 s runs away from the nearest
+  player (15 m, else 10 or 6 m, else turned aside in sixteenths of a turn) and stays there;
+  it is fought and mined on, and its last hit is an ordinary death (Default_Death). A press
+  then starts no gathering cast. Its way is checked over the terrain (`scurry_target/4`):
+  no step of more than 1.2 m in 1.5 m (a wall of rock, a cliff), ground within 1 m of the
+  line it runs; with no terrain file, or off the terrain (a cave), it does not run. Props
+  and buildings are not known to the server. Basis: a retail recording
   (youtu.be/3bTTZ3HxRVE at 6:06-6:16) shows such a crab standing and mined on; the chance,
   distance and direction are designed. Status: designed; client check.
 - **Pressing F on a node needs the tool of its tradeskill, of its tier** (1.2.2, the
@@ -10286,10 +10290,15 @@ the client's items (Item2Types 201, 272, 273, 538; five tiers of power level
   `refused/4`. Status: designed; sources wanted.
 - **A gathering tool's damage to a node is the client's own**: its channel's
   pulses (first at 500 ms, then every second) each take 15 / 18 / 20 / 22 /
-  25% of the node's maximum health by tool tier, the same for pickaxe,
+  25% of health by tool tier, of the node kind's base health at its level
+  (Creature2 with CreatureLevel, archetype, difficulty and tier: an Iron Node at
+  level 10 has about 2530, so a Novice pulse lands about 380), not of the
+  spawn's own (retail nodes of one kind spawn with 2-4 steps of health and a
+  bigger one took more pulses of the same size: about 383-410 on Iron of any
+  size, a community tester's retail readings, 2026-12-15), the same for pickaxe,
   chainsaw and relic blaster, over a channel of 10 / 9 / 8 / 7.5 / 6.5 s. The
   worn tool's pulse on a node of its tradeskill lands that share, rounded up,
-  with no node armor, dodge or glance, so a node breaks in about 7 / 6 / 5 / 5 /
+  with no node armor, dodge or glance, so a node of its base health breaks in about 7 / 6 / 5 / 5 /
   4 pulses (6.5 / 5.5 / 4.5 / 4.5 / 3.5 s). Ordinary attacks and creatures are
   unchanged. Basis for ignoring armor: the owner's decision that the timings be
   the client's. The share is rolled as a hit is (since the community tester's
