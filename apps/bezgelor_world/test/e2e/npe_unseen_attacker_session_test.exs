@@ -93,6 +93,8 @@ defmodule BezgelorWorld.E2E.NpeUnseenAttackerSessionTest do
         fn
           {spot, ms}, {client, known} ->
             {client, known} = walk(client, zone, guid, spot, known, ms)
+            require Logger
+            Logger.warning("[DIAG] at #{inspect(spot)} hits #{Process.get(:hits)}; player #{inspect((case Instance.get_entity(zone, guid) do {:ok, e} -> {e.health, e.position}; o -> o end))}; near #{inspect(Instance.creatures_in_range(zone, spot, 40.0, true) |> Enum.map(&{&1.entity.creature_id, &1.ai.state, Map.get(&1.entity, :faction)}) |> Enum.frequencies())}")
 
             refute match?(
                      %{ai: %{state: :combat, threat_table: %{^guid => _}}},
@@ -117,6 +119,9 @@ defmodule BezgelorWorld.E2E.NpeUnseenAttackerSessionTest do
     :ok = Instance.update_entity(zone, guid, &%{&1 | health: 100_000, max_health: 100_000})
     client = move(client, spot)
     {client, packets} = TestClient.collect(client, max(ms, 300))
+    require Logger
+    logs = for {:server_combat_log, data} <- packets, do: (case PacketReader.read_bits(PacketReader.new(data), 6) do {:ok, type, _} -> {type, hit(data)}; _ -> :bad end)
+    Logger.warning("[DIAG] walk to #{inspect(spot)}: #{length(packets)} packets, combat logs #{inspect(Enum.frequencies(logs))}")
     client = TestClient.clear(client)
 
     known =
