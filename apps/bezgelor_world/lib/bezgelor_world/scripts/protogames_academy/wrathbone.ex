@@ -46,9 +46,6 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Wrathbone do
         {[{:set_flags, :self, %{scripted_proxies: @circles}}], Map.merge(state(ctx), %{gp: false})}
       end)
 
-  @doc "The shard circles the landing rock leaves to the shards (`Shrapnel`)."
-  def circles, do: @circles
-
   @impl true
   def on_timer({:ability, index} = name, data, ctx) do
     ability = Enum.at(args(ctx).abilities, index)
