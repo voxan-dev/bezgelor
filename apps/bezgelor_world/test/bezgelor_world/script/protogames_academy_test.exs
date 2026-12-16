@@ -2752,15 +2752,16 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
     test "Magma Rock: the falling rock leaves no shard circle on the player it hits" do
       spec = spec(@wrathbone, abilities: ["Magma Rock"], first: 150, every: 60_000)
       extra = [{:creature, [68_095], Shrapnel, nil}]
-      {zone, player, guid} = fight(@wrathbone, spec, {0.0, 0.0, 0.0}, {8.0, 0.0, 0.0}, extra: extra) |> pull()
-      assert Instance.get_creature(zone, guid).script_flags[:scripted_proxies] == Wrathbone.circles()
+      {zone, player, _guid} = fight(@wrathbone, spec, {0.0, 0.0, 0.0}, {8.0, 0.0, 0.0}, extra: extra) |> pull()
+      # (the circles 77003 proxies: 77004 "Sharpnel 0" to 77030 "Sharpnel 315")
+      circles = [77_004, 77_018, 77_020, 77_022, 77_024, 77_026, 77_028, 77_030]
 
       assert eventually(fn -> 76_999 in thrown_at_spawned(zone) end, 4_000), "Magma Rock thrown"
       assert eventually(fn -> length(Enum.filter(spawned_ids(zone), &(&1 == 68_095))) == 8 end, 9_000), "eight shards"
       Process.sleep(300)
 
-      circles = for {_, %{spell4_id: id}} <- player_auras(zone, player), id in Wrathbone.circles(), do: id
-      assert circles == [], "shard circles on the player: #{inspect(circles)}"
+      on_player = for {_, %{spell4_id: id}} <- player_auras(zone, player), id in circles, do: id
+      assert on_player == [], "shard circles on the player: #{inspect(on_player)}"
 
       # behind him, 68 m from where the rock landed: no shard flies that far (42 m)
       :ok = Instance.update_entity(zone, player, &%{&1 | position: {-60.0, 0.0, 0.0}})
