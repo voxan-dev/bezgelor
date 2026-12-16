@@ -9,16 +9,55 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   more copies, `tools/designed_spawns/generate.py`), so the client does not hide such a
   unit by itself; the server does not send it to a player who does not meet the gate.
 
-  Only gates the server reads from the quest log alone are applied: every condition is
+  Ordinary gates are applied only when they can be read from the quest log alone: every condition is
   QuestState (6), QuestObjective (68), IsObjectiveActive (43), the objective progress
   types (22, 23, 33-36), or another prerequisite (11) made of those
   (`BezgelorWorld.Spell.Prerequisite`). A gate with any other condition (a level, a
-  faction, a public event) is not applied and the unit stays in view, as before. Derived
+  faction, a public event) is not generally applied and the unit stays in view, as before.
+  The Fiery Distraction flame (16726) is an exception: prerequisite 8589 reads objective 1's
+  checklist bit on the individual spawn, so the zone evaluates it per unit. Derived
   (docs/design/designed-values.md, Quests: "Quest-state copies of an NPC").
 
+  A gate may also read the unit's own checklist bit (QuestChecklistBit, 94: the unit's
+  QuestChecklistIdx in the progress of a quest's objective, `BezgelorWorld.Spell.Prerequisite`).
+  Such a gate is per unit, not per creature. It is applied when every bit it reads must be clear
+  for the unit to show (NotEqual, through plain AND references), its other conditions being quest
+  conditions as above, so a unit goes from the view of the player who has done it:
+
+    * the unit is one the bit's checklist objective counts (`checklist_gate/1`). The Trapped
+      Scanbot (25036) of "When the Gooing Gets Tough" (5697) has gate 9918: its bit in objective 0
+      clear and 5697 neither achieved nor completed, so a freed scanbot goes for the player who
+      freed it (#1324) and comes back if they abandon the quest. The unit's own use sets its own
+      bit (`Quest.QuestLog`), and `Quest.ChecklistIndex` keeps the gate and the credit on the same
+      bit. 48 creatures of the zones' spawns, captured and designed, have such a gate.
+    * the unit stands on one the objective counts (`follower_gate/1`): a hologram over a Soulcore
+      Purifier (26167 on 26168, "Deactivate Soulcore Purifiers" 5850), a soldier in an incubator
+      (26561 on 26259, 5891 and 5892), a beam over a radiator (62307 on 52609, 9053), the gas over
+      a canister (22259 on 17414, 4745), the spray over a soulrot canister (39035 on 38164, 7913).
+      In the capture each of them has the index of the unit it stands on, where both were
+      captured (7 of 7, 29 of 29), so the unit reads that unit's index. Every unit of the creature
+      in the zone must stand within 8 m of one (designed; they stand 0.2 to 5.9 m away), or none
+      follows. The zone numbers the soulrot canisters, which the capture gives no index, and the
+      sprays keep the capture's 0: they take their canister's. 69 units of 5 creatures follow.
+
+  Two creatures have the whole of their client gate read per unit (`@whole_gates`), as the general rule
+  above would leave them out: the Timed Explosive Markers (39841) and Timed Explosives (39904) of
+  "Cutting the Power" (Dominion 7898, Exile 8042), which stand at each Corrupted Generator with its
+  checklist index (`tools/designed_spawns/generate.py`, issue 1261). The marker's gate (15875) is an OR
+  of the two quests: objective 0 active and the unit's bit in it clear. The explosive's (15881): the
+  quest accepted, the unit's bit in objective 0 set and in objective 1 clear. So each generator shows
+  its marker until the player has used it, then its explosive until that is used.
+
+  Left out: the fires of 6673, whose units mostly stand far (16 to 240 m) from the fires the step
+  counts; three NPCs of "Unlikely Heroes" (4944) 44 to 80 m from the recruits; gates on an
+  objective that names no unit (4947, 5917, 6620) or is no checklist (5627); a gate with a
+  condition the server does not read; and a gate that shows a unit only once its bit is set (the
+  Power Conduits of 8785, which the step itself uses).
+
   The zone indexes its creatures' gates when it loads (`index/1`, the creature ids that
-  have one) and works out, for a player's quest log, which of its units that player does
-  not see (`hidden/3`). A gated unit the player needs now, whose copy for the player's step
+  have one; `checklist_index/1`, those with a gate on a checklist bit) and works out, for a
+  player's quest log, which of its units that player does not see (`hidden/3`,
+  `checklist_hidden/3`). A gated unit the player needs now, whose copy for the player's step
   the zone does not have, stays in view (`stand_ins/3`).
 
   A few units have no visibility prerequisite in their Creature2 row but are shown only past a
@@ -37,11 +76,23 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
       (any of): 3673 achieved or completed. The creatures carry no gate of their own; their names
       ("... - Northern Wilds - Prop") and the quest say what they stand for: our reading.
 
+  The Caretaker of Deradune's Exo-Lab A37 comes in two copies with no gate of their own: The Caretaker A
+  (26203, captured) gives and takes in "Security Sync" (5992) and "Fragmented Memory" (5993); The Caretaker
+  B (26204, designed on A's spot) takes both in as well and gives "Organic Dismemberment" (5905), which
+  needs both completed. B is shown once 5992 and 5993 are completed (`{:all_completed, [5992, 5993]}`),
+  A until then (`{:not, ...}`), so one Caretaker stands (production report 1614: "several copies of The
+  Caretaker", #1300). That the later copy takes over there is our reading of the two rows. A player who
+  still has a quest to hand in to A keeps A in view (`stand_ins/3`).
+
   The earlier copy of a pair can be hidden once the later copy shows: the Exo-Lab Artemis Zin,
   26072, is hidden once 50949's gate (19189: 8826 achieved, completed or its objective done) is
   met, so one copy stands. Its gate is `{:not, 19189}`. Not 5861's completion: 26072 also gives
   The Elder Cube (8826), which needs 5861 completed, so hiding her at 5861 would remove the giver
   before the quest can be taken (report 1343).
+
+  At Thayd's Blue Horizon Museum, each filled Skull or Lens display uses its client gate:
+  placement objective done or quest turned in. The empty pedestal uses the inverse of that gate
+  when the museum displays are enabled, so the two units cannot both show on a return visit.
 
   A unit can also be shown only from one step of a quest on (`{:from_step, quest, index}`: while that
   objective is the player's current step, and while the quest is achieved, until it is handed in):
@@ -52,6 +103,13 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
       its designed spawn stood at the marker from the start (reports 538, 591, 1187, 1616). It shows
       while 11579 is the current step and stays once the quest is achieved, until the hand-in, so it
       does not vanish under a rider. `config :bezgelor_world, step_gates_off: [47728]` turns it off.
+    * 36601, the Building Teleporter of "Horizon" (6959), a build animation prop at the marker of the
+      wait 13760 (index 4): the construction. A recording of the quest on the retail servers shows no
+      construction before the materials are used, and the construction standing in their place, with
+      its smoke, from then until the teleporter is built. It shows from the wait on and while the quest
+      is achieved, so its last animation (Default_Death, under 6959 achieved or completed) plays;
+      `BezgelorWorld.Scripts.HorizonTeleporter` takes it out of view once that has played.
+      `step_gates_off: [36601]` turns it off.
 
   A unit can also be shown only while a quest is held, or while one objective is the player's
   current step (`@step_gates`: `{:quest_held, quest}`, or `{:objective_active, quest, index}`, read
@@ -68,20 +126,62 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
       on the step's shared marker (WorldLocation2 24587), 3 m from the data, so the data was never
       offered while she lived (reports 463, 525, 652, 1687, 1688). Shown from the recovery on; that she
       arrives then is our reading. `config :bezgelor_world, step_gates_off: [31923]` turns it off.
+
+    * 17359, 17361, 22312, 22313 and 22318, the Stormwing Falkrin and Murgh of "Skywatch Must Hold" (4733,
+      Galeras): "Kill the Stormwing Falkrin and Murgh attacking Skywatch Outpost" (6538, index 1, after "Fall
+      back to Skywatch"). No capture has them; their designed spawns stand on the step's marker (WorldLocation2
+      12815) inside the outpost, so they were there for everyone, the quest held or not (GitHub #2153). Shown
+      while the kill is the player's current step: the attack comes when the player has fallen back. No other
+      spawn has these creatures. `step_gates_off: [17359, ...]` turns each off.
+
+    * 46525, the Loving Mutation of "An All-Consuming Passion" (Exile 8806, Dominion 8818, #969): what the
+      Dazed Mutation becomes once she has devoured her mate ("Once there, she lovingly devoured him before
+      mutating again and turning on you", the quest's summary, text 427048), the target of the kill step
+      (index 3, 15817 / 15827) after the reunion. Its row has no visibility prerequisite, and its designed
+      spawns stood beside Varill Goldwood and Fezar from the start, a hostile level 25 unit in front of every
+      player who came by. One creature serves both quests, so its gate is either quest's kill
+      step (`{:any, gates}`). `config :bezgelor_world, step_gates_off: [46525]` turns it off.
+
+  Or by a quest Prerequisite.tbl entry, applied as above:
+
+    * 33560, Spirit Guardian Bohumir of "Sylvan Test of Courage" (7024): the Stone of Courage (33558,
+      `questAnimStateId` 7024, `questAnimObjectiveIndex` 2) is offered by the client only while his kill
+      (12886, index 2) is open, and its hidden step "Use Stone of Courage" (13142) is required. His designed
+      spawn stood on the den's marker from the start, so a player who killed him first could never use
+      the stone and the quest stayed open (report 2513). Shown under 13084 (IsObjectiveActive 7024
+      index 2, and QuestObjective 7024 index 3 complete): from the stone's use until his kill. No client
+      table names 13084; that it is his gate is our reading. `step_gates_off: [33560]` turns it off.
+
+  A step gate is about the step itself, so the unit does not stand in for an open objective that names it
+  (`stand_ins/3`): Bohumir's kill is open from the meeting on.
   """
 
   alias BezgelorData.Store
-  alias BezgelorWorld.Quest.{Info, ObjectiveRules, QuestLog, Relations}
+  alias BezgelorWorld.Lore.Datacubes
+  alias BezgelorWorld.Progress.PlayerCache
+  alias BezgelorWorld.Quest.{Decontamination, Info, ObjectiveRules, QuestLog, Relations}
   alias BezgelorWorld.Spell.Prerequisite
 
   @accepted 1
   @achieved 2
+  @completed 3
+  @canister_spray 22_259
+  @spray_visibility 24_400
+  @hut_flame 16_726
   @quest_types [6, 68, 43, 22, 23, 33, 34, 35, 36]
+  @checklist_bit 94
+  @not_equal 2
+  # How far a unit may stand from the unit it follows (`follow/4`). Designed: the followers of the
+  # spawn data stand 0.2 to 5.9 m from theirs.
+  @follow_radius 8.0
   @nested 11
   @max_depth 4
   @designed %{
     # The earlier Exo-Lab Artemis Zin: hidden once 50949's gate (19189) is met (one copy stands).
     26_072 => {:not, 19_189},
+    # The Exo-Lab A37 Caretaker: A until Security Sync and Fragmented Memory are completed, then B.
+    26_203 => {:not, {:all_completed, [5992, 5993]}},
+    26_204 => {:all_completed, [5992, 5993]},
     26_859 => 19_516,
     13_659 => 3564,
     13_660 => 3564,
@@ -93,10 +193,71 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
     # The Harmonious Portal of Power Uncorrupts (bez-933): shown while the quest is held.
     59_643 => {:quest_held, 9068},
     # The second Greenbough Guardian of Journey to Woodhaven: from its step (11579, index 2) on.
-    47_728 => {:from_step, 6805, 2}
+    47_728 => {:from_step, 6805, 2},
+    # Spirit Guardian Bohumir of Sylvan Test of Courage: from the stone's use to his kill.
+    33_560 => 13_084,
+    # The Stormwing attackers of Skywatch Must Hold (#2153): while their kill (6538, index 1) is the step.
+    17_359 => {:objective_active, 4733, 1},
+    17_361 => {:objective_active, 4733, 1},
+    22_312 => {:objective_active, 4733, 1},
+    22_313 => {:objective_active, 4733, 1},
+    22_318 => {:objective_active, 4733, 1},
+    # The construction of Horizon's teleporter: from the wait (13760, index 4) on.
+    36_601 => {:from_step, 6959, 4},
+    # The Loving Mutation of An All-Consuming Passion: on the kill step of either quest (#969).
+    46_525 => {:any, [{:objective_active, 8806, 3}, {:objective_active, 8818, 3}]}
   }
   # Designed gates whose unit is a prop's open look (the Levian Bay gate).
   @shut_props [26_859]
+  @replaced_by %{53_739 => 53_740, 53_756 => 53_757}
+
+  # Exo-Lab Prime places both variants at each marker. Only the discovered
+  # Creature2 row owns the lore entry. Its companion carries Activate (1817).
+  # Limit this reading of the visibility prerequisites to these three pairs.
+  @datacubes %{
+    48_443 => {573, true},
+    48_444 => {573, false},
+    48_445 => {574, true},
+    48_446 => {574, false},
+    48_447 => {575, true},
+    48_448 => {575, false}
+  }
+
+  @type datacube_gates :: %{non_neg_integer() => {non_neg_integer(), boolean()}}
+
+  @doc "Index the datacube models that change with a player's discoveries."
+  @spec datacube_index(non_neg_integer(), map()) :: datacube_gates()
+  def datacube_index(2173, %{creatures: creatures}) do
+    for {unit, creature} <- creatures,
+        gate = Map.get(@datacubes, creature_id(creature)),
+        into: %{},
+        do: {unit, gate}
+  end
+
+  def datacube_index(_world, _creatures), do: %{}
+
+  @doc "Hide exactly one of the two models for each datacube."
+  @spec datacube_hidden(datacube_gates(), integer() | nil) :: MapSet.t()
+  def datacube_hidden(gates, _character_id) when map_size(gates) == 0, do: MapSet.new()
+
+  def datacube_hidden(gates, character_id) do
+    found = PlayerCache.datacubes(character_id)
+
+    for {unit, {id, discovered?}} <- gates,
+        Datacubes.has?(found, :datacube, id) != discovered?,
+        into: MapSet.new(),
+        do: unit
+  end
+
+  @type gate ::
+          non_neg_integer()
+          | {:objective_active | :checklist_clear | :checklist_set, non_neg_integer(),
+             non_neg_integer()}
+          | {:quest_held, non_neg_integer()}
+          | {:from_step, non_neg_integer(), non_neg_integer()}
+          | {:all_completed, [non_neg_integer()]}
+          | {:not, non_neg_integer() | {:all_completed, [non_neg_integer()]}}
+          | {:any, [gate()]}
 
   @doc "Is `creature_id` a unit with a designed gate (`@designed` in the moduledoc)?"
   @spec designed?(non_neg_integer() | nil) :: boolean()
@@ -109,32 +270,35 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   @spec shut_prop?(non_neg_integer() | nil) :: boolean()
   def shut_prop?(creature_id), do: creature_id in @shut_props
 
-  @doc "The gate of each creature id of `zone_creatures` that has one the server applies: `%{creature_id => prerequisite_id}`."
-  @spec index(map()) :: %{non_neg_integer() => non_neg_integer() | tuple()}
-  def index(%{creatures: creatures}) do
-    creatures
-    |> Map.values()
-    |> Enum.map(&creature_id/1)
-    |> Enum.uniq()
-    |> Enum.flat_map(fn id ->
-      case gate(id) do
-        nil -> []
-        prerequisite -> [{id, prerequisite}]
-      end
-    end)
-    |> Map.new()
+  @doc "Index the quest gates by creature id and Decontamination's caged scene props by unit id."
+  @spec index(map()) :: %{
+          optional(non_neg_integer()) => non_neg_integer() | tuple(),
+          optional(:decontamination_occupants) => map()
+        }
+  def index(%{creatures: creatures} = zone_creatures) do
+    gates =
+      creatures
+      |> Map.values()
+      |> Enum.map(&creature_id/1)
+      |> Enum.uniq()
+      |> Enum.flat_map(fn id ->
+        case gate(id) do
+          nil -> []
+          prerequisite -> [{id, prerequisite}]
+        end
+      end)
+      |> Map.new()
+
+    case Decontamination.index(zone_creatures) do
+      occupants when map_size(occupants) == 0 -> gates
+      occupants -> Map.put(gates, :decontamination_occupants, occupants)
+    end
   end
 
   def index(_zone_creatures), do: %{}
 
   @doc "The visibility prerequisite of Creature2 `creature_id` when the server applies it (see the moduledoc), else nil."
-  @spec gate(non_neg_integer() | nil) ::
-          non_neg_integer()
-          | {:objective_active, non_neg_integer(), non_neg_integer()}
-          | {:quest_held, non_neg_integer()}
-          | {:from_step, non_neg_integer(), non_neg_integer()}
-          | {:not, non_neg_integer()}
-          | nil
+  @spec gate(non_neg_integer() | nil) :: gate() | nil
   def gate(creature_id) when is_map_key(@designed, creature_id),
     do: Map.fetch!(@designed, creature_id)
 
@@ -144,11 +308,28 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
       else: Map.fetch!(@step_gates, creature_id)
   end
 
+  def gate(@hut_flame), do: {:checklist_set, 3886, 1}
+
+  def gate(creature_id) when is_map_key(@replaced_by, creature_id) do
+    with true <- BezgelorWorld.DesignedSpawns.switched_on?(%{switch: :museum_displays}),
+         id when is_integer(id) <- gate(Map.fetch!(@replaced_by, creature_id)) do
+      {:not, id}
+    else
+      _ -> nil
+    end
+  end
+
   def gate(creature_id) when is_integer(creature_id) do
     with {:ok, row} <- Store.get_creature_full(creature_id),
-         id when is_integer(id) and id > 0 <- Map.get(row, :prerequisiteIdVisibility),
-         true <- quest_only?(id, @max_depth) do
-      id
+         id when is_integer(id) and id > 0 <- Map.get(row, :prerequisiteIdVisibility) do
+      cond do
+        # Chemical Warfare: 24400 requires objective 2's bit clear and the quest not
+        # achieved or completed. Each spray shares the captured bit of its canister.
+        # Keep this per-spawn rule scoped to the spray, not every type-94 gate.
+        creature_id == @canister_spray and id == @spray_visibility -> {:checklist_clear, 4745, 2}
+        quest_only?(id, @max_depth) -> id
+        true -> nil
+      end
     else
       _ -> nil
     end
@@ -159,6 +340,235 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   def gate(_creature_id), do: nil
 
   @doc """
+  The visibility prerequisite of Creature2 `creature_id` when it reads the unit's own checklist bit
+  and the server applies it per unit (see the moduledoc), else nil.
+  """
+  @spec checklist_gate(non_neg_integer() | nil) :: non_neg_integer() | nil
+  def checklist_gate(creature_id) do
+    case bit_gate(creature_id) do
+      {id, objectives} -> if Enum.all?(objectives, &owns_bit?(&1, creature_id)), do: id
+      nil -> nil
+    end
+  end
+
+  # Units whose client gate reads their own checklist bits beyond `checklist_gate/1` (an OR of the two
+  # factions' quests, a bit that must be set): the zone reads the whole gate per unit, with the unit's
+  # index (see the moduledoc). The Timed Explosive Markers and Timed Explosives of "Cutting the Power".
+  @whole_gates [39_841, 39_904]
+
+  defp whole_gate(creature_id) when creature_id in @whole_gates do
+    case Store.get_creature_full(creature_id) do
+      {:ok, %{prerequisiteIdVisibility: id}} when is_integer(id) and id > 0 -> id
+      _ -> nil
+    end
+  rescue
+    ArgumentError -> nil
+  end
+
+  defp whole_gate(_creature_id), do: nil
+
+  @doc """
+  The visibility prerequisite of Creature2 `creature_id` when it reads the bits of checklist
+  objectives that count other units, not this one: the unit stands for one of them (see the
+  moduledoc), else nil. Two quests of one step for the two factions name the same units (the
+  incubating Ikthian soldiers 26561 read 5891 and 5892, which both count 26259).
+  """
+  @spec follower_gate(non_neg_integer() | nil) :: non_neg_integer() | nil
+  def follower_gate(creature_id) do
+    case bit_gate(creature_id) do
+      {id, objectives} -> if not Enum.any?(objectives, &owns_bit?(&1, creature_id)), do: id
+      nil -> nil
+    end
+  end
+
+  # Defense Breach: visibility prerequisite 26535 reads the hidden checklist (17804),
+  # which names no units. Each entrance and its drill share the entrance's assigned bit.
+  defp owns_bit?(%{id: 17_804}, creature_id) when creature_id in [17_549, 20_414], do: true
+  defp owns_bit?(objective, creature_id), do: names?(objective, creature_id)
+
+  # A visibility prerequisite whose checklist bits must all be clear (type 94, NotEqual, read
+  # through plain AND references) and whose other conditions the server reads from the quest log:
+  # `{prerequisite_id, the checklist objectives of those bits}`, else nil.
+  defp bit_gate(creature_id) when is_integer(creature_id) do
+    with {:ok, row} <- Store.get_creature_full(creature_id),
+         id when is_integer(id) and id > 0 <- Map.get(row, :prerequisiteIdVisibility),
+         {:ok, [_ | _] = bits} <- bit_conditions(id, @max_depth),
+         objectives = bits |> Enum.uniq() |> Enum.map(&bit_objective/1),
+         false <- nil in objectives do
+      {id, Enum.uniq(objectives)}
+    else
+      _ -> nil
+    end
+  rescue
+    ArgumentError -> nil
+  end
+
+  defp bit_gate(_creature_id), do: nil
+
+  defp bit_objective({quest_id, index}) do
+    with {:ok, info} <- Info.get(quest_id),
+         %{} = objective <- Enum.at(info.objectives, index),
+         true <- Info.checklist?(objective) do
+      objective
+    else
+      _ -> nil
+    end
+  end
+
+  # `{:ok, [{quest_id, objective_index}]}`, the bits prerequisite `id` needs clear, or :error.
+  defp bit_conditions(_id, 0), do: :error
+
+  defp bit_conditions(id, depth) do
+    with {:ok, entry} <- Store.get_prerequisite(id),
+         {:ok, bits} <-
+           entry
+           |> conditions()
+           |> Enum.reduce_while({:ok, []}, &(bit_condition(&1, &2, depth) |> continue())) do
+      # (An OR entry with a bit in it shows the unit for some other reason as well.)
+      if bits != [] and Bitwise.band(Map.get(entry, :flags, 0), 1) == 1,
+        do: :error,
+        else: {:ok, bits}
+    else
+      _ -> :error
+    end
+  end
+
+  defp bit_condition({@checklist_bit, @not_equal, quest_id, index}, {:ok, bits}, _depth),
+    do: {:ok, [{quest_id, index} | bits]}
+
+  defp bit_condition({type, _comparison, _object, _value}, acc, _depth) when type in @quest_types,
+    do: acc
+
+  defp bit_condition({@nested, comparison, nested, _value}, {:ok, bits}, depth) do
+    cond do
+      quest_only?(nested, depth - 1) ->
+        {:ok, bits}
+
+      comparison != @not_equal ->
+        case bit_conditions(nested, depth - 1) do
+          {:ok, more} -> {:ok, more ++ bits}
+          :error -> :error
+        end
+
+      true ->
+        :error
+    end
+  end
+
+  defp bit_condition(_condition, _acc, _depth), do: :error
+
+  defp continue(:error), do: {:halt, :error}
+  defp continue(acc), do: {:cont, acc}
+
+  defp conditions(entry) do
+    for i <- 0..2,
+        type = Map.get(entry, :"prerequisiteTypeId#{i}", 0),
+        type != 0,
+        do:
+          {type, Map.get(entry, :"prerequisiteComparisonId#{i}", 0),
+           Map.get(entry, :"objectId#{i}", 0), Map.get(entry, :"value#{i}", 0)}
+  end
+
+  @doc """
+  The checklist gates of `zone_creatures`: `creature_id => prerequisite_id` for a creature whose
+  gate reads its own bit (`checklist_gate/1`), and `{:unit, unit_id} => {prerequisite_id, index}`
+  for a unit that follows the unit it stands on (`follower_gate/1`): every unit of that creature
+  within #{@follow_radius} m of a unit its gate's objective counts, whose index it reads.
+  """
+  @spec checklist_index(map()) :: %{
+          (non_neg_integer() | {:unit, non_neg_integer()}) =>
+            non_neg_integer() | {non_neg_integer(), non_neg_integer() | nil}
+        }
+  def checklist_index(%{creatures: creatures}) do
+    ids =
+      creatures
+      |> Map.values()
+      |> Enum.map(&creature_id/1)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.uniq()
+
+    own =
+      for id <- ids,
+          gate = checklist_gate(id) || whole_gate(id),
+          gate != nil,
+          into: %{},
+          do: {id, gate}
+
+    for id <- ids, gate = follower_gate(id), gate != nil, reduce: own do
+      acc -> Map.merge(acc, follow(creatures, ids, id, gate))
+    end
+  end
+
+  def checklist_index(_zone_creatures), do: %{}
+
+  # The units of `creature_id` paired with the nearest unit that every objective of the gate counts,
+  # when each of them has such a unit within @follow_radius; else none.
+  defp follow(creatures, ids, creature_id, gate) do
+    {_id, objectives} = bit_gate(creature_id)
+    counted = for id <- ids, Enum.all?(objectives, &names?(&1, id)), into: MapSet.new(), do: id
+    leaders = for {_u, c} <- creatures, MapSet.member?(counted, creature_id(c)), do: c
+
+    pairs =
+      for {unit_id, c} <- creatures, creature_id(c) == creature_id do
+        {unit_id, nearest(leaders, position(c))}
+      end
+
+    if pairs != [] and Enum.all?(pairs, &match?({_, {_, d}} when d <= @follow_radius, &1)),
+      do:
+        Map.new(pairs, fn {unit_id, {leader, _d}} ->
+          {{:unit, unit_id}, {gate, checklist_idx(leader)}}
+        end),
+      else: %{}
+  end
+
+  defp nearest(_leaders, nil), do: nil
+
+  defp nearest(leaders, {x, y, z}) do
+    leaders
+    |> Enum.flat_map(fn c ->
+      case position(c) do
+        {a, b, d} -> [{c, :math.sqrt((a - x) ** 2 + (b - y) ** 2 + (d - z) ** 2)}]
+        nil -> []
+      end
+    end)
+    |> Enum.min_by(&elem(&1, 1), fn -> nil end)
+  end
+
+  defp position(%{entity: %{position: {_, _, _} = position}}), do: position
+  defp position(_creature), do: nil
+
+  @doc """
+  The units of `zone_creatures` a player with quest log `log` does not see by their checklist gate
+  (`checklist_index/1`): the gate read with the unit's own index, as ServerEntityCreate sends it
+  (its spawn's, 0 when it has none; none from 32 up), or a follower's with its unit's index.
+  """
+  @spec checklist_hidden(map(), map(), struct()) :: MapSet.t()
+  def checklist_hidden(%{creatures: creatures}, gates, %QuestLog{} = log)
+      when map_size(gates) > 0 do
+    for {unit_id, creature} <- creatures,
+        {gate, idx} <- [unit_gate(gates, unit_id, creature)],
+        not Prerequisite.met?(gate, %{quests: log, checklist_idx: idx}),
+        into: MapSet.new(),
+        do: unit_id
+  end
+
+  def checklist_hidden(_zone_creatures, _gates, _log), do: MapSet.new()
+
+  defp unit_gate(gates, unit_id, creature) do
+    case Map.get(gates, creature_id(creature)) do
+      nil -> Map.get(gates, {:unit, unit_id})
+      gate -> {gate, checklist_idx(creature)}
+    end
+  end
+
+  defp checklist_idx(creature) do
+    case Map.get(Map.get(creature, :spawn_def) || %{}, :quest_checklist_idx) || 0 do
+      idx when is_integer(idx) and idx >= 0 and idx < 32 -> idx
+      _ -> nil
+    end
+  end
+
+  @doc """
   Can the server read prerequisite `id` from a quest log alone (the condition types above,
   nested up to #{@max_depth} deep)? `Zone.PortalPads` reads a pad's look by the same test.
   """
@@ -167,16 +577,12 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   def quest_gate?(_id), do: false
 
   @doc "Does a player with quest log `log` see units of a creature whose gate is `prerequisite`?"
-  @spec shown?(
-          non_neg_integer()
-          | {:objective_active, non_neg_integer(), non_neg_integer()}
-          | {:quest_held, non_neg_integer()}
-          | {:from_step, non_neg_integer(), non_neg_integer()}
-          | {:not, non_neg_integer()},
-          struct()
-        ) :: boolean()
+  @spec shown?(gate(), struct()) :: boolean()
   # The earlier copy of a unit, shown while the later copy's prerequisite is not met.
   def shown?({:not, prerequisite}, log), do: not shown?(prerequisite, log)
+
+  # One creature for the twin quests of the two factions: shown when either gate is met.
+  def shown?({:any, gates}, log), do: Enum.any?(gates, &shown?(&1, log))
 
   def shown?({:objective_active, quest_id, index}, log),
     do: match?(%QuestLog{}, log) and QuestLog.objective_active?(log, quest_id, index)
@@ -188,11 +594,24 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
         (QuestLog.objective_active?(log, quest_id, index) or
            QuestLog.quest_state(log, quest_id) == @achieved)
 
+  # Every one of the quests completed (handed in).
+  def shown?({:all_completed, quest_ids}, log),
+    do:
+      match?(%QuestLog{}, log) and
+        Enum.all?(quest_ids, &(QuestLog.quest_state(log, &1) == @completed))
+
   # Held: accepted, or achieved and not yet handed in (completed, 3, is no longer held).
   def shown?({:quest_held, quest_id}, log),
     do:
       match?(%QuestLog{}, log) and
         QuestLog.quest_state(log, quest_id) in [@accepted, @achieved]
+
+  # Without a spawn index only the quest-wide part of this gate can be evaluated.
+  def shown?({:checklist_clear, quest_id, _index}, %QuestLog{} = log),
+    do: QuestLog.quest_state(log, quest_id) not in [@achieved, @completed]
+
+  # A checklist gate needs a spawn index. Its per-unit check is in hidden/3.
+  def shown?({:checklist_set, _, _}, _log), do: false
 
   def shown?(prerequisite, log), do: Prerequisite.met?(prerequisite, %{quests: log})
 
@@ -202,7 +621,58 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   stands in for a copy the zone does not have (`stand_ins/3`).
   """
   @spec hidden(map(), map(), struct()) :: MapSet.t()
+  def hidden(zone_creatures, %{decontamination_occupants: occupants} = gates, log) do
+    # The prisoners are scenery, not objective targets or stand-ins for other NPCs.
+    zone_creatures
+    |> hidden(Map.delete(gates, :decontamination_occupants), log)
+    |> MapSet.union(Decontamination.hidden(occupants, log))
+  end
+
   def hidden(_zone_creatures, gates, _log) when map_size(gates) == 0, do: MapSet.new()
+
+  def hidden(
+        %{creatures: creatures} = zone,
+        %{@canister_spray => {:checklist_clear, quest_id, index} = gate} = gates,
+        %QuestLog{} = log
+      ) do
+    hidden = hidden(zone, Map.delete(gates, @canister_spray), log)
+    quest = log.quests[quest_id]
+    objective = checklist_objective(quest, quest_id, index)
+    show_unchecked? = shown?(gate, log)
+
+    if show_unchecked? and is_nil(objective) do
+      hidden
+    else
+      for {unit_id, %{entity: %{creature_id: @canister_spray}} = creature} <- creatures,
+          bit = get_in(creature, [:spawn_def, :quest_checklist_idx]),
+          not show_unchecked? or QuestLog.checklist_bit?(quest, objective, index, bit),
+          into: hidden,
+          do: unit_id
+    end
+  end
+
+  def hidden(
+        %{creatures: creatures} = zone,
+        %{@hut_flame => {:checklist_set, quest_id, index}} = gates,
+        %QuestLog{} = log
+      ) do
+    hidden = hidden(zone, Map.delete(gates, @hut_flame), log)
+
+    objective =
+      with %{state: state} when state in [@accepted, @achieved] <- log.quests[quest_id],
+           {:ok, info} <- Info.get(quest_id) do
+        Enum.at(info.objectives, index)
+      else
+        _ -> nil
+      end
+
+    for {unit_id, %{entity: %{creature_id: @hut_flame}} = creature} <- creatures,
+        bit = get_in(creature, [:spawn_def, :quest_checklist_idx]),
+        is_nil(objective) or
+          not QuestLog.checklist_bit?(log.quests[quest_id], objective, index, bit),
+        into: hidden,
+        do: unit_id
+  end
 
   def hidden(%{creatures: creatures}, gates, log) do
     gated_out =
@@ -221,7 +691,9 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
       out =
         MapSet.difference(
           gated_out,
-          stand_ins(gated_out, MapSet.difference(present, gated_out), log)
+          gated_out
+          |> MapSet.reject(&is_map_key(@step_gates, &1))
+          |> stand_ins(MapSet.difference(present, gated_out), log)
         )
 
       for {unit_id, creature} <- creatures,
@@ -272,6 +744,15 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
 
     MapSet.new(receivers ++ targets)
   end
+
+  defp checklist_objective(%{state: @accepted}, quest_id, index) do
+    case Info.get(quest_id) do
+      {:ok, info} -> Enum.at(info.objectives, index)
+      :error -> nil
+    end
+  end
+
+  defp checklist_objective(_quest, _quest_id, _index), do: nil
 
   defp names?(objective, creature_id) do
     groups = Relations.target_groups(creature_id)

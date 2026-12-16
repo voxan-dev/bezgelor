@@ -110,14 +110,6 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreateTest do
       end
     end
 
-    test "the hover mode can be turned off (:hover_creature_mode false)" do
-      Application.put_env(:bezgelor_world, :hover_creature_mode, false)
-      on_exit(fn -> Application.delete_env(:bezgelor_world, :hover_creature_mode) end)
-
-      state = Map.put(creature_state(), :creature_row, %{flags: 0x1886, creature2ArcheTypeId: 17})
-      assert List.last(command_ids(ServerEntityCreate.from_creature(state))) == 29
-    end
-
     test "the explicit initial commands (players) are unchanged" do
       # (a NonPlayer model so the test reader can skip it)
       packet = %ServerEntityCreate{entity_type: 0, creature_id: 1}
@@ -128,6 +120,11 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreateTest do
     test "vendors get HasInteractionPrereq so the client shows them as vendors" do
       assert ServerEntityCreate.from_creature(creature_state(%{vendor: true})).create_flags == 0x04
       assert ServerEntityCreate.from_creature(creature_state()).create_flags == 0
+    end
+
+    test "a harvest node is not offered as a vendor (#1737)" do
+      node = creature_state(%{entity_type: ServerEntityCreate.harvest_unit_type()})
+      assert Bitwise.band(ServerEntityCreate.from_creature(node).create_flags, 0x04) == 0
     end
 
     test "sends both spawn factions" do

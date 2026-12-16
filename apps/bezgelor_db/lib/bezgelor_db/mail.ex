@@ -61,7 +61,7 @@ defmodule BezgelorDb.Mail do
   @spec list_inbox(integer(), DateTime.t()) :: [Mail.t()]
   def list_inbox(recipient_id, now \\ DateTime.utc_now()) do
     from(m in Mail,
-      where: m.recipient_id == ^recipient_id and m.deliver_at <= ^now,
+      where: m.recipient_id == ^recipient_id and m.deliver_at <= ^now and is_nil(m.held_mute_id),
       where: is_nil(m.expires_at) or m.expires_at > ^now,
       order_by: [asc: m.id],
       preload: [attachments: ^attachments_query()]
@@ -83,14 +83,17 @@ defmodule BezgelorDb.Mail do
   @doc "How many mails (delivered or not) a character has."
   @spec count(integer()) :: non_neg_integer()
   def count(recipient_id) do
-    Repo.aggregate(from(m in Mail, where: m.recipient_id == ^recipient_id), :count)
+    Repo.aggregate(
+      from(m in Mail, where: m.recipient_id == ^recipient_id and is_nil(m.held_mute_id)),
+      :count
+    )
   end
 
   @doc "`{recipient_id, mail_id}` of mail whose `deliver_at` is in `(from, to]` (timed deliveries that arrived)."
   @spec due_deliveries(DateTime.t(), DateTime.t()) :: [{integer(), integer()}]
   def due_deliveries(from, to) do
     from(m in Mail,
-      where: m.deliver_at > ^from and m.deliver_at <= ^to,
+      where: m.deliver_at > ^from and m.deliver_at <= ^to and is_nil(m.held_mute_id),
       order_by: [asc: m.id],
       select: {m.recipient_id, m.id}
     )
@@ -103,7 +106,9 @@ defmodule BezgelorDb.Mail do
 
   def list_by_ids(recipient_id, ids, now) do
     from(m in Mail,
-      where: m.recipient_id == ^recipient_id and m.id in ^ids and m.deliver_at <= ^now,
+      where:
+        m.recipient_id == ^recipient_id and m.id in ^ids and m.deliver_at <= ^now and
+          is_nil(m.held_mute_id),
       where: is_nil(m.expires_at) or m.expires_at > ^now,
       order_by: [asc: m.id],
       preload: [attachments: ^attachments_query()]
@@ -150,12 +155,51 @@ defmodule BezgelorDb.Mail do
   @spec expired(DateTime.t(), pos_integer()) :: [Mail.t()]
   def expired(now, limit \\ 100) do
     from(m in Mail,
-      where: not is_nil(m.expires_at) and m.expires_at <= ^now,
+      where: not is_nil(m.expires_at) and m.expires_at <= ^now and is_nil(m.held_mute_id),
       order_by: [asc: m.id],
       limit: ^limit,
       preload: [attachments: ^attachments_query()]
     )
     |> Repo.all()
+  end
+
+  @doc """
+  Mail held back from its recipient because its sender was shadow-muted (newest first, with
+  attachments). Options: `:character_id` (sent by this character), `:recipient_id`, `:limit`
+  (default 200).
+  """
+  @spec list_held(keyword()) :: [Mail.t()]
+  def list_held(opts \\ []) do
+    from(m in Mail,
+      where: not is_nil(m.held_mute_id),
+      order_by: [desc: m.id],
+      limit: ^Keyword.get(opts, :limit, 200),
+      preload: [attachments: ^attachments_query()]
+    )
+    |> filter_held(opts)
+    |> Repo.all()
+  end
+
+  defp filter_held(query, opts) do
+    Enum.reduce(opts, query, fn
+      {:character_id, id}, q when is_integer(id) -> where(q, [m], m.sender_id == ^id)
+      {:recipient_id, id}, q when is_integer(id) -> where(q, [m], m.recipient_id == ^id)
+      _, q -> q
+    end)
+  end
+
+  @doc """
+  Let a held mail through: it is the recipient's from `now` on (its expiry starts then). `{:ok,
+  mail}`, or `{:error, :not_held}`.
+  """
+  @spec release_held(integer(), DateTime.t(), DateTime.t() | nil) ::
+          {:ok, Mail.t()} | {:error, :not_held}
+  def release_held(id, now, expires_at) do
+    {n, _} =
+      from(m in Mail, where: m.id == ^id and not is_nil(m.held_mute_id))
+      |> Repo.update_all(set: [held_mute_id: nil, deliver_at: now, expires_at: expires_at])
+
+    if n == 1, do: {:ok, get_mail(id)}, else: {:error, :not_held}
   end
 
   defp attachments_query, do: from(a in MailAttachment, order_by: [asc: a.index])
@@ -249,29 +293,52 @@ defmodule BezgelorDb.Mail do
   end
 
   @doc """
-  Take one attachment out of a mail: deletes its row (the other attachments
-  keep their indexes) and marks the mail NotReturnable. `{:ok, attachment}` or
+  Take one attachment out of a mail: deletes its row, moves the later attachments up one
+  index (the client numbers them by place in its list and moves the rest up after a take,
+  GitHub #1738) and marks the mail NotReturnable. `{:ok, attachment}` or
   `:none` when there is no such attachment (already taken).
   """
   @spec claim_attachment(integer(), integer()) :: {:ok, MailAttachment.t()} | :none
   def claim_attachment(mail_id, index) do
-    {n, rows} =
-      from(a in MailAttachment, where: a.mail_id == ^mail_id and a.index == ^index, select: a)
-      |> Repo.delete_all()
+    {:ok, result} =
+      Repo.transaction(fn ->
+        {n, rows} =
+          from(a in MailAttachment,
+            where: a.mail_id == ^mail_id and a.index == ^index,
+            select: a
+          )
+          |> Repo.delete_all()
 
-    case {n, rows} do
-      {1, [attachment]} ->
-        from(m in Mail,
-          where: m.id == ^mail_id,
-          update: [set: [flags: fragment("? | ?", m.flags, ^@flag_not_returnable)]]
-        )
-        |> Repo.update_all([])
+        case {n, rows} do
+          {1, [attachment]} ->
+            # (mail_id, index) is unique and not deferrable: park the later rows at -index, then
+            # put them one place below their old index, so no statement meets a row in its way.
+            from(a in MailAttachment,
+              where: a.mail_id == ^mail_id and a.index > ^index,
+              update: [set: [index: fragment("-?", a.index)]]
+            )
+            |> Repo.update_all([])
 
-        {:ok, attachment}
+            from(a in MailAttachment,
+              where: a.mail_id == ^mail_id and a.index < 0,
+              update: [set: [index: fragment("-? - 1", a.index)]]
+            )
+            |> Repo.update_all([])
 
-      _ ->
-        :none
-    end
+            from(m in Mail,
+              where: m.id == ^mail_id,
+              update: [set: [flags: fragment("? | ?", m.flags, ^@flag_not_returnable)]]
+            )
+            |> Repo.update_all([])
+
+            {:ok, attachment}
+
+          _ ->
+            :none
+        end
+      end)
+
+    result
   end
 
   @doc """
@@ -300,7 +367,8 @@ defmodule BezgelorDb.Mail do
       flags: flags,
       delivery_time: 0,
       deliver_at: now,
-      expires_at: expires_at
+      expires_at: expires_at,
+      held_mute_id: nil
     }
 
     {n, _} =

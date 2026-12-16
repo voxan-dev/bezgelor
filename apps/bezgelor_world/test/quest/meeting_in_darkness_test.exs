@@ -35,6 +35,24 @@ defmodule BezgelorWorld.Quest.MeetingInDarknessTest do
     assert eventually(fn -> objectives(id) == [1, 1, 1, 1] end, 3_000), inspect(objectives(id))
   end
 
+  test "one successful totem activation completes the demonstration while standing still", %{
+    id: id,
+    zone: zone
+  } do
+    guid = at(zone, id, [1, 0, 0, 0])
+    Instance.player_moved(zone, guid, @totem, nil)
+
+    totem =
+      zone
+      |> Instance.creatures_in_range(@totem, 2.0)
+      |> Enum.find(&(&1.entity.creature_id == 33_624))
+
+    assert totem
+    assert objectives(id) == [1, 0, 0, 0]
+    Instance.activate_unit(zone, guid, totem.entity.guid, :cast, 1)
+    assert eventually(fn -> objectives(id) == [1, 1, 1, 1] end, 5_000), inspect(objectives(id))
+  end
+
   # The holdout (8924, CompleteEvent 333) has no event of ours, so being at the totem stands in for it (a
   # designed rule since #95): a player who arrives before it is done gets the holdout first, then the step.
   test "arriving at the totem with the holdout open does the holdout and then the demonstration",
@@ -66,6 +84,36 @@ defmodule BezgelorWorld.Quest.MeetingInDarknessTest do
     Instance.player_moved(zone, guid, away, nil)
     Instance.player_moved(zone, guid, @laveka, nil)
     assert eventually(fn -> objectives(id) == [1, 1, 1, 1] end, 3_000), inspect(objectives(id))
+  end
+
+  # #930: the reports were filed standing at the totem (Witchwake Cavern) with the step open and the event never
+  # started. A player who comes back into the world at one of those spots, with no walk-in across the totem's
+  # edge, completes it with the first small step there.
+  for {report, spot} <- [
+        {482, {-5347.0, -939.5, 19.9}},
+        {1804, {-5345.7, -939.5, 20.0}},
+        {1833, {-5346.5, -939.5, 20.2}}
+      ] do
+    test "logging in at the totem where report #{report} stood completes the demonstration on the first step",
+         %{
+           id: id,
+           zone: zone
+         } do
+      spot = unquote(Macro.escape(spot))
+
+      MemoryStore.save_quest(id, %{
+        id: @quest,
+        state: 1,
+        flags: 2,
+        objectives: [1, 1, 1, 0],
+        reset: nil
+      })
+
+      guid = enter(zone, connection(), id: id, position: spot, character: [level: 13])
+      {x, y, z} = spot
+      Instance.player_moved(zone, guid, {x + 0.3, y, z}, nil)
+      assert eventually(fn -> objectives(id) == [1, 1, 1, 1] end, 3_000), inspect(objectives(id))
+    end
   end
 
   test "the switch takes it out", %{id: id, zone: zone} do
