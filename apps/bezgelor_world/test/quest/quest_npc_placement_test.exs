@@ -40,12 +40,11 @@ defmodule BezgelorWorld.Quest.QuestNpcPlacementTest do
            # Receivers with no spawn and no receiver location (8117, 9203).
            # The Exile arkship's Docking Bay copies of Durek and Lazarin (47749, 47750): not in
            # the arkship's instance data.
-           # Placed since by where Jabbithole's users saw them (jabbithole_positions.json): 3506, 5548,
-           # 9130, 9134, 9147.
-           # 9144 (1.1.6, fix/rpt-museum): the Dominion twin of 9145. Its giver, Farside's Primal Matrix
-           # Stabilizer (53833), had no spawn on 1.1.5 either ("unplaced" in designed_spawns.json); the
-           # quest is in scope since its receiver Artemis Zin also stands in the museum (WorldZone 4380,
-           # under Illium). On 1.1.5 her only places were the generator's guesses with no zone (area 0).
+           # Placed since by where Jabbithole's users saw them (jabbithole_positions.json): 9130, 9134,
+           # 9147. 3506 and 5548 were too, but their givers are communicator-call faces that stood beside
+           # the captured NPC of the same name; the generator leaves them unplaced again (call_face?/2).
+           # 9144 and 9145 (the Primal Matrix Stabilizers 53833 and 53849 of Farside) are placed since the
+           # Farside sightings (creature_spawns_jabbithole.json, #1757).
            [{5766, :giver}, {5822, :giver}, {8117, :giver}] ++
              [
                {9131, :giver},
@@ -53,7 +52,7 @@ defmodule BezgelorWorld.Quest.QuestNpcPlacementTest do
                {9133, :giver},
                {9135, :giver}
              ] ++
-             [{9144, :giver}, {9145, :giver}, {9203, :giver}, {10610, :giver}, {10612, :giver}] ++
+             [{9203, :giver}, {10610, :giver}, {10612, :giver}] ++
              [
                {4969, :giver},
                {5504, :giver},
@@ -63,6 +62,8 @@ defmodule BezgelorWorld.Quest.QuestNpcPlacementTest do
                {6438, :giver}
              ] ++
              [{8117, :receiver}, {9203, :receiver}] ++
+             # #1957: Corrigan's private copy stands at the crash site (designed-values).
+             [{6613, :receiver}] ++
              [{6759, :talk_to}, {6762, :talk_to}]
          )
 
@@ -125,6 +126,15 @@ defmodule BezgelorWorld.Quest.QuestNpcPlacementTest do
     assert Relations.receivers(9144) == [53_616]
   end
 
+  test "Renzo's journal stays in Northern Wilds and his wife's hand-in stays in Thayd" do
+    Relations.warm()
+
+    assert Enum.any?(Scope.places(37_237), &(&1.world == 426 and &1.area_id == 597))
+    assert 53_909 in Relations.receivers(9153)
+    assert Enum.any?(Scope.places(53_909), &(&1.world == 51 and &1.area_id == 2546))
+    refute Enum.any?(Scope.places(53_909), &(&1.world == 426))
+  end
+
   defp gaps(%{id: id, info: info}) do
     givers = Enum.filter(Relations.givers(id), &creature?/1)
     receivers = Enum.filter(Relations.receivers(id), &creature?/1)
@@ -138,6 +148,11 @@ defmodule BezgelorWorld.Quest.QuestNpcPlacementTest do
     places = Enum.flat_map(givers, &Scope.places/1)
 
     cond do
+      # The face of the communicator call that offers the quest: the call gives it, and the captured
+      # NPC it stands for is in the world (generate.py's drop_call_faces, report 1727 of #1300).
+      places == [] and Enum.all?(givers, &call_face?(&1, id)) ->
+        []
+
       places == [] ->
         [{id, :giver, givers, "no spawn"}]
 
@@ -150,6 +165,20 @@ defmodule BezgelorWorld.Quest.QuestNpcPlacementTest do
     end
   end
 
+  defp call_face?(creature_id, quest_id) do
+    MapSet.member?(call_faces(), {creature_id, quest_id})
+  end
+
+  defp call_faces do
+    path = Path.join(:code.priv_dir(:bezgelor_data), "data/designed_spawns.json")
+
+    for e <- path |> File.read!() |> Jason.decode!() |> Map.fetch!("unplaced"),
+        e["role"] == "giver",
+        e["reason"] =~ "communicator call",
+        into: MapSet.new(),
+        do: {e["creature_id"], e["quest_id"]}
+  end
+
   defp receiver_gaps(_id, _info, []), do: []
 
   defp receiver_gaps(id, info, receivers) do
@@ -159,10 +188,13 @@ defmodule BezgelorWorld.Quest.QuestNpcPlacementTest do
       places = Enum.flat_map(receivers, &Scope.places/1)
 
       locations =
-        locations([
+        [
           Info.field(info, :WorldLocation2IdReceiver)
           | Enum.map(@alt_receivers, &Info.field(info, &1))
-        ])
+        ]
+        # A Widow's Closure reuses Final Farewell's marker at Renzo's corpse, not its Thayd hand-in.
+        |> Enum.reject(&(id == 9153 and &1 == 40_430))
+        |> locations()
 
       cond do
         places == [] ->

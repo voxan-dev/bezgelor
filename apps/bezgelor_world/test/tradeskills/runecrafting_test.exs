@@ -114,6 +114,49 @@ defmodule BezgelorWorld.RunecraftingTest do
       assert Runes.default_slots(%{row | quality_id: 2}, 77) == []
       assert Runes.default_slots(Map.put(row, :id, @fixed), 77) == [6, 5, 7]
     end
+
+    # Items 90178-90183 have a rune instance with two untyped sockets: the client starts them with two slots
+    # (its definedSocketCount), and the server gave them the quality's four random ones.
+    test "an item whose rune instance has only untyped sockets starts with as many slots as the instance defines" do
+      for id <- 90_178..90_183 do
+        row = rune_item(id)
+        assert %{definedSocketCount: 2} = instance_of(id)
+        slots = Runes.default_slots(row, 77)
+        assert length(slots) == 2, "item #{id}: #{inspect(slots)}"
+        assert length(slots) == Runes.base_slots(row), "item #{id}"
+      end
+    end
+
+    # Every piece of gear with a rune instance and no typed socket: the slots it starts with are the instance's
+    # count, whatever the quality says (a count of 0 gives none).
+    test "gear with a rune instance but no fixed socket starts with the instance's slot count" do
+      checked =
+        for %{id: item_id} <- BezgelorData.Store.list(:item_rune_links),
+            {:ok, r} <- [BezgelorData.Store.get(:items, item_id)],
+            row = Map.put(r, :id, item_id),
+            Runes.gear?(row),
+            Runes.fixed_sockets(item_id) in [nil, []],
+            %{definedSocketCount: n} <- [instance_of(item_id)],
+            is_integer(n) do
+          assert length(Runes.default_slots(row, 77)) == n, "item #{item_id}"
+        end
+
+      assert checked != []
+    end
+
+    defp rune_item(id) do
+      {:ok, r} = BezgelorData.Store.get(:items, id)
+      Map.put(r, :id, id)
+    end
+
+    defp instance_of(item_id) do
+      with {:ok, %{itemRuneInstanceId: iid}} <- BezgelorData.Store.get(:item_rune_links, item_id),
+           {:ok, instance} <- BezgelorData.Store.get(:item_rune_instances, iid) do
+        instance
+      else
+        _ -> nil
+      end
+    end
   end
 
   describe "the install plan (pure)" do
@@ -682,6 +725,44 @@ defmodule BezgelorWorld.RunecraftingTest do
       assert Enum.any?(packets, &match?(%P.ServerCraftingFinish{pass: true, item_id: 83_545}, &1))
       assert count(cid, 83_545) == 1
       assert BezgelorWorld.SupplySatchel.count(BezgelorWorld.SupplySatchel.load(cid), 78_092) == 0
+    end
+
+    # Reports 2463 and 2462: the bar filled, the server refused (missing materials) and sent nothing,
+    # so the client's craft never ended and could be neither completed nor abandoned. A refused rune
+    # craft ends it with ServerCraftingFinish (pass false), as a refused completion does; nothing is taken.
+    test "a rune craft refused for missing materials ends the client's craft" do
+      {_account, character} = account_with_character()
+      cid = character.id
+      c = %{id: cid, name: character.name, level: 50}
+      Tradeskills.enter_world(cid, 50)
+      ctx = %{character: c, session: %{}, station_check: fn _, _, _ -> true end}
+      message = %{spellcast_id: 1, station_unit_id: 1, schematic_id: 3526, count: 1}
+
+      assert {:ok, [%P.ServerCraftingFinish{pass: false, schematic_id: 3526}]} =
+               BezgelorWorld.Handler.TradeskillHandler.run(ctx, :client_crafting_craft_item_auto_craft, message)
+
+      assert count(cid, 78_250) == 0
+    end
+
+    # Lesser Life Rune: Health (3526): 2 x 78093 and 1 x 78096, both satchel materials; made from the satchel.
+    test "Lesser Life Rune: Health is made from its two satchel materials" do
+      {_account, character} = account_with_character()
+      cid = character.id
+      c = %{id: cid, name: character.name, level: 50}
+      Tradeskills.enter_world(cid, 50)
+      ctx = %{character: c, session: %{}, station_check: fn _, _, _ -> true end}
+
+      {satchel, _, _} = BezgelorWorld.SupplySatchel.add(BezgelorWorld.SupplySatchel.load(cid), 78_093, 2)
+      {satchel, _, _} = BezgelorWorld.SupplySatchel.add(satchel, 78_096, 1)
+      BezgelorDb.Tradeskills.put_satchel(cid, satchel)
+
+      message = %{spellcast_id: 1, station_unit_id: 1, schematic_id: 3526, count: 1}
+
+      assert {:ok, packets} = BezgelorWorld.Handler.TradeskillHandler.run(ctx, :client_crafting_craft_item_auto_craft, message)
+      assert Enum.any?(packets, &match?(%P.ServerCraftingFinish{pass: true, item_id: 78_250}, &1))
+      assert count(cid, 78_250) == 1
+      assert BezgelorWorld.SupplySatchel.count(BezgelorWorld.SupplySatchel.load(cid), 78_093) == 0
+      assert BezgelorWorld.SupplySatchel.count(BezgelorWorld.SupplySatchel.load(cid), 78_096) == 0
     end
 
     # The client names its engraving station's unit when it makes a rune (reports #377, #659, #1261:

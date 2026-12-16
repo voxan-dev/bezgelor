@@ -46,11 +46,7 @@ defmodule BezgelorWorld.Sweep.Semantics do
   # A vendor of the objective's TargetGroup sells the item that is the virtual item's twin.
   defp purchasable?(%{type: 32, target_group: tg} = o, ctx) when tg != 0 do
     Enum.any?(Map.get(ctx.members, tg, []), fn creature_id ->
-      stock =
-        with :error <- Store.get_entity_vendor(creature_id),
-             do: BezgelorWorld.Vendor.stock(creature_id)
-
-      case stock do
+      case vendor_stock(creature_id) do
         {:ok, %{items: items}} ->
           groups = Relations.target_groups(creature_id)
           Enum.any?(items, &ObjectiveRules.purchase_matches?(o, &1.item_id, groups))
@@ -61,7 +57,19 @@ defmodule BezgelorWorld.Sweep.Semantics do
     end)
   end
 
-  defp purchasable?(_o, _ctx), do: false
+  defp purchasable?(o, _ctx) do
+    with {creature_id, item_id} <- ObjectiveRules.scripted_purchase(o),
+         {:ok, %{items: items}} <- vendor_stock(creature_id) do
+      Enum.any?(items, &(&1.item_id == item_id))
+    else
+      _ -> false
+    end
+  end
+
+  defp vendor_stock(creature_id) do
+    with :error <- Store.get_entity_vendor(creature_id),
+         do: BezgelorWorld.Vendor.stock(creature_id)
+  end
 
   def exists?(table, id), do: id != 0 and match?({:ok, _}, Store.get(table, id))
 
@@ -92,6 +100,21 @@ defmodule BezgelorWorld.Sweep.Semantics do
       # A ride: done when its quest vehicle's route sets the rider down.
       (vehicle = BezgelorWorld.Escorts.ride_vehicle(o.id)) && match?({:ok, _}, Store.get_vehicle_route(vehicle)) ->
         :ride
+
+      BezgelorWorld.Scripts.OpeningDoors.scripted_objective?(o.id) ->
+        :quest_script
+
+      o.type == @complete_event and BezgelorWorld.Scripts.HostileNegotiations.handles?(o.id) ->
+        :quest_script
+
+      o.type == @complete_event and BezgelorWorld.Scripts.ExoLab14Defence.handles?(o.id) ->
+        :quest_script
+
+      o.type == @complete_event and BezgelorWorld.Scripts.StrangeIdol.handles?(o.id) ->
+        :quest_script
+
+      o.type == @complete_event and BezgelorWorld.Scripts.BuzzbingOnslaught.handles?(o.id) ->
+        :quest_script
 
       o.type == @complete_event and
           (Map.has_key?(ctx.events, o.data) or ObjectiveRules.event_stand_in?(o) or ObjectiveRules.paired_event?(o)) ->
@@ -147,7 +170,9 @@ defmodule BezgelorWorld.Sweep.Semantics do
       ([o.data] ++
          Map.get(ctx.members, o.data, []) ++
          Map.get(ctx.members, Map.get(o, :target_group, 0), []) ++
-         ObjectiveRules.virtual_collect_text_units(o) ++ faction_members)
+         ObjectiveRules.virtual_collect_text_units(o) ++
+         (o |> ObjectiveRules.virtual_collect_reference() |> Map.values() |> Enum.concat()) ++
+         faction_members ++ ObjectiveRules.event_use_units(o))
       |> Enum.reject(&(&1 == 0))
       |> Enum.uniq()
 
@@ -182,6 +207,7 @@ defmodule BezgelorWorld.Sweep.Semantics do
   # A unit with every key the evaluator reads.
   def full_unit do
     %{
+      type: :player,
       level: 20,
       race: 1,
       class: 1,
@@ -207,7 +233,27 @@ defmodule BezgelorWorld.Sweep.Semantics do
       creature_difficulty: nil,
       public_events: MapSet.new(),
       public_event_objectives: %{},
-      item: %{family_id: 0, category_id: 0, power_level: 0}
+      item: %{family_id: 0, category_id: 0, power_level: 0},
+      challenges_activated: MapSet.new(),
+      challenges_unlocked: MapSet.new(),
+      pet_flairs: [],
+      reputation: %{},
+      unlocked_amp_ids: [],
+      known_dye_ramps: MapSet.new(),
+      costume_unlocks: [],
+      path_level: 1,
+      path_missions: %{},
+      path_episode: 0,
+      path_completed: MapSet.new(),
+      path_faction: nil,
+      sex: 0,
+      position: {0.0, 0.0, 0.0},
+      equipped_items: MapSet.new(),
+      item_counts: %{},
+      challenges_on_cooldown: MapSet.new(),
+      achievement_data: %{},
+      public_event_objective_counts: %{},
+      creature_near?: fn _id, _position, _range -> false end
     }
   end
 end

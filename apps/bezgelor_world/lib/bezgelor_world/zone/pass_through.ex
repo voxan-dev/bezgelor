@@ -46,6 +46,10 @@ defmodule BezgelorWorld.Zone.PassThrough do
   @spec radius(non_neg_integer()) :: float()
   def radius(creature_id), do: hit_radius(creature_id) + @reach
 
+  @doc "The reach added to a unit's hit radius: the player's own hit radius and the slack."
+  @spec reach() :: float()
+  def reach, do: @reach
+
   @doc "How far above and below its spawn point a unit's column reaches."
   @spec height() :: float()
   def height, do: @height
@@ -62,7 +66,7 @@ defmodule BezgelorWorld.Zone.PassThrough do
   """
   @spec crossed?(tuple(), tuple(), tuple(), float(), float()) :: boolean()
   def crossed?(from, to, unit, radius, height \\ @height) do
-    from = if distance(from, to) > @max_step, do: to, else: from
+    from = movement_start(from, to)
     {fx, fy, fz} = from
     {tx, ty, tz} = to
     {ux, uy, uz} = unit
@@ -78,6 +82,10 @@ defmodule BezgelorWorld.Zone.PassThrough do
         min(y0, y1) <= uy + height and max(y0, y1) >= uy - height
     end
   end
+
+  @doc "Start of the movement segment, or the destination alone for a relocation."
+  @spec movement_start(tuple(), tuple()) :: tuple()
+  def movement_start(from, to), do: if(distance(from, to) > @max_step, do: to, else: from)
 
   # The part {t0, t1} of the segment `offset + t * delta` (t in 0..1, horizontal x and z
   # relative to the unit) within `radius` of the unit, or nil.

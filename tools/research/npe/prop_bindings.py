@@ -354,8 +354,20 @@ def pad_bindings(index_path):
 # the client drew a second tree in the air beside the map's (player reports on 8784: "Elderoot is
 # double spawned"), and the map's tree, a prop, could not be talked to. The unit is bound to the prop
 # and moved onto it, as Everstar Grove's landed Aurin ship 48242 is bound to the map's copy of the ship
-# (another model of the same thing). creature -> (world, map prefix, prop model, how far the prop may be).
-PROP_UNITS = {36247: (990, 'map/eastern/eastern.', 'Cine_EverstarGrove_ElderrootAwakened_EXPORT_elderoot.m3', 75.0)}
+# (another model of the same thing).
+#
+# Subject A43K (26211, "Q5911 - Subject A43K - Owanee Basin - ALT"), the mammodin "Lost Mammodin" (5911) has
+# the player use, is drawn with PRP_Corpse_Meomoth_Exotic_000 (Creature2DisplayInfo 22924). Its designed spawn
+# stands at the objective's marker (WorldLocation2 19430), 0.9 m from the map's own corpse prop 1593676 of that
+# model; Jabbithole's users saw the unit at the prop's place, (-4815, -959, -376). Unbound, the client drew the
+# corpse twice, one inside the other, and the prop's body blocked the use (a line of sight error, report 2320,
+# #1300). Bound and moved onto the prop, as Elderoot is.
+# creature -> (world, map prefix, prop model, how far the prop may be, what the unit is drawn as, the thing).
+PROP_UNITS = {
+    26211: (22, 'map/western/western.', 'PRP_Corpse_Meomoth_Exotic_000.m3', 2.0, 'the mammodin corpse', 'corpse'),
+    36247: (990, 'map/eastern/eastern.', 'Cine_EverstarGrove_ElderrootAwakened_EXPORT_elderoot.m3', 75.0,
+            'the whole tree', 'tree'),
+}
 
 
 def prop_unit_bindings(index_path):
@@ -363,7 +375,7 @@ def prop_unit_bindings(index_path):
     archive = unpack.ArchiveData(unpack.archive_path_for(index_path))
     designed = json.load(open(DESIGNED))['spawns']
     out = []
-    for cid, (world, prefix, model, reach) in sorted(PROP_UNITS.items()):
+    for cid, (world, prefix, model, reach, drawn_as, thing) in sorted(PROP_UNITS.items()):
         for s in [s for s in designed if s['world_id'] == world and s['creature_id'] == cid]:
             records = area_records(index, archive, cells(prefix, [s['position']]))
             near = [(math.dist(r[0], s['position']), pid, r) for pid, r in records.items()
@@ -374,9 +386,10 @@ def prop_unit_bindings(index_path):
             out.append({'world_id': world, 'creature_id': cid, 'position': s['position'],
                         'active_prop_id': pid, 'prop': pid, 'prop_model': model,
                         'move_to': [round(v, 3) for v in r[0]], 'yaw': r[3], 'provenance': 'derived',
-                        'basis': 'Designed spawn of %d (%s); the unit is drawn as the whole tree and the map prop %d '
-                                 '(%s), %.1f m away, is that tree: it is bound to it and moved onto it, so the '
-                                 'client draws one tree, the unit' % (cid, s.get('basis', ''), pid, model, d)})
+                        'basis': 'Designed spawn of %d (%s); the unit is drawn as %s and the map prop %d '
+                                 '(%s), %.1f m away, is that %s: it is bound to it and moved onto it, so the '
+                                 'client draws one %s, the unit' % (cid, s.get('basis', ''), drawn_as, pid, model, d,
+                                                                   thing, thing)})
     return out
 
 
@@ -435,6 +448,45 @@ def designed_mailboxes(index_path, zones):
     return out
 
 
+# Exile Express (5181): four units stood unbound at objective markers and drew extra
+# furniture. The client's Eastern.3b48.area places these props beside the markers,
+# in the delivery locations named by the quest. Two markers have no nearby Pell
+# bench: use the existing container and weapons crate with their matching displays.
+EXILE_EXPRESS_PROPS = {
+    20787: (960343, 'PRP_SanctuaryCommon_Desk_000.m3', None),
+    20788: (954373, 'PRP_Container_Defiance_000.m3', 23438),
+    20789: (954166, 'PRP_Table_PicnicBoardsFold_Brown_003.m3', None),
+    20790: (957819, 'PRP_Crate_SmugglerWeapon_Brown_000.m3', 22594),
+}
+
+
+def exile_express_bindings(index_path):
+    index = unpack.Index(index_path)
+    archive = unpack.ArchiveData(unpack.archive_path_for(index_path))
+    records = area_records(index, archive, {'map/eastern/eastern.3b48.area'})
+    spawns = [s for s in json.load(open(DESIGNED))['spawns']
+              if s['world_id'] == 51 and s.get('quest_id') == 5181 and s['creature_id'] in EXILE_EXPRESS_PROPS]
+    out = []
+    for cid, (pid, model, display) in EXILE_EXPRESS_PROPS.items():
+        target = [s for s in spawns if s['creature_id'] == cid]
+        if len(target) != 1 or pid not in records or records[pid][1] != model:
+            sys.exit('Exile Express delivery %d: expected one designed spawn and map prop %d (%s)'
+                     % (cid, pid, model))
+        s = target[0]
+        pos, _, _, y, _ = records[pid]
+        b = {'world_id': 51, 'creature_id': cid, 'position': s['position'],
+             'active_prop_id': pid, 'prop': pid, 'prop_model': model,
+             'move_to': [round(v, 3) for v in pos], 'yaw': y, 'provenance': 'derived',
+             'basis': 'Exile Express delivery point (%s); moved onto the furniture at the delivery location, '
+                      'prop %d (%s) in Eastern.3b48.area, so the client draws one piece of furniture'
+                      % (s['basis'], pid, model)}
+        if display is not None:
+            b['display_info'] = display
+            b['basis'] += '; display %d matches this prop instead of drawing a Pell bench' % display
+        out.append(b)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--index', default=os.path.join(os.environ.get('XDG_DATA_HOME', os.path.expanduser('~/.local/share')),
@@ -446,7 +498,8 @@ def main():
     spawns = zones[WORLD]
     area = read_area_props(a.index)
     found = (bindings(read_layout(a.index, LAYOUT), spawns, placement(area, LAYOUT)) + area_bindings(area, spawns)
-             + pad_bindings(a.index) + arrival_bindings(a.index, zones) + prop_unit_bindings(a.index))
+             + pad_bindings(a.index) + arrival_bindings(a.index, zones) + prop_unit_bindings(a.index)
+             + exile_express_bindings(a.index))
     doc = {'generated_by': 'tools/research/npe/prop_bindings.py', 'bindings': found,
            'designed_units': designed_screens(a.index, area) + designed_mailboxes(a.index, zones_all)}
     text = json.dumps(doc, indent=1) + '\n'
