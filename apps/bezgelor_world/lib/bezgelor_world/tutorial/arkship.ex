@@ -43,6 +43,11 @@ defmodule BezgelorWorld.Tutorial.Arkship do
       objective_teleports: Map.new(t["objective_teleports"] || [], &{&1["objective"], &1["to"]}),
       escorts: for(e <- t["escorts"] || [], do: %{quest: e["quest"], rescue: e["rescue"], deliver: e["deliver"]}),
       voyage: t["voyage"],
+      departure_gate: t["departure_gate"] || 0,
+      auto_objectives:
+        for a <- t["auto_objectives"] || [] do
+          %{quest: a["quest"], after: a["after"], objective: a["objective"]}
+        end,
       departures:
         for d <- t["departures"] || [] do
           %{creature_id: d["creature_id"], destination: d["destination"], objective_id: d["objective_id"]}
@@ -96,22 +101,41 @@ defmodule BezgelorWorld.Tutorial.Arkship do
     teleports ++ accepted
   end
 
-  @doc "An objective progressed: a finished tram/teleporter step moves the player."
+  @doc """
+  An objective progressed: a finished tram/teleporter step moves the player, and a step that
+  nobody can do (`auto_objectives`: a cinematic, an event the server does not run) is credited
+  once the step before it is done.
+  """
   def objective_changed(spec, player, quest_id, index, quests, _construct?) do
     if objective_done?(quests, quest_id, index) do
+      objective_id = objective_id(quest_id, index)
+
       teleport =
-        with {:ok, info} <- Info.get(quest_id),
-             %{id: objective_id} <- Enum.at(info.objectives, index),
-             to when is_binary(to) <- Map.get(spec.objective_teleports, objective_id) do
-          teleport(spec, player, to)
-        else
+        case Map.get(spec.objective_teleports, objective_id) do
+          to when is_binary(to) -> teleport(spec, player, to)
           _ -> []
         end
 
-      teleport ++ prompts(spec, player, {:objective, quest_id, index})
+      teleport ++ auto_objectives(spec, player, quest_id, objective_id) ++ prompts(spec, player, {:objective, quest_id, index})
     else
       escort(spec, player, quest_id, index, quests)
     end
+  end
+
+  defp objective_id(quest_id, index) do
+    with {:ok, info} <- Info.get(quest_id),
+         %{id: id} <- Enum.at(info.objectives, index) do
+      id
+    else
+      _ -> nil
+    end
+  end
+
+  defp auto_objectives(_spec, _player, _quest_id, nil), do: []
+
+  defp auto_objectives(spec, player, quest_id, objective_id) do
+    for %{quest: ^quest_id, after: ^objective_id, objective: next} <- Map.get(spec, :auto_objectives, []),
+        do: {:advance_objective, player.guid, next, 1}
   end
 
   # An escort objective's delivery (a planter reached) takes every rescued
@@ -135,7 +159,7 @@ defmodule BezgelorWorld.Tutorial.Arkship do
          true <- near?(player, unit) do
       voyage = spec.voyage
 
-      if state(quests, voyage) in [@accepted, @achieved] and objective_done?(quests, voyage, 0) do
+      if state(quests, voyage) in [@accepted, @achieved] and objective_done?(quests, voyage, Map.get(spec, :departure_gate, 0)) do
         [{:advance_objective, player.guid, d.objective_id, 1} | travel(spec, player, d.destination)]
       else
         [{:log, :info, "[Tutorial] departure #{d.creature_id} refused: briefing not done"}]

@@ -111,7 +111,7 @@ fidelity.
 
 ## Not built (open)
 
-* The Dominion arkship (the Destiny, world 1634: Rise and Shine, Moving
+* The Dominion arkship (the Destiny, world 1634) is built in [dominion-arkship.md](dominion-arkship.md); its notes below on what it needs are kept for reference. (Rise and Shine, Moving
   Targets, Misplaced Mordesh, Burning Trees Busting Skulls, Seizing the
   Saboteur, Ready for the Big Time; 238 anchors, 36 communicator rows). The
   same generator and engine apply (`Tutorial.Arkship`), but it needs more:

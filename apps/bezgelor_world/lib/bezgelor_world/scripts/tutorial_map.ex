@@ -2,7 +2,7 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
   @moduledoc """
   The tutorial maps' script: the New Player Experience (world 3460; NF
   `TutorialMapScript`, which only queues the awakening cinematic) and the
-  Exile arkship (world 1537, `BezgelorWorld.Tutorial.Arkship`). It runs the tutorial chain from
+  arkships (the Exile's world 1537 and the Dominion's 1634, `BezgelorWorld.Tutorial.Arkship`). It runs the tutorial chain from
   the world's instance data (`BezgelorWorld.Tutorial`, whose moduledoc lists
   what the server does): arrival, the quests nobody gives or receives, the
   projectors, the Primal Manifestations' buffs, the construct and the departure to
@@ -17,7 +17,7 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
   Logging `[Tutorial]`; telemetry `[:bezgelor, :tutorial, :arrival | :step |
   :departure]`.
   """
-  use BezgelorWorld.Script, map: [3460, 1537], kind: :instanced_map
+  use BezgelorWorld.Script, map: [3460, 1537, 1634], kind: :instanced_map
 
   require Logger
 
