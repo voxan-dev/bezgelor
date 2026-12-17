@@ -12,6 +12,7 @@ defmodule BezgelorWorld.E2E.ShiphandSessionTest do
     * the client receives ServerPublicEventEnd, with a gold medal for the optional objectives done.
   """
   use BezgelorDb.DataCase
+  require Logger
 
   alias BezgelorCore.EntityId
   alias BezgelorDb.{Accounts, Characters, Realms}
@@ -357,8 +358,11 @@ defmodule BezgelorWorld.E2E.ShiphandSessionTest do
       |> Enum.with_index(1)
       |> Enum.reduce({client, []}, fn {vent, n}, {client, closed} ->
         Instance.player_moved(key, guid, vent.position, {0.0, 0.0, 0.0})
+        if n == 1, do: vent_debug_logs(:debug)
         client = TestClient.send_packet(client, :client_activate_unit_cast, <<n::little-32, vent.guid::little-32>>)
-        assert eventually(fn -> vents_objective.().count == n end), "vent #{n}: #{inspect(vents_objective.())}"
+        counted = eventually(fn -> vents_objective.().count == n end, if(n == 1, do: 60, else: 150))
+        client = if n == 1, do: vent_debug(client, key, guid, vent, counted), else: client
+        assert counted, "vent #{n}: #{inspect(vents_objective.())}"
         {client, inbox} = TestClient.collect(client, 1_000)
         closed = [vent.guid | closed]
         open = for v <- [first | others], v.guid not in closed, do: v.guid
@@ -386,6 +390,58 @@ defmodule BezgelorWorld.E2E.ShiphandSessionTest do
     assert eventually(fn -> vents_objective.().status == :succeeded end)
     {client, _} = TestClient.collect(client, 300)
     TestClient.close(client)
+  end
+
+
+  # DEBUG (vent-order-debug, not for the PR): what the instance holds after the first vent's activation.
+  @vent_debug_modules [
+    BezgelorWorld.Zone.Instance,
+    BezgelorWorld.Spell.Caster,
+    BezgelorWorld.Zone.PublicEvents,
+    BezgelorWorld.PublicEvent,
+    BezgelorWorld.Zone.ClientSideInteractions,
+    BezgelorProtocol.Handler.ActivateUnitCastHandler
+  ]
+
+  defp vent_debug_logs(level) do
+    for m <- @vent_debug_modules, do: Logger.put_module_level(m, level)
+    IO.puts("VENTDBG logs #{level} at #{System.monotonic_time(:millisecond)}")
+  end
+
+  defp vent_debug(client, {zone, id} = key, guid, vent, counted) do
+    {client, inbox} = TestClient.collect(client, 500)
+    for m <- @vent_debug_modules, do: Logger.delete_module_level(m)
+    IO.puts("VENTDBG counted=#{inspect(counted)} key=#{inspect(key)} guid=#{guid} vent=#{vent.guid}")
+    IO.puts("VENTDBG ops=#{inspect(Enum.map(inbox, &elem(&1, 0)) |> Enum.reject(&(&1 == :server_entity_command)), limit: :infinity)}")
+
+    for {op, data} <- inbox,
+        op in [:server_spell_cast_result, :server_spell_start, :server_spell_go, :server_spell_finish, :server_cast_result],
+        do: IO.puts("VENTDBG #{op} #{Base.encode16(binary_part(data, 0, min(32, byte_size(data))))}")
+
+    st = :sys.get_state(Instance.via_tuple(zone, id))
+    info = st.player_info[guid]
+    entity = st.entities[guid]
+    IO.puts("VENTDBG player pos=#{inspect(entity && entity.position)} health=#{inspect(entity && entity.health)} ghost=#{inspect(info && Map.get(info, :ghost))} in_combat=#{MapSet.member?(st.players_in_combat, guid)}")
+
+    caster = info && info.caster
+
+    if caster do
+      pending =
+        for {cid, c} <- caster.pending,
+            do: {cid, (case Map.get(c, :spell4) do %{id: sid} -> sid; _ -> nil end), Map.get(c, :activate_unit),
+                 Map.take(Map.get(c, :request, %{}) || %{}, [:activate_unit, :client_cast_id, :spell4_id])}
+
+      IO.puts("VENTDBG caster pending=#{inspect(pending)} activated=#{inspect(caster.activated)} gcd=#{inspect(caster.global_cooldowns)} queued=#{inspect(Map.keys(caster.queued))} cooldowns=#{inspect(caster.cooldowns, limit: 20)}")
+    end
+
+    IO.puts("VENTDBG event_units=#{inspect(Map.get(Map.get(st, :event_units, %{}), guid), limit: 50)}")
+    c = st.zone_creatures.creatures[vent.guid]
+    IO.puts("VENTDBG vent keys=#{inspect(c && Map.keys(c))}")
+    IO.puts("VENTDBG vent spawn_def=#{inspect(c && Map.take(Map.get(c, :spawn_def) || %{}, [:quest_checklist_idx, :stand_state, :phase, :script_flags, :active_prop_id]))} pos=#{inspect(c && c.entity.position)}")
+    IO.puts("VENTDBG hidden=#{inspect(Instance.hidden_units(key, guid))}")
+    IO.puts("VENTDBG 228=#{inspect(Enum.find(event_state(key, 95).objective_states, &(&1.id == 228)))}")
+    IO.puts("VENTDBG instances=#{inspect(Enum.map(Instances.list(), &{&1.world_id, &1.key}))}")
+    client
   end
 
   # Player reports (13 accounts, 1.1.0 to 1.1.2): Freight Supervisor Lola is not inside to hand "Lost in the Ring" to or to start
