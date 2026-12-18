@@ -141,6 +141,17 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     {{588.80, -873.58, 756.43}, -143.64},
     {{546.93, -873.46, 793.15}, -142.78}
   ]
+  # The walls round Drokk's floor (map props PRP_Walls_Generic_BossIndicator_Hexagon_001 of osundungeon's area files:
+  # id, position, yaw; derived): a community tester saw them rise when Drokk is pulled (retail). Each is drawn through
+  # a door unit bound to the prop (ActivePropId): open (down) until the pull, shut (up) while he fights. Unbound, the
+  # client drew them standing all the time. The unit is the Drokk door's Creature2 (34155, a door with no model).
+  @drokk_walls [
+    {2_697_142, {548.35, -868.42, 899.54}, 150.2},
+    {2_697_141, {543.79, -869.96, 944.34}, 123.3},
+    {2_697_132, {594.90, -869.26, 880.70}, 180.0},
+    {2_697_136, {643.30, -869.37, 899.96}, 207.8},
+    {2_697_135, {648.54, -871.40, 947.48}, 232.8}
+  ]
   @protector 37_111
   @probe 37_792
   @guard_side 2.0
@@ -199,7 +210,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
        {:timer, :drokk_poll, @forge_poll_ms},
        {:spawn, @flames_receiver, @flames_receiver_at, %{tag: :flames_receiver, faction: 170}},
        {:log, :info, "Ruins of Kel Voreth started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})"}
-     ] ++ doors ++ [door(34_155, :open)] ++ grond ++ cage_actions(), state}
+     ] ++ doors ++ [door(34_155, :open)] ++ drokk_walls() ++ grond ++ cage_actions(), state}
   end
 
   # -- signals from the encounters and the sub-scripts -----------------------------------------
@@ -231,15 +242,16 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   defp signal("boss_engaged", "drokk", state, ctx) do
     mechanic(ctx, "drokk_door_closed", "drokk")
-    {[door(34_155, :close)], %{state | drokk: true}}
+    {[door(34_155, :close), walls(:close)], %{state | drokk: true}}
   end
 
   defp signal("boss_reset", "drokk", state, _ctx),
-    do: {[door(34_155, :open)], %{state | drokk: false}}
+    do: {[door(34_155, :open), walls(:open)], %{state | drokk: false}}
 
   defp signal("boss_down", "drokk", state, _ctx),
     do:
-      {[door(34_155, :open), door(54_221, :open), {:timer, :forge_poll, @forge_poll_ms}] ++ activate(@after_drokk),
+      {[door(34_155, :open), walls(:open), door(54_221, :open), {:timer, :forge_poll, @forge_poll_ms}] ++
+         activate(@after_drokk),
        %{state | drokk: false}}
 
   defp signal("pit_cleared", _boss, state, ctx) do
@@ -739,6 +751,16 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   end
 
   defp door(id, state), do: {:door, {:spawned, {:door, id}}, state}
+
+  defp walls(state), do: {:door, {:spawned, :drokk_walls}, state}
+
+  defp drokk_walls do
+    spawns =
+      for {prop, at, yaw} <- @drokk_walls,
+          do: {:spawn, 34_155, at, door: true, tag: :drokk_walls, active_prop_id: prop, yaw: yaw * :math.pi() / 180}
+
+    spawns ++ [walls(:open)]
+  end
 
   # The Drokk door stands open until the fight; the others are closed. A door unit with no model stands in for a
   # door the client draws itself (`active_prop_id`, the map prop): unbound, that prop stays shut whatever the unit says.

@@ -13992,6 +13992,10 @@ its own label and basis.
   packs patrol (back and forth, one round of four points) at 2 m/s (guess). On veteran, when a player comes
   within 80 m (guess) of Drokk, two Protectors with a drone at each side come out of his room and walk to
   their places at 4 m/s (guess).
+- **Drokk's walls (reference: a community tester saw them rise when Drokk is pulled, retail; derived: the five
+  PRP_Walls_Generic_BossIndicator_Hexagon_001 props round his floor, ids and places from the area files):** each
+  wall is a door unit (Creature2 34155, no model) bound to its prop: open (down) until the pull, shut while he
+  fights, open again when he dies or resets. Guess: that the prop's open state is the lowered wall.
 - **Doors: the Act 2 gate (32779) is closed until Grond is down; the Drokk door
   (34155) stands open and closes behind the group while Drokk is engaged; the
   forcefield (54221) opens when he is down. The Blood Pit gate (32777) is not

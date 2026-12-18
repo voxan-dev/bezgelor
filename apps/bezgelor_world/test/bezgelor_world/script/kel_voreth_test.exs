@@ -727,6 +727,27 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert creatures_of(zone, 32_777, {116.54, -873.84, 94.87}, 5.0) == [], "the Blood Pit gate is not spawned"
     end
 
+    # A community tester's report of retail: the optional objectives open as the dungeon goes.
+    test "the optional objectives open after Grond, after Drokk and at the forges' entrance; 447 and 448 on veteran only" do
+      zone = dungeon_zone()
+      assert eventually(fn -> public_events(zone)[161] end, 3_000)
+      status = fn id -> Enum.find_value(public_events(zone)[161].objective_states, &(&1.id == id && &1.status)) end
+
+      for id <- [450, 456, 453, 847, 451, 461, 846, 447, 448], do: assert(status.(id) == :inactive, "#{id} waits")
+      assert status.(975) == :active
+
+      Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => "grond"}})
+      assert eventually(fn -> Enum.all?([450, 456, 453, 847], &(status.(&1) == :active)) end, 3_000)
+      assert status.(447) == :inactive and status.(448) == :inactive and status.(451) == :inactive
+
+      Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => "drokk"}})
+      assert eventually(fn -> status.(451) == :active and status.(461) == :active end, 3_000)
+      assert status.(846) == :inactive
+
+      join(zone, position: {457.0, -858.9, 815.0})
+      assert eventually(fn -> status.(846) == :active end, 5_000), "the Osun elimination at the forges' entrance"
+    end
+
     # GitHub #1948: [Dungeon] Into the Flames (9446) could not be handed in. Its receiver, the Toric Antevian
     # hologram 47082, had no spawn at the receiver location (WorldLocation2 45073, in this world), only one in
     # Auroria, where its activation prerequisite (event 161's objective 1695 Active, value 1) keeps it from being used.
@@ -989,6 +1010,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       # Drokk engaged: the door behind the group closes; Homing Barrage (a hazard creature's hit) loses 976
       Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => "drokk"}})
       assert_action(zone, {:door, {:spawned, {:door, 34_155}}, :close})
+      # (the walls round his floor rise: a community tester, retail)
+      assert_action(zone, {:door, {:spawned, :drokk_walls}, :close})
       Instance.scripts(zone, {:signal_maps, :spawn, {56_572, {5.0, 0.0, 0.0}, 25}})
       hazard = eventually(fn -> with [c | _] <- creatures_of(zone, 56_572, {5.0, 0.0, 0.0}, 3.0), do: c.entity.guid end, 3_000)
       refute lost?(zone, 976)
