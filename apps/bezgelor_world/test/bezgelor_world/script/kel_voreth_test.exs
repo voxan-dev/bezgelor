@@ -162,8 +162,12 @@ defmodule BezgelorWorld.Script.KelVorethTest do
         assert count.(normal_ids(kill)) >= needed, "objective #{id} needs #{needed}, the instance spawns #{count.(normal_ids(kill))}"
       end
 
+      # (on veteran the map script brings a Protector, 37111, out of Drokk's room for each of its guard places)
+      guards = %{447 => 0, 448 => length(Dungeon.drokk_guards())}
+      assert 37_111 in credit[448].kill
+
       for id <- [447, 448] do
-        n = Enum.count(veteran, &(&1.creature_id in credit[id].kill))
+        n = Enum.count(veteran, &(&1.creature_id in credit[id].kill)) + guards[id]
         assert n >= objectives[id].count, "veteran objective #{id} needs #{objectives[id].count}, the instance spawns #{n}"
       end
 
@@ -685,7 +689,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       # the lanes are around his forge: they reach Trogun, and the map script loses challenge 977
       assert eventually(fn -> lost?(zone, 977) end, 40_000), "challenge 977 lost"
-      assert eventually(fn -> creatures_of(zone, 53_854, forge, 200.0) == [] end, 10_000), "the spheres are gone"
+      # (the ring is round the arena's middle, so the far side rolls some 100 m at 7 m/s)
+      assert eventually(fn -> creatures_of(zone, 53_854, forge, 200.0) == [] end, 25_000), "the spheres are gone"
     end
   end
 
