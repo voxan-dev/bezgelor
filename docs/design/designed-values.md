@@ -13999,11 +13999,10 @@ its own label and basis.
 - **The exo-lab platforms (reference: a community tester's account of retail: the antenna is used, the platforms
   rise, the panel up top turns the laser off; derived: the fourteen PRP_PlayerPaths_Explorer_EldanPlatform_004
   props of the area files in four groups, the Eldan Energy Platform unit 33763, the prop model's
-  AP_State0_State1 rise to AP_State1_Idle):** each platform is a door unit 33763 bound to its prop, shut
-  (State0) until a Monitoring Station (33764) is used, then open; a station raises the group nearest to it
-  (guess). Using a Phase Monitor (33768) despawns the Phase Blaster within 16 m of it (guess: the blaster hangs
-  10 to 13 m over its monitor), so the blasts stop there before all five are done. Guess: that State0 is the
-  lowered platform.
+  AP_State0_State1 rise to AP_State1_Idle):** each platform is a door unit 33763 bound to its prop, open
+  (State1, not drawn: a community tester saw opened platforms vanish in game) until a Monitoring Station
+  (33764) is used, then shut (drawn); a station raises the group nearest to it (guess). Using a Phase Monitor (33768) despawns the Phase Blaster within 16 m of it (guess: the blaster hangs
+  10 to 13 m over its monitor), so the blasts stop there before all five are done.
 - **The Phase Blasts and Dodging Defense (reference: a community tester, retail: the blasts do not always fall on a
   player; the hits count until the Exanite Forge's entrance):** each blast falls at a random point within 8 m
   (guess) of a player near a blaster; Dodging Defense (847) is won when a player reaches the forges' entrance

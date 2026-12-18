@@ -497,6 +497,19 @@ TESTER_OBJECTS = [
 ]
 
 
+# The tester checked the monitors in game: each stands 2 m higher and 0.3 m further back than its /loc (the /loc was
+# taken in front of it, on the platform's floor).
+MONITOR_UP = 2.0
+MONITOR_BACK = 0.3
+
+
+def _monitor_place(pos, yaw):
+    a = math.radians(yaw)
+    # forward is (-sin, -cos) in x/z (the map script's beside_forward); back is the opposite
+    return [round(pos[0] + MONITOR_BACK * math.sin(a), 2), round(pos[1] + MONITOR_UP, 2),
+            round(pos[2] + MONITOR_BACK * math.cos(a), 2)]
+
+
 def tester_objects(doc):
     for name, pos, yaw in TESTER_OBJECTS:
         near = [s for s in doc['spawns'] if s.get('name') == name and flat(s['position'], pos) <= 20.0]
@@ -504,11 +517,13 @@ def tester_objects(doc):
         if not near:
             sys.exit('no %s near %s' % (name, pos))
         s = near[0]
-        s['position'] = [float(v) for v in pos]
+        monitor = name == 'Eldan Phase Monitor'
+        s['position'] = _monitor_place(pos, yaw) if monitor else [float(v) for v in pos]
         s['yaw'] = yaw
         s['keep_height'] = True
         s['provenance'] = 'reference'
-        s['basis'] = '%s at %s (kept at that height: the monitors stand up on their platforms)' % (name, TESTER)
+        s['basis'] = '%s at %s (kept at that height: the monitors stand up on their platforms)%s' % (
+            name, TESTER, '; the tester saw it 2 m higher and 0.3 m further back than the /loc, so it stands there' if monitor else '')
     return doc
 
 if __name__ == '__main__':

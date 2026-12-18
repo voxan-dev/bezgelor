@@ -1104,7 +1104,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
     # A community tester's account of retail: a Monitoring Station raises the platforms by it, which lead up to a
     # Phase Monitor; using the monitor turns off the Phase Blaster over it.
-    test "the exo-lab puzzle: a station raises its platforms (shut until then); a monitor turns its own blaster off" do
+    test "the exo-lab puzzle: a station raises its platforms (gone until then); a monitor turns its own blaster off" do
       zone = dungeon_zone()
       open? = fn guid -> Instance.get_creature(zone, guid)[:door_open] == true end
 
@@ -1112,17 +1112,17 @@ defmodule BezgelorWorld.Script.KelVorethTest do
         for {{_station, group}, n} <- Enum.with_index(Dungeon.platform_groups()), {prop, at, _yaw} <- group do
           assert [c] = creatures_of(zone, 33_763, at, 0.5), "platform #{prop}: #{inspect(script_errors(zone), limit: 3)}"
           assert BezgelorProtocol.Packets.World.ServerEntityCreate.from_creature(c).active_prop_id == prop
-          refute open?.(c.entity.guid), "platform #{prop} shut until its station is used"
+          assert eventually(fn -> open?.(c.entity.guid) end, 2_000), "platform #{prop} open (not drawn) until its station is used"
           {n, c.entity.guid}
         end
 
       assert length(platforms) == 14
       player = %{guid: join(zone, position: {530.0, -873.5, 531.0})}
 
-      # the station by 620/606 (its two platforms rise, the others stay shut)
+      # the station by 620/606 (its two platforms shut, drawn; the others stay open, not drawn)
       trigger(zone, "RuinsOfKelVoreth", :on_activate, [player, %{creature_id: 33_764, position: {620.76, -863.07, 606.18}}, :activate])
-      assert eventually(fn -> Enum.all?(for({1, g} <- platforms, do: g), open?) end, 3_000)
-      refute Enum.any?(for({n, g} <- platforms, n != 1, do: g), open?)
+      assert eventually(fn -> not Enum.any?(for({1, g} <- platforms, do: g), open?) end, 3_000)
+      assert Enum.all?(for({n, g} <- platforms, n != 1, do: g), open?)
 
       # the monitor by 634/593 turns off the blaster over it, not the one over 520/541
       for at <- [{628.0, -845.5, 592.0}, {525.0, -847.5, 543.0}],

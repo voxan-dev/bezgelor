@@ -114,8 +114,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # platforms by it, which lead up to a Phase Monitor (33768); using the monitor turns off the Phase Blaster that
   # hangs over it. The platforms are the map's props PRP_PlayerPaths_Explorer_EldanPlatform_004 (osundungeon's
   # area files: id, position, yaw; derived), each drawn through an Eldan Energy Platform (33763, a door unit with
-  # no model, "e459" like the puzzle's other units): the prop's model goes from AP_State0_Idle up through
-  # AP_State0_State1 (ModelSequence 1109) to AP_State1_Idle, so shut (State0) until its station is used, then open.
+  # no model, "e459" like the puzzle's other units). Shut (State0) the prop is drawn, open (State1) it is not (a
+  # community tester in game: opening them at the station made them vanish), so they are opened (gone) at load
+  # and shut (drawn) when their station is used.
   # Which station raises which platforms: the nearest (designed). The monitor by 559/406 has no platforms.
   @platform 33_763
   @station 33_764
@@ -271,7 +272,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @impl true
   def on_activate(_player, %{creature_id: @station, position: at}, _kind, _ctx) do
     {n, _} = Enum.min_by(Enum.with_index(@platforms, &{&2, elem(&1, 0)}), fn {_, s} -> Context.distance(s, at) end)
-    [{:door, {:spawned, {:platforms, n}}, :open}]
+    [{:door, {:spawned, {:platforms, n}}, :close}]
   end
 
   def on_activate(_player, %{creature_id: @monitor, position: at}, _kind, ctx) do
@@ -287,9 +288,14 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   def platform_groups, do: @platforms
 
   defp platforms do
-    for {{_station, group}, n} <- Enum.with_index(@platforms), {prop, at, yaw} <- group do
-      {:spawn, @platform, at, door: true, tag: {:platforms, n}, active_prop_id: prop, yaw: yaw * :math.pi() / 180}
-    end
+    groups = Enum.with_index(@platforms)
+
+    spawns =
+      for {{_station, group}, n} <- groups, {prop, at, yaw} <- group do
+        {:spawn, @platform, at, door: true, tag: {:platforms, n}, active_prop_id: prop, yaw: yaw * :math.pi() / 180}
+      end
+
+    spawns ++ for({_, n} <- groups, do: {:door, {:spawned, {:platforms, n}}, :open})
   end
 
   # -- signals from the encounters and the sub-scripts -----------------------------------------
