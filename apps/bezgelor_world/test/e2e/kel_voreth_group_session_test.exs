@@ -184,7 +184,7 @@ defmodule BezgelorWorld.E2E.KelVorethGroupSessionTest do
     for id <- [447, 448], do: assert(GroupRun.objective_status(zone, @event, id) == :inactive, "veteran objective #{id}")
 
     event = GroupRun.public_event(zone, @event)
-    points = BezgelorWorld.PublicEvent.medal_points(event)
+    points = event.medal_points
     [_bronze, silver, gold] = event.thresholds
     expected =
       cond do
@@ -193,6 +193,8 @@ defmodule BezgelorWorld.E2E.KelVorethGroupSessionTest do
         true -> 1
       end
 
+    # (gold can always be had: a community tester, retail; on normal the thresholds leave out 447 and 448)
+    assert event.thresholds == [3500, 6000, 7600]
     assert expected >= 2, "silver at least: #{points} points"
 
     assert Enum.all?(Map.values(event.medals), &(&1 == expected)),

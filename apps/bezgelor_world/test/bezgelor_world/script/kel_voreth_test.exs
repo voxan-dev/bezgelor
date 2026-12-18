@@ -753,6 +753,12 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert creatures_of(zone, 32_777, {116.54, -873.84, 94.87}, 5.0) == [], "the Blood Pit gate is not spawned"
     end
 
+    # A community tester (retail): gold can always be had; on normal 447 and 448 (750 points) never open.
+    test "the medal thresholds: 750 points lower on normal, the event's on veteran" do
+      assert public_events(dungeon_zone(0))[161].thresholds == [3500, 6000, 7600]
+      assert public_events(dungeon_zone(1))[161].thresholds == [4250, 6750, 8350]
+    end
+
     # A community tester's report of retail: the optional objectives open as the dungeon goes.
     test "the optional objectives open after Grond, after Drokk and at the forges' entrance; 447 and 448 on veteran only" do
       zone = dungeon_zone()

@@ -14008,6 +14008,10 @@ its own label and basis.
   21 s), then on the same 17.5 s beat, so it falls due while the Soil is cast and follows it (as in the
   videos); Blinding Dark at 60 s (74 and 56 s; the repeat every 60 s is a guess). Open: Deadly Defilement in
   retail struck under two players and one random one, here under every player.
+- **Kel Voreth medal thresholds on normal (reference: a community tester, retail: gold can always be had):**
+  447 and 448 open on veteran only, so on normal each threshold is the event's less their 750 points (3500,
+  6000, 7600; the map script sets them with the opt-in script operation `{:public_event, :thresholds, id,
+  [bronze, silver, gold]}`). Veteran keeps 4250, 6750, 8350.
 - **Doors: the Act 2 gate (32779) is closed until Grond is down; the Drokk door
   (34155) stands open and closes behind the group while Drokk is engaged; the
   forcefield (54221) opens when he is down. The Blood Pit gate (32777) is not

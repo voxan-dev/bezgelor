@@ -1416,6 +1416,9 @@ defmodule BezgelorWorld.PublicEvent do
       status: e.status,
       phase: e.phase,
       elapsed_ms: elapsed(e, now),
+      # (the medal by points: what the objectives done so far are worth, against the thresholds)
+      thresholds: e.thresholds,
+      medal_points: medal_points(e),
       members: map_size(e.members),
       participants: map_size(e.participants),
       units: map_size(e.units),

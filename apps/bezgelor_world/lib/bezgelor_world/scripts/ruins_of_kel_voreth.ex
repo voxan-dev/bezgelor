@@ -199,18 +199,20 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       Expedition.phase_actions(1336, 1, if(difficulty == 1, do: :veteran, else: :normal)) ++
         [{:set_flags, {:spawned, :phase_1}, %{passive: true, invulnerable: true}}]
 
-    {[
-       {:public_event, :start, @event},
-       # (designed) the briefing objective (1695) stays Active: the receiver's activation needs it Active
-       {:timer, :blast, @blast_every_ms},
-       # (the Bone Cages stand in the Blood Pit from the start: a community tester's report of retail)
-       {:timer, :cage_poll, @cage_poll_ms},
-       {:timer, :pit_show, 3_000},
-       {:timer, :patrols, 2_000},
-       {:timer, :drokk_poll, @forge_poll_ms},
-       {:spawn, @flames_receiver, @flames_receiver_at, %{tag: :flames_receiver, faction: 170}},
-       {:log, :info, "Ruins of Kel Voreth started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})"}
-     ] ++ doors ++ [door(34_155, :open)] ++ drokk_walls() ++ grond ++ cage_actions(), state}
+    start = [{:public_event, :start, @event} | normal_thresholds(difficulty)]
+
+    {start ++
+       [
+         # (designed) the briefing objective (1695) stays Active: the receiver's activation needs it Active
+         {:timer, :blast, @blast_every_ms},
+         # (the Bone Cages stand in the Blood Pit from the start: a community tester's report of retail)
+         {:timer, :cage_poll, @cage_poll_ms},
+         {:timer, :pit_show, 3_000},
+         {:timer, :patrols, 2_000},
+         {:timer, :drokk_poll, @forge_poll_ms},
+         {:spawn, @flames_receiver, @flames_receiver_at, %{tag: :flames_receiver, faction: 170}},
+         {:log, :info, "Ruins of Kel Voreth started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})"}
+       ] ++ doors ++ [door(34_155, :open)] ++ drokk_walls() ++ grond ++ cage_actions(), state}
   end
 
   # -- signals from the encounters and the sub-scripts -----------------------------------------
@@ -251,8 +253,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   defp signal("boss_down", "drokk", state, _ctx),
     do:
       {[door(34_155, :open), walls(:open), door(54_221, :open), {:timer, :forge_poll, @forge_poll_ms}] ++
-         activate(@after_drokk),
-       %{state | drokk: false}}
+         activate(@after_drokk), %{state | drokk: false}}
 
   defp signal("pit_cleared", _boss, state, ctx) do
     leaving =
@@ -590,6 +591,18 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   defp beside({x, y, z}, yaw, metres) do
     a = yaw * :math.pi() / 180
     {x - metres * :math.cos(a), y, z + metres * :math.sin(a)}
+  end
+
+  # Gold can always be had (a community tester, retail): on normal, where 447 and 448 (2 x 375 points) do not open,
+  # each threshold is the event's less those 750 points (`Definitions`, event 161).
+  @veteran_only_points 750
+  defp normal_thresholds(1), do: []
+
+  defp normal_thresholds(_) do
+    case BezgelorWorld.PublicEvent.Definitions.get(@event) do
+      %{thresholds: [_, _, _] = t} -> [{:public_event, :thresholds, @event, Enum.map(t, &(&1 - @veteran_only_points))}]
+      _ -> []
+    end
   end
 
   defp activate(objectives), do: for(o <- objectives, do: {:public_event, :activate, @event, o})
