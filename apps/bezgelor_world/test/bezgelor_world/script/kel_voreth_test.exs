@@ -460,6 +460,14 @@ defmodule BezgelorWorld.Script.KelVorethTest do
   # -- Gurka ---------------------------------------------------------------------------------------
 
   describe "Darkwitch Gurka" do
+    # A community tester's retail videos (two kills): Afflicted Soil every 15 to 20 s, Deadly Defilement right after it.
+    test "normal: Afflicted Soil from 30 s every 17.5 s; Deadly Defilement on the same beat, so it follows the Soil" do
+      by = fn name -> Enum.find(spec_for(@gurka).abilities, &(&1.name == name)) end
+      assert %{first_ms: 30_000, every_ms: 17_500} = by.("Afflicted Soil")
+      assert %{first_ms: 14_000, every_ms: 17_500} = by.("Deadly Defilement")
+      assert %{first_ms: 60_000} = by.("Blinding Dark")
+    end
+
     test "Deadly Defilement puts a circle under every player, five times; the circle hurts whoever stays" do
       spec = spec(@gurka, abilities: ["Deadly Defilement"], first: 150, every: 60_000)
       zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [@gurka], Encounter, spec}])

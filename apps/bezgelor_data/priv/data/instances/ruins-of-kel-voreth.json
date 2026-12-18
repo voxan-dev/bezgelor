@@ -6646,9 +6646,9 @@
         "normal": 44304,
         "veteran": 63510
        },
-       "first_ms": 7000,
-       "every_ms": 32000,
-       "jitter_ms": 1000,
+       "first_ms": 14000,
+       "every_ms": 17500,
+       "jitter_ms": 0,
        "target": "all_players",
        "hazard": {
         "creature": 56572,
@@ -6666,8 +6666,8 @@
         "count": 5,
         "every_ms": 2000
        },
-       "basis": "derived (spells 44305 -> 44304 circle 2.5 m / 63507 -> 63510 circle 4 m, 1.5 s / 1 s cast) / reference (a circle under each player every 2 s, 5 per player) / guess (cadence, the puddle creature); The circle of a spell is placed where its caster stands, so each circle is cast by a puddle creature put under each player (Creature2 56572 \"Suppression Field Invis Unit\", an invisible unit: a guess), every 2 s, five times",
-       "provenance": "guess"
+       "basis": "derived (spells 44305 -> 44304 circle 2.5 m / 63507 -> 63510 circle 4 m, 1.5 s / 1 s cast) / reference (a circle under each player every 2 s, 5 per player) / guess (cadence, the puddle creature); The circle of a spell is placed where its caster stands, so each circle is cast by a puddle creature put under each player (Creature2 56572 \"Suppression Field Invis Unit\", an invisible unit: a guess), every 2 s, five times A community tester's retail videos (2026-12-18, two kills; timestamps in their report): the first 8 and 21 s after the pull (14 s taken), then right after each Afflicted Soil (the same 17.5 s, due while the Soil is cast, so it follows it), five circles 2 s apart.",
+       "provenance": "reference"
       },
       {
        "name": "Afflicted Soil",
@@ -6676,26 +6676,26 @@
         "veteran": 63506
        },
        "field": true,
-       "first_ms": 18000,
-       "every_ms": 36000,
-       "jitter_ms": 2000,
+       "first_ms": 30000,
+       "every_ms": 17500,
+       "jitter_ms": 0,
        "target": "self",
-       "basis": "derived (spell: 17 circles of 4 m in four lines, 1.5 s cast + 2.5 s channel, snare) / reference (4 lines of pools radiating from her) / guess (that these are the guides' \"Afflicted Ground\", cadence); Spell4 44303 \"Trash - Osun F - Afflicted Soil\" and 63506 \"(V) Darkwitch Gurka - Afflicted Soil\": no spell is named \"Afflicted Ground\"; the Afflicted Soil telegraph (17 circles) matches the four lines (docs/dungeons: open question 3)",
-       "provenance": "guess"
+       "basis": "derived (spell: 17 circles of 4 m in four lines, 1.5 s cast + 2.5 s channel, snare) / reference (4 lines of pools radiating from her) / guess (that these are the guides' \"Afflicted Ground\", cadence); Spell4 44303 \"Trash - Osun F - Afflicted Soil\" and 63506 \"(V) Darkwitch Gurka - Afflicted Soil\": no spell is named \"Afflicted Ground\"; the Afflicted Soil telegraph (17 circles) matches the four lines (docs/dungeons: open question 3) A community tester's retail videos (2026-12-18, two kills; timestamps in their report): Afflicted Soil 28 and 33 s after the pull (30 s taken), then 20 and 15 s later (17.5 s taken); four lines of four circles running out from her in an X.",
+       "provenance": "reference"
       },
       {
        "name": "Blinding Dark",
        "spell4_id": 44315,
-       "first_ms": 15000,
-       "every_ms": 40000,
-       "jitter_ms": 3000,
+       "first_ms": 60000,
+       "every_ms": 60000,
+       "jitter_ms": 0,
        "target": "self",
        "phases": [
         1,
         2
        ],
        "difficulty": "normal",
-       "basis": "derived (spell: 60 m circle, 4 s cast, Blind 5 s) / reference (interrupt or face away) / guess (cadence); Spell4 44315 + proxy 51974; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+       "basis": "derived (spell: 60 m circle, 4 s cast, Blind 5 s) / reference (interrupt or face away) / guess (cadence); Spell4 44315 + proxy 51974; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth A community tester's retail videos (2026-12-18, two kills; timestamps in their report): Blinding Dark 74 and 56 s after the pull (60 s taken; the repeat is a guess).",
        "provenance": "guess"
       },
       {

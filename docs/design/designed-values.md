@@ -14003,6 +14003,11 @@ its own label and basis.
   round the room, guess); below 50 % a wave at once and every 22 s, the first Bombshells 37 s in (the
   videos: 35 and 40 s), then every 12 s, each blowing up 12 s after it appears. Veteran unchanged. Open: the
   first wave of the Enslave stage lasted until a melee reached him (22 to 31 s), not modelled.
+- **Gurka on normal (reference: a community tester's retail videos, two kills):** Afflicted Soil 30 s after
+  the pull (the videos: 28 and 33 s), then every 17.5 s (20 and 15 s); Deadly Defilement first at 14 s (8 and
+  21 s), then on the same 17.5 s beat, so it falls due while the Soil is cast and follows it (as in the
+  videos); Blinding Dark at 60 s (74 and 56 s; the repeat every 60 s is a guess). Open: Deadly Defilement in
+  retail struck under two players and one random one, here under every player.
 - **Doors: the Act 2 gate (32779) is closed until Grond is down; the Drokk door
   (34155) stands open and closes behind the group while Drokk is engaged; the
   forcefield (54221) opens when he is down. The Blood Pit gate (32777) is not
