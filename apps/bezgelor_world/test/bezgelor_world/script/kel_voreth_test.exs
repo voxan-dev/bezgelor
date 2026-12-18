@@ -128,8 +128,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert Enum.map(spec_for(@drokk_vet).phases, & &1.id) |> Enum.sort() == ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8"]
       assert Enum.map(spec_for(@drokk_vet).phases, & &1.health_below) |> Enum.take(2) == [100.0, 83.0]
 
-      # Trogun's forge phase: 60% on normal ([KVW]), 50% on veteran ([DU])
-      assert Enum.find(spec_for(@trogun).phases, &(&1.id == 3)).health_below == 60.0
+      # Trogun's forge phase: 50% on normal (a community tester's retail videos; [KVW] had 60%) and veteran ([DU])
+      assert Enum.find(spec_for(@trogun).phases, &(&1.id == 3)).health_below == 50.0
       assert Enum.find(spec_for(@trogun_vet).phases, &(&1.id == 3)).health_below == 50.0
       assert spec_for(@trogun).interrupt_armor == 2 and spec_for(@trogun_vet).interrupt_armor == 4
       assert spec_for(@trogun_vet).moo_spell == 51_596
@@ -659,7 +659,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert 51_970 not in casts(zone), "Volcanic Strike during the opening"
     end
 
-    test "Forgemaster's Call sends six spheres; they roll to Trogun, and one that reaches him fails challenge 977 (Trogun Man!)" do
+    test "Forgemaster's Call sends ten spheres; they roll to Trogun, and one that reaches him fails challenge 977 (Trogun Man!)" do
       # (without the opening's 17.6 s channel: the first phase is the plain fight)
       base = spec(@trogun, abilities: ["Forgemaster's Call"], first: 150, every: 60_000)
       spec = %{base | phases: Enum.map(base.phases, &%{&1 | on_enter: []})}
@@ -680,7 +680,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       guid = eventually(fn -> with [c | _] <- creatures_of(zone, @trogun, forge, 5.0), do: c.entity.guid end, 3_000)
       {:ok, :damaged, _} = damage(zone, guid, player, 1)
       trigger(zone, "Forgemaster Trogun", :on_signal, [:phase, 2])
-      assert eventually(fn -> length(creatures_of(zone, 53_854, forge, 200.0)) == 6 end, 8_000), "six spheres"
+      # (ten: a community tester's retail videos; the Call of the later phase does not fire in phase 2)
+      assert eventually(fn -> length(creatures_of(zone, 53_854, forge, 200.0)) == 10 end, 8_000), "ten spheres"
 
       # the lanes are around his forge: they reach Trogun, and the map script loses challenge 977
       assert eventually(fn -> lost?(zone, 977) end, 40_000), "challenge 977 lost"

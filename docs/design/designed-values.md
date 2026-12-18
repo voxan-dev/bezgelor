@@ -14012,6 +14012,13 @@ its own label and basis.
   447 and 448 open on veteran only, so on normal each threshold is the event's less their 750 points (3500,
   6000, 7600; the map script sets them with the opt-in script operation `{:public_event, :thresholds, id,
   [bronze, silver, gold]}`). Veteran keeps 4250, 6750, 8350.
+- **Trogun on normal (reference: a community tester's retail videos, two kills; guess where noted):** he
+  stands for the opening at the tester's /loc of his 17 s cast (-16.28, -737.08, 998.57, yaw 119.48); Volcanic
+  Strike 12 s after the opening (13 and 9 s), then every 17 s (14 to 21 s); Forgemaster's Call 22 s after
+  the opening (21 and 23 s), then every 33 s; 10 spheres (the tester: probably 10; on a ring of 45 m, guess);
+  the forge stage at 50 % (was 60 %), 17.6 s, and the map script walks him back to the forge for it (10 m/s,
+  guess); after it Volcanic Strike at 10 s and the Call at 23 s, every 17 and 32 s. Veteran keeps its
+  cadences. Open: the snake heads' fire breath, the opening's impacts every 5 s, the knockback.
 - **Doors: the Act 2 gate (32779) is closed until Grond is down; the Drokk door
   (34155) stands open and closes behind the group while Drokk is engaged; the
   forcefield (54221) opens when he is down. The Blood Pit gate (32777) is not

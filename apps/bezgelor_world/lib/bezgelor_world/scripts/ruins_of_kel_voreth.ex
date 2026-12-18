@@ -160,6 +160,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @homing_barrage 39_342
   @phase_blast 36_864
   @trogun_objective 449
+  @trogun [32_531, 32_533]
+  @trogun_forge {-16.28, -737.08, 998.57}
+  @trogun_forge_yaw 119.48
+  @trogun_walk 10.0
   @challenges [845, 847, 975, 976, 977]
 
   # The Toric Antevian hologram (47082), receiver of [Dungeon] Into the Flames (9446), at its receiver
@@ -274,6 +278,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
      Map.put(state, :pit_cleared, true)}
   end
 
+  # Trogun's forge stage: he goes back to the forge, where he stood for the opening (a community tester's /loc).
+  defp signal("trogun_forge", _boss, _state, ctx) do
+    for id <- @trogun, c <- Context.creatures(ctx, id), c.alive?, action <- to_forge(c), do: action
+  end
+
   defp signal("trogun_stack", _boss, state, ctx), do: fail(state, @trogun_man, "primal fire reached Trogun", ctx)
 
   defp signal("boss_down", "trogun", state, ctx), do: finish(state, ctx)
@@ -354,6 +363,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   end
 
   def on_timer({:guard_in, tag}, _data, _ctx), do: [{:settle, {:spawned, tag}}]
+  def on_timer({:face, guid, point}, _data, _ctx), do: [{:face, guid, point}]
 
   # The Osun elimination opens when a player reaches the forges' entrance (once).
   def on_timer(:forge_poll, _data, ctx) do
@@ -603,6 +613,18 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       %{thresholds: [_, _, _] = t} -> [{:public_event, :thresholds, @event, Enum.map(t, &(&1 - @veteran_only_points))}]
       _ -> []
     end
+  end
+
+  defp to_forge(c) do
+    ms = round(Context.distance(c.position, @trogun_forge) / @trogun_walk * 1000)
+    ahead = beside_forward(@trogun_forge, @trogun_forge_yaw, 10.0)
+    [{:move_to, c.guid, @trogun_forge, @trogun_walk}, {:timer, {:face, c.guid, ahead}, ms + 100}]
+  end
+
+  # `metres` ahead of a unit at `at` facing `yaw` degrees (forward = -sin, -cos).
+  defp beside_forward({x, y, z}, yaw, metres) do
+    a = yaw * :math.pi() / 180
+    {x - metres * :math.sin(a), y, z - metres * :math.cos(a)}
   end
 
   defp activate(objectives), do: for(o <- objectives, do: {:public_event, :activate, @event, o})

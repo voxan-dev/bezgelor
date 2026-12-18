@@ -1821,17 +1821,17 @@
    },
    "name": "Forgemaster Trogun",
    "position": [
-    -24.77,
-    -736.46,
-    990.32
+    -16.28,
+    -737.08,
+    998.57
    ],
-   "yaw": -56.3,
+   "yaw": 119.48,
    "encounter": "trogun",
    "role": "boss",
-   "basis": "Objective 449 anchor WorldLocation2 25325 (derived); he starts at the forge (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; Forgemaster Trogun (final boss)",
+   "basis": "Objective 449 anchor WorldLocation2 25325 (derived); he starts at the forge (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; Forgemaster Trogun (final boss) A community tester's retail (2026-12-18, two kills; timestamps in their report): he stands at the forge for the 17 s Exanite Weapon cast at their /loc -16.28, -737.08, 998.57, yaw 119.48.",
    "faction1": 691,
    "faction2": 691,
-   "provenance": "guess"
+   "provenance": "reference"
   },
   {
    "id": "kv-exit",
@@ -9748,10 +9748,10 @@
       {
        "id": 3,
        "health_below": {
-        "normal": 60,
+        "normal": 50,
         "veteran": 50
        },
-       "basis": "Phase 2: back at the forge, invulnerable; Exanite Weapon throws blades down the stairs (60% https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, 50% https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "basis": "Phase 2: back at the forge, invulnerable; Exanite Weapon throws blades down the stairs (60% https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, 50% https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/) A community tester's retail videos (2026-12-18, two kills; timestamps in their report): on normal at 50 % (both), back at the forge for 17 s of Exanite Weapon (the cast time, 17.6 s) with his fire whirl; the map script walks him back to the forge (`trogun_forge`).",
        "on_enter": [
         {
          "flags": {
@@ -9760,11 +9760,15 @@
          }
         },
         {
+         "signal": "map",
+         "name": "trogun_forge"
+        },
+        {
          "cast": 38802,
          "target": "self"
         },
         {
-         "set_phase_after": 20000,
+         "set_phase_after": 17600,
          "phase": 4
         }
        ],
@@ -9792,18 +9796,42 @@
         "normal": 51970,
         "veteran": 63106
        },
-       "first_ms": 8000,
+       "first_ms": {
+        "normal": 12000,
+        "veteran": 8000
+       },
        "every_ms": {
-        "normal": 16000,
+        "normal": 17000,
         "veteran": 11000
        },
-       "jitter_ms": 2000,
+       "jitter_ms": 1000,
        "target": "target",
        "phases": [
-        2,
+        2
+       ],
+       "basis": "derived (spell: 5 m circle, 2 s cast, knockdown 2 s; veteran 63106) / reference (veteran more often and longer-lasting) / guess (cadence); Spell4 51970 and 63106; the lingering fire is Inferno 51991 -> 52014 A community tester's retail videos (2026-12-18, two kills; timestamps in their report): on normal the first Volcanic Strike 13 and 9 s after the opening ends (12 s taken), then every 14 to 21 s (17 s taken).",
+       "provenance": "guess"
+      },
+      {
+       "name": "Volcanic Strike",
+       "spell4_id": {
+        "normal": 51970,
+        "veteran": 63106
+       },
+       "first_ms": {
+        "normal": 10000,
+        "veteran": 8000
+       },
+       "every_ms": {
+        "normal": 17000,
+        "veteran": 11000
+       },
+       "jitter_ms": 1000,
+       "target": "target",
+       "phases": [
         4
        ],
-       "basis": "derived (spell: 5 m circle, 2 s cast, knockdown 2 s; veteran 63106) / reference (veteran more often and longer-lasting) / guess (cadence); Spell4 51970 and 63106; the lingering fire is Inferno 51991 -> 52014",
+       "basis": "derived (spell: 5 m circle, 2 s cast, knockdown 2 s; veteran 63106) / reference (veteran more often and longer-lasting) / guess (cadence); Spell4 51970 and 63106; the lingering fire is Inferno 51991 -> 52014 A community tester's retail videos (2026-12-18, two kills; timestamps in their report): on normal the first 10 s after he leaves the forge again (both), then every 15 s or so (17 s taken).",
        "provenance": "guess"
       },
       {
@@ -9835,13 +9863,18 @@
       {
        "name": "Forgemaster's Call",
        "spell4_id": 52512,
-       "first_ms": 20000,
-       "every_ms": 46000,
-       "jitter_ms": 2000,
+       "first_ms": {
+        "normal": 22000,
+        "veteran": 20000
+       },
+       "every_ms": {
+        "normal": 33000,
+        "veteran": 46000
+       },
+       "jitter_ms": 1000,
        "target": "self",
        "phases": [
-        2,
-        4
+        2
        ],
        "actions": [
         {
@@ -9851,34 +9884,54 @@
          },
          "at": [
           [
-           -1.5,
+           57.0,
            -741.5,
-           921.5
+           950.5
           ],
           [
-           49.0,
+           48.4,
            -741.5,
-           973.6
+           977.0
           ],
           [
-           33.3,
+           25.9,
            -741.5,
-           940.2
+           993.3
           ],
           [
-           57.6,
-           -738.8,
-           1007.8
+           -1.9,
+           -741.5,
+           993.3
           ],
           [
-           -46.7,
-           -740.7,
-           967.4
+           -24.4,
+           -741.5,
+           977.0
           ],
           [
-           -19.8,
-           -743.8,
-           892.3
+           -33.0,
+           -741.5,
+           950.5
+          ],
+          [
+           -24.4,
+           -741.5,
+           924.0
+          ],
+          [
+           -1.9,
+           -741.5,
+           907.7
+          ],
+          [
+           25.9,
+           -741.5,
+           907.7
+          ],
+          [
+           48.4,
+           -741.5,
+           924.0
           ]
          ],
          "tag": "spheres",
@@ -9889,7 +9942,92 @@
          }
         }
        ],
-       "basis": "derived (spell: 8 m circle, 7 s cast, summons the spheres 58751) / reference (orbs roll in from all sides) / guess (cadence, 6 orbs from six lanes); Spell4 52512 -> 58751; the spheres (Creature2 53854) roll to him from the lanes; the script of the sphere gives the catcher Essence of Primal Fire (58770) and puts a stack on Trogun when one reaches him (challenge 977)",
+       "basis": "derived (spell: 8 m circle, 7 s cast, summons the spheres 58751) / reference (orbs roll in from all sides) / guess (cadence, 6 orbs from six lanes); Spell4 52512 -> 58751; the spheres (Creature2 53854) roll to him from the lanes; the script of the sphere gives the catcher Essence of Primal Fire (58770) and puts a stack on Trogun when one reaches him (challenge 977) A community tester's retail videos (2026-12-18, two kills; timestamps in their report): probably 10 spheres (here 10 on a ring of 45 m round the arena's middle: guess); the catcher's buff lasts 20 s and stacks to 4 or 5, and Trogun buffs himself too. On normal the first Call 21 and 23 s after the opening ends (22 s taken), then every 32 to 34 s (33 s taken).",
+       "provenance": "guess"
+      },
+      {
+       "name": "Forgemaster's Call",
+       "spell4_id": 52512,
+       "first_ms": {
+        "normal": 23000,
+        "veteran": 20000
+       },
+       "every_ms": {
+        "normal": 32000,
+        "veteran": 46000
+       },
+       "jitter_ms": 1000,
+       "target": "self",
+       "phases": [
+        4
+       ],
+       "actions": [
+        {
+         "spawn": {
+          "normal": 53854,
+          "veteran": 53854
+         },
+         "at": [
+          [
+           57.0,
+           -741.5,
+           950.5
+          ],
+          [
+           48.4,
+           -741.5,
+           977.0
+          ],
+          [
+           25.9,
+           -741.5,
+           993.3
+          ],
+          [
+           -1.9,
+           -741.5,
+           993.3
+          ],
+          [
+           -24.4,
+           -741.5,
+           977.0
+          ],
+          [
+           -33.0,
+           -741.5,
+           950.5
+          ],
+          [
+           -24.4,
+           -741.5,
+           924.0
+          ],
+          [
+           -1.9,
+           -741.5,
+           907.7
+          ],
+          [
+           25.9,
+           -741.5,
+           907.7
+          ],
+          [
+           48.4,
+           -741.5,
+           924.0
+          ]
+         ],
+         "tag": "spheres",
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        }
+       ],
+       "basis": "derived (spell: 8 m circle, 7 s cast, summons the spheres 58751) / reference (orbs roll in from all sides) / guess (cadence, 6 orbs from six lanes); Spell4 52512 -> 58751; the spheres (Creature2 53854) roll to him from the lanes; the script of the sphere gives the catcher Essence of Primal Fire (58770) and puts a stack on Trogun when one reaches him (challenge 977) A community tester's retail videos (2026-12-18, two kills; timestamps in their report): probably 10 spheres (here 10 on a ring of 45 m round the arena's middle: guess); the catcher's buff lasts 20 s and stacks to 4 or 5, and Trogun buffs himself too. On normal the first Call 23 and 24 s after he leaves the forge again, then every 32 s.",
        "provenance": "guess"
       },
       {
