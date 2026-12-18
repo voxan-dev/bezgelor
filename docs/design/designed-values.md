@@ -13996,6 +13996,14 @@ its own label and basis.
   PRP_Walls_Generic_BossIndicator_Hexagon_001 props round his floor, ids and places from the area files):** each
   wall is a door unit (Creature2 34155, no model) bound to its prop: open (down) until the pull, shut while he
   fights, open again when he dies or resets. Guess: that the prop's open state is the lowered wall.
+- **The exo-lab platforms (reference: a community tester's account of retail: the antenna is used, the platforms
+  rise, the panel up top turns the laser off; derived: the fourteen PRP_PlayerPaths_Explorer_EldanPlatform_004
+  props of the area files in four groups, the Eldan Energy Platform unit 33763, the prop model's
+  AP_State0_State1 rise to AP_State1_Idle):** each platform is a door unit 33763 bound to its prop, shut
+  (State0) until a Monitoring Station (33764) is used, then open; a station raises the group nearest to it
+  (guess). Using a Phase Monitor (33768) despawns the Phase Blaster within 16 m of it (guess: the blaster hangs
+  10 to 13 m over its monitor), so the blasts stop there before all five are done. Guess: that State0 is the
+  lowered platform.
 - **Drokk on normal (reference: a community tester's retail videos, two normal kills; guess where noted):**
   Homing Barrage 5 s after the pull and every 5 s until 80 %, not after; the Bombshell stage 24 s; Enslave
   12 s after he is back (the videos: 12 s and 23 s); a Suppression Wave a second later and every 25 s; at

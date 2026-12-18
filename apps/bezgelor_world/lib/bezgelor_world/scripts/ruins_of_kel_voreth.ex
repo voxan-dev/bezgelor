@@ -102,6 +102,45 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @blast_every_ms 25_000
   @blast_range 60.0
   @hazard 56_572
+  # The exo-lab puzzle (a community tester's account of retail): a Monitoring Station (33764) raises the Eldan
+  # platforms by it, which lead up to a Phase Monitor (33768); using the monitor turns off the Phase Blaster that
+  # hangs over it. The platforms are the map's props PRP_PlayerPaths_Explorer_EldanPlatform_004 (osundungeon's
+  # area files: id, position, yaw; derived), each drawn through an Eldan Energy Platform (33763, a door unit with
+  # no model, "e459" like the puzzle's other units): the prop's model goes from AP_State0_Idle up through
+  # AP_State0_State1 (ModelSequence 1109) to AP_State1_Idle, so shut (State0) until its station is used, then open.
+  # Which station raises which platforms: the nearest (designed). The monitor by 559/406 has no platforms.
+  @platform 33_763
+  @station 33_764
+  @monitor 33_768
+  @monitor_reach 16.0
+  @platforms [
+    {{530.0, -873.5, 529.0},
+     [
+       {1_570_859, {529.05, -870.12, 524.10}, 167.7},
+       {1_570_952, {522.49, -867.84, 525.69}, 281.0},
+       {1_570_956, {517.09, -864.73, 529.34}, 255.6}
+     ]},
+    {{620.76, -863.07, 606.18},
+     [
+       {1_570_983, {633.57, -861.29, 606.16}, 132.9},
+       {1_570_985, {626.49, -858.50, 608.36}, 155.7}
+     ]},
+    {{664.21, -859.39, 723.27},
+     [
+       {1_570_991, {662.35, -854.04, 705.07}, 117.1},
+       {1_570_994, {655.23, -851.20, 701.28}, 83.0},
+       {1_570_997, {647.09, -848.28, 701.86}, 64.5},
+       {1_613_556, {667.81, -856.83, 712.75}, 153.7}
+     ]},
+    {{572.0, -873.5, 781.0},
+     [
+       {1_571_265, {572.82, -870.80, 786.92}, 113.8},
+       {1_571_267, {578.10, -867.34, 780.63}, 95.1},
+       {1_571_275, {579.09, -864.24, 772.82}, 72.4},
+       {1_571_277, {576.84, -862.13, 766.36}, 112.5},
+       {1_571_280, {570.30, -858.51, 765.96}, 87.3}
+     ]}
+  ]
   @hostile 691
 
   # The optional objectives open as the dungeon goes (a community tester's report of retail): after Grond the slaves
@@ -216,7 +255,33 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
          {:timer, :drokk_poll, @forge_poll_ms},
          {:spawn, @flames_receiver, @flames_receiver_at, %{tag: :flames_receiver, faction: 170}},
          {:log, :info, "Ruins of Kel Voreth started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})"}
-       ] ++ doors ++ [door(34_155, :open)] ++ drokk_walls() ++ grond ++ cage_actions(), state}
+       ] ++ doors ++ [door(34_155, :open)] ++ drokk_walls() ++ platforms() ++ grond ++ cage_actions(), state}
+  end
+
+  # -- the exo-lab puzzle: a station raises its platforms, a monitor turns its blaster off ----------
+
+  @impl true
+  def on_activate(_player, %{creature_id: @station, position: at}, _kind, _ctx) do
+    {n, _} = Enum.min_by(Enum.with_index(@platforms, &{&2, elem(&1, 0)}), fn {_, s} -> Context.distance(s, at) end)
+    [{:door, {:spawned, {:platforms, n}}, :open}]
+  end
+
+  def on_activate(_player, %{creature_id: @monitor, position: at}, _kind, ctx) do
+    for id <- @blasters,
+        b <- Context.creatures(ctx, id),
+        Context.distance(b.position, at) <= @monitor_reach,
+        do: {:despawn, b.guid}
+  end
+
+  def on_activate(_player, _unit, _kind, _ctx), do: :ok
+
+  @doc "The Eldan platforms of the exo-lab puzzle: `[{station position, [{prop, position, yaw}]}]`."
+  def platform_groups, do: @platforms
+
+  defp platforms do
+    for {{_station, group}, n} <- Enum.with_index(@platforms), {prop, at, yaw} <- group do
+      {:spawn, @platform, at, door: true, tag: {:platforms, n}, active_prop_id: prop, yaw: yaw * :math.pi() / 180}
+    end
   end
 
   # -- signals from the encounters and the sub-scripts -----------------------------------------
