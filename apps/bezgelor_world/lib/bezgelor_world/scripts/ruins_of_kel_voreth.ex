@@ -402,6 +402,22 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     end
   end
 
+  # Each beam casts Phase Blast at the nearest blaster: the telegraph stays at the beam (the caster), and the spell's
+  # visuals on the caster and the primary target (Spell4Visual 13323/13324, group 10448) join it to the blaster's orb
+  # (a community tester: green beams from the orbs, as in Fragment Zero; that the visual draws the beam: guess).
+  def on_timer(:blast_cast, _data, ctx) do
+    blasters = Enum.flat_map(@blasters, &Context.creatures(ctx, &1))
+
+    for guid <- Context.spawned(ctx, :blast),
+        beam = Context.creature(ctx, guid),
+        beam != nil do
+      case Enum.min_by(blasters, &Context.distance(&1.position, beam.position), fn -> nil end) do
+        nil -> {:cast, guid, @blast_spell, guid}
+        blaster -> {:cast, guid, @blast_spell, blaster.guid}
+      end
+    end
+  end
+
   # A beam goes after the nearest player within @blast_follow_range while it is on.
   def on_timer(:blast_follow, _data, ctx) do
     beams = for guid <- Context.spawned(ctx, :blast), c = Context.creature(ctx, guid), c != nil, do: c
@@ -867,7 +883,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
           [
             {:set_flags, {:spawned, :blast}, %{passive: true, invulnerable: true}},
             {:auto_attack, {:spawned, :blast}, false},
-            {:cast, {:spawned, :blast}, @blast_spell, {:spawned, :blast}},
+            # (the cast names the blaster over it, so the client draws the green beam between them; a tick later,
+            # when the beams are spawned)
+            {:timer, :blast_cast, 100},
             # (Phase Blast: a 20 s cast)
             {:timer, :blast_gone, @blast_active_ms + 500},
             {:timer, :blast_follow, @blast_follow_ms}

@@ -1108,6 +1108,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       beam = blast.entity.guid
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [:blast_follow, nil])
       assert_action(zone, {:move_to, ^beam, _, 3.0}, 2_000)
+      # (it casts Phase Blast at the blaster, so the client draws the beam from the orb)
+      [%{entity: %{guid: blaster}}] = creatures_of(zone, 33_090, {8.0, 0.0, 0.0}, 3.0)
+      assert_action(zone, {:cast, ^beam, 36_864, ^blaster}, 2_000)
       trigger(zone, "RuinsOfKelVoreth", :on_creature_spell, [%{guid: blast.entity.guid}, 36_864, [player]])
       assert eventually(fn -> lost?(zone, 847) end, 3_000), "847 lost"
 
