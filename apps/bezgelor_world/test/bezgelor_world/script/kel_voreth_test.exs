@@ -496,18 +496,35 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert Instance.get_creature(zone, guid).script_flags.moo_spell == 39_290
     end
 
-    test "the Bombshell stage lasts 26 s on both difficulties (video: 25.7 s veteran after Reloaded), not 14 s" do
-      for {creature, phase} <- [{@drokk, "2"}, {@drokk_vet, "v2"}] do
+    test "the Bombshell stage lasts 24 s on normal (a community tester's retail videos) and 26 s on veteran (video: 25.7 s after Reloaded)" do
+      for {creature, phase, ms} <- [{@drokk, "2", 24_000}, {@drokk_vet, "v2", 26_000}] do
         %{on_enter: actions} = Enum.find(spec_for(creature).phases, &(&1.id == phase))
-        assert Enum.any?(actions, &match?({:timer, {:enter_phase, _}, 26_000}, &1)), "#{creature} #{phase}: #{inspect(actions, limit: 4)}"
+        assert Enum.any?(actions, &match?({:timer, {:enter_phase, _}, ^ms}, &1)), "#{creature} #{phase}: #{inspect(actions, limit: 4)}"
       end
+    end
+
+    # A community tester's retail videos (two normal kills): the cadence of each stage.
+    test "normal: Homing Barrage every 5 s until 80 %, Enslave and the waves after it, 10 constructs at 50 %, Bombshells every 12 s" do
+      spec = spec_for(@drokk)
+      by = fn name -> Enum.filter(spec.abilities, &(&1.name == name)) end
+
+      assert [%{first_ms: 5_000, every_ms: 5_000, phases: ["1"]}] = by.("Homing Barrage")
+      assert [%{first_ms: 12_000, phases: ["3"]}] = by.("Enslave")
+      waves = Map.new(by.("Suppression Wave"), &{&1.phases, {&1.first_ms, &1.every_ms}})
+      assert waves[["3"]] == {13_000, 25_000} and waves[["5"]] == {500, 22_000}
+      assert [%{first_ms: 37_000, every_ms: 12_000}] = by.("Bombshells")
+
+      four = Enum.find(spec.phases, &(&1.id == "4"))
+      assert four.health_below == 50.0
+      assert [points] = for({:spawn, _, points, _} <- four.on_enter, is_list(points), do: points)
+      assert length(points) == 10
     end
 
     test "Homing Barrage: a circle on a random player, four times; at 80% he vanishes, Bombshells detonate, and he returns" do
       capture_events()
       spec = spec(@drokk, abilities: ["Homing Barrage"], first: 150, every: 60_000)
-      # The stage lasts 26 s (the test above); here 3 s, so the test does not wait it out.
-      spec = %{spec | phases: for(p <- spec.phases, do: %{p | on_enter: for(a <- p.on_enter, do: with({:timer, {:enter_phase, _} = t, 26_000} <- a, do: {:timer, t, 3_000}))})}
+      # The stage lasts 24 s (the test above); here 3 s, so the test does not wait it out.
+      spec = %{spec | phases: for(p <- spec.phases, do: %{p | on_enter: for(a <- p.on_enter, do: with({:timer, {:enter_phase, _} = t, 24_000} <- a, do: {:timer, t, 3_000}))})}
       zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [@drokk], Encounter, spec}, {:creature, [35_538], BezgelorWorld.Scripts.RuinsOfKelVoreth.BombshellConstruct, nil}])
       player = join(zone, position: {4.0, 0.0, 0.0})
       Instance.scripts(zone, {:signal_maps, :spawn, {@drokk, {0.0, 0.0, 0.0}, 25}})
@@ -521,7 +538,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       # invulnerable while he is gone
       assert {:error, :invulnerable} = damage(zone, guid, player, 5)
       assert eventually(fn -> length(creatures_of(zone, 35_538, {600.0, -882.8, 930.0}, 60.0)) == 3 end, 3_000), "three Bombshells"
-      assert eventually(fn -> 39_303 in (for({_, {:cast, _, s, _}} <- actions(zone), do: s)) end, 6_000), "Detonate"
+      # (normal: the cast starts 6 s after a Bombshell appears, so it blows up 12 s after: the tester's videos)
+      assert eventually(fn -> 39_303 in (for({_, {:cast, _, s, _}} <- actions(zone), do: s)) end, 9_000), "Detonate"
 
       # the interlude ends by itself
       assert eventually(fn -> state_of(zone, guid).phase == "3" end, 6_000), "phase 3 after the interlude"

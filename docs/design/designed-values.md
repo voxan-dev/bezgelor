@@ -13996,6 +13996,13 @@ its own label and basis.
   PRP_Walls_Generic_BossIndicator_Hexagon_001 props round his floor, ids and places from the area files):** each
   wall is a door unit (Creature2 34155, no model) bound to its prop: open (down) until the pull, shut while he
   fights, open again when he dies or resets. Guess: that the prop's open state is the lowered wall.
+- **Drokk on normal (reference: a community tester's retail videos, two normal kills; guess where noted):**
+  Homing Barrage 5 s after the pull and every 5 s until 80 %, not after; the Bombshell stage 24 s; Enslave
+  12 s after he is back (the videos: 12 s and 23 s); a Suppression Wave a second later and every 25 s; at
+  50 % (was 40 %) the construct stage with 10 Destructo Constructs (the videos: 9 and 10; on a ring of 40 m
+  round the room, guess); below 50 % a wave at once and every 22 s, the first Bombshells 37 s in (the
+  videos: 35 and 40 s), then every 12 s, each blowing up 12 s after it appears. Veteran unchanged. Open: the
+  first wave of the Enslave stage lasted until a melee reached him (22 to 31 s), not modelled.
 - **Doors: the Act 2 gate (32779) is closed until Grond is down; the Drokk door
   (34155) stands open and closes behind the group while Drokk is engaged; the
   forcefield (54221) opens when he is down. The Blood Pit gate (32777) is not

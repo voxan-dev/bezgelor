@@ -7555,7 +7555,7 @@
       {
        "id": "2",
        "health_below": 80,
-       "basis": "reference (80%) / guess (that he is untargetable, and 26 s, the veteran stage's length from video, as normal was not measured) (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); modelled as invulnerable for 26 s",
+       "basis": "reference (80%) / guess (that he is untargetable, and 26 s, the veteran stage's length from video, as normal was not measured) (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); modelled as invulnerable for 26 s A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): he comes back 24 s after 80 % in both.",
        "on_enter": [
         {
          "flags": {
@@ -7593,7 +7593,7 @@
          }
         },
         {
-         "set_phase_after": 26000,
+         "set_phase_after": 24000,
          "phase": "3"
         }
        ],
@@ -7617,8 +7617,8 @@
       },
       {
        "id": "4",
-       "health_below": 40,
-       "basis": "reference (40%) / guess (that he is untargetable, 50 s); Destructo Constructs follow the Tracking Beacon holder, Reorient re-targets every ~15 s, 2-3 times (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+       "health_below": 50,
+       "basis": "reference (40%) / guess (that he is untargetable, 50 s); Destructo Constructs follow the Tracking Beacon holder, Reorient re-targets every ~15 s, 2-3 times (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): at 50 % (both), with 9 and 10 Destructo Constructs (10 here, on a ring round the room: guess).",
        "on_enter": [
         {
          "flags": {
@@ -7637,19 +7637,54 @@
          },
          "at": [
           [
-           538.4,
-           -882.3,
-           932.1
-          ],
-          [
-           657.4,
+           636.0,
            -882.8,
-           930.2
+           914.0
           ],
           [
-           544.3,
-           -876.9,
-           906.5
+           628.4,
+           -882.8,
+           937.5
+          ],
+          [
+           608.4,
+           -882.8,
+           952.0
+          ],
+          [
+           583.6,
+           -882.8,
+           952.0
+          ],
+          [
+           563.6,
+           -882.8,
+           937.5
+          ],
+          [
+           556.0,
+           -882.8,
+           914.0
+          ],
+          [
+           563.6,
+           -882.8,
+           890.5
+          ],
+          [
+           583.6,
+           -882.8,
+           876.0
+          ],
+          [
+           608.4,
+           -882.8,
+           876.0
+          ],
+          [
+           628.4,
+           -882.8,
+           890.5
           ]
          ],
          "tag": "chasers",
@@ -7942,14 +7977,38 @@
       {
        "name": "Homing Barrage",
        "spell4_id": 39342,
+       "first_ms": 5000,
+       "every_ms": 5000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        "1"
+       ],
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 2000,
+        "level": {
+         "normal": 25,
+         "veteran": 50
+        },
+        "faction": 691
+       },
+       "burst": {
+        "count": 4,
+        "every_ms": 1500
+       },
+       "basis": "derived (Deplete Silo 39156 -> Homing Barrage 39342, 3 m circle) / reference (small circle on a player, then the missile) / guess (cadence, 4 missiles); Spell4 39156 \"Deplete Silo\" channels 6 s into 39342; the missiles are cast by invisible units on random players (56572, guess) because a telegraph is placed at the caster. Challenge 976 is lost when one hits A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): the first barrage 5 s after the pull, then every 5 s until he leaves at 80 %; not after that.",
+       "provenance": "reference",
+       "difficulty": "normal"
+      },
+      {
+       "name": "Homing Barrage",
+       "spell4_id": 39342,
        "first_ms": 8000,
        "every_ms": 26000,
        "jitter_ms": 2000,
        "target": "random_player",
        "phases": [
-        "1",
-        "3",
-        "5",
         "v1",
         "v3",
         "v5",
@@ -7970,12 +8029,13 @@
         "every_ms": 1500
        },
        "basis": "derived (Deplete Silo 39156 -> Homing Barrage 39342, 3 m circle) / reference (small circle on a player, then the missile) / guess (cadence, 4 missiles); Spell4 39156 \"Deplete Silo\" channels 6 s into 39342; the missiles are cast by invisible units on random players (56572, guess) because a telegraph is placed at the caster. Challenge 976 is lost when one hits",
-       "provenance": "guess"
+       "provenance": "guess",
+       "difficulty": "veteran"
       },
       {
        "name": "Enslave",
        "spell4_id": 39201,
-       "first_ms": 10000,
+       "first_ms": 12000,
        "every_ms": 70000,
        "jitter_ms": 0,
        "target": "self",
@@ -8021,8 +8081,36 @@
          }
         }
        ],
-       "basis": "derived (spell: 2 s cast, tether 45 s via 39274) / reference (everyone to the edge and tethered to Enslavement Units about 10 s in) / guess (the edge point, 3 units, cadence); Spell4 39201 + proxy 39274; units 35418/35535 (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). The tether (hold at the unit for 45 s) is the spell's own aura; killing a unit frees the players (script)",
-       "provenance": "guess"
+       "basis": "derived (spell: 2 s cast, tether 45 s via 39274) / reference (everyone to the edge and tethered to Enslavement Units about 10 s in) / guess (the edge point, 3 units, cadence); Spell4 39201 + proxy 39274; units 35418/35535 (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). The tether (hold at the unit for 45 s) is the spell's own aura; killing a unit frees the players (script) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): Enslave 12 s and 23 s after he comes back (12 s taken).",
+       "provenance": "reference"
+      },
+      {
+       "name": "Suppression Wave",
+       "spell4_id": 59041,
+       "first_ms": 13000,
+       "every_ms": 25000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "3"
+       ],
+       "basis": "derived (spell 59041 -> 51563: 3 s cast, rings from 10 m to 45 m; interrupt armor 2) / reference (for the rest of the fight) / guess (cadence); Spell4 59041; interrupting it (CC through the 2 interrupt armor) gives the Moment of Opportunity 39290 (Vulnerability 7 s) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): the first wave a second after Enslave, then every 25 s.",
+       "provenance": "reference",
+       "difficulty": "normal"
+      },
+      {
+       "name": "Suppression Wave",
+       "spell4_id": 59041,
+       "first_ms": 500,
+       "every_ms": 22000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "5"
+       ],
+       "basis": "derived (spell 59041 -> 51563: 3 s cast, rings from 10 m to 45 m; interrupt armor 2) / reference (for the rest of the fight) / guess (cadence); Spell4 59041; interrupting it (CC through the 2 interrupt armor) gives the Moment of Opportunity 39290 (Vulnerability 7 s) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): a wave as soon as he comes back below 50 %, then every 22 to 24 s (22 s taken).",
+       "provenance": "reference",
+       "difficulty": "normal"
       },
       {
        "name": "Suppression Wave",
@@ -8032,14 +8120,13 @@
        "jitter_ms": 2000,
        "target": "self",
        "phases": [
-        "3",
-        "5",
         "v3",
         "v6",
         "v8"
        ],
        "basis": "derived (spell 59041 -> 51563: 3 s cast, rings from 10 m to 45 m; interrupt armor 2) / reference (for the rest of the fight) / guess (cadence); Spell4 59041; interrupting it (CC through the 2 interrupt armor) gives the Moment of Opportunity 39290 (Vulnerability 7 s)",
-       "provenance": "guess"
+       "provenance": "guess",
+       "difficulty": "veteran"
       },
       {
        "name": "Suppression Wave",
@@ -8084,9 +8171,9 @@
       {
        "name": "Bombshells",
        "spell4_id": null,
-       "first_ms": 15000,
-       "every_ms": 42000,
-       "jitter_ms": 2000,
+       "first_ms": 37000,
+       "every_ms": 12000,
+       "jitter_ms": 0,
        "target": "self",
        "phases": [
         "5"
@@ -8122,8 +8209,8 @@
          }
         }
        ],
-       "basis": "reference (3 Bombshells at intervals) / guess (cadence); https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth; each Bombshell Construct casts Detonate 39303 (16 m, 6 s) on itself (map script of the add)",
-       "provenance": "guess"
+       "basis": "reference (3 Bombshells at intervals) / guess (cadence); https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth; each Bombshell Construct casts Detonate 39303 (16 m, 6 s) on itself (map script of the add) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): the first Bombshells 35 and 40 s after he comes back below 50 % (37 s taken), then every 12 s; each blows up 12 s after it appears.",
+       "provenance": "reference"
       },
       {
        "name": "Lockdown",

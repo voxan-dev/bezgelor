@@ -794,13 +794,23 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.Event do
 end
 
 defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.BombshellConstruct do
-  @moduledoc "Drokk's Bombshell Constructs (35538, veteran 56497): detonate (Spell4 39303: 16 m, 6 s cast) a moment after they appear."
+  @moduledoc """
+  Drokk's Bombshell Constructs (35538, veteran 56497): detonate (Spell4 39303: 16 m, 6 s cast) after they appear. On
+  normal they blow up 12 s after they appear (a community tester's retail videos), so the cast starts after 6 s; on
+  veteran after 2 s (guess, unchanged).
+  """
   use BezgelorWorld.Script, creature: [35_538, 56_497]
 
+  alias BezgelorWorld.Script.Context
+
   @detonate 39_303
+  @normal 35_538
 
   @impl true
-  def on_add_to_map(_ctx), do: [{:timer, :boom, 2_000}]
+  def on_add_to_map(ctx) do
+    wait = if match?(%{creature_id: @normal}, Context.owner(ctx)), do: 6_000, else: 2_000
+    [{:timer, :boom, wait}]
+  end
 
   @impl true
   def on_timer(:boom, _data, _ctx), do: [{:cast, :self, @detonate, :self}, {:timer, :gone, 6_800}]
