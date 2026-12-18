@@ -117,8 +117,8 @@ TROGUN = [-24.77, -736.46, 990.32]         # WL25325
 DROKK_BOMB_POINTS = [[601.6, -882.8, 943.4], [628.8, -882.8, 943.9], [578.4, -882.8, 946.0],
                      [612.2, -882.8, 917.7], [586.3, -882.8, 917.3], [637.0, -882.8, 918.3]]
 DROKK_CHASE_POINTS = [[538.4, -882.3, 932.1], [657.4, -882.8, 930.2], [544.3, -876.9, 906.5]]
-DROKK_EDGE = [648.3, -882.5, 901.3]        # WL27958: where the Enslave drops the group (guess)
-DROKK_TETHER_POINTS = [[651.0, -882.8, 954.7], [648.3, -882.5, 901.3], [657.4, -882.8, 930.2]]
+DROKK_EDGE = [637.0, -882.8, 918.3]        # the east floor inside the walls (guess; WL27958 lay outside them)
+DROKK_TETHER_POINTS = [[628.8, -882.8, 943.9], [637.0, -882.8, 918.3], [612.2, -882.8, 917.7]]
 
 # Trogun's floor grid (derived positions): sphere lanes start on six of them (guess).
 TROGUN_LANES = [[-1.5, -741.5, 921.5], [49.0, -741.5, 973.6], [33.3, -741.5, 940.2],

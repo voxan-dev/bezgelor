@@ -516,6 +516,27 @@ defmodule BezgelorWorld.Script.KelVorethTest do
   # -- Drokk ---------------------------------------------------------------------------------------
 
   describe "Slavemaster Drokk" do
+    # A community tester was pushed outside the walls that rise at the pull (the earlier edge point lay beyond them).
+    test "Enslave drops the group and stands its Enslavement Units inside the walls round his floor" do
+      [drokk] = Enum.filter(doc()["encounters"], &(&1["id"] == "drokk"))
+      [enslave] = Enum.filter(drokk["script"]["encounter"]["abilities"], &(&1["name"] == "Enslave" and &1["actions"]))
+      # (the middle of the five wall props; the nearest east of it stands 49.6 m off)
+      middle = {595.8, 914.4}
+
+      points =
+        Enum.flat_map(enslave["actions"], fn
+          %{"push" => _, "to" => to} -> [to]
+          %{"spawn" => _, "at" => at} -> at
+          _ -> []
+        end)
+
+      assert length(points) == 4
+
+      for [x, _y, z] <- points do
+        assert :math.sqrt((x - elem(middle, 0)) ** 2 + (z - elem(middle, 1)) ** 2) < 45.0, "#{x}/#{z} inside the walls"
+      end
+    end
+
     test "interrupt armor 2 and a Moment of Opportunity of his own (39290: Vulnerability 7 s)" do
       spec = spec(@drokk, abilities: [])
       {zone, _player, guid} = fight(@drokk, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0})

@@ -13996,6 +13996,10 @@ its own label and basis.
   PRP_Walls_Generic_BossIndicator_Hexagon_001 props round his floor, ids and places from the area files):** each
   wall is a door unit (Creature2 34155, no model) bound to its prop: open (down) until the pull, shut while he
   fights, open again when he dies or resets. Guess: that the prop's open state is the lowered wall.
+- **Drokk's Enslave inside the walls (reference: a community tester was pushed outside the walls by it):** the
+  group is dropped on the east floor of the room (637.0, 918.3) and the three Enslavement Units stand there and at
+  (628.8, 943.9) and (612.2, 917.7), anchors of the room's floor (guess), instead of WorldLocation2 27958 and two
+  anchors east of the walls.
 - **The exo-lab platforms (reference: a community tester's account of retail: the antenna is used, the platforms
   rise, the panel up top turns the laser off; derived: the fourteen PRP_PlayerPaths_Explorer_EldanPlatform_004
   props of the area files in four groups, the Eldan Energy Platform unit 33763, the prop model's
