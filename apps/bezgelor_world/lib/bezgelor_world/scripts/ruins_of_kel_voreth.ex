@@ -25,8 +25,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       when it clamps and stands until it is ready again. After the veteran
       enrage the cages stay spent until a reset. A player caught while Grond is engaged fails challenge 975;
     * the exo-lab **Phase Blast** (Eldan ruins): every 25 s, while the Eldan
-      Phase Monitors are not all disabled (objective 459), a blast is aimed at a
-      player near a blaster; being hit fails challenge 847;
+      Phase Monitors are not all disabled (objective 459), a blast falls near a
+      player near a blaster; being hit before the Exanite Forge's entrance fails challenge 847,
+      reaching the entrance without a hit wins it;
     * the **challenges** of the event: a death fails 845, a Phase Blast that hit a
       player 847, a Homing Barrage hit while Drokk is engaged 976, a Sphere of Primal
       Fire reaching Trogun 977 (signal `trogun_stack`); each loss is an
@@ -101,6 +102,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @blast_spell 36_864
   @blast_every_ms 25_000
   @blast_range 60.0
+  @blast_scatter 8.0
   @hazard 56_572
   # The exo-lab puzzle (a community tester's account of retail): a Monitoring Station (33764) raises the Eldan
   # platforms by it, which lead up to a Phase Monitor (33768); using the monitor turns off the Phase Blaster that
@@ -430,11 +432,18 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   def on_timer({:guard_in, tag}, _data, _ctx), do: [{:settle, {:spawned, tag}}]
   def on_timer({:face, guid, point}, _data, _ctx), do: [{:face, guid, point}]
 
-  # The Osun elimination opens when a player reaches the forges' entrance (once).
+  # The Osun elimination opens when a player reaches the forges' entrance (once). Dodging Defense (847) is won
+  # there if no Phase Blast hit a player on the way (a community tester, retail: the hits count until the Exanite
+  # Forge's entrance); a blast that hits later does not lose it.
   def on_timer(:forge_poll, _data, ctx) do
-    if Context.players_in_range(ctx, @forge_entrance, @forge_entrance_range) != [],
-      do: activate([@osun_elimination]),
-      else: [{:timer, :forge_poll, @forge_poll_ms}]
+    state = state(ctx)
+
+    if Context.players_in_range(ctx, @forge_entrance, @forge_entrance_range) != [] do
+      dodged = if MapSet.member?(state.lost, @dodging), do: [], else: [{:public_event, :succeed, @event, @dodging}]
+      {activate([@osun_elimination]) ++ dodged, Map.put(state, :dodged, true)}
+    else
+      [{:timer, :forge_poll, @forge_poll_ms}]
+    end
   end
 
   def on_timer(:blast_gone, _data, _ctx), do: [{:despawn, {:spawned, :blast}}]
@@ -545,7 +554,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
     cond do
       players == [] -> :ok
-      spell4_id == @phase_blast -> fail(state, @dodging, "hit by the exo-lab defenses", ctx)
+      spell4_id == @phase_blast and not Map.get(state, :dodged, false) ->
+        fail(state, @dodging, "hit by the exo-lab defenses", ctx)
       spell4_id == @homing_barrage and state.drokk -> fail(state, @sky_falling, "hit by Homing Barrage", ctx)
       true -> :ok
     end
@@ -803,11 +813,15 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         []
 
       _ ->
-        target = Enum.random(targets)
+        # (not always on the player: a community tester, retail; somewhere within @blast_scatter of one, guess)
+        {x, y, z} = Enum.random(targets).position
+        angle = :rand.uniform() * 2 * :math.pi()
+        r = @blast_scatter * :math.sqrt(:rand.uniform())
+        at = {x + r * :math.cos(angle), y, z + r * :math.sin(angle)}
         level = (Context.instance(ctx) || %{})[:difficulty] |> then(&if(&1 == 1, do: 50, else: 25))
 
         [
-          {:spawn, @hazard, target.position, tag: :blast, level: level, faction: @hostile},
+          {:spawn, @hazard, at, tag: :blast, level: level, faction: @hostile},
           {:set_flags, {:spawned, :blast}, %{passive: true, stationary: true, invulnerable: true}},
           {:auto_attack, {:spawned, :blast}, false},
           {:cast, {:spawned, :blast}, @blast_spell, {:spawned, :blast}},

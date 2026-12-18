@@ -784,6 +784,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       join(zone, position: {457.0, -858.9, 815.0})
       assert eventually(fn -> status.(846) == :active end, 5_000), "the Osun elimination at the forges' entrance"
+      # (no Phase Blast hit on the way: Dodging Defense is won at the forges' entrance; a community tester, retail)
+      assert eventually(fn -> status.(847) == :succeeded end, 3_000), "Dodging Defense won at the forges' entrance"
+      assert script_state(zone, "RuinsOfKelVoreth").dodged
     end
 
     # GitHub #1948: [Dungeon] Into the Flames (9446) could not be handed in. Its receiver, the Toric Antevian
@@ -1061,7 +1064,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Instance.scripts(zone, {:signal_maps, :spawn, {33_090, {8.0, 0.0, 0.0}, 25}})
       assert eventually(fn -> creatures_of(zone, 33_090, {8.0, 0.0, 0.0}, 3.0) != [] end, 3_000)
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [:blast, nil])
-      blast = eventually(fn -> Enum.find(creatures_of(zone, 56_572, {0.0, 0.0, 0.0}, 3.0), &(&1.entity.guid != hazard)) end, 3_000)
+      # (it falls within 8 m of the player, not always on him)
+      blast = eventually(fn -> Enum.find(creatures_of(zone, 56_572, {0.0, 0.0, 0.0}, 9.0), &(&1.entity.guid != hazard)) end, 3_000)
       assert blast, "a blast was aimed at the player"
       trigger(zone, "RuinsOfKelVoreth", :on_creature_spell, [%{guid: blast.entity.guid}, 36_864, [player]])
       assert eventually(fn -> lost?(zone, 847) end, 3_000), "847 lost"
