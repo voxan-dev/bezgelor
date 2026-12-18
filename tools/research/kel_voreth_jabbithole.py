@@ -375,5 +375,113 @@ def main():
           % (len(doc['spawns']), len(doc['encounters'][0].get('bone_cages', {}).get('positions', []))))
 
 
+
+# -- Act 2 after a community tester's retail runs (2026-12-18): in-game /loc (x, y, z, yaw in degrees) ------------------
+TESTER = ('a community tester\'s in-game /loc in retail after free-to-play (x, y, z, yaw)')
+# Only on veteran (the tester, retail): the Mechano Slavers and the Eldan constructs they control (objective 448),
+# the Battlesworn and the Darkwitches (447). Their spawns have no normal Creature2.
+VETERAN_ONLY = {'Voreth Mechano Slaver', 'Enslaved Augmentor', 'Enslaved Protector', 'Enslaved Probe',
+                'Voreth Battlesworn', 'Voreth Darkwitch'}
+SIDE = 2.0  # guess: metres to each side of a leader for its drones, hounds or partner
+
+
+def _side(pos, yaw_deg, metres):
+    """A point `metres` to the left (positive) of a unit at `pos` facing `yaw_deg` (forward = -sin, -cos)."""
+    a = math.radians(yaw_deg)
+    return [round(pos[0] - metres * math.cos(a), 2), pos[1], round(pos[2] + metres * math.sin(a), 2)]
+
+
+def _trio(leader, member, x, y, z, yaw):
+    pos = [x, y, z]
+    return [(leader, pos, yaw), (member, _side(pos, yaw, SIDE), yaw), (member, _side(pos, yaw, -SIDE), yaw)]
+
+
+# Packs the tester placed (pack id -> [(name, position, yaw)]): an existing pack id takes these places (its slaves
+# keep their Creature2 ids), a new id is a new pack. Packs the archive placed that the tester did not name stay.
+TESTER_PACKS = {
+    # The Eldan ruins before Drokk. The first group (a Protector and its drones) walks from the first point to the
+    # second and back (TESTER_PATROLS); the second Protector pack beside it is gone (the tester).
+    'kv-ruins-7': _trio('Enslaved Protector', 'Enslaved Probe', 465.62, -844.59, 423.31, 77.39),
+    'kv-drokk-1': [('Enslaved Augmentor', [575.70, -875.63, 528.74], -167.94),
+                   ('Voreth Mechano Slaver', _side([575.70, -875.63, 528.74], -167.94, SIDE), -167.94)],
+    'kv-ruins-3': [('Enslaved Augmentor', [647.55, -863.08, 612.79], -26.65),
+                   ('Voreth Mechano Slaver', [609.72, -863.09, 611.53], 36.02)],
+    'kv-ruins-4': [('Enslaved Augmentor', [658.32, -873.59, 761.10], 138.92),
+                   ('Voreth Mechano Slaver', [679.38, -873.50, 784.87], 140.71)],
+    'kv-ruins-5': [('Enslaved Augmentor', [621.48, -872.84, 746.91], 2.25),
+                   ('Voreth Mechano Slaver', [631.98, -873.45, 742.76], 3.18)],
+    # The Exanite Forges.
+    'kv-ruins-2': [('Voreth Gladiator', [457.15, -858.95, 815.21], -141.10),
+                   ('Kel Voreth Slave', [454.06, -858.96, 830.65], -130.80),
+                   ('Kel Voreth Slave', [439.24, -857.91, 812.45], -135.73),
+                   ('Kel Voreth Slave', [465.38, -857.48, 796.31], -166.39),
+                   ('Kel Voreth Slave', [472.18, -858.96, 816.78], -159.31)],
+    'kv-forge-11': _trio('Voreth Beastmaster', 'Voreth Warhound', 320.30, -814.95, 606.43, -65.83),
+    'kv-forge-12': _trio('Voreth Beastmaster', 'Voreth Warhound', 280.69, -814.96, 729.08, 32.51),
+    'kv-forge-1': [('Voreth Necromancer', [309.74, -813.84, 666.18], -16.56)],
+    'kv-forge-5': [('Voreth Darkwitch', [223.70, -799.23, 747.69], -48.23)],
+    'kv-forge-14': [('Voreth Darkwitch', [116.31, -785.54, 706.82], 174.45)],
+    'kv-forge-3': [('Voreth Blinded Slaver', [128.65, -787.21, 770.69], 112.03),
+                   ('Kel Voreth Slave', [119.43, -787.21, 789.60], 113.82),
+                   ('Kel Voreth Slave', [115.74, -787.20, 782.18], 100.61),
+                   ('Kel Voreth Slave', [112.97, -787.20, 773.75], 108.67),
+                   ('Kel Voreth Slave', [109.78, -787.21, 766.84], 116.50)],
+    'kv-forge-7': [('Voreth Battlesworn', [137.59, -787.21, 834.63], -45.20)],
+    'kv-forge-13': _trio('Voreth Beastmaster', 'Voreth Warhound', 180.83, -787.20, 830.72, 45.11),
+    'kv-forge-6': [('Voreth Darkwitch', [38.48, -772.20, 812.51], -51.74)],
+    'kv-forge-15': [('Voreth Battlesworn', [259.24, -785.54, 858.38], 89.06)],
+    'kv-forge-8': [('Voreth Battlesworn', [75.24, -757.33, 888.64], -17.11)],
+    'kv-forge-9': [('Voreth Battlesworn', [84.26, -757.33, 895.07], -97.68)],
+}
+# Gone (the tester): the second Protector pack of the first group, the second Mechano Slaver pair of the joint
+# patrol, and the two Protector packs by Drokk, which come out of his room when the group draws near (the map script).
+TESTER_REMOVED = ['kv-ruins-8', 'kv-ruins-6', 'kv-ruins-9', 'kv-ruins-10']
+
+
+def tester_packs(doc):
+    """Put the tester's packs into the document, and mark the veteran-only creatures."""
+    spawns = doc['spawns']
+    by_pack = {}
+    for s in spawns:
+        if s.get('pack'):
+            by_pack.setdefault(s['pack'], []).append(s)
+    out = []
+    done = set()
+    for s in spawns:
+        pack = s.get('pack')
+        if pack in TESTER_REMOVED:
+            continue
+        if pack in TESTER_PACKS:
+            if pack not in done:
+                out.extend(_tester_pack(pack, by_pack.get(pack, [])))
+                done.add(pack)
+            continue
+        out.append(s)
+    for pack in TESTER_PACKS:
+        if pack not in done:
+            out.extend(_tester_pack(pack, []))
+    for s in out:
+        if s.get('name') in VETERAN_ONLY and isinstance(s['creature_id'], dict) and s['creature_id'].get(N):
+            s['creature_id'] = {N: None, V: s['creature_id'][V]}
+            s['basis'] += ' Veteran only (a community tester, retail after free-to-play).'
+    doc['spawns'] = out
+    return doc
+
+
+def _tester_pack(pack, old):
+    olds = {}
+    for s in old:
+        olds.setdefault(s['name'], []).append(s['creature_id'])
+    out = []
+    for i, (name, pos, yaw) in enumerate(TESTER_PACKS[pack], 1):
+        ids = olds.get(name, [])
+        cid = ids.pop(0) if ids else {N: TRASH[name][0][0], V: TRASH[name][0][1]}
+        out.append({'id': '%s-%d' % (pack, i), 'creature_id': cid, 'name': name,
+                    'position': [float(pos[0]), float(pos[1]), float(pos[2])], 'yaw': yaw, 'pack': pack,
+                    'faction1': 691, 'faction2': 691, 'provenance': 'reference',
+                    'basis': '%s of pack %s at %s; the members to its sides are %.0f m off (guess) where the tester '
+                             'gave no /loc of their own' % (name, pack, TESTER, SIDE)})
+    return out
+
 if __name__ == '__main__':
     main()

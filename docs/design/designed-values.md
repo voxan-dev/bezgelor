@@ -13979,6 +13979,19 @@ its own label and basis.
   Gladiators, Augmentor, Beastmaster and Blinded Slaver; 3 Necromancer and
   Darkwitch; 4 Protector).** Basis: derived spells, reference armor, guess
   cadence. A trash script emits no `encounter.*` events (`events: false`).
+- **Act 2 after a community tester's retail runs (reference: the tester's report and /loc; guess where
+  noted):** the optional objectives open as the dungeon goes: with the event only the challenges, the timer
+  and the hidden exo-lab objectives; when Grond is down the slaves (450), data storages (456), Gurka (453) and
+  Dodging Defense (847), on veteran also 448 and 447; when Drokk is down the war supplies (451) and forges
+  (461); the Osun elimination (846, 15 in 10 minutes) when a player comes within 30 m (guess) of the forges'
+  first group (guess: where the forges begin). 846 counts the forges' Osun (gladiators, necromancers,
+  blinded slavers, darkwitches, battlesworn, beastmasters; guess from its text). The Mechano Slavers, the
+  Eldan constructs, the Battlesworn and the Darkwitches stand on veteran only. The packs the tester placed
+  stand at their /loc (`TESTER_PACKS` in `tools/research/kel_voreth_jabbithole.py`; drones, hounds and
+  partners without a /loc 2 m to the leader's sides, guess); the others stay at the archive's places. Six
+  packs patrol (back and forth, one round of four points) at 2 m/s (guess). On veteran, when a player comes
+  within 80 m (guess) of Drokk, two Protectors with a drone at each side come out of his room and walk to
+  their places at 4 m/s (guess).
 - **Doors: the Act 2 gate (32779) is closed until Grond is down; the Drokk door
   (34155) stands open and closes behind the group while Drokk is engaged; the
   forcefield (54221) opens when he is down. The Blood Pit gate (32777) is not

@@ -151,13 +151,20 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
     test "every optional objective of the event can reach its count with the creatures the instance spawns" do
       spawns = Instances.spawns(doc(), :normal)
+      veteran = Instances.spawns(doc(), :veteran)
       count = fn ids -> Enum.count(spawns, &(&1.creature_id in ids)) end
       objectives = BezgelorData.PublicEvents.template(161).objectives |> Map.new(&{&1.id, &1})
       credit = Definitions.get(161).credit
 
-      for {id, %{kill: kill}} <- credit, kill != [], id not in [444, 446, 445, 453] do
+      # (846 is "as many as you can" in 10 minutes; 447 and 448 open on veteran only, where their creatures stand)
+      for {id, %{kill: kill}} <- credit, kill != [], id not in [444, 446, 445, 453, 846, 447, 448] do
         needed = objectives[id].count
         assert count.(normal_ids(kill)) >= needed, "objective #{id} needs #{needed}, the instance spawns #{count.(normal_ids(kill))}"
+      end
+
+      for id <- [447, 448] do
+        n = Enum.count(veteran, &(&1.creature_id in credit[id].kill))
+        assert n >= objectives[id].count, "veteran objective #{id} needs #{objectives[id].count}, the instance spawns #{n}"
       end
 
       for {id, %{activate: act}} <- credit, act != [] do

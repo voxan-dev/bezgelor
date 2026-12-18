@@ -104,6 +104,48 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @hazard 56_572
   @hostile 691
 
+  # The optional objectives open as the dungeon goes (a community tester's report of retail): after Grond the slaves
+  # (450), the data storages (456), Gurka (453) and the exo-lab challenge "Dodging Defense" (847), on veteran also the
+  # Mechano Slavers (448) and the Battlesworn and Darkwitches (447); after Drokk the war supplies (451) and the forges
+  # (461); at the entrance of the forges the Osun elimination (846, 15 Osun in 10 minutes: the table's count and
+  # failure time).
+  @after_grond [450, 456, 453, 847]
+  @after_grond_veteran [448, 447]
+  @after_drokk [451, 461]
+  @osun_elimination 846
+  # (guess: the first group of the forges, the Voreth Gladiator and his slaves at a tester's /loc)
+  @forge_entrance {457.15, -858.95, 815.21}
+  @forge_entrance_range 30.0
+  @forge_poll_ms 1_000
+
+  # Patrols (a community tester's /loc in retail): {leader Creature2 ids, start, [points], mode}; the pack walks
+  # together, each member keeping its place beside the leader. The speed is a guess.
+  @patrols [
+    {[37_110, 37_111], {465.62, -844.59, 423.31}, [{546.42, -861.61, 442.99}], :back_and_forth},
+    {[37_113, 37_114], {575.70, -875.63, 528.74},
+     [{616.91, -875.46, 555.60}, {643.66, -874.90, 514.49}, {604.38, -874.70, 485.36}], :cyclic},
+    {[37_113, 37_114], {621.48, -872.84, 746.91}, [{622.04, -873.45, 826.86}], :back_and_forth},
+    {[32_606, 32_607], {320.30, -814.95, 606.43}, [{224.09, -814.96, 683.79}], :back_and_forth},
+    {[32_606, 32_607], {280.69, -814.95, 729.08}, [{290.85, -814.95, 786.79}], :back_and_forth},
+    {[32_606, 32_607], {180.83, -787.20, 830.72}, [{223.85, -787.20, 862.11}], :back_and_forth}
+  ]
+  @patrol_speed 2.0
+  @patrol_pack 12.0
+  # (who walks with a leader: its drones, its Mechano Slaver, its hounds)
+  @patrol_members [37_791, 37_792, 32_547, 32_549, 32_727, 32_726]
+  # Veteran (the tester, retail): when the group draws near Drokk, a Protector with a drone at each side comes out of
+  # his room for each of two places and walks there. The range and the pace are guesses.
+  @drokk_at {596.36, -882.84, 976.53}
+  @drokk_guard_range 80.0
+  @drokk_guards [
+    {{588.80, -873.58, 756.43}, -143.64},
+    {{546.93, -873.46, 793.15}, -142.78}
+  ]
+  @protector 37_111
+  @probe 37_792
+  @guard_side 2.0
+  @guard_speed 4.0
+
   @homing_barrage 39_342
   @phase_blast 36_864
   @trogun_objective 449
@@ -153,6 +195,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
        # (the Bone Cages stand in the Blood Pit from the start: a community tester's report of retail)
        {:timer, :cage_poll, @cage_poll_ms},
        {:timer, :pit_show, 3_000},
+       {:timer, :patrols, 2_000},
+       {:timer, :drokk_poll, @forge_poll_ms},
        {:spawn, @flames_receiver, @flames_receiver_at, %{tag: :flames_receiver, faction: 170}},
        {:log, :info, "Ruins of Kel Voreth started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})"}
      ] ++ doors ++ [door(34_155, :open)] ++ grond ++ cage_actions(), state}
@@ -178,7 +222,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
      %{state | grond: false, enraged: false, spent: MapSet.new()}}
   end
 
-  defp signal("boss_down", "grond", state, _ctx), do: {[door(32_779, :open)], %{state | grond: false}}
+  defp signal("boss_down", "grond", state, _ctx) do
+    opened = @after_grond ++ if(state.difficulty == 1, do: @after_grond_veteran, else: [])
+    {[door(32_779, :open)] ++ activate(opened), %{state | grond: false}}
+  end
 
   defp signal("grond_enrage", _boss, state, _ctx), do: {[], %{state | enraged: true}}
 
@@ -191,7 +238,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     do: {[door(34_155, :open)], %{state | drokk: false}}
 
   defp signal("boss_down", "drokk", state, _ctx),
-    do: {[door(34_155, :open), door(54_221, :open)], %{state | drokk: false}}
+    do:
+      {[door(34_155, :open), door(54_221, :open), {:timer, :forge_poll, @forge_poll_ms}] ++ activate(@after_drokk),
+       %{state | drokk: false}}
 
   defp signal("pit_cleared", _boss, state, ctx) do
     leaving =
@@ -250,6 +299,54 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       state.defenses_down -> :ok
       true -> blast(ctx) ++ again
     end
+  end
+
+  # The packs that walk (the instance data stands them at their first point).
+  def on_timer(:patrols, _data, ctx) do
+    for {leaders, start, points, mode} <- @patrols,
+        leader <- nearest(ctx, leaders, start, @patrol_pack),
+        member <- pack_of(ctx, leader) do
+      offset = sub(member.position, leader.position)
+      path = Enum.map([start | points], &add(&1, offset))
+      {:patrol, member.guid, path, speed: @patrol_speed, mode: mode}
+    end
+  end
+
+  # Veteran: Drokk's two Protector packs come out when a player draws near (once).
+  def on_timer(:drokk_poll, _data, ctx) do
+    cond do
+      state(ctx).difficulty != 1 ->
+        :ok
+
+      Context.players_in_range(ctx, @drokk_at, @drokk_guard_range) == [] ->
+        [{:timer, :drokk_poll, @forge_poll_ms}]
+
+      true ->
+        @drokk_guards
+        |> Enum.with_index()
+        |> Enum.flat_map(fn {{to, yaw}, i} ->
+          ms = round(Context.distance(@drokk_at, to) / @guard_speed * 1000) + 500
+
+          for {id, side, n} <- [{@protector, 0.0, 0}, {@probe, @guard_side, 1}, {@probe, -@guard_side, 2}],
+              tag = {:drokk_guard, i, n},
+              place = beside(to, yaw, side),
+              action <- [
+                {:spawn, id, beside(@drokk_at, yaw, side), %{tag: tag, faction: @hostile, level: 50, yaw: yaw}},
+                {:move_to, {:spawned, tag}, place, @guard_speed},
+                {:timer, {:guard_in, tag}, ms}
+              ],
+              do: action
+        end)
+    end
+  end
+
+  def on_timer({:guard_in, tag}, _data, _ctx), do: [{:settle, {:spawned, tag}}]
+
+  # The Osun elimination opens when a player reaches the forges' entrance (once).
+  def on_timer(:forge_poll, _data, ctx) do
+    if Context.players_in_range(ctx, @forge_entrance, @forge_entrance_range) != [],
+      do: activate([@osun_elimination]),
+      else: [{:timer, :forge_poll, @forge_poll_ms}]
   end
 
   def on_timer(:blast_gone, _data, _ctx), do: [{:despawn, {:spawned, :blast}}]
@@ -452,6 +549,38 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       {[{:public_event, :fail, @event, objective}], %{state | lost: MapSet.put(state.lost, objective)}}
     end
   end
+
+  @doc "Drokk's veteran Protector packs: the places they walk to and their facing (degrees)."
+  def drokk_guards, do: @drokk_guards
+
+  defp nearest(ctx, ids, at, range) do
+    ids
+    |> Enum.flat_map(&Context.creatures(ctx, &1))
+    |> Enum.filter(&(Context.distance(&1.position, at) <= range))
+    |> Enum.sort_by(&Context.distance(&1.position, at))
+    |> Enum.take(1)
+  end
+
+  # The leader and the members of its pack (the creatures of the same pack in the instance data, by place).
+  defp pack_of(ctx, leader) do
+    members =
+      for c <- Context.creatures_in_range(ctx, leader.position, @patrol_pack),
+          c.creature_id in @patrol_members and c.alive?,
+          do: c
+
+    [leader | members]
+  end
+
+  defp sub({x1, y1, z1}, {x2, y2, z2}), do: {x1 - x2, y1 - y2, z1 - z2}
+  defp add({x1, y1, z1}, {x2, y2, z2}), do: {x1 + x2, y1 + y2, z1 + z2}
+
+  # `metres` to the left of a unit at `at` facing `yaw` degrees (forward = -sin, -cos).
+  defp beside({x, y, z}, yaw, metres) do
+    a = yaw * :math.pi() / 180
+    {x - metres * :math.cos(a), y, z + metres * :math.sin(a)}
+  end
+
+  defp activate(objectives), do: for(o <- objectives, do: {:public_event, :activate, @event, o})
 
   defp mechanic(ctx, mechanic, boss) do
     Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: boss, mechanic: mechanic, outcome: "fired"})
