@@ -26,7 +26,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       enrage the cages stay spent until a reset. A player caught while Grond is engaged fails challenge 975;
     * the exo-lab **Phase Blast** (Eldan ruins): every 25 s, while the Eldan
       Phase Monitors are not all disabled (objective 459), a blast falls near a
-      player near a blaster; being hit before the Exanite Forge's entrance fails challenge 847,
+      player near a blaster (20 s on, 7 to 15 s off, following a player near it); being hit before the Exanite Forge's entrance fails challenge 847,
       reaching the entrance without a hit wins it;
     * the **challenges** of the event: a death fails 845, a Phase Blast that hit a
       player 847, a Homing Barrage hit while Drokk is engaged 976, a Sphere of Primal
@@ -100,7 +100,13 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   @blasters [33_090, 33_091]
   @blast_spell 36_864
-  @blast_every_ms 25_000
+  # A community tester (retail video https://youtu.be/VCM6cmoxlXg?t=435): the beams are on for 20 s (Phase Blast's
+  # cast) with a pause of 7 to 15 s between; a player near a beam is followed (range and speed: guess).
+  @blast_active_ms 20_000
+  @blast_pause_ms {7_000, 15_000}
+  @blast_follow_range 20.0
+  @blast_follow_speed 3.0
+  @blast_follow_ms 500
   @blast_range 60.0
   @blast_scatter 8.0
   @hazard 56_572
@@ -249,7 +255,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     {start ++
        [
          # (designed) the briefing objective (1695) stays Active: the receiver's activation needs it Active
-         {:timer, :blast, @blast_every_ms},
+         {:timer, :blast, blast_pause()},
          # (the Bone Cages stand in the Blood Pit from the start: a community tester's report of retail)
          {:timer, :cage_poll, @cage_poll_ms},
          {:timer, :pit_show, 3_000},
@@ -382,12 +388,25 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   def on_timer(:blast, _data, ctx) do
     state = state(ctx)
-    again = [{:timer, :blast, @blast_every_ms}]
+    again = [{:timer, :blast, @blast_active_ms + 500 + blast_pause()}]
 
     cond do
       state.defenses_down -> :ok
       true -> blast(ctx) ++ again
     end
+  end
+
+  # A beam goes after the nearest player within @blast_follow_range while it is on.
+  def on_timer(:blast_follow, _data, ctx) do
+    beams = for guid <- Context.spawned(ctx, :blast), c = Context.creature(ctx, guid), c != nil, do: c
+
+    moves =
+      for b <- beams,
+          p = closest_player(ctx, b.position, @blast_follow_range),
+          p != nil,
+          do: {:move_to, b.guid, p.position, @blast_follow_speed}
+
+    if beams == [], do: :ok, else: moves ++ [{:timer, :blast_follow, @blast_follow_ms}]
   end
 
   # The packs that walk (the instance data stands them at their first point).
@@ -553,11 +572,17 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     players = Enum.filter(hit, &(Context.player(ctx, &1) != nil))
 
     cond do
-      players == [] -> :ok
+      players == [] ->
+        :ok
+
       spell4_id == @phase_blast and not Map.get(state, :dodged, false) ->
         fail(state, @dodging, "hit by the exo-lab defenses", ctx)
-      spell4_id == @homing_barrage and state.drokk -> fail(state, @sky_falling, "hit by Homing Barrage", ctx)
-      true -> :ok
+
+      spell4_id == @homing_barrage and state.drokk ->
+        fail(state, @sky_falling, "hit by Homing Barrage", ctx)
+
+      true ->
+        :ok
     end
   end
 
@@ -802,33 +827,53 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   # -- the exo-lab defenses ----------------------------------------------------------------------
 
+  defp blast_pause do
+    {low, high} = @blast_pause_ms
+    low + :rand.uniform(high - low + 1) - 1
+  end
+
+  defp closest_player(ctx, at, range) do
+    ctx
+    |> Context.players_in_range(at, range)
+    |> Enum.filter(& &1.alive?)
+    |> Enum.min_by(&Context.distance(&1.position, at), fn -> nil end)
+  end
+
+  # Each blaster with a player within @blast_range fires a beam near one of them.
   defp blast(ctx) do
-    blasters = Enum.flat_map(@blasters, &Context.creatures(ctx, &1))
+    players = for p <- Context.players(ctx), p.alive?, do: p
 
-    targets =
-      for p <- Context.players(ctx), p.alive?, Enum.any?(blasters, &(Context.distance(&1.position, p.position) <= @blast_range)), do: p
+    spots =
+      for id <- @blasters,
+          b <- Context.creatures(ctx, id),
+          near = Enum.filter(players, &(Context.distance(b.position, &1.position) <= @blast_range)),
+          near != [],
+          do: scatter(Enum.random(near).position)
 
-    case targets do
+    case spots do
       [] ->
         []
 
       _ ->
-        # (not always on the player: a community tester, retail; somewhere within @blast_scatter of one, guess)
-        {x, y, z} = Enum.random(targets).position
-        angle = :rand.uniform() * 2 * :math.pi()
-        r = @blast_scatter * :math.sqrt(:rand.uniform())
-        at = {x + r * :math.cos(angle), y, z + r * :math.sin(angle)}
         level = (Context.instance(ctx) || %{})[:difficulty] |> then(&if(&1 == 1, do: 50, else: 25))
 
-        [
-          {:spawn, @hazard, at, tag: :blast, level: level, faction: @hostile},
-          {:set_flags, {:spawned, :blast}, %{passive: true, stationary: true, invulnerable: true}},
-          {:auto_attack, {:spawned, :blast}, false},
-          {:cast, {:spawned, :blast}, @blast_spell, {:spawned, :blast}},
-          # (Phase Blast: a 20 s cast)
-          {:timer, :blast_gone, 20_500}
-        ]
+        Enum.map(spots, &{:spawn, @hazard, &1, tag: :blast, level: level, faction: @hostile}) ++
+          [
+            {:set_flags, {:spawned, :blast}, %{passive: true, invulnerable: true}},
+            {:auto_attack, {:spawned, :blast}, false},
+            {:cast, {:spawned, :blast}, @blast_spell, {:spawned, :blast}},
+            # (Phase Blast: a 20 s cast)
+            {:timer, :blast_gone, @blast_active_ms + 500},
+            {:timer, :blast_follow, @blast_follow_ms}
+          ]
     end
+  end
+
+  # (not always on the player: a community tester, retail; somewhere within @blast_scatter of one, guess)
+  defp scatter({x, y, z}) do
+    angle = :rand.uniform() * 2 * :math.pi()
+    r = @blast_scatter * :math.sqrt(:rand.uniform())
+    {x + r * :math.cos(angle), y, z + r * :math.sin(angle)}
   end
 
   # A gladiator's slaves: the ring's slaves within 4 m of where he stands, alive and not fighting.

@@ -1067,6 +1067,10 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       # (it falls within 8 m of the player, not always on him)
       blast = eventually(fn -> Enum.find(creatures_of(zone, 56_572, {0.0, 0.0, 0.0}, 9.0), &(&1.entity.guid != hazard)) end, 3_000)
       assert blast, "a blast was aimed at the player"
+      # (while on, the beam goes after the player near it: a community tester's retail video)
+      beam = blast.entity.guid
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [:blast_follow, nil])
+      assert_action(zone, {:move_to, ^beam, _, 3.0}, 2_000)
       trigger(zone, "RuinsOfKelVoreth", :on_creature_spell, [%{guid: blast.entity.guid}, 36_864, [player]])
       assert eventually(fn -> lost?(zone, 847) end, 3_000), "847 lost"
 

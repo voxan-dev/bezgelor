@@ -14008,6 +14008,9 @@ its own label and basis.
   player; the hits count until the Exanite Forge's entrance):** each blast falls at a random point within 8 m
   (guess) of a player near a blaster; Dodging Defense (847) is won when a player reaches the forges' entrance
   (the place where the Osun elimination opens) with no blast hit taken, and a later hit no longer loses it.
+  The beams come and go (a community tester's retail video https://youtu.be/VCM6cmoxlXg?t=435): 20 s on (the
+  20 s cast), then 7 to 15 s off; every blaster with a player within 60 m fires one; while on, a beam moves
+  toward the nearest player within 20 m at 3 m/s (range and speed: guess).
 - **Drokk on normal (reference: a community tester's retail videos, two normal kills; guess where noted):**
   Homing Barrage 5 s after the pull and every 5 s until 80 %, not after; the Bombshell stage 24 s; Enslave
   12 s after he is back (the videos: 12 s and 23 s); a Suppression Wave a second later and every 25 s; at
