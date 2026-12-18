@@ -483,5 +483,33 @@ def _tester_pack(pack, old):
                              'gave no /loc of their own' % (name, pack, TESTER, SIDE)})
     return out
 
+
+# The exo-lab objects the tester placed (/loc, retail): the Eldan Phase Monitors ("Tafel") stand up on their
+# platforms, the Monitoring Stations ("Satellit") beside them. Each takes the nearest spawn of its kind (within 20 m).
+TESTER_OBJECTS = [
+    ('Eldan Phase Monitor', [657.48, -845.83, 719.41], -107.91),
+    ('Eldan Phase Monitor', [634.20, -855.02, 593.26], -108.62),
+    ('Eldan Phase Monitor', [520.04, -859.45, 541.40], 70.76),
+    ('Eldan Phase Monitor', [559.47, -856.21, 406.20], -179.57),
+    ('Eldan Phase Monitor', [567.51, -858.36, 781.56], -94.55),
+    ('Kel Voreth Monitoring Station', [664.21, -859.39, 723.27], -99.41),
+    ('Kel Voreth Monitoring Station', [620.76, -863.07, 606.18], -169.01),
+]
+
+
+def tester_objects(doc):
+    for name, pos, yaw in TESTER_OBJECTS:
+        near = [s for s in doc['spawns'] if s.get('name') == name and flat(s['position'], pos) <= 20.0]
+        near.sort(key=lambda s: flat(s['position'], pos))
+        if not near:
+            sys.exit('no %s near %s' % (name, pos))
+        s = near[0]
+        s['position'] = [float(v) for v in pos]
+        s['yaw'] = yaw
+        s['keep_height'] = True
+        s['provenance'] = 'reference'
+        s['basis'] = '%s at %s (kept at that height: the monitors stand up on their platforms)' % (name, TESTER)
+    return doc
+
 if __name__ == '__main__':
     main()

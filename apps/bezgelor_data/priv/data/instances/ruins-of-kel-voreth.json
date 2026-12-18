@@ -2658,17 +2658,18 @@
    },
    "name": "Eldan Phase Monitor",
    "position": [
-    559.0,
-    -854.5,
-    404.0
+    559.47,
+    -856.21,
+    406.2
    ],
-   "yaw": 0.0,
+   "yaw": -179.57,
    "role": "object",
    "objective": 459,
    "provenance": "reference",
-   "basis": "Creature2 33768, objective 459 e459 \"Disable the Exo-Lab defenses\" (TG4022) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4164",
+   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-monitor-2",
@@ -2677,17 +2678,18 @@
    },
    "name": "Eldan Phase Monitor",
    "position": [
-    521.0,
-    -873.5,
-    541.0
+    520.04,
+    -859.45,
+    541.4
    ],
-   "yaw": 0.0,
+   "yaw": 70.76,
    "role": "object",
    "objective": 459,
    "provenance": "reference",
-   "basis": "Creature2 33768, objective 459 e459 \"Disable the Exo-Lab defenses\" (TG4022) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4164. Retail had it 16.0 m above the monitoring station beside it, on top of the jump puzzle the station turns on (objective 869); the server builds no platforms, so it stands on the station's floor (y -873.5, guess)",
+   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-monitor-3",
@@ -2696,17 +2698,18 @@
    },
    "name": "Eldan Phase Monitor",
    "position": [
-    632.0,
-    -853.5,
-    592.0
+    634.2,
+    -855.02,
+    593.26
    ],
-   "yaw": 0.0,
+   "yaw": -108.62,
    "role": "object",
    "objective": 459,
    "provenance": "reference",
-   "basis": "Creature2 33768, objective 459 e459 \"Disable the Exo-Lab defenses\" (TG4022) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4164",
+   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-monitor-4",
@@ -2715,17 +2718,18 @@
    },
    "name": "Eldan Phase Monitor",
    "position": [
-    656.0,
-    -859.5,
-    718.0
+    657.48,
+    -845.83,
+    719.41
    ],
-   "yaw": 0.0,
+   "yaw": -107.91,
    "role": "object",
    "objective": 459,
    "provenance": "reference",
-   "basis": "Creature2 33768, objective 459 e459 \"Disable the Exo-Lab defenses\" (TG4022) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4164. Retail had it 16.0 m above the monitoring station beside it, on top of the jump puzzle the station turns on (objective 869); the server builds no platforms, so it stands on the station's floor (y -859.5, guess)",
+   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-monitor-5",
@@ -2734,17 +2738,18 @@
    },
    "name": "Eldan Phase Monitor",
    "position": [
-    566.0,
-    -873.5,
-    781.0
+    567.51,
+    -858.36,
+    781.56
    ],
-   "yaw": 0.0,
+   "yaw": -94.55,
    "role": "object",
    "objective": 459,
    "provenance": "reference",
-   "basis": "Creature2 33768, objective 459 e459 \"Disable the Exo-Lab defenses\" (TG4022) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4164. Retail had it 18.0 m above the monitoring station beside it, on top of the jump puzzle the station turns on (objective 869); the server builds no platforms, so it stands on the station's floor (y -873.5, guess)",
+   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-station-1",
@@ -2772,17 +2777,18 @@
    },
    "name": "Kel Voreth Monitoring Station",
    "position": [
-    621.0,
-    -865.5,
-    606.0
+    620.76,
+    -863.07,
+    606.18
    ],
-   "yaw": 0.0,
+   "yaw": -169.01,
    "role": "object",
    "objective": 869,
    "provenance": "reference",
-   "basis": "Creature2 33764, objective 869 hidden e869 monitoring stations (TG4028) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4162",
+   "basis": "Kel Voreth Monitoring Station at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-station-3",
@@ -2791,17 +2797,18 @@
    },
    "name": "Kel Voreth Monitoring Station",
    "position": [
-    663.0,
-    -859.5,
-    723.0
+    664.21,
+    -859.39,
+    723.27
    ],
-   "yaw": 0.0,
+   "yaw": -99.41,
    "role": "object",
    "objective": 869,
    "provenance": "reference",
-   "basis": "Creature2 33764, objective 869 hidden e869 monitoring stations (TG4028) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4162",
+   "basis": "Kel Voreth Monitoring Station at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-station-4",
