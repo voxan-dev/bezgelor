@@ -14011,6 +14011,11 @@ its own label and basis.
   The beams come and go (a community tester's retail video https://youtu.be/VCM6cmoxlXg?t=435): 20 s on (the
   20 s cast), then 7 to 15 s off; every blaster with a player within 60 m fires one; while on, a beam moves
   toward the nearest player within 20 m at 3 m/s (range and speed: guess).
+- **Kel Voreth's hidden challenges (reference: a community tester, retail: of the medal objectives only Deathless
+  and the timer bonus are drawn):** Bone-Dancing With Grond (975), The Sky Is Falling (976) and Trogun Man! (977)
+  stay Inactive (the tracker draws only Active objectives; their table flags lack the hidden bit 0x200), the
+  map script still fails them, and they succeed with the event unless failed (`hidden_challenges`, opt-in).
+  Kill Enemies (5344, an initial objective of the table) is not built (`omit`).
 - **Drokk on normal (reference: a community tester's retail videos, two normal kills; guess where noted):**
   Homing Barrage 5 s after the pull and every 5 s until 80 %, not after; the Bombshell stage 24 s; Enslave
   12 s after he is back (the videos: 12 s and 23 s); a Suppression Wave a second later and every 25 s; at

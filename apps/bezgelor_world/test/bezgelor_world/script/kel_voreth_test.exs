@@ -246,10 +246,25 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert PublicEvent.medal_tier(event(done(@bosses ++ @optional ++ @challenges)), 0) == 1
     end
 
+    test "the hidden challenges are never opened and succeed with the event unless a script failed them" do
+      {e, _} = PublicEvent.new(BezgelorData.PublicEvents.template(161), Definitions.get(161), 0)
+      for id <- [975, 976, 977], do: assert(e.objectives[id].status == :inactive, "#{id} not drawn")
+      refute Map.has_key?(e.objectives, 5344), "Kill Enemies is not built"
+
+      {e, _} = PublicEvent.fail(e, 976, 1_000)
+      {e, _} = PublicEvent.finish(e, :success, 2_000)
+      assert e.objectives[975].status == :succeeded
+      assert e.objectives[976].status == :failed
+      assert e.objectives[977].status == :succeeded
+    end
+
     test "the definition holds the challenges unless a script fails them; the sequence and the phase" do
       d = Definitions.get(161)
       assert d.medal == :points
-      assert d.hold_unless_failed == [845, 847, 975, 976, 977]
+      assert d.hold_unless_failed == [845, 847]
+      # (hidden in retail, a community tester: only Deathless and the timer bonus are drawn; Kill Enemies not at all)
+      assert d.hidden_challenges == [975, 976, 977]
+      assert 5344 in d.omit
       assert d.sequence == [[445], [444], [446], [449]]
       assert d.phase_on == [%{phase: 1, on: {:succeeded, 445}}]
       # the other dungeons' events are still there
@@ -772,7 +787,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       status = fn id -> Enum.find_value(public_events(zone)[161].objective_states, &(&1.id == id && &1.status)) end
 
       for id <- [450, 456, 453, 847, 451, 461, 846, 447, 448], do: assert(status.(id) == :inactive, "#{id} waits")
-      assert status.(975) == :active
+      assert status.(975) == :inactive, "a hidden challenge (never drawn)"
+      assert status.(845) == :active, "Deathless is drawn"
 
       Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => "grond"}})
       assert eventually(fn -> Enum.all?([450, 456, 453, 847], &(status.(&1) == :active)) end, 3_000)
