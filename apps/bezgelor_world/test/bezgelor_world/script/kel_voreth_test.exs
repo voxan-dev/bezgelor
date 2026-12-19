@@ -1277,12 +1277,10 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       # (and the waves again, as in phase 3: a community tester, in game)
       assert_action(zone, {:timer, {:drokk_wave, 0}, 500}, 2_000)
       Instance.scripts(zone, {:signal_maps, "drokk_bombs", %{}})
-      assert eventually(fn -> bombs.() == length(spots) + 3 end, 3_000),
-             "three Bombshells: " <>
-               inspect(%{
-                 bombs: bombs.() - length(spots),
-                 player: with({:ok, e} <- Instance.get_entity(zone, player), do: {e.position, e.health})
-               })
+      # (the script log keeps the latest 100 actions, and the waves' timers have pushed the grid's out: these are
+      # counted by where they fly)
+      at_player = fn -> Enum.count(actions(zone), &match?({_, {:spawn, 35_538, ^gate, %{script_data: %{to: {596.0, _, 930.0}}}}}, &1)) end
+      assert eventually(fn -> at_player.() == 3 end, 3_000), "three Bombshells, to the player"
 
       # a reset takes it all away
       Instance.scripts(zone, {:signal_maps, "boss_reset", %{"boss" => "drokk"}})
