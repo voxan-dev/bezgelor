@@ -1256,6 +1256,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
         actions: #{inspect(Enum.take(actions(zone), -12), limit: 40, printable_limit: 400)}
         blaster: #{inspect(castish.(blaster), limit: 40, printable_limit: 600)}
         beam: #{inspect(castish.(beam), limit: 40, printable_limit: 600)}
+        caster: #{inspect(Map.get(:sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))).creature_casters, blaster), limit: 60, printable_limit: 1500)}
+        cast actions: #{inspect(for({_, {:cast, _, _, _, _} = a} <- actions(zone), do: a), limit: 20)}
         """)
       end
 
