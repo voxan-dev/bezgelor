@@ -10387,7 +10387,7 @@
     "normal": 37113,
     "veteran": 37114
    },
-   "basis": "Creature2 37113/37114; Rejuvenate heals \"the Slaver\" in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); the heal target is a guess (herself); Dual Saw is the generic Eldan Augmentor row 44468, which the Jabbithole archive saw this Augmentor cast",
+   "basis": "Creature2 37113/37114; Rejuvenate heals \"the Slaver\" in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); the heal goes to the most wounded of its side within 40 m (the spell's range), herself when no one is hurt (a community tester: it healed no one); Dual Saw is the generic Eldan Augmentor row 44468, which the Jabbithole archive saw this Augmentor cast",
    "script": {
     "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
     "encounter": {
@@ -10401,7 +10401,7 @@
        "first_ms": 6000,
        "every_ms": 22000,
        "jitter_ms": 1500,
-       "target": "self",
+       "target": "wounded_ally",
        "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 40740; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
        "provenance": "guess"
       },

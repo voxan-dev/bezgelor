@@ -95,6 +95,13 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       end
     end
 
+    # (a community tester: the Augmentor's Rejuvenate healed no one; it heals the Slaver in the guides)
+    test "the Enslaved Augmentor's Rejuvenate goes to the most wounded of its side" do
+      for id <- [37_113, 37_114] do
+        assert %{target: :wounded_ally} = Enum.find(spec_for(id).abilities, &(&1.name == "Rejuvenate"))
+      end
+    end
+
     test "text ids, hazard creatures, adds and doors exist in the client data" do
       for e <- doc()["encounters"], enc = script_of(e) do
         for a <- walk(enc), is_integer(a["yell"]) or is_list(a["yell"]), id <- List.wrap(a["yell"]) do

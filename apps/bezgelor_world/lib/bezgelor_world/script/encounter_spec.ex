@@ -43,7 +43,9 @@ defmodule BezgelorWorld.Script.EncounterSpec do
 
   Targets: `target` (its current target), `self`, `random_player` (a live
   player within 40 units), `random_other` (one that isn't its target, when
-  there is one), `nearest`, `farthest`.
+  there is one), `nearest`, `farthest`, `wounded_ally` (Ruins of Kel Voreth: the most
+  wounded live creature of its own faction within range, itself included; itself when
+  no one is hurt: an Augmentor's Rejuvenate on its pack).
 
   Dungeon encounters also take (`stormtalons-lair.json` is the example):
 
@@ -668,7 +670,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
 
   defp public_event_action(%{"public_event" => "start"} = a), do: {:public_event, :start, a["event"]}
 
-  defp target(t) when t in [:target, :self, :random_player, :random_other, :nearest, :farthest, :all_players], do: t
+  defp target(t) when t in [:target, :self, :random_player, :random_other, :nearest, :farthest, :all_players, :wounded_ally], do: t
+  defp target("wounded_ally"), do: :wounded_ally
   defp target("random_other"), do: :random_other
   defp target("all_players"), do: :all_players
   defp target("target"), do: :target

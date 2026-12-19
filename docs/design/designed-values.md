@@ -14480,6 +14480,10 @@ its own label and basis.
   PRP_Walls_Generic_BossIndicator_Hexagon_001 props round his floor, ids and places from the area files):** each
   wall is a door unit (Creature2 34155, no model) bound to its prop: open (down) until the pull, shut while he
   fights, open again when he dies or resets. Guess: that the prop's open state is the lowered wall.
+- **The Enslaved Augmentor's Rejuvenate (reference: the guides, "heals the Slaver"; a community tester: it healed
+  no one when it targeted herself):** the 7 s channel (40740, 5 % health a pulse) goes to the most wounded live
+  creature of her faction within 40 m (the spell's range), herself when no one is hurt (encounter target
+  `wounded_ally`, opt-in; which ally: guess).
 - **Drokk's Enslave inside the walls (reference: a community tester was pushed outside the walls by it):** the
   group is dropped on the east floor of the room (637.0, 918.3) and the three Enslavement Units stand there and at
   (628.8, 943.9) and (612.2, 917.7), anchors of the room's floor (guess), instead of WorldLocation2 27958 and two

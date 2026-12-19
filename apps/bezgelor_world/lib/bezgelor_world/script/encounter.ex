@@ -753,6 +753,22 @@ defmodule BezgelorWorld.Script.Encounter do
     end
   end
 
+  # The most wounded live creature of its own faction within `range`, itself included (by health
+  # share); itself when no one is hurt.
+  def resolve_target(:wounded_ally, ctx, range) do
+    case owner(ctx) do
+      %{position: position, faction: faction} = me ->
+        ctx
+        |> Context.creatures_in_range(position, range)
+        |> Enum.filter(&(&1.alive? and &1.faction == faction and &1.health_pct < 100))
+        |> Enum.min_by(& &1.health_pct, fn -> me end)
+        |> then(&if(&1.guid == me.guid, do: :self, else: &1.guid))
+
+      _ ->
+        :self
+    end
+  end
+
   def resolve_target(kind, ctx, range) when kind in [:random_player, :random_other, :nearest, :farthest] do
     case owner(ctx) do
       %{position: position} = me ->
