@@ -2431,17 +2431,18 @@
    },
    "name": "Eldan Schematic Data Storage",
    "position": [
-    532.0,
-    -873.5,
-    559.0
+    531.79,
+    -873.31,
+    560.12
    ],
-   "yaw": 0.0,
+   "yaw": -79.3,
    "role": "object",
    "objective": 456,
    "provenance": "reference",
-   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/1346",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); Eldan Schematic Data Storage at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-data-3",
@@ -2450,17 +2451,18 @@
    },
    "name": "Eldan Schematic Data Storage",
    "position": [
-    687.0,
-    -871.5,
-    588.0
+    686.33,
+    -872.35,
+    589.94
    ],
-   "yaw": 0.0,
+   "yaw": 79.09,
    "role": "object",
    "objective": 456,
    "provenance": "reference",
-   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/1346",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); Eldan Schematic Data Storage at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-data-4",
@@ -2488,17 +2490,18 @@
    },
    "name": "Eldan Schematic Data Storage",
    "position": [
-    575.0,
-    -860.5,
-    702.0
+    571.84,
+    -860.66,
+    705.64
    ],
-   "yaw": 0.0,
+   "yaw": -71.09,
    "role": "object",
    "objective": 456,
    "provenance": "reference",
-   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/1346",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); Eldan Schematic Data Storage at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-data-6",
@@ -2507,17 +2510,18 @@
    },
    "name": "Eldan Schematic Data Storage",
    "position": [
-    541.0,
-    -872.5,
-    775.0
+    541.32,
+    -872.75,
+    774.88
    ],
-   "yaw": 0.0,
+   "yaw": -144.83,
    "role": "object",
    "objective": 456,
    "provenance": "reference",
-   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/1346",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); Eldan Schematic Data Storage at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-data-7",
@@ -2564,17 +2568,18 @@
    },
    "name": "Eldan Schematic Data Storage",
    "position": [
-    540.0,
-    -873.5,
-    789.0
+    541.09,
+    -873.52,
+    792.02
    ],
-   "yaw": 0.0,
+   "yaw": -96.6,
    "role": "object",
    "objective": 456,
    "provenance": "reference",
-   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/1346",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); Eldan Schematic Data Storage at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-data-10",
@@ -2583,17 +2588,18 @@
    },
    "name": "Eldan Schematic Data Storage",
    "position": [
-    463.0,
-    -872.5,
-    859.0
+    462.15,
+    -871.52,
+    860.99
    ],
-   "yaw": 0.0,
+   "yaw": -116.1,
    "role": "object",
    "objective": 456,
    "provenance": "reference",
-   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/1346",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422) (derived); Eldan Schematic Data Storage at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "keep_height": true
   },
   {
    "id": "kv-obj-data-11",
@@ -2786,7 +2792,7 @@
    "role": "object",
    "objective": 869,
    "provenance": "reference",
-   "basis": "Kel Voreth Monitoring Station at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms)",
+   "basis": "Kel Voreth Monitoring Station at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height)",
    "faction1": 219,
    "faction2": 219,
    "keep_height": true
@@ -2806,7 +2812,7 @@
    "role": "object",
    "objective": 869,
    "provenance": "reference",
-   "basis": "Kel Voreth Monitoring Station at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms)",
+   "basis": "Kel Voreth Monitoring Station at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height)",
    "faction1": 219,
    "faction2": 219,
    "keep_height": true

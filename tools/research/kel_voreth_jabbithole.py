@@ -495,6 +495,13 @@ TESTER_OBJECTS = [
     ('Eldan Phase Monitor', [567.51, -858.36, 781.56], -94.55),
     ('Kel Voreth Monitoring Station', [664.21, -859.39, 723.27], -99.41),
     ('Kel Voreth Monitoring Station', [620.76, -863.07, 606.18], -169.01),
+    # the tester turned these data storages in game until they faced the right way (/loc, retail)
+    ('Eldan Schematic Data Storage', [462.15, -871.52, 860.99], -116.10),
+    ('Eldan Schematic Data Storage', [541.09, -873.52, 792.02], -96.60),
+    ('Eldan Schematic Data Storage', [541.32, -872.75, 774.88], -144.83),
+    ('Eldan Schematic Data Storage', [571.84, -860.66, 705.64], -71.09),
+    ('Eldan Schematic Data Storage', [686.33, -872.35, 589.94], 79.09),
+    ('Eldan Schematic Data Storage', [531.79, -873.31, 560.12], -79.30),
 ]
 
 
@@ -519,12 +526,15 @@ def tester_objects(doc):
             sys.exit('no %s near %s' % (name, pos))
         s = near[0]
         monitor = name == 'Eldan Phase Monitor'
+        # a data storage keeps what it is (its objective) in front of the tester's place
+        what = s['basis'].split('; the place is')[0] + '; ' if name == 'Eldan Schematic Data Storage' else ''
         s['position'] = _monitor_place(pos, yaw) if monitor else [float(v) for v in pos]
         s['yaw'] = yaw
         s['keep_height'] = True
         s['provenance'] = 'reference'
-        s['basis'] = '%s at %s (kept at that height: the monitors stand up on their platforms)%s' % (
-            name, TESTER, '; the tester saw it 2 m higher and 0.8 m further back than the /loc, so it stands there' if monitor else '')
+        s['basis'] = what + '%s at %s (kept at that height%s)%s' % (
+            name, TESTER, ': the monitors stand up on their platforms' if monitor else '',
+            '; the tester saw it 2 m higher and 0.8 m further back than the /loc, so it stands there' if monitor else '')
     return doc
 
 if __name__ == '__main__':
