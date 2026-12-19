@@ -1238,14 +1238,17 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       Instance.scripts(zone, {:signal_maps, :act, [
         {:set_flags, blaster, %{passive: true, difficulty: 0}},
+        # (held: it stands until a script moves it; left to itself it may wander off its spot, out of the 4 m circle)
         {:set_flags, beam, %{passive: true, invulnerable: true}},
+        {:hold, beam, 60_000},
         {:auto_attack, blaster, false},
         {:auto_attack, beam, false},
         {:cast, blaster, 36_864, beam, [follow_target: true]}
       ]})
 
       # (the first pulse after the channel's 2.5 s)
-      assert eventually(fn -> player_health(zone, player) < @sturdy end, 8_000), "the first pulse"
+      assert eventually(fn -> player_health(zone, player) < @sturdy end, 8_000),
+             "the first pulse (the beam at #{inspect(Instance.get_creature(zone, beam).entity.position)})"
 
       # the beam goes 20 m away: its pulses go with it and miss the player (placed once, they kept striking here)
       Instance.scripts(zone, {:signal_maps, :act, [{:move_to, beam, {20.0, 0.0, 0.0}, 100.0}]})
