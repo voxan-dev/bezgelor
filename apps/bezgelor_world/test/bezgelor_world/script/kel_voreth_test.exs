@@ -1259,7 +1259,10 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       # back on the player, they strike again
       Instance.scripts(zone, {:signal_maps, :act, [{:move_to, beam, {0.0, 0.0, 0.0}, 100.0}]})
-      assert eventually(fn -> player_health(zone, player) < away end, 3_000), "a pulse where the beam is now"
+      assert eventually(fn -> player_health(zone, player) < away end, 3_000),
+             "a pulse where the beam is now (the beam at #{inspect(Instance.get_creature(zone, beam).entity.position)}, " <>
+               "the blaster's casts #{inspect(zone |> then(&:sys.get_state(Instance.via_tuple(elem(&1, 0), elem(&1, 1))).creature_casters[blaster].pending) |> Enum.map(fn {id, c} -> {id, c.spell4.id, Map.get(c, :step), Map.get(c, :started_at)} end))}, " <>
+               "now #{System.monotonic_time(:millisecond)})"
     end
 
     test "Enslave: each player is put at a place of their own, with an Enslavement Unit that holds only them" do
