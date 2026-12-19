@@ -1378,8 +1378,13 @@ defmodule BezgelorWorld.Script.KelVorethTest do
         end
 
       # (across his way: each moves on in its own legs, so along it they may be a step apart)
-      apart = abs((ax - bx) * wz - (az - bz) * wx)
-      assert apart > 4.0 and apart < 6.0, "the hounds #{Float.round(apart, 1)} m apart across his way"
+      side = fn x, z -> Float.round((x - mx) * wz - (z - mz) * wx, 2) end
+      {sa, sb} = {side.(ax, az), side.(bx, bz)}
+      apart = abs(sa - sb)
+
+      assert apart > 4.0 and apart < 6.0,
+             "the hounds #{Float.round(apart, 1)} m apart across his way (#{sa} and #{sb} m to his side; " <>
+               "he at #{inspect({mx, mz})} going #{inspect({wx, wz})}, they at #{inspect([{ax, az}, {bx, bz}])})"
     end
 
     # A community tester (in game): a construct ran to its player, hit once and went back; one stood on after its
