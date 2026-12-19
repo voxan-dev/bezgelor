@@ -1387,8 +1387,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     # who happens to stand near it.
     test "a Destructo Construct does not swing; it self-destructs within 7 m of its own target and dies" do
       zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [35_424], BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct, nil}])
-      near = join(zone, position: {596.0, -882.83, 930.0})
-      far = join(zone, position: {596.0, -882.83, 966.0})
+      near = join(zone, id: 7_701, position: {596.0, -882.83, 930.0})
+      far = join(zone, id: 7_702, position: {596.0, -882.83, 966.0})
       Instance.scripts(zone, {:signal_maps, :spawn, {35_424, {596.0, -882.83, 936.0}, 25}})
       [%{entity: %{guid: construct}}] = eventually(fn -> creatures_of(zone, 35_424, {596.0, -882.83, 936.0}, 1.0) end, 3_000)
       assert_action(zone, {:auto_attack, :self, false}, 2_000)
