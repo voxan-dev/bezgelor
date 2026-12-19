@@ -373,8 +373,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   #     the floor's farthest Fissures at 79 and 237; centred on the way to where he casts the Call), every other wave
   #     half a lane on, the staggered rows of the tester's retail screenshot (derived);
   #   reach: 85 m, the barriers 79, 86 and 90 m from the forge (derived from the map props);
-  #   speed: 15 m/s: a blade passes its own width in 0.27 s (the tester, timed in retail footage), taken as 4 m, the
-  #     2 m radius of its hit area (derived; 10 m/s was definitely too slow, the tester);
+  #   speed: 20.7 m/s: one blade timed in retail footage from -9.50/987.89 to 59.76/957.95 (the tester's /loc), 75.5 m
+  #     in 3.65 s (measured); it passes its own width in 0.27 s, so a blade is some 5.6 m across (derived);
   #   size: the unit at 1.5 times (its saw is the spell's visual on it: in the footage about 5-6 m across beside a
   #     player, ours looked a little small, the tester; guess);
   #   sway: none, each flies a straight lane (retail videos of a community tester, stills: the rows stay in straight
@@ -387,7 +387,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @shard_lanes 10
   @shard_every_ms 450
   @shard_reach 85.0
-  @shard_speed 15.0
+  @shard_speed 20.7
   @shard_scale 1.5
   @shard_heading 148.0
   @shard_fan 180.0
