@@ -497,10 +497,10 @@ TESTER_OBJECTS = [
 ]
 
 
-# The tester checked the monitors in game: each stands 2 m higher and 0.3 m further back than its /loc (the /loc was
-# taken in front of it, on the platform's floor).
+# The tester checked the monitors in game: each stands 2 m higher and 0.8 m further back than its /loc (the /loc was
+# taken in front of it, on the platform's floor; first 0.3 m, then another 0.5 m).
 MONITOR_UP = 2.0
-MONITOR_BACK = 0.3
+MONITOR_BACK = 0.8
 
 
 def _monitor_place(pos, yaw):
@@ -523,7 +523,7 @@ def tester_objects(doc):
         s['keep_height'] = True
         s['provenance'] = 'reference'
         s['basis'] = '%s at %s (kept at that height: the monitors stand up on their platforms)%s' % (
-            name, TESTER, '; the tester saw it 2 m higher and 0.3 m further back than the /loc, so it stands there' if monitor else '')
+            name, TESTER, '; the tester saw it 2 m higher and 0.8 m further back than the /loc, so it stands there' if monitor else '')
     return doc
 
 if __name__ == '__main__':

@@ -2658,15 +2658,15 @@
    },
    "name": "Eldan Phase Monitor",
    "position": [
-    559.47,
+    559.46,
     -854.21,
-    405.9
+    405.4
    ],
    "yaw": -179.57,
    "role": "object",
    "objective": 459,
    "provenance": "reference",
-   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms); the tester saw it 2 m higher and 0.3 m further back than the /loc, so it stands there",
+   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms); the tester saw it 2 m higher and 0.8 m further back than the /loc, so it stands there",
    "faction1": 219,
    "faction2": 219,
    "keep_height": true
@@ -2678,15 +2678,15 @@
    },
    "name": "Eldan Phase Monitor",
    "position": [
-    520.32,
+    520.8,
     -857.45,
-    541.5
+    541.66
    ],
    "yaw": 70.76,
    "role": "object",
    "objective": 459,
    "provenance": "reference",
-   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms); the tester saw it 2 m higher and 0.3 m further back than the /loc, so it stands there",
+   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms); the tester saw it 2 m higher and 0.8 m further back than the /loc, so it stands there",
    "faction1": 219,
    "faction2": 219,
    "keep_height": true
@@ -2698,15 +2698,15 @@
    },
    "name": "Eldan Phase Monitor",
    "position": [
-    633.92,
+    633.44,
     -853.02,
-    593.16
+    593.0
    ],
    "yaw": -108.62,
    "role": "object",
    "objective": 459,
    "provenance": "reference",
-   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms); the tester saw it 2 m higher and 0.3 m further back than the /loc, so it stands there",
+   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms); the tester saw it 2 m higher and 0.8 m further back than the /loc, so it stands there",
    "faction1": 219,
    "faction2": 219,
    "keep_height": true
@@ -2718,15 +2718,15 @@
    },
    "name": "Eldan Phase Monitor",
    "position": [
-    657.19,
+    656.72,
     -843.83,
-    719.32
+    719.16
    ],
    "yaw": -107.91,
    "role": "object",
    "objective": 459,
    "provenance": "reference",
-   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms); the tester saw it 2 m higher and 0.3 m further back than the /loc, so it stands there",
+   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms); the tester saw it 2 m higher and 0.8 m further back than the /loc, so it stands there",
    "faction1": 219,
    "faction2": 219,
    "keep_height": true
@@ -2738,15 +2738,15 @@
    },
    "name": "Eldan Phase Monitor",
    "position": [
-    567.21,
+    566.71,
     -856.36,
-    781.54
+    781.5
    ],
    "yaw": -94.55,
    "role": "object",
    "objective": 459,
    "provenance": "reference",
-   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms); the tester saw it 2 m higher and 0.3 m further back than the /loc, so it stands there",
+   "basis": "Eldan Phase Monitor at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw) (kept at that height: the monitors stand up on their platforms); the tester saw it 2 m higher and 0.8 m further back than the /loc, so it stands there",
    "faction1": 219,
    "faction2": 219,
    "keep_height": true
