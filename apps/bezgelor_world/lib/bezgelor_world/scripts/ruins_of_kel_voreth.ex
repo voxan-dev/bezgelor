@@ -646,55 +646,6 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     if goals == %{} and beams(ctx) == [], do: {[], state}, else: {moves ++ [{:timer, :blast_follow, @blast_follow_ms}], state}
   end
 
-  # A random point within @blast_range of the blaster (around the beam when the blaster is gone), on its floor: not
-  # one where the ground is more than @blast_step above or below the floor under the blaster (a wall of the ruins,
-  # a cliff, a pit: a community tester saw beams go up the walls, in game). Without terrain heights any point.
-  defp wander_point(ctx, blaster, beam_at) do
-    {cx, _, cz} = if blaster, do: blaster.position, else: beam_at
-    floor = floor_height(ctx, blaster)
-
-    candidates =
-      for _ <- 1..12 do
-        angle = :rand.uniform() * 2 * :math.pi()
-        r = @blast_range * :math.sqrt(:rand.uniform())
-        on_floor(ctx, {cx + r * :math.cos(angle), elem(beam_at, 1), cz + r * :math.sin(angle)}, blaster)
-      end
-
-    Enum.find(candidates, beam_at, fn {_, y, _} = at -> floor == nil or terrain(ctx, at, blaster) == nil or abs(y - floor) <= @blast_step end)
-  end
-
-  # A beam is on the ground: the height of the client's terrain at its point (`BezgelorData.Terrain`, the map's own
-  # heightmap; it matched a community tester's /locs on the ruins' floor within 0.3 m). The blasters hang 25 to 35 m
-  # over it: at @blast_drop under the blaster, the instance data's guess, a beam ended in the air and its pulses (no
-  # higher than @blast_height over the circle) missed the players under it (a community tester, in game). Without a
-  # terrain file, @blast_drop under the blaster.
-  # (terrain more than @blast_ground_below under the blaster, or over it, is not its floor: a level the instance has
-  # nothing on, or a blaster placed elsewhere, as in a test)
-  defp on_floor(ctx, {x, _, z} = at, blaster) do
-    case terrain(ctx, at, blaster) do
-      h when is_number(h) -> {x, h, z}
-      nil -> drop(at, blaster)
-    end
-  end
-
-  defp drop({x, _, z}, %{position: {_, by, _}}), do: {x, by - @blast_drop, z}
-  defp drop(at, _blaster), do: at
-
-  defp floor_height(ctx, %{position: at} = blaster), do: terrain(ctx, at, blaster)
-  defp floor_height(_ctx, _blaster), do: nil
-
-  defp terrain(ctx, {x, _, z}, blaster) do
-    with h when is_number(h) <- BezgelorData.Terrain.height_at(ctx.world_id, x, z),
-         true <- under?(h, blaster) do
-      h / 1
-    else
-      _ -> nil
-    end
-  end
-
-  defp under?(h, %{position: {_, by, _}}), do: h <= by and h >= by - @blast_ground_below
-  defp under?(_h, _blaster), do: true
-
   # The packs that walk (the instance data stands them at their first point).
   def on_timer(:patrols, _data, ctx) do
     for {leaders, start, points, mode} <- @patrols,
@@ -1396,6 +1347,55 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     end)
   end
 
+  # A random point within @blast_range of the blaster (around the beam when the blaster is gone), on its floor: not
+  # one where the ground is more than @blast_step above or below the floor under the blaster (a wall of the ruins,
+  # a cliff, a pit: a community tester saw beams go up the walls, in game). Without terrain heights any point.
+  defp wander_point(ctx, blaster, beam_at) do
+    {cx, _, cz} = if blaster, do: blaster.position, else: beam_at
+    floor = floor_height(ctx, blaster)
+
+    candidates =
+      for _ <- 1..12 do
+        angle = :rand.uniform() * 2 * :math.pi()
+        r = @blast_range * :math.sqrt(:rand.uniform())
+        on_floor(ctx, {cx + r * :math.cos(angle), elem(beam_at, 1), cz + r * :math.sin(angle)}, blaster)
+      end
+
+    Enum.find(candidates, beam_at, fn {_, y, _} = at -> floor == nil or terrain(ctx, at, blaster) == nil or abs(y - floor) <= @blast_step end)
+  end
+
+  # A beam is on the ground: the height of the client's terrain at its point (`BezgelorData.Terrain`, the map's own
+  # heightmap; it matched a community tester's /locs on the ruins' floor within 0.3 m). The blasters hang 25 to 35 m
+  # over it: at @blast_drop under the blaster, the instance data's guess, a beam ended in the air and its pulses (no
+  # higher than @blast_height over the circle) missed the players under it (a community tester, in game). Without a
+  # terrain file, @blast_drop under the blaster.
+  # (terrain more than @blast_ground_below under the blaster, or over it, is not its floor: a level the instance has
+  # nothing on, or a blaster placed elsewhere, as in a test)
+  defp on_floor(ctx, {x, _, z} = at, blaster) do
+    case terrain(ctx, at, blaster) do
+      h when is_number(h) -> {x, h, z}
+      nil -> drop(at, blaster)
+    end
+  end
+
+  defp drop({x, _, z}, %{position: {_, by, _}}), do: {x, by - @blast_drop, z}
+  defp drop(at, _blaster), do: at
+
+  defp floor_height(ctx, %{position: at} = blaster), do: terrain(ctx, at, blaster)
+  defp floor_height(_ctx, _blaster), do: nil
+
+  defp terrain(ctx, {x, _, z}, blaster) do
+    with h when is_number(h) <- BezgelorData.Terrain.height_at(ctx.world_id, x, z),
+         true <- under?(h, blaster) do
+      h / 1
+    else
+      _ -> nil
+    end
+  end
+
+  defp under?(h, %{position: {_, by, _}}), do: h <= by and h >= by - @blast_ground_below
+  defp under?(_h, _blaster), do: true
+
   # -- the doors ---------------------------------------------------------------------------------
 
   defp doors do
@@ -1591,15 +1591,6 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
     end
   end
 
-  # (first the player the map script placed here, else the nearest; later those it still holds)
-  defp held(ctx, me) do
-    case {Context.state(ctx), holds(ctx)} do
-      {held, _} when is_list(held) -> Enum.filter(held, &Context.has_aura?(ctx, &1, @tether))
-      {_, player} when is_integer(player) -> [player]
-      _ -> nearest_players(ctx, me)
-    end
-  end
-
   def on_timer(:bind, _data, ctx) do
     with %{guid: me} <- Context.owner(ctx),
          held when is_list(held) and held != [] <- Context.state(ctx) do
@@ -1611,6 +1602,15 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
   end
 
   def on_timer(_name, _data, _ctx), do: :ok
+
+  # (first the player the map script placed here, else the nearest; later those it still holds)
+  defp held(ctx, me) do
+    case {Context.state(ctx), holds(ctx)} do
+      {held, _} when is_list(held) -> Enum.filter(held, &Context.has_aura?(ctx, &1, @tether))
+      {_, player} when is_integer(player) -> [player]
+      _ -> nearest_players(ctx, me)
+    end
+  end
 
   # Killing a unit frees only the players it holds (a community tester, retail: "you free only yourself").
   @impl true
