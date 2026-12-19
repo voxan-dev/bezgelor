@@ -438,7 +438,12 @@ TESTER_PACKS = {
     'kv-forge-6': [('Voreth Darkwitch', [38.48, -772.20, 812.51], -51.74)],
     'kv-forge-15': [('Voreth Battlesworn', [259.24, -785.54, 858.38], 89.06)],
     'kv-forge-8': [('Voreth Battlesworn', [75.24, -757.33, 888.64], -17.11)],
-    'kv-forge-9': [('Voreth Battlesworn', [84.26, -757.33, 895.07], -97.68)],
+    'kv-forge-9': [('Voreth Battlesworn', [93.21, -757.33, 904.12], -85.06)],
+    'kv-forge-16': [('Voreth Blinded Slaver', [309.20, -811.98, 795.90], -88.49),
+                    ('Kel Voreth Slave', [319.38, -810.90, 788.97], -43.05),
+                    ('Kel Voreth Slave', [327.18, -810.86, 795.52], -51.11),
+                    ('Kel Voreth Slave', [333.80, -810.71, 799.48], -46.19),
+                    ('Kel Voreth Slave', [340.17, -809.75, 804.29], -63.87)],
 }
 # Gone (the tester): the second Protector pack of the first group, the second Mechano Slaver pair of the joint
 # patrol, and the two Protector packs by Drokk, which come out of his room when the group draws near and walk to

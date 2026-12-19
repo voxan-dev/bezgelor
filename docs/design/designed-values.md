@@ -18188,3 +18188,8 @@ Player bots ([bot-link.md](bot-link.md)). All of these are our choice, to tune o
   `BezgelorDb.BotTokens`. Status: designed.
 - **A bot's name is a given name in the manner of its race and a surname, from our own lists.** Where:
   `BezgelorBots.Names`. Status: designed.
+- **Kel Voreth trash packs pull together (reference: a community tester, retail):** each pack of the instance data
+  (spawns sharing a `pack`, not the Blood Pit's show) and each linked Augmentor/Slaver pair: when one member fights,
+  the map script engages the idle rest on its target (polled every 0.5 s, designed).
+- **Darkwitch or Battlesworn by lot (reference: a community tester, retail):** their places are fixed, which of the two
+  stands on one is chance; the map script draws each place once, 1 s after the start (even odds: guess).

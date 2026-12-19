@@ -250,6 +250,12 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   ]
   @link_reach 6.0
   @link_poll_ms 500
+  # (a community tester, retail: a Beastmaster and his hounds, "the whole group", pull together) Each pack of the
+  # instance data (its spawns with a `pack`) is linked the same way; the Blood Pit's show is not (its own script).
+  @pack_reach 1.0
+  # Darkwitch or Battlesworn (a community tester, retail): their places are always the same, which of the two stands
+  # on one is chance; each place takes one of them by lot when the instance starts.
+  @casters [{32_618, 32_555}, {32_619, 32_556}]
   # Drokk's stages on normal (a community tester's retail videos and report, 2026-12-19): at 80 % and at 50 % he walks
   # to his gate and is gone; the stage starts then. At 80 % Bombshells fly out of the gate, each to its place of a
   # grid that leaves no free spot once their 16 m telegraphs are out, cast Detonate there and blow up, each when its
@@ -362,6 +368,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
          {:timer, :patrols, 2_000},
          {:timer, :drokk_poll, @forge_poll_ms},
          {:timer, :links, @link_poll_ms},
+         {:timer, :casters_roll, 1_000},
          {:spawn, @flames_receiver, @flames_receiver_at, %{tag: :flames_receiver, faction: 170}},
          {:log, :info, "Ruins of Kel Voreth started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})"}
        ] ++ doors ++ [door(34_155, :open)] ++ drokk_walls() ++ platforms() ++ grond ++ cage_actions(), state}
@@ -817,14 +824,31 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     links = with([_ | _] = l <- Map.get(state, :links), do: l, else: (_ -> link_pairs(ctx)))
 
     engage =
-      for pair <- links,
-          [a, b] = Enum.map(pair, &Context.creature(ctx, &1)),
-          a != nil and b != nil and a.alive? and b.alive?,
-          {fighting, idle} <- [{a, b}, {b, a}],
-          fighting.in_combat? and not idle.in_combat? and is_integer(fighting.target),
+      for group <- links,
+          members = for(g <- group, c = Context.creature(ctx, g), c != nil and c.alive?, do: c),
+          fighting = Enum.find(members, &(&1.in_combat? and is_integer(&1.target))),
+          fighting != nil,
+          idle <- members,
+          not idle.in_combat?,
           do: {:engage, idle.guid, fighting.target}
 
     {engage ++ [{:timer, :links, @link_poll_ms}], Map.put(state, :links, links)}
+  end
+
+  # Each Darkwitch or Battlesworn place takes one of the two by lot (once, when the instance's creatures stand).
+  def on_timer(:casters_roll, _data, ctx) do
+    for {darkwitch, battlesworn} <- @casters,
+        id <- [darkwitch, battlesworn],
+        c <- Context.creatures(ctx, id),
+        not c.in_combat?,
+        other = if(id == darkwitch, do: battlesworn, else: darkwitch),
+        :rand.uniform(2) == 2,
+        action <- [
+          {:despawn, c.guid},
+          {:spawn, other, c.spawn_position || c.position,
+           %{faction: c.faction || @hostile, level: c.level, yaw: elem(c.rotation || {0.0, 0.0, 0.0}, 0)}}
+        ],
+        do: action
   end
 
   # Drokk's two Protector packs come out when a player draws near (once).
@@ -1115,10 +1139,38 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       |> Enum.min_by(fn {_, d} -> d end, fn -> nil end)
     end
 
-    for {augmentor_at, slaver_at} <- @links,
-        {augmentor, _} <- [spawned.(@augmentors, augmentor_at, @link_reach)],
-        {slaver, _} <- [spawned.(@slavers, slaver_at || augmentor_at, if(slaver_at, do: @link_reach, else: @patrol_pack))],
-        do: [augmentor.guid, slaver.guid]
+    pairs =
+      for {augmentor_at, slaver_at} <- @links,
+          {augmentor, _} <- [spawned.(@augmentors, augmentor_at, @link_reach)],
+          {slaver, _} <- [spawned.(@slavers, slaver_at || augmentor_at, if(slaver_at, do: @link_reach, else: @patrol_pack))],
+          do: [augmentor.guid, slaver.guid]
+
+    pairs ++ pack_groups(ctx)
+  end
+
+  # The packs of the instance data: the guids of the creatures standing at each pack's places (two or more).
+  defp pack_groups(ctx) do
+    spawns = (Instances.for_world(@world) || %{})["spawns"] || []
+
+    for {pack, members} <- Enum.group_by(Enum.filter(spawns, &is_binary(&1["pack"])), & &1["pack"]),
+        not String.starts_with?(pack, "kv-pit"),
+        guids = Enum.flat_map(members, &pack_member(ctx, &1)),
+        length(guids) > 1,
+        do: guids
+  end
+
+  defp pack_member(ctx, %{"creature_id" => ids, "position" => [x, y, z]}) do
+    ids
+    |> List.wrap()
+    |> Enum.flat_map(fn
+      %{} = m -> Map.values(m)
+      id -> [id]
+    end)
+    |> Enum.filter(&is_integer/1)
+    |> Enum.flat_map(&Context.creatures(ctx, &1))
+    |> Enum.filter(&(Context.distance(&1.spawn_position || &1.position, {x / 1, y / 1, z / 1}) <= @pack_reach))
+    |> Enum.map(& &1.guid)
+    |> Enum.take(1)
   end
 
   defp difficulty(state), do: if(state.difficulty == 1, do: 1, else: 0)

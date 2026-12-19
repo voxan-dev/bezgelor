@@ -4413,11 +4413,11 @@
    },
    "name": "Voreth Battlesworn",
    "position": [
-    84.26,
+    93.21,
     -757.33,
-    895.07
+    904.12
    ],
-   "yaw": -97.68,
+   "yaw": -85.06,
    "pack": "kv-forge-9",
    "faction1": 691,
    "faction2": 691,
@@ -4784,6 +4784,101 @@
    "faction2": 691,
    "provenance": "reference",
    "basis": "Enslaved Probe of pack kv-drokk-p2 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties (a community tester, retail after free-to-play)."
+  },
+  {
+   "id": "kv-forge-16-1",
+   "creature_id": {
+    "normal": 32614,
+    "veteran": 32613
+   },
+   "name": "Voreth Blinded Slaver",
+   "position": [
+    309.2,
+    -811.98,
+    795.9
+   ],
+   "yaw": -88.49,
+   "pack": "kv-forge-16",
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "reference",
+   "basis": "Voreth Blinded Slaver of pack kv-forge-16 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own"
+  },
+  {
+   "id": "kv-forge-16-2",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    319.38,
+    -810.9,
+    788.97
+   ],
+   "yaw": -43.05,
+   "pack": "kv-forge-16",
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "reference",
+   "basis": "Kel Voreth Slave of pack kv-forge-16 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own"
+  },
+  {
+   "id": "kv-forge-16-3",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    327.18,
+    -810.86,
+    795.52
+   ],
+   "yaw": -51.11,
+   "pack": "kv-forge-16",
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "reference",
+   "basis": "Kel Voreth Slave of pack kv-forge-16 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own"
+  },
+  {
+   "id": "kv-forge-16-4",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    333.8,
+    -810.71,
+    799.48
+   ],
+   "yaw": -46.19,
+   "pack": "kv-forge-16",
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "reference",
+   "basis": "Kel Voreth Slave of pack kv-forge-16 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own"
+  },
+  {
+   "id": "kv-forge-16-5",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    340.17,
+    -809.75,
+    804.29
+   ],
+   "yaw": -63.87,
+   "pack": "kv-forge-16",
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "reference",
+   "basis": "Kel Voreth Slave of pack kv-forge-16 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own"
   }
  ],
  "encounters": [

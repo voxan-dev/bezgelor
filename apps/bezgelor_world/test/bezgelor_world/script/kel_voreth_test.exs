@@ -1219,6 +1219,44 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(fn -> Instance.get_creature(zone, slaver).ai.state == :combat end, 2_000)
     end
 
+    # (a community tester, retail: the Beastmaster and his hounds, the whole group, pull together)
+    test "a pack of the instance data pulls together: the hounds join when their Beastmaster is attacked" do
+      zone = dungeon_zone()
+      player = join(zone, position: {280.0, -814.95, 760.0})
+      # (kv-forge-12 at its places in the instance data)
+      Instance.scripts(zone, {:signal_maps, :spawn, {32_606, {280.69, -814.96, 729.08}, 25}})
+      Instance.scripts(zone, {:signal_maps, :spawn, {32_727, {279.0, -814.96, 730.15}, 25}})
+      Instance.scripts(zone, {:signal_maps, :spawn, {32_727, {282.38, -814.96, 728.01}, 25}})
+      [%{entity: %{guid: master}}] = eventually(fn -> creatures_of(zone, 32_606, {280.69, -814.96, 729.08}, 0.5) end, 3_000)
+      hounds = eventually(fn -> with([_, _] = h <- creatures_of(zone, 32_727, {280.69, -814.96, 729.08}, 3.0), do: h) end, 3_000)
+      {:ok, :damaged, _} = damage(zone, master, player, 1)
+
+      for %{entity: %{guid: hound}} <- hounds do
+        assert_action(zone, {:engage, ^hound, ^player}, 3_000)
+        assert eventually(fn -> Instance.get_creature(zone, hound).ai.state == :combat end, 2_000)
+      end
+    end
+
+    # (a community tester, retail: the Darkwitch and Battlesworn places are always the same, which of the two stands
+    # on one is chance)
+    test "a Darkwitch or Battlesworn place takes one of the two by lot, at the same place and facing" do
+      zone = dungeon_zone()
+      join(zone, position: {223.7, -799.23, 790.0})
+      at = {223.7, -799.23, 747.69}
+      Instance.scripts(zone, {:signal_maps, :spawn, {32_618, at, 25}})
+      eventually(fn -> creatures_of(zone, 32_618, at, 0.5) end, 3_000)
+
+      kinds =
+        for _ <- 1..16 do
+          trigger(zone, "RuinsOfKelVoreth", :on_timer, [:casters_roll, nil])
+          Process.sleep(100)
+          [%{entity: e}] = Enum.flat_map([32_618, 32_555], &creatures_of(zone, &1, at, 0.5))
+          e.creature_id
+        end
+
+      assert Enum.sort(Enum.uniq(kinds)) == [32_555, 32_618], "both stood there: #{inspect(kinds)}"
+    end
+
     # A community tester's report of retail (normal): at 80 % and at 50 % Drokk walks to his gate and is gone; the
     # Bombshells fly out of it to a grid with no free spot, he is back when the last is gone; the constructs come out
     # one by one, each called on a player; below 50 % three Bombshells fly to players; phase 3's first wave goes on
