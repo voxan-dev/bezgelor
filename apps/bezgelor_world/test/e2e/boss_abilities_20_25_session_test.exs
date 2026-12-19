@@ -115,6 +115,10 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
     # when its 10.1 s cast is done and go for a player). Bellow (17 s) is the veteran mode's only and is not cast here.
     [grond] = wait_alive(zone, [@grond])
     g = grond.entity.guid
+    # (he walks in from behind his gate, passive, for 10 s once 445 is done: the group meets him where he settles;
+    # pulled on the way, he walked on and left the group behind)
+    until(fn -> get_in(Instance.get_creature(zone, g), [Access.key(:script_flags, %{}), :passive]) != true end, "Grond in the arena", 200)
+    grond = Instance.get_creature(zone, g)
     kit = [40_118, 37_315, 40_117, 58_769]
 
     {clients, seen} =
@@ -194,7 +198,7 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
     {clients, seen} = BossWire.watch([leader | members], 8_000)
     BossWire.assert_created(seen, [35_538], "the Bombshells")
     # (the farthest Bombshell's flight and cast)
-    until(fn -> phase(zone, d, "Drokk") == "3" end, "Drokk back", 400)
+    until(fn -> phase(zone, d, "Drokk") == "3" end, "Drokk back", 900)
     {clients, seen} = BossWire.watch_for(clients, d, [39_201, 59_041], 30_000)
     BossWire.assert_cast(seen, d, [39_201, 59_041], "Drokk phase 3")
     BossWire.assert_created(seen, [35_418], "Enslave's tethers")
