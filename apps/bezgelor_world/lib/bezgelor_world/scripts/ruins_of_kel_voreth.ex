@@ -610,7 +610,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         {moves, kept} ->
           case closest_player(ctx, b.position, @blast_follow_range) do
             %{position: at} ->
-              {[{:move_to, guid, at, @blast_follow_speed} | moves], kept}
+              {[{:move_to, guid, on_floor(at, Context.creature(ctx, blaster)), @blast_follow_speed} | moves], kept}
 
             nil ->
               goal = Map.get(goals, guid)
@@ -628,13 +628,19 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     if goals == %{} and beams(ctx) == [], do: {[], state}, else: {moves ++ [{:timer, :blast_follow, @blast_follow_ms}], state}
   end
 
-  # A random point within @blast_range of the blaster (around the beam when the blaster is gone), at the beam's height.
-  defp wander_point(blaster, {_, y, _} = beam_at) do
+  # A random point within @blast_range of the blaster (around the beam when the blaster is gone), on its floor.
+  defp wander_point(blaster, beam_at) do
     {cx, _, cz} = if blaster, do: blaster.position, else: beam_at
     angle = :rand.uniform() * 2 * :math.pi()
     r = @blast_range * :math.sqrt(:rand.uniform())
-    {cx + r * :math.cos(angle), y, cz + r * :math.sin(angle)}
+    on_floor({cx + r * :math.cos(angle), elem(beam_at, 1), cz + r * :math.sin(angle)}, blaster)
   end
+
+  # A beam stays on its blaster's floor (@blast_drop under it), whatever the height of the player it goes after or
+  # where it wandered: at a player's or its own height it ended in the air over lower ground (a community tester's
+  # screenshot, in game). The server has no ground heights; the floor under the blaster is the instance data's.
+  defp on_floor({x, _, z}, %{position: {_, by, _}}), do: {x, by - @blast_drop, z}
+  defp on_floor(at, _blaster), do: at
 
   # The packs that walk (the instance data stands them at their first point).
   def on_timer(:patrols, _data, ctx) do
@@ -1264,7 +1270,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
           b <- Context.creatures(ctx, id),
           not MapSet.member?(busy, b.guid),
           near = Enum.filter(players, &(Context.distance(b.position, &1.position) <= @blast_range)),
-          do: {b.guid, scatter(if(near == [], do: below(b.position), else: Enum.random(near).position))}
+          do: {b.guid, on_floor(scatter(if(near == [], do: below(b.position), else: Enum.random(near).position)), b)}
 
     actions =
       Enum.flat_map(fired, fn {b, spot} ->

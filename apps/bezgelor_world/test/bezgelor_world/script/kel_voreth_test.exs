@@ -1103,8 +1103,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       refute lost?(zone, 847)
 
       # a blast aimed by the map script hits: 847
-      Instance.scripts(zone, {:signal_maps, :spawn, {33_090, {8.0, 0.0, 0.0}, 25}})
-      [%{entity: %{guid: blaster}}] = eventually(fn -> creatures_of(zone, 33_090, {8.0, 0.0, 0.0}, 3.0) end, 3_000)
+      # (10 m up: a beam stays on the floor under its blaster)
+      Instance.scripts(zone, {:signal_maps, :spawn, {33_090, {8.0, 10.0, 0.0}, 25}})
+      [%{entity: %{guid: blaster}}] = eventually(fn -> creatures_of(zone, 33_090, {8.0, 10.0, 0.0}, 3.0) end, 3_000)
       # (each blaster on its own rhythm: one first seen waits its own pause; here it is ready at once)
       assert eventually(fn -> MapSet.member?(script_state(zone, "RuinsOfKelVoreth")[:blasters] || MapSet.new(), blaster) end, 3_000)
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:blast_ready, blaster}, nil])
