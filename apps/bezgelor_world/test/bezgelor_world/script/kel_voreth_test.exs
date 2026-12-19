@@ -790,6 +790,37 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       # (the farthest place is some 70 m from him, at 7 m/s)
       assert eventually(fn -> creatures_of(zone, 53_854, forge, 200.0) == [] end, 25_000), "the spheres are gone"
     end
+
+    test "a sphere that reaches Trogun makes his next swing burst: Surge of Primal Fire 58767 (his Clobber / Smash proxy)" do
+      # (no abilities: only his auto-attacks, Clobber 38793 / Smash 38794, whose proxy 58767 needs 60501 on him)
+      base = spec(@trogun, abilities: [], every: 60_000, auto_attack: spec_for(@trogun).auto_attack)
+      spec = %{base | phases: Enum.map(base.phases, &%{&1 | on_enter: []})}
+      forge = {-24.77, -736.46, 990.32}
+      {fx, fy, fz} = forge
+
+      zone =
+        start_zone(
+          scripts: [
+            {:map, :all, Spawner, nil},
+            {:map, :all, Dungeon, nil},
+            {:creature, [@trogun], Encounter, spec},
+            {:creature, [53_854], BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire, nil}
+          ]
+        )
+
+      player = join(zone, position: {fx, fy, fz - 2.5})
+      Instance.scripts(zone, {:signal_maps, :spawn, {@trogun, forge, 25}})
+      guid = eventually(fn -> with [c | _] <- creatures_of(zone, @trogun, forge, 5.0), do: c.entity.guid end, 3_000)
+      {:ok, :damaged, _} = damage(zone, guid, player, 1)
+      # (on his other side, out of the player's reach: it reaches him at once)
+      Instance.scripts(zone, {:signal_maps, :spawn, {53_854, {fx, fy, fz + 1.0}, 25}})
+
+      assert eventually(fn -> 60_501 in aura_ids(Instance.get_creature(zone, guid)) end, 5_000),
+             "no 60501 on Trogun: #{inspect(aura_ids(Instance.get_creature(zone, guid)))}"
+
+      surges = spell_starts(58_767, [], System.monotonic_time(:millisecond) + 8_000)
+      assert surges != [], "his swings did not burst (no Surge of Primal Fire 58767 in 8 s)"
+    end
   end
 
   # Trogun's spec with one hazard ability (his JSON once had one, Inferno: a Fissure 51431 on a random player).
@@ -813,6 +844,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       max(deadline - System.monotonic_time(:millisecond), 0) -> {starts, goes}
     end
   end
+
+  # (a creature's auras: a `Spell.Auras` container, its values with their spell4_id)
+  defp aura_ids(creature), do: creature |> Map.get(:auras, %{}) |> Map.values() |> Enum.map(& &1.spell4_id)
 
   defp spell_starts(id, acc, deadline) do
     receive do
