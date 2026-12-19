@@ -185,12 +185,15 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # (who walks with a leader: its drones, its Mechano Slaver, its hounds)
   @patrol_members [37_791, 37_792, 32_547, 32_549, 32_727, 32_726]
   # Both difficulties (the tester, retail): when the group draws near Drokk, a Protector with a drone at each side
-  # comes out of his room for each of two places and walks there. The range and the pace are guesses.
+  # comes out of his room for each of two places and walks there: the places the two Protector packs by his floor
+  # stood at before (the archive's sightings, kv-ruins-9 and kv-ruins-10; the tester: they stood right). The packs
+  # at the tester's /loc on the way (kv-drokk-p1, kv-drokk-p2) stand. The range and the pace are guesses.
   @drokk_at {596.36, -882.84, 976.53}
   @drokk_guard_range 80.0
+  # ({protector, drone, drone} places, yaw)
   @drokk_guards [
-    {{588.80, -873.58, 756.43}, -143.64},
-    {{546.93, -873.46, 793.15}, -142.78}
+    {{{579.0, -882.5, 923.0}, {575.0, -882.5, 925.0}, {569.0, -882.5, 930.0}}, 0.0},
+    {{{622.0, -882.5, 920.0}, {624.0, -882.5, 929.0}, {615.0, -882.5, 937.0}}, 0.0}
   ]
   # The walls round Drokk's floor (map props PRP_Walls_Generic_BossIndicator_Hexagon_001 of osundungeon's area files:
   # id, position, yaw; derived): a community tester saw them rise when Drokk is pulled (retail). Each is drawn through
@@ -667,12 +670,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       true ->
         @drokk_guards
         |> Enum.with_index()
-        |> Enum.flat_map(fn {{to, yaw}, i} ->
-          ms = round(Context.distance(@drokk_at, to) / @guard_speed * 1000) + 500
+        |> Enum.flat_map(fn {{{leader, left, right}, yaw}, i} ->
+          ms = round(Context.distance(@drokk_at, leader) / @guard_speed * 1000) + 500
 
-          for {id, side, n} <- [{protector, 0.0, 0}, {probe, @guard_side, 1}, {probe, -@guard_side, 2}],
+          for {id, side, place, n} <- [{protector, 0.0, leader, 0}, {probe, @guard_side, left, 1}, {probe, -@guard_side, right, 2}],
               tag = {:drokk_guard, i, n},
-              place = beside(to, yaw, side),
               action <- [
                 {:spawn, id, beside(@drokk_at, yaw, side), %{tag: tag, faction: @hostile, level: level, yaw: yaw}},
                 {:move_to, {:spawned, tag}, place, @guard_speed},
@@ -942,7 +944,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         i <- -6..6,
         x = ax + i * @bomb_step + rem(abs(j), 2) * @bomb_step / 2,
         z = az - j * row,
-        {i, j} == {0, 0} or Context.distance({x, y, z}, @floor_middle) <= @bomb_reach,
+        # (the first row: the tester's first one and one each side of it, the tester)
+        (j == 0 and abs(i) <= 1) or Context.distance({x, y, z}, @floor_middle) <= @bomb_reach,
         do: {Float.round(x, 2), y, Float.round(z, 2)}
   end
 

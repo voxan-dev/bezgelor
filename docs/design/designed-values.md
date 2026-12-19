@@ -14475,7 +14475,9 @@ its own label and basis.
   partners without a /loc 2 m to the leader's sides, guess); the others stay at the archive's places. Six
   packs patrol (back and forth, one round of four points) at 2 m/s (guess). On both difficulties, when a player
   comes within 80 m (guess) of Drokk, two Protectors with a drone at each side come out of his room and walk
-  to their places at 4 m/s (guess); level 25 on normal, 50 on veteran.
+  at 4 m/s (guess) to the places the two Protector packs by his floor stood at before (the archive's sightings,
+  kv-ruins-9 and kv-ruins-10; the tester: those stood right); level 25 on normal, 50 on veteran. The two
+  Protector packs at the tester's /loc on the way to him (kv-drokk-p1, kv-drokk-p2) stand there.
 - **Drokk's walls (reference: a community tester saw them rise when Drokk is pulled, retail; derived: the five
   PRP_Walls_Generic_BossIndicator_Hexagon_001 props round his floor, ids and places from the area files):** each
   wall is a door unit (Creature2 34155, no model) bound to its prop: open (down) until the pull, shut while he

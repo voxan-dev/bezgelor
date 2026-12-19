@@ -411,6 +411,12 @@ TESTER_PACKS = {
                    ('Voreth Mechano Slaver', [679.38, -873.50, 784.87], 140.71)],
     'kv-ruins-5': [('Enslaved Augmentor', [621.48, -872.84, 746.91], 2.25),
                    ('Voreth Mechano Slaver', [631.98, -873.45, 742.76], 3.18)],
+    # The two Protector packs that stand on the way to Drokk (the tester's /loc; the second one's drones to its
+    # right and left). Two more come out of his room when the group draws near (the map script).
+    'kv-drokk-p1': [('Enslaved Protector', [588.80, -873.58, 756.43], -143.64),
+                    ('Enslaved Probe', [592.91, -873.59, 753.27], -142.53),
+                    ('Enslaved Probe', [584.08, -873.59, 761.34], -138.27)],
+    'kv-drokk-p2': _trio('Enslaved Protector', 'Enslaved Probe', 546.93, -873.46, 793.15, -142.78),
     # The Exanite Forges.
     'kv-ruins-2': [('Voreth Gladiator', [457.15, -858.95, 815.21], -141.10),
                    ('Kel Voreth Slave', [454.06, -858.96, 830.65], -130.80),
@@ -435,7 +441,8 @@ TESTER_PACKS = {
     'kv-forge-9': [('Voreth Battlesworn', [84.26, -757.33, 895.07], -97.68)],
 }
 # Gone (the tester): the second Protector pack of the first group, the second Mechano Slaver pair of the joint
-# patrol, and the two Protector packs by Drokk, which come out of his room when the group draws near (the map script).
+# patrol, and the two Protector packs by Drokk, which come out of his room when the group draws near and walk to
+# these packs' places (the map script).
 TESTER_REMOVED = ['kv-ruins-8', 'kv-ruins-6', 'kv-ruins-9', 'kv-ruins-10']
 
 

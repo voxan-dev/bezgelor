@@ -4721,6 +4721,120 @@
    "faction2": 691,
    "provenance": "reference",
    "basis": "Voreth Battlesworn of pack kv-forge-15 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
+  },
+  {
+   "id": "kv-drokk-p1-1",
+   "creature_id": {
+    "normal": 37110,
+    "veteran": 37111
+   },
+   "name": "Enslaved Protector",
+   "position": [
+    588.8,
+    -873.58,
+    756.43
+   ],
+   "yaw": -143.64,
+   "pack": "kv-drokk-p1",
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "reference",
+   "basis": "Enslaved Protector of pack kv-drokk-p1 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties (a community tester, retail after free-to-play)."
+  },
+  {
+   "id": "kv-drokk-p1-2",
+   "creature_id": {
+    "normal": 37791,
+    "veteran": 37792
+   },
+   "name": "Enslaved Probe",
+   "position": [
+    592.91,
+    -873.59,
+    753.27
+   ],
+   "yaw": -142.53,
+   "pack": "kv-drokk-p1",
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "reference",
+   "basis": "Enslaved Probe of pack kv-drokk-p1 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties (a community tester, retail after free-to-play)."
+  },
+  {
+   "id": "kv-drokk-p1-3",
+   "creature_id": {
+    "normal": 37791,
+    "veteran": 37792
+   },
+   "name": "Enslaved Probe",
+   "position": [
+    584.08,
+    -873.59,
+    761.34
+   ],
+   "yaw": -138.27,
+   "pack": "kv-drokk-p1",
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "reference",
+   "basis": "Enslaved Probe of pack kv-drokk-p1 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties (a community tester, retail after free-to-play)."
+  },
+  {
+   "id": "kv-drokk-p2-1",
+   "creature_id": {
+    "normal": 37110,
+    "veteran": 37111
+   },
+   "name": "Enslaved Protector",
+   "position": [
+    546.93,
+    -873.46,
+    793.15
+   ],
+   "yaw": -142.78,
+   "pack": "kv-drokk-p2",
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "reference",
+   "basis": "Enslaved Protector of pack kv-drokk-p2 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties (a community tester, retail after free-to-play)."
+  },
+  {
+   "id": "kv-drokk-p2-2",
+   "creature_id": {
+    "normal": 37791,
+    "veteran": 37792
+   },
+   "name": "Enslaved Probe",
+   "position": [
+    548.52,
+    -873.46,
+    791.94
+   ],
+   "yaw": -142.78,
+   "pack": "kv-drokk-p2",
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "reference",
+   "basis": "Enslaved Probe of pack kv-drokk-p2 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties (a community tester, retail after free-to-play)."
+  },
+  {
+   "id": "kv-drokk-p2-3",
+   "creature_id": {
+    "normal": 37791,
+    "veteran": 37792
+   },
+   "name": "Enslaved Probe",
+   "position": [
+    545.34,
+    -873.46,
+    794.36
+   ],
+   "yaw": -142.78,
+   "pack": "kv-drokk-p2",
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "reference",
+   "basis": "Enslaved Probe of pack kv-drokk-p2 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties (a community tester, retail after free-to-play)."
   }
  ],
  "encounters": [
