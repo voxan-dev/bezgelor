@@ -14513,7 +14513,7 @@ its own label and basis.
   (the place where the Osun elimination opens) with no blast hit taken, and a later hit no longer loses it.
   The beams come and go (a community tester's retail video https://youtu.be/VCM6cmoxlXg?t=435): 20 s on (the
   20 s cast), then 7 to 15 s off; every blaster with a player within 60 m fires one; while on, a beam moves
-  toward the nearest player within 20 m at 3 m/s (range and speed: guess). Each blaster keeps its own rhythm,
+  toward the nearest player within 60 m, the blaster's reach, at 3 m/s (speed: guess; with 20 m a beam that came on under its blaster stayed there, a community tester in game). Each blaster keeps its own rhythm,
   players near or not (a community tester: all active, each on its own): one first seen starts after a pause of
   its own (7 to 15 s), then fires whenever it is out of its cycle (beam plus pause), checked every second; with
   no player within 60 m the beam falls under it, 10 m down on its monitor's floor (the data hangs each blaster

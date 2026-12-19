@@ -101,10 +101,12 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @blasters [33_090, 33_091]
   @blast_spell 36_864
   # A community tester (retail video https://youtu.be/VCM6cmoxlXg?t=435): the beams are on for 20 s (Phase Blast's
-  # cast) with a pause of 7 to 15 s between; a player near a beam is followed (range and speed: guess).
+  # cast) with a pause of 7 to 15 s between; a player near a beam is followed (range and speed: guess). In game a
+  # beam that came on under its blaster stayed there with a 20 m reach (a community tester): it goes after the nearest
+  # player within the blaster's reach (@blast_range).
   @blast_active_ms 20_000
   @blast_pause_ms {7_000, 15_000}
-  @blast_follow_range 20.0
+  @blast_follow_range 60.0
   @blast_follow_speed 3.0
   @blast_follow_ms 500
   @blast_range 60.0
@@ -573,7 +575,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         do: action
   end
 
-  # A beam goes after the nearest player within @blast_follow_range while it is on.
+  # A beam goes after the nearest player within @blast_follow_range (the blaster's reach) while it is on.
   def on_timer(:blast_follow, _data, ctx) do
     beams = for guid <- beams(ctx), do: Context.creature(ctx, guid)
 
