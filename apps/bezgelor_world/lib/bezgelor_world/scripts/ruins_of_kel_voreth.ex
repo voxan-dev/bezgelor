@@ -373,8 +373,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   #     the floor's farthest Fissures at 79 and 237; centred on the way to where he casts the Call), every other wave
   #     half a lane on, the staggered rows of the tester's retail screenshot (derived);
   #   reach: 85 m, the barriers 79, 86 and 90 m from the forge (derived from the map props);
-  #   speed: 10 m/s, faster than a run (the tester) and some 15 waves on the floor at once, as the screenshot shows
-  #     the floor covered (derived, not measured);
+  #   speed: 16 m/s (estimated from retail footage, a blade near the camera frame by frame: about 4 of its widths a
+  #     second; 10 m/s was definitely too slow, the tester);
+  #   size: the unit at 1.5 times (its saw is the spell's visual on it: in the footage about 5-6 m across beside a
+  #     player, ours looked a little small, the tester; guess);
   #   sway: none, each flies a straight lane (retail videos of a community tester, stills: the rows stay in straight
   #     staggered lines; a sway of up to 5 m was too much, the tester);
   #   hit: 51860's 2 m
@@ -385,7 +387,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @shard_lanes 10
   @shard_every_ms 565
   @shard_reach 85.0
-  @shard_speed 10.0
+  @shard_speed 16.0
+  @shard_scale 1.5
   @shard_heading 148.0
   @shard_fan 180.0
   @shard_sway 0.0
@@ -1285,7 +1288,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
           tag = {:shard, w, i},
           action <- [
             {:spawn, @shard, @trogun_forge,
-             %{tag: tag, faction: @hostile, level: trogun_level(state), ground: true, yaw: heading}},
+             %{tag: tag, faction: @hostile, level: trogun_level(state), ground: true, yaw: heading, scale: @shard_scale}},
             {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true, untargetable: true, difficulty: d}},
             {:auto_attack, {:spawned, tag}, false},
             {:move_path, {:spawned, tag}, shard_path({fx, @fissure_floor, fz}, heading, step, w + i), @shard_speed},
@@ -2395,7 +2398,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.ExaniteShard do
   struck carries the spell's 300 ms Fluff (row 220235), and the spell takes no one under itself (AoE prerequisite
   39532), so a passing blade strikes once or twice (a community tester, retail: once).
 
-  Its speed, 10 m/s, is its model's run speed (Creature2DisplayInfo 27557 runLand 10).
+  Its model's run speed is 10 m/s (Creature2DisplayInfo 27557 runLand 10), but retail footage shows them faster: the map
+  script moves them at its own speed.
   """
   use BezgelorWorld.Script, creature: 51_370
 
