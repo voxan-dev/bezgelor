@@ -1156,6 +1156,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     if Map.get(state, :trogun_on, false) and Map.get(state, :fire_run) == run do
       d = difficulty(state)
       n = Map.get(state, :fireball_n, 0)
+      # (whose turn it is: the same for every Fissure in one round, the other launcher the next round. Before, the
+      # launcher came from the mark's number, which stayed even for each Fissure, so one launcher threw every
+      # second and the stop of its last throw cut the next fireball off in the air: none was seen at all.)
+      turn = Map.get(state, :fireball_turn, 0)
 
       actions =
         for {{key, %{at: {x, y, z}, live: true}}, i} <- Enum.with_index(Map.get(state, :fissures, %{})),
@@ -1165,18 +1169,19 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
             action <- [
               {:spawn, @hazard, {x + r * :math.cos(a), y, z + r * :math.sin(a)},
                %{tag: mark, faction: @hostile, level: trogun_level(state), ground: true}},
-              {:timer, {:fireball_go, key, mark, d}, 100}
+              {:timer, {:fireball_go, key, mark, d, turn}, 100}
             ],
             do: action
 
-      {actions ++ [{:timer, {:fissure_fire, run}, @fireball_every_ms}], Map.put(state, :fireball_n, n + length(actions))}
+      {actions ++ [{:timer, {:fissure_fire, run}, @fireball_every_ms}],
+       state |> Map.put(:fireball_n, n + length(actions)) |> Map.put(:fireball_turn, rem(turn + 1, @fireball_launchers))}
     else
       :ok
     end
   end
 
-  def on_timer({:fireball_go, key, mark, d}, _data, ctx) do
-    launcher = {:spawned, {:fissure_launcher, key, rem(elem(mark, 1), @fireball_launchers)}}
+  def on_timer({:fireball_go, key, mark, d, turn}, _data, ctx) do
+    launcher = {:spawned, {:fissure_launcher, key, turn}}
 
     if Map.has_key?(Map.get(state(ctx), :fissures, %{}), key) do
       [
