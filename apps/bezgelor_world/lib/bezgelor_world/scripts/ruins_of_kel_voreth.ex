@@ -26,7 +26,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       enrage the cages stay spent until a reset. A player caught while Grond is engaged fails challenge 975;
     * the exo-lab **Phase Blast** (Eldan ruins): every 25 s, while the Eldan
       Phase Monitors are not all disabled (objective 459), a blast falls near a
-      player near a blaster (20 s on, 7 to 15 s off, following a player near it); being hit before the Exanite Forge's entrance fails challenge 847,
+      player near a blaster (each blaster on its own: it fires once a player is near, 20 s on, then 7 to 15 s off,
+      following a player near it); being hit before the Exanite Forge's entrance fails challenge 847,
       reaching the entrance without a hit wins it;
     * the **challenges** of the event: a death fails 845, a Phase Blast that hit a
       player 847, a Homing Barrage hit while Drokk is engaged 976, a Sphere of Primal
@@ -108,6 +109,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @blast_follow_ms 500
   @blast_range 60.0
   @blast_scatter 8.0
+  @blast_poll_ms 1_000
   @hazard 56_572
   # The exo-lab puzzle (a community tester's account of retail): a Monitoring Station (33764) raises the Eldan
   # platforms by it, which lead up to a Phase Monitor (33768); using the monitor turns off the Phase Blaster that
@@ -254,7 +256,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       enraged: false,
       spent: MapSet.new(),
       drokk: false,
-      defenses_down: false
+      defenses_down: false,
+      # the blasters in their cycle (beam on, or the pause after it)
+      blasting: MapSet.new()
     }
 
     # (the Blood Pit gate 32777 is not spawned: see the instance data)
@@ -269,7 +273,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     {start ++
        [
          # (designed) the briefing objective (1695) stays Active: the receiver's activation needs it Active
-         {:timer, :blast, blast_pause()},
+         {:timer, :blast, @blast_poll_ms},
          # (the Bone Cages stand in the Blood Pit from the start: a community tester's report of retail)
          {:timer, :cage_poll, @cage_poll_ms},
          {:timer, :pit_show, 3_000},
@@ -293,7 +297,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     for id <- @blasters,
         b <- Context.creatures(ctx, id),
         Context.distance(b.position, at) <= @monitor_reach,
-        do: {:despawn, b.guid}
+        action <- [{:despawn, b.guid}, {:despawn, {:spawned, {:blast, b.guid}}}],
+        do: action
   end
 
   def on_activate(_player, _unit, _kind, _ctx), do: :ok
@@ -379,7 +384,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   defp signal("trogun_stack", _boss, state, ctx), do: fail(state, @trogun_man, "primal fire reached Trogun", ctx)
 
   defp signal("boss_down", "trogun", state, ctx), do: finish(state, ctx)
-  defp signal("defenses_down", _boss, state, _ctx), do: {[{:despawn, {:spawned, :blast}}], %{state | defenses_down: true}}
+  defp signal("defenses_down", _boss, state, ctx), do: {despawn_beams(ctx), %{state | defenses_down: true}}
   defp signal(_name, _boss, _state, _ctx), do: :ok
 
   # -- timers --------------------------------------------------------------------------------
@@ -406,14 +411,23 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     if MapSet.member?(state(ctx).spent, guid), do: [{:stand_state, guid, 3, 0, :held}], else: :ok
   end
 
+  # Each blaster keeps its own time (a community tester's retail video: 20 s on, 7 to 15 s off): it fires as soon as
+  # a player is near and it is not in its cycle; the cycle ends after the beam and the pause.
   def on_timer(:blast, _data, ctx) do
     state = state(ctx)
-    again = [{:timer, :blast, @blast_active_ms + 500 + blast_pause()}]
 
-    cond do
-      state.defenses_down -> :ok
-      true -> blast(ctx) ++ again
+    if state.defenses_down do
+      :ok
+    else
+      busy = Map.get(state, :blasting, MapSet.new())
+      {actions, fired} = blast(ctx, busy)
+      {actions ++ [{:timer, :blast, @blast_poll_ms}], Map.put(state, :blasting, MapSet.union(busy, fired))}
     end
+  end
+
+  def on_timer({:blast_ready, blaster}, _data, ctx) do
+    state = state(ctx)
+    {[], Map.put(state, :blasting, MapSet.delete(Map.get(state, :blasting, MapSet.new()), blaster))}
   end
 
   # The nearest blaster casts Phase Blast at each beam: the telegraph (TelegraphDamage 1395, targetTypeFlags 0x2) lies
@@ -424,24 +438,19 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # Phase Blast's damage rows are gated by the caster's difficulty (Prerequisite 14409 / 14893, type 143), so the
   # caster carries the instance's (script flag `difficulty`); without it the telegraph showed and hit for nothing
   # (a community tester, in game).
-  def on_timer(:blast_cast, _data, ctx) do
-    blasters = Enum.flat_map(@blasters, &Context.creatures(ctx, &1))
+  def on_timer({:blast_cast, blaster}, _data, ctx) do
     difficulty = %{difficulty: if(state(ctx).difficulty == 1, do: 1, else: 0)}
+    caster = if Context.creature(ctx, blaster), do: blaster, else: nil
 
-    for guid <- Context.spawned(ctx, :blast),
-        beam = Context.creature(ctx, guid),
-        beam != nil,
-        action <-
-          (case Enum.min_by(blasters, &Context.distance(&1.position, beam.position), fn -> nil end) do
-             nil -> [{:set_flags, guid, difficulty}, {:cast, guid, @blast_spell, guid}]
-             blaster -> [{:set_flags, blaster.guid, difficulty}, {:cast, blaster.guid, @blast_spell, guid}]
-           end),
+    for guid <- Context.spawned(ctx, {:blast, blaster}),
+        Context.creature(ctx, guid) != nil,
+        action <- [{:set_flags, caster || guid, difficulty}, {:cast, caster || guid, @blast_spell, guid}],
         do: action
   end
 
   # A beam goes after the nearest player within @blast_follow_range while it is on.
   def on_timer(:blast_follow, _data, ctx) do
-    beams = for guid <- Context.spawned(ctx, :blast), c = Context.creature(ctx, guid), c != nil, do: c
+    beams = for guid <- beams(ctx), do: Context.creature(ctx, guid)
 
     moves =
       for b <- beams,
@@ -525,7 +534,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     end
   end
 
-  def on_timer(:blast_gone, _data, _ctx), do: [{:despawn, {:spawned, :blast}}]
+  def on_timer({:blast_gone, blaster}, _data, _ctx), do: [{:despawn, {:spawned, {:blast, blaster}}}]
 
   # The show fight starts: each gladiator's first swing at its own time within the first 30 s.
   def on_timer(:pit_show, _data, ctx) do
@@ -917,36 +926,48 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     |> Enum.min_by(&Context.distance(&1.position, at), fn -> nil end)
   end
 
-  # Each blaster with a player within @blast_range fires a beam near one of them.
-  defp blast(ctx) do
+  # Each blaster out of its cycle with a player within @blast_range fires a beam near one of them:
+  # `{actions, blasters that fired}`.
+  defp blast(ctx, busy) do
     players = for p <- Context.players(ctx), p.alive?, do: p
+    level = (Context.instance(ctx) || %{})[:difficulty] |> then(&if(&1 == 1, do: 50, else: 25))
 
-    spots =
+    fired =
       for id <- @blasters,
           b <- Context.creatures(ctx, id),
+          not MapSet.member?(busy, b.guid),
           near = Enum.filter(players, &(Context.distance(b.position, &1.position) <= @blast_range)),
           near != [],
-          do: scatter(Enum.random(near).position)
+          do: {b.guid, scatter(Enum.random(near).position)}
 
-    case spots do
-      [] ->
-        []
+    actions =
+      Enum.flat_map(fired, fn {b, spot} ->
+        tag = {:blast, b}
 
-      _ ->
-        level = (Context.instance(ctx) || %{})[:difficulty] |> then(&if(&1 == 1, do: 50, else: 25))
+        [
+          {:spawn, @hazard, spot, tag: tag, level: level, faction: @hostile},
+          {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true}},
+          {:auto_attack, {:spawned, tag}, false},
+          # (the blaster over it casts at it, so the client draws the green beam between them; a tick later,
+          # when the beam is spawned)
+          {:timer, {:blast_cast, b}, 100},
+          # (Phase Blast: a 20 s cast)
+          {:timer, {:blast_gone, b}, @blast_active_ms + 500},
+          {:timer, {:blast_ready, b}, @blast_active_ms + 500 + blast_pause()}
+        ]
+      end)
 
-        Enum.map(spots, &{:spawn, @hazard, &1, tag: :blast, level: level, faction: @hostile}) ++
-          [
-            {:set_flags, {:spawned, :blast}, %{passive: true, invulnerable: true}},
-            {:auto_attack, {:spawned, :blast}, false},
-            # (the blaster over it casts at it, so the client draws the green beam between them; a tick later,
-            # when the beams are spawned)
-            {:timer, :blast_cast, 100},
-            # (Phase Blast: a 20 s cast)
-            {:timer, :blast_gone, @blast_active_ms + 500},
-            {:timer, :blast_follow, @blast_follow_ms}
-          ]
-    end
+    follow = if fired != [] and beams(ctx) == [], do: [{:timer, :blast_follow, @blast_follow_ms}], else: []
+    {actions ++ follow, MapSet.new(fired, &elem(&1, 0))}
+  end
+
+  # The beams that are on, of every blaster.
+  defp beams(%Context{spawned: spawned} = ctx) do
+    for {{:blast, _}, guids} <- spawned, guid <- guids, Context.creature(ctx, guid) != nil, do: guid
+  end
+
+  defp despawn_beams(%Context{spawned: spawned}) do
+    for {{:blast, _} = tag, _} <- spawned, do: {:despawn, {:spawned, tag}}
   end
 
   # (not always on the player: a community tester, retail; somewhere within @blast_scatter of one, guess)
