@@ -14014,7 +14014,9 @@ its own label and basis.
   (the place where the Osun elimination opens) with no blast hit taken, and a later hit no longer loses it.
   The beams come and go (a community tester's retail video https://youtu.be/VCM6cmoxlXg?t=435): 20 s on (the
   20 s cast), then 7 to 15 s off; every blaster with a player within 60 m fires one; while on, a beam moves
-  toward the nearest player within 20 m at 3 m/s (range and speed: guess).
+  toward the nearest player within 20 m at 3 m/s (range and speed: guess). The nearest blaster casts the 20 s
+  Phase Blast on the beam (a creature on the ground): the telegraph (TelegraphDamage 1395, targetTypeFlags 0x2)
+  lies on the primary target, and the spell's caster and target visuals (13323/13324) join the orb to it.
 - **Kel Voreth's hidden challenges (reference: a community tester, retail: of the medal objectives only Deathless
   and the timer bonus are drawn):** Bone-Dancing With Grond (975), The Sky Is Falling (976) and Trogun Man! (977)
   stay Inactive (the tracker draws only Active objectives; their table flags lack the hidden bit 0x200), the
