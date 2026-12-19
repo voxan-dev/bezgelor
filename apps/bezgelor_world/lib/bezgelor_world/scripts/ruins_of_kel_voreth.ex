@@ -349,8 +349,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @rock_radius 32.1
   @rock_pulse_ms 500
   @rock_pulses 28
-  # (10 m: a community tester, retail; the client's 36217 says 20 m)
-  @rock_knock_m 10.0
+  # (20 m, the client's 36217; a community tester's retail /loc: thrown from -9.77/993.05 to 6.72/979.03, 21.6 m
+  # straight away from the forge)
+  @rock_knock_m 20.0
   @rock_knock_ms 750
   @rock_knock_height 4.0
   @rock_safe_ms 1_500
@@ -1279,7 +1280,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   def on_timer({:rock_down, guid}, _data, _ctx),
     do: [{:apply_aura, guid, @rock_knockdown, {:spawned, :rock_show}}]
 
-  # A pulse of the Rock Show: the players in its circle not still safe from the last knockback are thrown 10 m away.
+  # A pulse of the Rock Show: the players in its circle not still safe from the last knockback are thrown 20 m away.
   def on_timer({:rock_knock, n}, _data, ctx) do
     state = state(ctx)
 
