@@ -14508,7 +14508,7 @@ its own label and basis.
   script kills the construct, without loot.
 - **The Voreth Warhounds follow their patrolling Beastmaster about 10 m behind (reference: a community tester, retail
   and in game):** every 0.5 s each hound walks to the point 10 m behind him along his heading, 1.5 m to either side
-  of his track (guess), at 2 m/s, 3 m/s when more than 3 m off (guesses); not while either fights or goes home. A
+  of his track (guess), aiming where that place will be at the next look and walking there in that time (at most 5 m/s); not while either fights or goes home. A
   delay on his path (15 m, before) had them meet him at each end of a back-and-forth walk. The pack at 435 / 754 is
   gone (the tester: not there).
 - **Linked Augmentors and Slavers (reference: a community tester, retail: each Augmentor and its Mechano Slaver are

@@ -687,13 +687,16 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
           {heading, heads} = heading(heads, leader, lead.position)
           {hx, _, hz} = heading
           {lx, ly, lz} = lead.position
-          to = {lx - hx * @hound_trail - hz * side, ly, lz - hz * @hound_trail + hx * side}
+          # (where its place will be at the next look: it walks there in that time, so it keeps up without stopping)
+          ahead = if moving?(heads, leader), do: @patrol_speed * @hound_follow_ms / 1000, else: 0.0
+          back = @hound_trail - ahead
+          to = {lx - hx * back - hz * side, ly, lz - hz * back + hx * side}
           d = Context.distance(hound.position, to)
+          speed = min(max(d / (@hound_follow_ms / 1000), 1.0), @patrol_speed * 2.5)
 
-          cond do
-            d < 0.5 -> {acts, heads}
-            true -> {[{:move_to, guid, to, if(d > 3.0, do: @patrol_speed * 1.5, else: @patrol_speed)} | acts], heads}
-          end
+          if d < 0.3,
+            do: {acts, heads},
+            else: {[{:move_to, guid, to, speed} | acts], heads}
         else
           _ -> {acts, heads}
         end
@@ -1210,6 +1213,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   defp sub({x1, y1, z1}, {x2, y2, z2}), do: {x1 - x2, y1 - y2, z1 - z2}
 
+  # (did it move since the look before?)
+  defp moving?(heads, leader), do: Map.get(Map.get(heads, leader) || %{}, :moving, false)
+
   # A leader's heading on the ground (unit {x, 0, z}) from where it was at the last look: kept while it stands.
   defp heading(heads, leader, {x, _, z} = at) do
     case Map.get(heads, leader) do
@@ -1218,11 +1224,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         len = :math.sqrt(dx * dx + dz * dz)
 
         if len > 0.2,
-          do: {{dx / len, 0.0, dz / len}, Map.put(heads, leader, %{at: at, dir: {dx / len, 0.0, dz / len}})},
-          else: {h.dir, heads}
+          do: {{dx / len, 0.0, dz / len}, Map.put(heads, leader, %{at: at, dir: {dx / len, 0.0, dz / len}, moving: true})},
+          else: {h.dir, Map.put(heads, leader, %{h | at: at, moving: false})}
 
       nil ->
-        {{0.0, 0.0, 1.0}, Map.put(heads, leader, %{at: at, dir: {0.0, 0.0, 1.0}})}
+        {{0.0, 0.0, 1.0}, Map.put(heads, leader, %{at: at, dir: {0.0, 0.0, 1.0}, moving: false})}
     end
   end
   defp add({x1, y1, z1}, {x2, y2, z2}), do: {x1 + x2, y1 + y2, z1 + z2}
