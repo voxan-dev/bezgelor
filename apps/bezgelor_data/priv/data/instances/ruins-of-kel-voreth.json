@@ -1861,15 +1861,15 @@
    },
    "name": "Kel Voreth Forge",
    "position": [
-    213.0,
-    -814.5,
-    709.0
+    213.43,
+    -814.96,
+    709.37
    ],
-   "yaw": 0.0,
+   "yaw": 68.65,
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1629502 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it).",
    "faction1": 219,
    "faction2": 219
   },
@@ -1880,15 +1880,15 @@
    },
    "name": "Kel Voreth Forge",
    "position": [
-    259.0,
-    -816.5,
-    756.0
+    259.66,
+    -814.96,
+    756.94
    ],
-   "yaw": 0.0,
+   "yaw": 18.3,
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1628669 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it).",
    "faction1": 219,
    "faction2": 219
   },
@@ -1899,15 +1899,15 @@
    },
    "name": "Kel Voreth Forge",
    "position": [
-    119.0,
-    -787.5,
-    810.0
+    119.03,
+    -787.21,
+    810.01
    ],
-   "yaw": 0.0,
+   "yaw": 47.39,
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632362 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it).",
    "faction1": 219,
    "faction2": 219
   },
@@ -1918,15 +1918,15 @@
    },
    "name": "Kel Voreth Forge",
    "position": [
-    77.0,
-    -757.5,
-    842.0
+    77.21,
+    -757.34,
+    842.35
    ],
-   "yaw": 0.0,
+   "yaw": 83.84,
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632481 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it).",
    "faction1": 219,
    "faction2": 219
   },
@@ -1937,15 +1937,15 @@
    },
    "name": "Kel Voreth Forge",
    "position": [
-    163.0,
-    -787.5,
-    855.0
+    163.75,
+    -787.21,
+    855.69
    ],
-   "yaw": 0.0,
+   "yaw": 43.94,
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632364 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it).",
    "faction1": 219,
    "faction2": 219
   },
@@ -1956,15 +1956,15 @@
    },
    "name": "Kel Voreth Forge",
    "position": [
-    128.0,
-    -757.5,
-    895.0
+    128.53,
+    -757.34,
+    895.56
    ],
-   "yaw": 0.0,
+   "yaw": 2.06,
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632482 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it).",
    "faction1": 219,
    "faction2": 219
   },
