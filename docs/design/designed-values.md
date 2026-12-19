@@ -14480,9 +14480,14 @@ its own label and basis.
   comes within 120 m (guess; at 80 m they came too late, a community tester) of Drokk, two Protectors with a drone at each side come out of his room and walk
   at 8 m/s (guess; twice the 4 m/s before, the tester) to the tester's in-game /loc of each Protector (573.55 / 929.48,
   yaw 3.01; 618.63 / 933.54, yaw -1.73), drones 2 m to the sides (guess); level 25 on normal, 50 on veteran. There
-  they pick a fight with a player within 25 m (the tester: they attack unprovoked; the reach is a guess, with the
-  default 12 m they waited to be hit). The two
+  they pick a fight with a player within 15 m (the tester: they attack unprovoked; the reach is a guess: with the
+  default 12 m they waited to be hit, with 25 m they went for a player still outside the arena) and follow up to
+  80 m from their place (guess; at the default 45 m they turned back, the tester). The two
   Protector packs at the tester's /loc on the way to him (kv-drokk-p1, kv-drokk-p2) stand there.
+- **Units seen from afar (`far_view`, opt-in spawn option; designed):** a unit spawned with it is in a player's
+  view up to 500 m (the view range is 200 m): Kel Voreth's door units bound to map props (Drokk's and Trogun's
+  walls, the doors). Beyond the view range the client knew no unit for the prop and drew it as the map has it, a
+  wall standing (a community tester saw Drokk's walls from 210 m and more, in game). 500 m: guess.
 - **Drokk's walls (reference: a community tester saw them rise when Drokk is pulled, retail; derived: the five
   PRP_Walls_Generic_BossIndicator_Hexagon_001 props round his floor, ids and places from the area files):** each
   wall is a door unit (Creature2 34155, no model) bound to its prop: open (down) until the pull, shut while he
@@ -14545,7 +14550,7 @@ its own label and basis.
   map script still fails them, and they succeed with the event unless failed (`hidden_challenges`, opt-in).
   Kill Enemies (5344, an initial objective of the table) is not built (`omit`).
 - **Drokk on normal (reference: a community tester's retail videos, two normal kills; guess where noted):**
-  Homing Barrage 5 s after the pull and every 5 s until 80 %, not after; the Bombshell stage 24 s; Enslave
+  Homing Barrage 5 s after the pull and every 5 s while he can be attacked (phases 1, 3 and 5; a community tester, in game: in phase 3 it comes as in phase 1, the waves between; was: until 80 % only); the Bombshell stage 24 s; Enslave
   12 s after he is back (the videos: 12 s and 23 s); a Suppression Wave a second later and every 25 s; at
   50 % (was 40 %) the construct stage with 10 Destructo Constructs (the videos: 9 and 10; on a ring of 40 m
   round the room, guess); below 50 % (after the constructs) a wave at once, then waves as in phase 3: the first is cast through, then one after another (3.5 s) until he takes damage, none while he is being hurt, again once a second passed with no damage (the second is a guess), a begun wave always finished (a community tester, retail; was: until a player is in melee range), the first Bombshells 37 s in (the

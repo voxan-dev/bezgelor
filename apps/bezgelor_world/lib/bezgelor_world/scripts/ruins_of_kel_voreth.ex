@@ -202,11 +202,14 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # comes out of his room for each of two places and walks there: the tester's in-game /loc of each Protector in
   # retail (x, y, z, yaw in degrees); its drones 2 m to its sides (guess). Out at 120 m, 8 m/s (the tester: sooner
   # than 80 m and twice 4 m/s; both still guesses). There they start a fight of their own with a player who comes
-  # within 25 m (the tester, retail: they attack unprovoked; the reach is a guess, the default 12 m left them
-  # waiting to be hit). The packs at the tester's /loc on the way (kv-drokk-p1, kv-drokk-p2) stand.
+  # within 15 m (the tester, retail: they attack unprovoked; the reach is a guess: with the default 12 m they waited
+  # to be hit, with 25 m they went for a player still outside the arena) and follow them up to 80 m from their place
+  # (guess; with the default 45 m they turned back while the player was still outside, the tester). The packs at
+  # the tester's /loc on the way (kv-drokk-p1, kv-drokk-p2) stand.
   @drokk_at {596.36, -882.84, 976.53}
   @drokk_guard_range 120.0
-  @guard_aggro_range 25.0
+  @guard_aggro_range 15.0
+  @guard_leash 80.0
   # ({protector place, yaw in degrees})
   @drokk_guards [
     {{573.55, -882.83, 929.48}, 3.01},
@@ -853,7 +856,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     do: [
       {:settle, {:spawned, tag}},
       {:face, {:spawned, tag}, ahead},
-      {:set_flags, {:spawned, tag}, %{aggro_range: @guard_aggro_range}}
+      {:set_flags, {:spawned, tag}, %{aggro_range: @guard_aggro_range}},
+      {:set_leash, {:spawned, tag}, @guard_leash}
     ]
 
   def on_timer({:face, guid, point}, _data, _ctx), do: [{:face, guid, point}]
@@ -1415,11 +1419,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   defp drokk_walls do
     spawns =
       for {prop, at, yaw} <- @drokk_walls,
-          do: {:spawn, 34_155, at, door: true, tag: :drokk_walls, active_prop_id: prop, yaw: yaw * :math.pi() / 180}
+          do: {:spawn, 34_155, at, door: true, tag: :drokk_walls, active_prop_id: prop, far_view: true, yaw: yaw * :math.pi() / 180}
 
     trogun =
       for {prop, at, yaw} <- @trogun_walls,
-          do: {:spawn, 34_155, at, door: true, tag: :trogun_walls, active_prop_id: prop, yaw: yaw * :math.pi() / 180}
+          do: {:spawn, 34_155, at, door: true, tag: :trogun_walls, active_prop_id: prop, far_view: true, yaw: yaw * :math.pi() / 180}
 
     spawns ++ [walls(:open)] ++ trogun ++ [trogun_walls(:open)]
   end
@@ -1428,7 +1432,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # door the client draws itself (`active_prop_id`, the map prop): unbound, that prop stays shut whatever the unit says.
   defp door_spawn(%{"creature_id" => id, "position" => [x, y, z]} = d) do
     prop = if is_integer(d["active_prop_id"]), do: [active_prop_id: d["active_prop_id"]], else: []
-    {:spawn, id, {x / 1, y / 1, z / 1}, [door: true, tag: {:door, id}, yaw: (d["yaw"] || 0) / 1 * :math.pi() / 180] ++ prop}
+    {:spawn, id, {x / 1, y / 1, z / 1}, [door: true, tag: {:door, id}, far_view: true, yaw: (d["yaw"] || 0) / 1 * :math.pi() / 180] ++ prop}
   end
 end
 

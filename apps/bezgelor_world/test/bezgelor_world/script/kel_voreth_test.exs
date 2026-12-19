@@ -604,11 +604,11 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     end
 
     # A community tester's retail videos (two normal kills): the cadence of each stage.
-    test "normal: Homing Barrage every 5 s until 80 %, Enslave after it, the constructs' stage at 50 %, Bombshells every 12 s" do
+    test "normal: Homing Barrage every 5 s while he can be attacked, Enslave after it, the constructs' stage at 50 %, Bombshells every 12 s" do
       spec = spec_for(@drokk)
       by = fn name -> Enum.filter(spec.abilities, &(&1.name == name)) end
 
-      assert [%{first_ms: 5_000, every_ms: 5_000, phases: ["1"]}] = by.("Homing Barrage")
+      assert [%{first_ms: 5_000, every_ms: 5_000, phases: ["1", "3", "5"]}] = by.("Homing Barrage")
       assert [%{first_ms: 12_000, phases: ["3"]}] = by.("Enslave")
       # (phase 3's and phase 5's waves are the map script's: the first goes on until a player is in melee range)
       waves = Map.new(by.("Suppression Wave"), &{&1.phases, {&1.first_ms, &1.every_ms}})
@@ -1336,6 +1336,28 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(fn -> public_events(zone)[161] end, 3_000)
       trigger(zone, "Event", :on_objective_status, [459, 5])
       assert eventually(fn -> script_state(zone, "RuinsOfKelVoreth")[:defenses_down] end, 3_000)
+    end
+
+    # A community tester saw Drokk's walls standing from 210 m and more (in game): beyond the view range (200 m) the
+    # client knew no door unit for the prop and drew the wall as the map has it. The walls are seen from afar.
+    test "Drokk's walls are seen from afar: their door units come into view beyond the view range" do
+      zone = dungeon_zone()
+      wall = {594.9, -869.26, 880.7}
+      assert [%{entity: %{guid: guid}} = c] = eventually(fn -> creatures_of(zone, 34_155, wall, 0.5) end, 3_000)
+      assert c.spawn_def[:far_view] == true
+
+      cs = :sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))).zone_creatures
+      now = System.monotonic_time(:millisecond)
+      diff = fn at, known -> BezgelorWorld.Zone.Creatures.view_diff(cs, at, 200.0, 220.0, known, MapSet.new(), now) end
+
+      # (300 m off: it enters, and once known it does not leave)
+      {entering, _} = diff.({594.9, -869.26, 1180.7}, MapSet.new())
+      assert List.keymember?(entering, guid, 0)
+      {_, leaving} = diff.({594.9, -869.26, 1180.7}, MapSet.new([guid]))
+      refute guid in leaving
+      # (600 m off: out of it)
+      {entering, _} = diff.({594.9, -869.26, 1480.7}, MapSet.new())
+      refute List.keymember?(entering, guid, 0)
     end
 
     # A community tester's account of retail: a Monitoring Station raises the platforms by it, which lead up to a
