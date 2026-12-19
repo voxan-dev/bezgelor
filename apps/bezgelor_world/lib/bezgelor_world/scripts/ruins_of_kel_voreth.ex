@@ -43,6 +43,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   alias BezgelorWorld.Script.{Context, Encounter}
   alias BezgelorData.Instances
   alias BezgelorWorld.Scripts.Expedition
+  alias BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow
 
   require Logger
 
@@ -269,6 +270,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @constructs 10
   @construct_every_ms 5_000
   @tracking_beacon 63_237
+  @beacon_warning 318_681
   @suppression_wave 59_041
   @wave_first_ms 13_000
   @wave_again_ms 3_500
@@ -724,14 +726,15 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     end
   end
 
-  def on_timer({:drokk_construct_go, tag, player}, _data, _ctx),
-    do: [
-      # (a community tester: they went about 20 m after their player and back to the gate; the gate is far from the
-      # floor, past a creature's leash)
-      {:set_leash, {:spawned, tag}, 200.0},
-      {:cast, {:spawned, tag}, @tracking_beacon, player},
-      {:fixate, {:spawned, tag}, player, 120_000}
-    ]
+  def on_timer({:drokk_construct_go, tag, player}, _data, ctx),
+    do:
+      [
+        # (a community tester: they went about 20 m after their player and back to the gate; the gate is far from the
+        # floor, past a creature's leash)
+        {:set_leash, {:spawned, tag}, 200.0},
+        {:cast, {:spawned, tag}, @tracking_beacon, player},
+        {:fixate, {:spawned, tag}, player, 120_000}
+      ] ++ beacon_warning(ctx, player)
 
   # Phase 3's (and phase 5's) Suppression Waves (a community tester, retail; their two videos): the first is cast
   # through; after it he casts one after another until he takes damage (17:38 to 18:09, 25:27 to 25:49: until a
@@ -1126,6 +1129,20 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
     {:spawn, @bomb_ids[difficulty(state)], @drokk_gate,
      %{tag: :drokk_bombs, faction: @hostile, level: level, script_data: %{to: to, speed: @bomb_fly}}}
+  end
+
+  # The warning in the middle of the screen as a construct is called on a player (retail screenshot, a community
+  # tester: "A tracking beacon has been attached to <name>!", LocalizedText 318681, the urgent panel; to everyone,
+  # 5 s: guesses). No client table names the text; the name goes as the player actor of its token, Beacon_Target.
+  defp beacon_warning(ctx, player) do
+    case Context.player(ctx, player) do
+      %{} = p ->
+        panel = ServerStoryPanelCustomShow.new(:urgent, @beacon_warning, actors: [ServerStoryPanelCustomShow.player_actor(p, "Beacon_Target")])
+        [{:packet, :players, panel}]
+
+      _ ->
+        []
+    end
   end
 
   # Drokk in view and in the fight again.

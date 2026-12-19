@@ -1270,6 +1270,12 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_construct, 0}, nil])
       assert eventually(fn -> creatures_of(zone, 35_424, gate, 5.0) != [] end, 3_000), "a construct out of the gate"
       assert_action(zone, {:cast, {:spawned, {:drokk_construct, 0}}, 63_237, ^player}, 2_000)
+      # (the warning with the player's name: "A tracking beacon has been attached to $(Beacon_Target.name)!")
+      assert_action(
+        zone,
+        {:packet, :players, %BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow{text_id: 318_681, panel_type: 6, actors: [%{unit_id: ^player, token: "Beacon_Target"}]}},
+        2_000
+      )
       assert_action(zone, {:fixate, {:spawned, {:drokk_construct, 0}}, ^player, 120_000})
 
       # below 50 %: three Bombshells, each to a player

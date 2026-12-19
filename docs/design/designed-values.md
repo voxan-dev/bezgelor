@@ -14494,6 +14494,10 @@ its own label and basis.
   community tester, in game).
 - **Drokk's Destructo Constructs' leash (designed):** 200 m, as Drokk's own: out of his gate, far from the floor,
   they went back after their player had led them past the default 40 m (a community tester, in game).
+- **The Tracking Beacon warning (Drokk's constructs; reference: a retail screenshot, a community tester):** "A tracking
+  beacon has been attached to <name>!" (LocalizedText 318681) in the urgent story panel as each construct is called
+  on a player, the name as the player actor of the token Beacon_Target. To every player, 5 s (guesses); no client
+  table names the text.
 - **Drokk's Destructo Constructs swing at no one and die of their Self-Destruct (designed, after a community tester's
   report in game: one hit its player once and went back, one stood on after going off):** auto-attack off; the
   Self-Destruct (39202) goes off when a player is within its 7 m circle (TelegraphDamage 2096), and 0.7 s later the
