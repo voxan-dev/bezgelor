@@ -1696,8 +1696,9 @@
     836.9
    ],
    "yaw": 43.36,
-   "basis": "Creature2 54221 \"e446 - Drokk - Post Drokk Forcefield\": closed until Drokk is down; at a community tester's in-game /loc in retail (x, y, z, yaw), the barrier on the way to the Exanite Forge, which opens after Drokk (the tester); it stands between two Eldan antennas (props 3648864 and 3648865 of osundungeon.4140.area, derived)",
-   "provenance": "reference"
+   "basis": "Creature2 54221 \"e446 - Drokk - Post Drokk Forcefield\": closed until Drokk is down; at a community tester's in-game /loc in retail (x, y, z, yaw), the barrier on the way to the Exanite Forge, which opens after Drokk (the tester); it stands between two Eldan antennas (props 3648864 and 3648865 of osundungeon.4140.area, derived); it is drawn through the map prop 4709293, PRP_Door_Generic_Forcefield_001 of osundungeon.4140.area (at 474.48 / 836.79, derived), as its ActivePropId: the blue wall the tester saw shut the way.",
+   "provenance": "reference",
+   "active_prop_id": 4709293
   },
   {
    "creature_id": 32778,

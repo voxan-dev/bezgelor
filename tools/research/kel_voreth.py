@@ -621,8 +621,10 @@ def main():
         if d['creature_id'] == 54221:
             d['position'] = [475.13, -859.40, 836.90]
             d['yaw'] = 43.36
+            d['active_prop_id'] = 4709293
             d['provenance'] = 'reference'
             d['basis'] = 'Creature2 54221 "e446 - Drokk - Post Drokk Forcefield": closed until Drokk is down; at a community tester\'s in-game /loc in retail (x, y, z, yaw), the barrier on the way to the Exanite Forge, which opens after Drokk (the tester); it stands between two Eldan antennas (props 3648864 and 3648865 of osundungeon.4140.area, derived)'
+            d['basis'] += '; it is drawn through the map prop 4709293, PRP_Door_Generic_Forcefield_001 of osundungeon.4140.area (at 474.48 / 836.79, derived), as its ActivePropId: the blue wall the tester saw shut the way.'
         if d['creature_id'] == 32779:
             d.update(ACT2_GATE)
         if d['creature_id'] == 32777 and 'Not spawned' not in d['basis']:
