@@ -1287,7 +1287,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         for p <- Context.players_in_range(ctx, {cx, @fissure_floor, cz}, @rock_radius + 20.0),
             {px, py, pz} = p.position,
             :math.sqrt((px - cx) ** 2 + (pz - cz) ** 2) <= @rock_radius,
-            now - Map.get(knocked, p.guid, -@rock_safe_ms) >= @rock_safe_ms,
+            # (the clock is monotonic and may be negative: a player never knocked has no entry)
+            not Map.has_key?(knocked, p.guid) or now - knocked[p.guid] >= @rock_safe_ms,
             do: {p.guid, rock_landing({px, py, pz}, {fx, fz})}
 
       pushes = for {guid, to} <- thrown, do: {:push, guid, to, flight: %{ms: @rock_knock_ms, height: @rock_knock_height}}
