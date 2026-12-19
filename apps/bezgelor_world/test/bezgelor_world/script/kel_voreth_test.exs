@@ -65,7 +65,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
         for a <- enc["abilities"] do
           assert labelled?(a["provenance"]) and is_binary(a["basis"]), "#{e["id"]} ability #{a["name"]}"
-          assert a["target"] in ["target", "self", "random_player", "nearest", "farthest", "all_players"]
+          assert a["target"] in ["target", "self", "random_player", "nearest", "farthest", "all_players", "wounded_ally"]
           for ph <- a["phases"] || [], do: assert(ph in ids, "#{e["id"]} #{a["name"]} names phase #{inspect(ph)}")
         end
       end
