@@ -177,7 +177,7 @@ defmodule BezgelorWorld.E2E.KelVorethGroupSessionTest do
     assert GroupRun.objective_status(zone, @event, 3202) == :succeeded, "the timer bonus"
     assert GroupRun.objective_status(zone, @event, 449) == :succeeded
 
-    # (on normal: 447 and 448 are veteran's, their creatures stand only there; a community tester's report of retail)
+    # (on normal: 447 and 448 are veteran's objectives, though their creatures stand; a community tester's report of retail)
     for id <- [450, 451, 453, 456, 461],
         do: assert(GroupRun.objective_status(zone, @event, id) == :succeeded, "optional objective #{id}")
 

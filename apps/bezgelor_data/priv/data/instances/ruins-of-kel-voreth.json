@@ -3806,7 +3806,7 @@
   {
    "id": "kv-ruins-3-1",
    "creature_id": {
-    "normal": null,
+    "normal": 37113,
     "veteran": 37114
    },
    "name": "Enslaved Augmentor",
@@ -3820,12 +3820,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Enslaved Augmentor of pack kv-ruins-3 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Enslaved Augmentor of pack kv-ruins-3 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-ruins-3-2",
    "creature_id": {
-    "normal": null,
+    "normal": 32547,
     "veteran": 32549
    },
    "name": "Voreth Mechano Slaver",
@@ -3839,12 +3839,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Voreth Mechano Slaver of pack kv-ruins-3 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Voreth Mechano Slaver of pack kv-ruins-3 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-ruins-4-1",
    "creature_id": {
-    "normal": null,
+    "normal": 37113,
     "veteran": 37114
    },
    "name": "Enslaved Augmentor",
@@ -3858,12 +3858,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Enslaved Augmentor of pack kv-ruins-4 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Enslaved Augmentor of pack kv-ruins-4 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-ruins-4-2",
    "creature_id": {
-    "normal": null,
+    "normal": 32547,
     "veteran": 32549
    },
    "name": "Voreth Mechano Slaver",
@@ -3877,12 +3877,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Voreth Mechano Slaver of pack kv-ruins-4 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Voreth Mechano Slaver of pack kv-ruins-4 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-ruins-5-1",
    "creature_id": {
-    "normal": null,
+    "normal": 37113,
     "veteran": 37114
    },
    "name": "Enslaved Augmentor",
@@ -3896,12 +3896,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Enslaved Augmentor of pack kv-ruins-5 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Enslaved Augmentor of pack kv-ruins-5 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-ruins-5-2",
    "creature_id": {
-    "normal": null,
+    "normal": 32547,
     "veteran": 32549
    },
    "name": "Voreth Mechano Slaver",
@@ -3915,12 +3915,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Voreth Mechano Slaver of pack kv-ruins-5 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Voreth Mechano Slaver of pack kv-ruins-5 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-ruins-7-1",
    "creature_id": {
-    "normal": null,
+    "normal": 37110,
     "veteran": 37111
    },
    "name": "Enslaved Protector",
@@ -3934,12 +3934,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Enslaved Protector of pack kv-ruins-7 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Enslaved Protector of pack kv-ruins-7 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-ruins-7-2",
    "creature_id": {
-    "normal": null,
+    "normal": 37791,
     "veteran": 37792
    },
    "name": "Enslaved Probe",
@@ -3953,12 +3953,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Enslaved Probe of pack kv-ruins-7 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Enslaved Probe of pack kv-ruins-7 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-ruins-7-3",
    "creature_id": {
-    "normal": null,
+    "normal": 37791,
     "veteran": 37792
    },
    "name": "Enslaved Probe",
@@ -3972,7 +3972,7 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Enslaved Probe of pack kv-ruins-7 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Enslaved Probe of pack kv-ruins-7 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-ruins-11-1",
@@ -4319,7 +4319,7 @@
   {
    "id": "kv-forge-5-1",
    "creature_id": {
-    "normal": null,
+    "normal": 32618,
     "veteran": 32619
    },
    "name": "Voreth Darkwitch",
@@ -4333,12 +4333,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Voreth Darkwitch of pack kv-forge-5 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Voreth Darkwitch of pack kv-forge-5 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-forge-6-1",
    "creature_id": {
-    "normal": null,
+    "normal": 32618,
     "veteran": 32619
    },
    "name": "Voreth Darkwitch",
@@ -4352,12 +4352,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Voreth Darkwitch of pack kv-forge-6 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Voreth Darkwitch of pack kv-forge-6 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-forge-7-1",
    "creature_id": {
-    "normal": null,
+    "normal": 32555,
     "veteran": 32556
    },
    "name": "Voreth Battlesworn",
@@ -4371,12 +4371,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Voreth Battlesworn of pack kv-forge-7 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Voreth Battlesworn of pack kv-forge-7 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-forge-8-1",
    "creature_id": {
-    "normal": null,
+    "normal": 32555,
     "veteran": 32556
    },
    "name": "Voreth Battlesworn",
@@ -4390,12 +4390,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Voreth Battlesworn of pack kv-forge-8 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Voreth Battlesworn of pack kv-forge-8 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-forge-9-1",
    "creature_id": {
-    "normal": null,
+    "normal": 32555,
     "veteran": 32556
    },
    "name": "Voreth Battlesworn",
@@ -4409,7 +4409,7 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Voreth Battlesworn of pack kv-forge-9 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Voreth Battlesworn of pack kv-forge-9 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-forge-10-1",
@@ -4642,7 +4642,7 @@
   {
    "id": "kv-drokk-1-1",
    "creature_id": {
-    "normal": null,
+    "normal": 37113,
     "veteran": 37114
    },
    "name": "Enslaved Augmentor",
@@ -4656,12 +4656,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Enslaved Augmentor of pack kv-drokk-1 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Enslaved Augmentor of pack kv-drokk-1 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-drokk-1-2",
    "creature_id": {
-    "normal": null,
+    "normal": 32547,
     "veteran": 32549
    },
    "name": "Voreth Mechano Slaver",
@@ -4675,12 +4675,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Voreth Mechano Slaver of pack kv-drokk-1 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Voreth Mechano Slaver of pack kv-drokk-1 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-forge-14-1",
    "creature_id": {
-    "normal": null,
+    "normal": 32618,
     "veteran": 32619
    },
    "name": "Voreth Darkwitch",
@@ -4694,12 +4694,12 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Voreth Darkwitch of pack kv-forge-14 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Voreth Darkwitch of pack kv-forge-14 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
    "id": "kv-forge-15-1",
    "creature_id": {
-    "normal": null,
+    "normal": 32555,
     "veteran": 32556
    },
    "name": "Voreth Battlesworn",
@@ -4713,7 +4713,7 @@
    "faction1": 691,
    "faction2": 691,
    "provenance": "reference",
-   "basis": "Voreth Battlesworn of pack kv-forge-15 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own Veteran only (a community tester, retail after free-to-play)."
+   "basis": "Voreth Battlesworn of pack kv-forge-15 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   }
  ],
  "encounters": [

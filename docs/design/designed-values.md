@@ -13986,12 +13986,13 @@ its own label and basis.
   (461); the Osun elimination (846, 15 in 10 minutes) when a player comes within 30 m (guess) of the forges'
   first group (guess: where the forges begin). 846 counts the forges' Osun (gladiators, necromancers,
   blinded slavers, darkwitches, battlesworn, beastmasters; guess from its text). The Mechano Slavers, the
-  Eldan constructs, the Battlesworn and the Darkwitches stand on veteran only. The packs the tester placed
+  Eldan constructs, the Battlesworn and the Darkwitches stand on both difficulties (the tester: only their
+  objectives are veteran's), with each difficulty's creature ids. The packs the tester placed
   stand at their /loc (`TESTER_PACKS` in `tools/research/kel_voreth_jabbithole.py`; drones, hounds and
   partners without a /loc 2 m to the leader's sides, guess); the others stay at the archive's places. Six
-  packs patrol (back and forth, one round of four points) at 2 m/s (guess). On veteran, when a player comes
-  within 80 m (guess) of Drokk, two Protectors with a drone at each side come out of his room and walk to
-  their places at 4 m/s (guess).
+  packs patrol (back and forth, one round of four points) at 2 m/s (guess). On both difficulties, when a player
+  comes within 80 m (guess) of Drokk, two Protectors with a drone at each side come out of his room and walk
+  to their places at 4 m/s (guess); level 25 on normal, 50 on veteran.
 - **Drokk's walls (reference: a community tester saw them rise when Drokk is pulled, retail; derived: the five
   PRP_Walls_Generic_BossIndicator_Hexagon_001 props round his floor, ids and places from the area files):** each
   wall is a door unit (Creature2 34155, no model) bound to its prop: open (down) until the pull, shut while he

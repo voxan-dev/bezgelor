@@ -156,13 +156,13 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       objectives = BezgelorData.PublicEvents.template(161).objectives |> Map.new(&{&1.id, &1})
       credit = Definitions.get(161).credit
 
-      # (846 is "as many as you can" in 10 minutes; 447 and 448 open on veteran only, where their creatures stand)
+      # (846 is "as many as you can" in 10 minutes; 447 and 448 open on veteran only; their creatures stand on both)
       for {id, %{kill: kill}} <- credit, kill != [], id not in [444, 446, 445, 453, 846, 447, 448] do
         needed = objectives[id].count
         assert count.(normal_ids(kill)) >= needed, "objective #{id} needs #{needed}, the instance spawns #{count.(normal_ids(kill))}"
       end
 
-      # (on veteran the map script brings a Protector, 37111, out of Drokk's room for each of its guard places)
+      # (the map script brings a Protector, 37111 on veteran, out of Drokk's room for each of its guard places)
       guards = %{447 => 0, 448 => length(Dungeon.drokk_guards())}
       assert 37_111 in credit[448].kill
 

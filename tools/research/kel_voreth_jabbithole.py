@@ -380,8 +380,8 @@ def main():
 TESTER = ('a community tester\'s in-game /loc in retail after free-to-play (x, y, z, yaw)')
 # Only on veteran (the tester, retail): the Mechano Slavers and the Eldan constructs they control (objective 448),
 # the Battlesworn and the Darkwitches (447). Their spawns have no normal Creature2.
-VETERAN_ONLY = {'Voreth Mechano Slaver', 'Enslaved Augmentor', 'Enslaved Protector', 'Enslaved Probe',
-                'Voreth Battlesworn', 'Voreth Darkwitch'}
+# (the tester: only the objectives of these, 447 and 448, are veteran's; the creatures stand on both difficulties)
+VETERAN_ONLY = set()
 SIDE = 2.0  # guess: metres to each side of a leader for its drones, hounds or partner
 
 

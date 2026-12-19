@@ -181,8 +181,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @patrol_pack 12.0
   # (who walks with a leader: its drones, its Mechano Slaver, its hounds)
   @patrol_members [37_791, 37_792, 32_547, 32_549, 32_727, 32_726]
-  # Veteran (the tester, retail): when the group draws near Drokk, a Protector with a drone at each side comes out of
-  # his room for each of two places and walks there. The range and the pace are guesses.
+  # Both difficulties (the tester, retail): when the group draws near Drokk, a Protector with a drone at each side
+  # comes out of his room for each of two places and walks there. The range and the pace are guesses.
   @drokk_at {596.36, -882.84, 976.53}
   @drokk_guard_range 80.0
   @drokk_guards [
@@ -200,8 +200,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     {2_697_136, {643.30, -869.37, 899.96}, 207.8},
     {2_697_135, {648.54, -871.40, 947.48}, 232.8}
   ]
-  @protector 37_111
-  @probe 37_792
+  # (normal and veteran Creature2 ids: the packs stand on both difficulties, only their objective 448 is veteran's)
+  @protector %{0 => 37_110, 1 => 37_111}
+  @probe %{0 => 37_791, 1 => 37_792}
   @guard_side 2.0
   @guard_speed 4.0
 
@@ -442,12 +443,12 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     end
   end
 
-  # Veteran: Drokk's two Protector packs come out when a player draws near (once).
+  # Drokk's two Protector packs come out when a player draws near (once).
   def on_timer(:drokk_poll, _data, ctx) do
-    cond do
-      state(ctx).difficulty != 1 ->
-        :ok
+    difficulty = if state(ctx).difficulty == 1, do: 1, else: 0
+    {protector, probe, level} = {@protector[difficulty], @probe[difficulty], if(difficulty == 1, do: 50, else: 25)}
 
+    cond do
       Context.players_in_range(ctx, @drokk_at, @drokk_guard_range) == [] ->
         [{:timer, :drokk_poll, @forge_poll_ms}]
 
@@ -457,11 +458,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         |> Enum.flat_map(fn {{to, yaw}, i} ->
           ms = round(Context.distance(@drokk_at, to) / @guard_speed * 1000) + 500
 
-          for {id, side, n} <- [{@protector, 0.0, 0}, {@probe, @guard_side, 1}, {@probe, -@guard_side, 2}],
+          for {id, side, n} <- [{protector, 0.0, 0}, {probe, @guard_side, 1}, {probe, -@guard_side, 2}],
               tag = {:drokk_guard, i, n},
               place = beside(to, yaw, side),
               action <- [
-                {:spawn, id, beside(@drokk_at, yaw, side), %{tag: tag, faction: @hostile, level: 50, yaw: yaw}},
+                {:spawn, id, beside(@drokk_at, yaw, side), %{tag: tag, faction: @hostile, level: level, yaw: yaw}},
                 {:move_to, {:spawned, tag}, place, @guard_speed},
                 {:timer, {:guard_in, tag}, ms}
               ],
@@ -695,7 +696,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     end
   end
 
-  @doc "Drokk's veteran Protector packs: the places they walk to and their facing (degrees)."
+  @doc "Drokk's Protector packs: the places they walk to and their facing (degrees)."
   def drokk_guards, do: @drokk_guards
 
   defp nearest(ctx, ids, at, range) do
