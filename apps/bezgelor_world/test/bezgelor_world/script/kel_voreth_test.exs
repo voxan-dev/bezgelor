@@ -1287,6 +1287,21 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(fn -> creatures_of(zone, 35_424, gate, 200.0) == [] end, 3_000)
     end
 
+    # A community tester (in game): a construct ran to its player, hit once and went back; one stood on after its
+    # Self-Destruct. They swing at no one, go off when a player is inside the 7 m circle, and die of it.
+    test "a Destructo Construct does not swing; it self-destructs within 7 m of a player and dies" do
+      zone = dungeon_zone()
+      player = join(zone, position: {596.0, -882.83, 930.0})
+      Instance.scripts(zone, {:signal_maps, :spawn, {35_424, {596.0, -882.83, 936.0}, 25}})
+      [%{entity: %{guid: construct}}] = eventually(fn -> creatures_of(zone, 35_424, {596.0, -882.83, 936.0}, 1.0) end, 3_000)
+      assert_action(zone, {:auto_attack, :self, false}, 2_000)
+      assert_action(zone, {:cast, :self, 39_202, :self}, 3_000)
+      dead? = fn -> match?(%{entity: %{health: 0}}, Instance.get_creature(zone, construct)) or Instance.get_creature(zone, construct) == nil end
+      assert eventually(dead?, 3_000), "it dies"
+      assert {:ok, %{health: h}} = Instance.get_entity(zone, player)
+      assert h > 0, "the player is alive"
+    end
+
     # A community tester (in game): a beam hit once. Phase Blast (36864) is a 20 s channel, a pulse every 0.5 s, with
     # its telegraph on the beam (targetTypeFlags 0x2); a creature's telegraphs were placed once at the cast's start,
     # so once the beam followed the player away, the pulses struck its first spot. `follow_target` places them again.

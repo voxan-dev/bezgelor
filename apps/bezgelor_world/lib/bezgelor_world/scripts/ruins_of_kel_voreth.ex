@@ -1526,25 +1526,36 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.BombshellConstruct do
 end
 
 defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct do
-  @moduledoc "Drokk's Destructo Constructs (35424, veteran 56496): chase their fixated player and Self-Destruct (Spell4 39202, 7 m) when they reach one."
+  @moduledoc """
+  Drokk's Destructo Constructs (35424, veteran 56496): chase their fixated player and Self-Destruct (Spell4 39202) when
+  one is inside its circle (TelegraphDamage 2096: 7 m). They swing at no one on the way (a community tester, in game:
+  one ran to its player, hit once and went back), and die of it (the tester: one stood on after its Self-Destruct): the
+  spell's caster row hurts the construct itself, which the server does not take as a kill, so the script kills it.
+  """
   use BezgelorWorld.Script, creature: [35_424, 56_496]
 
-  alias BezgelorWorld.Script.{Context, Encounter}
+  alias BezgelorWorld.Script.Context
 
   @self_destruct 39_202
-  @reach 5.0
+  # (the Self-Destruct's circle, TelegraphDamage 2096)
+  @reach 7.0
   @poll_ms 400
+  # (its 0.1 s cast and the 0.25 s its circle shows; designed)
+  @dies_ms 700
 
   @impl true
-  def on_add_to_map(_ctx), do: [{:timer, :poll, @poll_ms}]
+  def on_add_to_map(_ctx), do: [{:auto_attack, :self, false}, {:timer, :poll, @poll_ms}]
 
   @impl true
   def on_timer(:poll, _data, ctx) do
     case Context.owner(ctx) do
       %{position: position, alive?: true} ->
         case Context.players_in_range(ctx, position, @reach) do
-          [_ | _] -> [{:cast, :self, @self_destruct, :self}, {:timer, :gone, 700}]
-          [] -> [{:timer, :poll, @poll_ms}]
+          [_ | _] ->
+            [{:set_flags, :self, %{no_loot: true}}, {:cast, :self, @self_destruct, :self}, {:timer, :gone, @dies_ms}]
+
+          [] ->
+            [{:timer, :poll, @poll_ms}]
         end
 
       _ ->
@@ -1552,7 +1563,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct do
     end
   end
 
-  def on_timer(:gone, _data, _ctx), do: [{:despawn, :self}]
+  def on_timer(:gone, _data, _ctx), do: [{:kill, :self}]
   def on_timer(_name, _data, _ctx), do: :ok
 end
 

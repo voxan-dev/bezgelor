@@ -14494,6 +14494,10 @@ its own label and basis.
   community tester, in game).
 - **Drokk's Destructo Constructs' leash (designed):** 200 m, as Drokk's own: out of his gate, far from the floor,
   they went back after their player had led them past the default 40 m (a community tester, in game).
+- **Drokk's Destructo Constructs swing at no one and die of their Self-Destruct (designed, after a community tester's
+  report in game: one hit its player once and went back, one stood on after going off):** auto-attack off; the
+  Self-Destruct (39202) goes off when a player is within its 7 m circle (TelegraphDamage 2096), and 0.7 s later the
+  script kills the construct, without loot.
 - **The Voreth Warhounds trail their patrolling Beastmaster by about 15 m (reference: a community tester, retail):**
   they set off on his path 15 m / 2 m/s later. The pack at 435 / 754 is gone (the tester: not there).
 - **Linked Augmentors and Slavers (reference: a community tester, retail: each Augmentor and its Mechano Slaver are
