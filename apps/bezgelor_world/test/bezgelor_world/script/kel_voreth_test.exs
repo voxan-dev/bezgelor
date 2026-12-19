@@ -224,6 +224,17 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       end
     end
 
+    # A community tester (in game): a forge sat half out of its frame, a map prop (PRP_Vent_Osun_HeatVent_000).
+    test "the forges stand on their frames' middles, turned and scaled as the frames" do
+      forges = Instances.spawns(doc(), :normal) |> Enum.filter(&(&1.creature_id == 33_302))
+      assert length(forges) == 6
+      forge = Enum.find(forges, &(&1.position == {77.21, -757.34, 842.35}))
+      assert_in_delta forge.yaw, 83.84 * :math.pi() / 180, 1.0e-9
+      assert forge.scale == 1.464
+      assert BezgelorWorld.Zone.InstanceHooks.spawn_def(forge, 25).scale == 1.464
+      refute Map.has_key?(BezgelorWorld.Zone.InstanceHooks.spawn_def(%{forge | scale: nil}, 25), :scale)
+    end
+
     test "Level 1: entrance portal, exit portal, start, no lockout, bosses and loot tier" do
       kinds = Enum.map(doc()["entrances"], & &1["kind"])
       assert "start" in kinds and "open_world_portal" in kinds and "exit_portal" in kinds
