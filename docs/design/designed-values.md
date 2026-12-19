@@ -18204,8 +18204,7 @@ Player bots ([bot-link.md](bot-link.md)). All of these are our choice, to tune o
   67362) at the tester's places that cast Molten Breath 53077 through each Exanite Weapon (spawned for it, gone at
   its end: guess). Each Volcanic Strike leaves a Fissure where its circle lay (7 m ahead of him, telegraph 7198),
   burning (Inferno's channel 52014, cast as a field: it strikes whoever stands in it every 0.5 s, its damage rows' tickTime; cast plainly it struck twice and stopped). Forgemaster's Call: 7 spheres at the tester's places and 3 out of the Fissures
-  farthest from him (they go). Not built: the flying discs of the forge stage (31 waves of 10), the 32 m knockback
-  of Exanite Weapon beyond what its spell does. Where: map script (`trogun_weapon`, `:trogun_wave`, `:fissure_fire`,
+  farthest from him (they go). Where: map script (`trogun_weapon`, `:trogun_wave`, `:fissure_fire`,
   `:trogun_volcanic`, `trogun_call`), the encounter's `trogun_opening` / `trogun_volcanic` / `trogun_call` signals.
 - **Trogun's Rock Show and his reach at the forge (derived spell; designed):** Exanite Weapon's knockback is its
   proxy 52521 (32.1 m circle, a hit and knockback every 0.5 s for 14 s, 1.5 s safe after each knockback), cast 700 ms
@@ -18215,3 +18214,18 @@ Player bots ([bot-link.md](bot-link.md)). All of these are our choice, to tune o
 - **Trogun resets only on a wipe (reference: a community tester, retail: the barrier closes his room when the fight
   begins):** his first phase sets the flag `vanished`, so every live player stays in his fight wherever they are in his
   room (out of sight included); the 90 m `cast_range` at the forge keeps them while he stands there.
+- **Trogun's Exanite Shards (reference: a community tester, retail footage timed and /loc; derived; guess where
+  noted):** through his second Exanite Weapon, 31 waves of 10 blades (Creature2 51370, invisible; the saw is the visual
+  of 51860 on it), one wave every 0.45 s (timed), from his place at the forge (derived; the one blade timed passes 7 m
+  beside it: unclear). Each blade flies a straight lane (footage: no sway) at 20.7 m/s (75.5 m in 3.65 s, timed) out
+  to 85 m (the barriers 79 to 90 m away, derived from the map props). The ten lanes are evenly spaced over 180 degrees
+  around 148 degrees (derived from the footage), and the whole wave is turned by its own random amount, up to half a
+  lane gap (9 degrees) either way (the tester: random, no safe lines). Shown at 1.5 times (guess: the footage's blades
+  look 5-6 m across beside a player). Each blade casts 51860 at itself every 100 ms (designed: at 20.7 m/s a blade moves
+  2 m a pulse, less than its 4 m ellipsoid) with Trogun's offensive stats (spawn option `stats_of`; the tester's retail
+  1.4k). Where: map script (`:shard_wave`, `@shard_*`), `RuinsOfKelVoreth.ExaniteShard`.
+- **Trogun's Rock Show throw (reference: a community tester, retail /loc; derived):** Knockback 36217 (20 m, 750 ms,
+  4 m up: client) moves no player in the engine, so the map script throws each player in the 32.1 m circle 20 m
+  straight away from the forge (retail /loc: 21.6 m), every 0.5 s with 1.5 s safe after a throw (52521's prerequisite
+  22227), as a flight of 750 ms and 4 m up. No knockdown: the flight's animation is the fall (the tester). Where: map
+  script (`{:rock_knock, n}`, `rock_landing/2`, `@rock_*`).
