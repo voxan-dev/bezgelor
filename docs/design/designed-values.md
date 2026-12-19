@@ -14507,7 +14507,7 @@ its own label and basis.
   Self-Destruct (39202) goes off when a player is within its 7 m circle (TelegraphDamage 2096), and 0.7 s later the
   script kills the construct, without loot.
 - **The Voreth Warhounds follow their patrolling Beastmaster about 10 m behind (reference: a community tester, retail
-  and in game):** every 0.5 s each hound walks to the point 10 m behind him along his heading, 2.5 m to either side (about 5 m apart, a community tester)
+  and in game):** every 0.5 s he walks a straight leg to the next point of his way (sent again from where the server has him) and each hound walks to the point 10 m behind him on that line, 2.5 m to either side (about 5 m apart, a community tester)
   of his track, aiming where that place will be at the next look and walking there in that time (at most 5 m/s); not while either fights or goes home. A
   delay on his path (15 m, before) had them meet him at each end of a back-and-forth walk. The pack at 435 / 754 is
   gone (the tester: not there).
