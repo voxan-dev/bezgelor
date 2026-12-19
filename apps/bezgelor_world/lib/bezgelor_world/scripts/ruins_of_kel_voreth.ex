@@ -1114,7 +1114,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         |> Enum.reduce({[], state}, fn {x, z}, {acts, state} ->
           {key, state} = fissure_key(state)
           {spawn, state} = fissure_spawn(state, key, {x, z}, d, level, {x, z} in @fissure_inner)
-          {acts ++ spawn ++ [{:timer, {:fissure_erupt, key}, 100}], state}
+          # (Inferno's lingering channel 52014 is its proxy, but the engine did not start it in game: no 52014 in the
+          # server log of a community tester's pull, nothing hurt in the Fissure; so it is cast once the eruption is done)
+          {acts ++ spawn ++ [{:timer, {:fissure_erupt, key}, 100}, {:timer, {:fissure_burn, key}, 100 + @inferno_cast_ms + 100}],
+           state}
         end)
 
       {actions, state}

@@ -18209,5 +18209,5 @@ Player bots ([bot-link.md](bot-link.md)). All of these are our choice, to tune o
 - **Trogun's Rock Show and his reach at the forge (derived spell; designed):** Exanite Weapon's knockback is its
   proxy 52521 (32.1 m circle, a hit and knockback every 0.5 s for 14 s, 1.5 s safe after each knockback), cast 700 ms
   in by an unseen unit at the forge (the engine does not cast a proxy of a cast still in its cast bar). While he stands
-  there (opening, forge stage) his `cast_range` flag is 45 m, so the players the knockback throws out stay in his fight
+  there (opening, forge stage) his `cast_range` flag is 90 m (his arena; 45 m let a knocked-back player go in game), so the players the knockback throws out stay in his fight
   (a stationary boss otherwise lets go of a player beyond its abilities' reach, and with none left it resets).

@@ -661,7 +661,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
   describe "Forgemaster Trogun" do
     test "the opening: invulnerable at the forge channeling Exanite Weapon, his cry, then phase 1" do
-      assert Enum.any?(Enum.find(spec_for(@trogun).phases, &(&1.id == 1)).on_enter, &match?({:set_flags, :self, %{cast_range: 45}}, &1)),
+      assert Enum.any?(Enum.find(spec_for(@trogun).phases, &(&1.id == 1)).on_enter, &match?({:set_flags, :self, %{cast_range: 90}}, &1)),
              "he keeps the players his knockback throws out"
 
       spec = spec(@trogun, abilities: [])
@@ -1463,6 +1463,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       await_spell_start(51_991)
       assert eventually(fn -> player_health(zone, player) < @sturdy end, 5_000),
              "no hit from the Fissure: #{inspect(script_errors(zone), limit: 4)}"
+      # then it burns on (Inferno's channel 52014)
+      await_spell_start(52_014, 3_000)
     end
 
     test "a patrolling Beastmaster's hounds follow him about 10 m behind" do
