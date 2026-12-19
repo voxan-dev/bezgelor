@@ -361,6 +361,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @rock_knockdown 39_590
   @fissure %{0 => 51_431, 1 => 67_360}
   @fissure_floor -741.5
+  # A Fissure's burn: a community tester's retail footage (normal) shows its hits at 2177 and 2547 (two at once); ours
+  # hit for about 5k (the tester, in game: the Fissure's own stats with Inferno's 3.5 x assault power). Scaled to
+  # land near retail's (fitted to that footage, not from the tables).
+  @fissure_damage_scale 0.47
   @inferno 51_991
   @inferno_cast_ms 1_500
   @inferno_channel 52_014
@@ -1818,6 +1822,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     actions = [
       {:spawn, @fissure[d], {x, y, z}, %{tag: tag, faction: @hostile, level: level, ground: true}},
       {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true, untargetable: true, stationary: true, difficulty: d}},
+      {:set_damage_scale, {:spawned, tag}, @fissure_damage_scale},
       {:auto_attack, {:spawned, tag}, false}
       | launchers
     ]
