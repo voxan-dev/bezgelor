@@ -9752,7 +9752,7 @@
         "normal": 50,
         "veteran": 50
        },
-       "basis": "Phase 2: back at the forge, invulnerable; Exanite Weapon throws blades down the stairs (60% https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, 50% https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/) A community tester's retail videos (2026-12-18, two kills; timestamps in their report): on normal at 50 % (both), back at the forge for 17 s of Exanite Weapon (the cast time, 17.6 s) with his fire whirl; the map script walks him back to the forge (`trogun_forge`). While he stands at the forge he keeps players up to 45 m away (the 32 m knockback throws them out; a stationary boss otherwise lets go of a player beyond its abilities' reach and resets: designed).",
+       "basis": "Phase 2: back at the forge, invulnerable; Exanite Weapon throws blades down the stairs (60% https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, 50% https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/) A community tester's retail videos (2026-12-18, two kills; timestamps in their report): on normal at 50 % (both), back at the forge for 17 s of Exanite Weapon (the cast time, 17.6 s) with his fire whirl; the map script walks him back to the forge (`trogun_forge`). While he stands at the forge he keeps players up to 45 m away (the 32 m knockback throws them out; a stationary boss otherwise lets go of a player beyond its abilities' reach and resets: designed). He casts Exanite Weapon only once he is back at the forge (the tester, retail); the map script casts it there and starts phase 4 when its 17.6 s are over.",
        "on_enter": [
         {
          "flags": {
@@ -9764,14 +9764,6 @@
         {
          "signal": "map",
          "name": "trogun_forge"
-        },
-        {
-         "cast": 38802,
-         "target": "self"
-        },
-        {
-         "set_phase_after": 17600,
-         "phase": 4
         }
        ],
        "provenance": "reference"

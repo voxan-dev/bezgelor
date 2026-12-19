@@ -338,6 +338,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # for 14 s, then 1.5 s safe from the next knockback); the engine does not cast a proxy of a cast still in its cast
   # bar, so an unseen unit at the forge casts it.
   @rock_show 52_521
+  @exanite_weapon 38_802
   @rock_show_ms 700
   @fissure %{0 => 51_431, 1 => 67_360}
   @fissure_floor -741.5
@@ -594,12 +595,15 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
      Map.put(state, :pit_cleared, true)}
   end
 
-  # Trogun's forge stage: he goes back to the forge, where he stood for the opening (a community tester's /loc).
-  # His second Exanite Weapon: every Fissure goes, then only the first wave breaks open again (the tester, retail).
+  # Trogun's forge stage: he walks back to the forge, where he stood for the opening (a community tester's /loc), and
+  # only there casts his second Exanite Weapon (the tester, retail); phase 4 comes when it is done.
   defp signal("trogun_forge", _boss, state, ctx) do
-    walk = for id <- @trogun, c <- Context.creatures(ctx, id), c.alive?, action <- to_forge(c), do: action
-    {actions, state} = trogun_weapon(state, 1)
-    {walk ++ actions, state}
+    walk =
+      for id <- @trogun, c <- Context.creatures(ctx, id), c.alive?,
+          action <- to_forge(c) ++ [{:timer, {:trogun_at_forge, c.guid}, forge_ms(c) + 200}],
+          do: action
+
+    {walk, state}
   end
 
   # The opening: his first Exanite Weapon, the three waves.
@@ -1202,6 +1206,25 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       else: :ok
   end
 
+  # At the forge: his second Exanite Weapon. Every Fissure goes, then only the first wave breaks open again (the
+  # tester, retail).
+  def on_timer({:trogun_at_forge, guid}, _data, ctx) do
+    case Context.creature(ctx, guid) do
+      %{alive?: true, creature_id: id} ->
+        {actions, state} = trogun_weapon(state(ctx), 1)
+
+        {[{:cast, guid, @exanite_weapon, :self}, {:timer, {:trogun_forge_done, id}, @exanite_weapon_ms}] ++ actions,
+         state}
+
+      _ ->
+        :ok
+    end
+  end
+
+  def on_timer({:trogun_forge_done, id}, _data, ctx) do
+    if Map.get(state(ctx), :trogun_on, false), do: [{:signal, {:creature_id, id}, :phase, 4}], else: :ok
+  end
+
   def on_timer({:serpent_breath, n}, _data, ctx) do
     if Map.get(state(ctx), :trogun_on, false),
       do: [{:cast, {:spawned, {:serpent_head, n}}, @molten_breath, :self}],
@@ -1633,8 +1656,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
      Map.merge(state, %{trogun_on: false, fissures: %{}})}
   end
 
+  defp forge_ms(c), do: round(Context.distance(c.position, @trogun_forge) / @trogun_walk * 1000)
+
   defp to_forge(c) do
-    ms = round(Context.distance(c.position, @trogun_forge) / @trogun_walk * 1000)
+    ms = forge_ms(c)
     ahead = beside_forward(@trogun_forge, @trogun_forge_yaw, 10.0)
     [{:move_to, c.guid, @trogun_forge, @trogun_walk}, {:timer, {:face, c.guid, ahead}, ms + 100}]
   end
