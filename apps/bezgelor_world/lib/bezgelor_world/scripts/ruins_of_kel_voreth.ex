@@ -1085,54 +1085,6 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     end
   end
 
-  def on_timer(_name, _data, _ctx), do: :ok
-
-  # (a cast of his own in its cast bar or channel, or held for one; not a cast whose cast is over and whose effects
-  # still run: a wave's rings go on landing after its 3 s, and `Caster.casting?/1` counts those too, so the chain
-  # never went on)
-  defp casting?(ctx, guid) do
-    now = Context.now(ctx)
-    pending = with(%{pending: p} <- Map.get(ctx.z.creature_casters, guid), do: Map.values(p), else: (_ -> []))
-    c = Map.get(ctx.z.zone_creatures.creatures, guid) || %{}
-
-    Enum.any?(pending, fn cast ->
-      cast.kind == :channel or now - Map.get(cast, :started_at, now) < cast.spell4.cast_time
-    end) or (Map.get(c, :casting_until) || 0) > now
-  end
-
-  # -- challenges ----------------------------------------------------------------------------
-
-  @impl true
-  def on_unit_death(%{type: :player}, _killer, ctx) do
-    state = %{state(ctx) | deaths: state(ctx).deaths + 1}
-    {actions, state} = fail(state, @deathless, "a player died", ctx)
-    {actions, state}
-  end
-
-  def on_unit_death(_unit, _killer, _ctx), do: :ok
-
-  # Challenges from the spells creatures cast (the zone's `on_creature_spell`): a Homing
-  # Barrage that hit a player while Drokk is engaged, a Phase Blast that hit one.
-  @impl true
-  def on_creature_spell(_caster, spell4_id, hit, ctx) do
-    state = state(ctx)
-    players = Enum.filter(hit, &(Context.player(ctx, &1) != nil))
-
-    cond do
-      players == [] ->
-        :ok
-
-      spell4_id == @phase_blast and not Map.get(state, :dodged, false) ->
-        fail(state, @dodging, "hit by the exo-lab defenses", ctx)
-
-      spell4_id == @homing_barrage and state.drokk ->
-        fail(state, @sky_falling, "hit by Homing Barrage", ctx)
-
-      true ->
-        :ok
-    end
-  end
-
   # -- Trogun's floor -------------------------------------------------------------------------------
 
   # A wave of Fissures breaks open: each erupts (Inferno), and from then throws fireballs.
@@ -1242,6 +1194,54 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     if Map.get(state(ctx), :trogun_on, false),
       do: [{:cast, {:spawned, {:serpent_head, n}}, @molten_breath, :self}],
       else: :ok
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
+
+  # (a cast of his own in its cast bar or channel, or held for one; not a cast whose cast is over and whose effects
+  # still run: a wave's rings go on landing after its 3 s, and `Caster.casting?/1` counts those too, so the chain
+  # never went on)
+  defp casting?(ctx, guid) do
+    now = Context.now(ctx)
+    pending = with(%{pending: p} <- Map.get(ctx.z.creature_casters, guid), do: Map.values(p), else: (_ -> []))
+    c = Map.get(ctx.z.zone_creatures.creatures, guid) || %{}
+
+    Enum.any?(pending, fn cast ->
+      cast.kind == :channel or now - Map.get(cast, :started_at, now) < cast.spell4.cast_time
+    end) or (Map.get(c, :casting_until) || 0) > now
+  end
+
+  # -- challenges ----------------------------------------------------------------------------
+
+  @impl true
+  def on_unit_death(%{type: :player}, _killer, ctx) do
+    state = %{state(ctx) | deaths: state(ctx).deaths + 1}
+    {actions, state} = fail(state, @deathless, "a player died", ctx)
+    {actions, state}
+  end
+
+  def on_unit_death(_unit, _killer, _ctx), do: :ok
+
+  # Challenges from the spells creatures cast (the zone's `on_creature_spell`): a Homing
+  # Barrage that hit a player while Drokk is engaged, a Phase Blast that hit one.
+  @impl true
+  def on_creature_spell(_caster, spell4_id, hit, ctx) do
+    state = state(ctx)
+    players = Enum.filter(hit, &(Context.player(ctx, &1) != nil))
+
+    cond do
+      players == [] ->
+        :ok
+
+      spell4_id == @phase_blast and not Map.get(state, :dodged, false) ->
+        fail(state, @dodging, "hit by the exo-lab defenses", ctx)
+
+      spell4_id == @homing_barrage and state.drokk ->
+        fail(state, @sky_falling, "hit by Homing Barrage", ctx)
+
+      true ->
+        :ok
+    end
   end
 
   # -- the end: Trogun down ------------------------------------------------------------------------
