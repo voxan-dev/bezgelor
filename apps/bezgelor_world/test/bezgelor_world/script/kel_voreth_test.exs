@@ -1119,6 +1119,19 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert_action(zone, {:door, {:spawned, {:door, 54_221}}, :open})
     end
 
+    # (a community tester, retail: Enslave's units tether the players; the tether's rows name the unit)
+    test "an Enslavement Unit tethers the players nearest to it, itself the anchor" do
+      zone = dungeon_zone()
+      player = join(zone, position: {0.0, 0.0, 0.0})
+      Instance.scripts(zone, {:signal_maps, :spawn, {35_418, {2.0, 0.0, 0.0}, 25}})
+      Instance.scripts(zone, {:signal_maps, :spawn, {35_418, {30.0, 0.0, 0.0}, 25}})
+      assert eventually(fn -> length(creatures_of(zone, 35_418, {15.0, 0.0, 0.0}, 20.0)) == 2 end, 3_000)
+      assert_action(zone, {:apply_aura, ^player, 39_274, :self}, 2_000)
+      Process.sleep(500)
+      # (only the nearer unit holds the player)
+      assert Enum.count(actions(zone), &match?({_, {:apply_aura, ^player, 39_274, :self}}, &1)) == 1
+    end
+
     test "the Eldan Phase Monitors (459) disable the blasts" do
       zone = dungeon_zone()
       assert eventually(fn -> public_events(zone)[161] end, 3_000)

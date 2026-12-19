@@ -14000,7 +14000,9 @@ its own label and basis.
 - **Drokk's Enslave inside the walls (reference: a community tester was pushed outside the walls by it):** the
   group is dropped on the east floor of the room (637.0, 918.3) and the three Enslavement Units stand there and at
   (628.8, 943.9) and (612.2, 917.7), anchors of the room's floor (guess), instead of WorldLocation2 27958 and two
-  anchors east of the walls.
+  anchors east of the walls. 0.3 s after they appear (guess), each unit casts Enslave's tether (39274) on the
+  players nearest to it (guess: which unit holds whom), so the tether (CCStateAdditionalData 86 / 87: the unit
+  35418 / 35419, 9 m) is anchored on the unit (a community tester, retail: the units tether the players).
 - **The exo-lab platforms (reference: a community tester's account of retail: the antenna is used, the platforms
   rise, the panel up top turns the laser off; derived: the fourteen PRP_PlayerPaths_Explorer_EldanPlatform_004
   props of the area files in four groups, the Eldan Energy Platform unit 33763, the prop model's

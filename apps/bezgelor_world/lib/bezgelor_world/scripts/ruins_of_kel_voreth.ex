@@ -1036,10 +1036,45 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct do
 end
 
 defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
-  @moduledoc "Drokk's Enslavement Units (35418, 35419, 35535, 35536): killing one frees everyone from the tether (Enslave 39274)."
+  @moduledoc """
+  Drokk's Enslavement Units (35418, 35419, 35535, 35536). When Enslave brings them, each tethers
+  the players nearest to it (Enslave's proxy 39274: its Tether rows name CCStateAdditionalData 86 /
+  87, whose `dataInt00` is the normal / veteran unit, 35418 / 35419, and a 9 m length), so the
+  tether is anchored on the unit, its caster (a community tester, retail: the units tether the
+  players). Killing one frees everyone.
+  """
   use BezgelorWorld.Script, creature: [35_418, 35_419, 35_535, 35_536]
 
+  alias BezgelorWorld.Script.Context
+
   @tether 39_274
+  @tether_units [35_418, 35_419]
+  # (a tick after the spawn, when all of Enslave's units stand and the push has landed)
+  @tether_after_ms 300
+
+  @impl true
+  def on_add_to_map(ctx) do
+    case Context.owner(ctx) do
+      %{creature_id: id} when id in @tether_units -> [{:timer, :tether, @tether_after_ms}]
+      _ -> :ok
+    end
+  end
+
+  @impl true
+  def on_timer(:tether, _data, ctx) do
+    with %{guid: me} <- Context.owner(ctx) do
+      units = for id <- @tether_units, c <- Context.creatures(ctx, id), c.alive?, do: c
+
+      for p <- Context.players(ctx),
+          p.alive?,
+          %{guid: ^me} <- [Enum.min_by(units, &Context.distance(&1.position, p.position), fn -> nil end)],
+          do: {:apply_aura, p.guid, @tether, :self}
+    else
+      _ -> :ok
+    end
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
 
   @impl true
   def on_death(_killer, _ctx), do: [{:remove_aura, :players, @tether}]
