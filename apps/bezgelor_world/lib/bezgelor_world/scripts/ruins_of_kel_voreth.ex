@@ -349,7 +349,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @rock_radius 32.1
   @rock_pulse_ms 500
   @rock_pulses 28
-  @rock_knock_m 20.0
+  # (10 m: a community tester, retail; the client's 36217 says 20 m)
+  @rock_knock_m 10.0
   @rock_knock_ms 750
   @rock_knock_height 4.0
   @rock_safe_ms 1_500
@@ -1273,7 +1274,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       else: :ok
   end
 
-  # A pulse of the Rock Show: the players in its circle not still safe from the last knockback are thrown 20 m away.
+  # A pulse of the Rock Show: the players in its circle not still safe from the last knockback are thrown 10 m away.
   def on_timer({:rock_knock, n}, _data, ctx) do
     state = state(ctx)
 
@@ -1755,7 +1756,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
      Map.merge(state, %{trogun_on: true, fissures: %{}, fire_run: run})}
   end
 
-  # Where a player at `position` lands, thrown 20 m straight away from the unit at the forge (`{fx, fz}`).
+  # Where a player at `position` lands, thrown `@rock_knock_m` straight away from the unit at the forge (`{fx, fz}`).
   defp rock_landing({px, py, pz}, {fx, fz}) do
     {dx, dz} = {px - fx, pz - fz}
     len = :math.sqrt(dx * dx + dz * dz)
