@@ -4419,63 +4419,6 @@
    "basis": "Voreth Battlesworn of pack kv-forge-9 at a community tester's in-game /loc in retail after free-to-play (x, y, z, yaw); the members to its sides are 2 m off (guess) where the tester gave no /loc of their own On both difficulties; only its objective is veteran (a community tester, retail after free-to-play)."
   },
   {
-   "id": "kv-forge-10-1",
-   "creature_id": {
-    "normal": 32606,
-    "veteran": 32607
-   },
-   "name": "Voreth Beastmaster",
-   "position": [
-    438.0,
-    -844.5,
-    758.0
-   ],
-   "yaw": 0.0,
-   "pack": "kv-forge-10",
-   "faction1": 691,
-   "faction2": 691,
-   "provenance": "reference",
-   "basis": "Voreth Beastmaster pack at (435, 754): a dense spot of its creatures in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation); the place is the most-seen free one of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/7802. Members per pack from https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth"
-  },
-  {
-   "id": "kv-forge-10-2",
-   "creature_id": {
-    "normal": 32727,
-    "veteran": 32726
-   },
-   "name": "Voreth Warhound",
-   "position": [
-    435.0,
-    -841.5,
-    748.0
-   ],
-   "yaw": 0.0,
-   "pack": "kv-forge-10",
-   "faction1": 691,
-   "faction2": 691,
-   "provenance": "reference",
-   "basis": "Voreth Beastmaster pack at (435, 754): a dense spot of its creatures in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation); the place is the most-seen free one of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/7858. Members per pack from https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth"
-  },
-  {
-   "id": "kv-forge-10-3",
-   "creature_id": {
-    "normal": 32727,
-    "veteran": 32726
-   },
-   "name": "Voreth Warhound",
-   "position": [
-    441.0,
-    -842.5,
-    749.0
-   ],
-   "yaw": 0.0,
-   "pack": "kv-forge-10",
-   "faction1": 691,
-   "faction2": 691,
-   "provenance": "reference",
-   "basis": "Voreth Beastmaster pack at (435, 754): a dense spot of its creatures in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation); the place is the most-seen free one of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/1914. Members per pack from https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth"
-  },
-  {
    "id": "kv-forge-11-1",
    "creature_id": {
     "normal": 32606,
@@ -8092,15 +8035,19 @@
        "phases": [
         "3"
        ],
-       "actions": [
-        {
-         "signal": "map",
-         "name": "drokk_enslave",
-         "data": {}
-        }
-       ],
-       "basis": "derived (spell: 2 s cast, tether 45 s via 39274) / reference (everyone to the edge and tethered to Enslavement Units about 10 s in) / guess (the edge point and the 3 units on the east floor of the room, inside the walls that rise at the pull: a community tester was pushed outside them from the earlier points, WorldLocation2 27958 and two anchors east of the walls; cadence); Spell4 39201 + proxy 39274; units 35418/35535 (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). The tether (hold at the unit for 45 s) is the spell's own aura; killing a unit frees only the players it holds (script; a community tester, retail: you free only yourself) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): Enslave 12 s and 23 s after he comes back (12 s taken). Each player is put out of the Suppression Wave's reach yet inside the walls, each with an Enslavement Unit of their own that tethers them for as long as it lives; never two players within 9 m of one unit (the map script; a community tester's report of retail, 2026-12-19).",
-       "provenance": "reference"
+       "actions": [],
+       "basis": "derived (spell: 2 s cast, tether 45 s via 39274) / reference (everyone to the edge and tethered to Enslavement Units about 10 s in) / guess (the edge point and the 3 units on the east floor of the room, inside the walls that rise at the pull: a community tester was pushed outside them from the earlier points, WorldLocation2 27958 and two anchors east of the walls; cadence); Spell4 39201 + proxy 39274; units 35418/35535 (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). The tether (hold at the unit for 45 s) is the spell's own aura; killing a unit frees only the players it holds (script; a community tester, retail: you free only yourself) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): Enslave 12 s and 23 s after he comes back (12 s taken). Each player is put out of the Suppression Wave's reach yet inside the walls, each with an Enslavement Unit of their own that tethers them for as long as it lives; never two players within 9 m of one unit (the map script; a community tester's report of retail, 2026-12-19). / the push and the tethers come when the 2 s cast is done (after_cast), so its cast shows first",
+       "provenance": "reference",
+       "after_cast": {
+        "after_ms": 2000,
+        "actions": [
+         {
+          "signal": "map",
+          "name": "drokk_enslave",
+          "data": {}
+         }
+        ]
+       }
       },
       {
        "name": "Suppression Wave",

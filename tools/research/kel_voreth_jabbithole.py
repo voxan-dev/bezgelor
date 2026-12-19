@@ -115,7 +115,7 @@ PACKS = [
     ('kv-forge-7', 143, 828, 'Voreth Battlesworn', []),
     ('kv-forge-8', 67, 885, 'Voreth Battlesworn', [('Voreth Darkwitch', 1)]),
     ('kv-forge-9', 91, 908, 'Voreth Battlesworn', [('Voreth Darkwitch', 1)]),
-    ('kv-forge-10', 435, 754, 'Voreth Beastmaster', [('Voreth Warhound', 2)]),
+    # (kv-forge-10 at 435/754, a Beastmaster and two Warhounds: not there, a community tester in game)
     ('kv-forge-11', 413, 676, 'Voreth Beastmaster', [('Voreth Warhound', 2)]),
     ('kv-forge-12', 272, 733, 'Voreth Beastmaster', [('Voreth Warhound', 2)]),
     ('kv-forge-13', 227, 850, 'Voreth Beastmaster', [('Voreth Warhound', 2)]),

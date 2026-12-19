@@ -14481,7 +14481,13 @@ its own label and basis.
 - **Drokk's walls (reference: a community tester saw them rise when Drokk is pulled, retail; derived: the five
   PRP_Walls_Generic_BossIndicator_Hexagon_001 props round his floor, ids and places from the area files):** each
   wall is a door unit (Creature2 34155, no model) bound to its prop: open (down) until the pull, shut while he
-  fights, open again when he dies or resets. Guess: that the prop's open state is the lowered wall.
+  fights, open again when he dies or resets. Guess: that the prop's open state is the lowered wall. Trogun's three
+  (props 2697115, 2697119, 2697123) the same way, round his fight: unbound, one stood in the way for good (a
+  community tester, in game).
+- **Drokk's Destructo Constructs' leash (designed):** 200 m, as Drokk's own: out of his gate, far from the floor,
+  they went back after their player had led them past the default 40 m (a community tester, in game).
+- **The Voreth Warhounds trail their patrolling Beastmaster by about 15 m (reference: a community tester, retail):**
+  they set off on his path 15 m / 2 m/s later. The pack at 435 / 754 is gone (the tester: not there).
 - **Linked Augmentors and Slavers (reference: a community tester, retail: each Augmentor and its Mechano Slaver are
   linked):** when one of a pair fights, the other, idle, enters combat with the same target (script action `engage`,
   opt-in), polled every 0.5 s (guess). The pairs are the tester's: the Augmentor at 647.55 / 612.79 with the Slaver
@@ -14495,9 +14501,13 @@ its own label and basis.
   as long as it lives, never two players within 9 m of one unit; derived: the unit places):** the map script puts
   each player 3 m beyond a unit of their own (away from Drokk; guess), the units at the five places the Jabbithole
   archive saw them at (597/911, 582/913, 614/917, 567/923, 627/927: 39 to 46 m from where he mostly stood, 15 to
-  18 m apart), the middle one first. 0.3 s after it appears (guess) each unit casts Enslave's tether (39274) on its
-  player, so the tether (CCStateAdditionalData 86 / 87: the unit 35418 / 35419, 9 m) is anchored on the unit; its
-  45 s are renewed every 40 s while the unit lives (designed). Killing a unit frees its player. Before, the whole
+  18 m apart), the middle one first, when Drokk's 2 s cast of Enslave (39201) is done (`after_cast`; at its start
+  the push came before the cast showed, the tester). 0.3 s after it appears (guess) each unit places an Enslave
+  Invis Unit (35535 / 35536) at itself, which casts Enslave's tether (39274) on its player, anchored on the unit
+  (`origin`), so the tether (CCStateAdditionalData 86 / 87: the unit 35418 / 35419, 9 m) holds to it: 39274's
+  last phase despawns its caster (DespawnUnit, row 158467, on the caster), so a unit that cast it itself was gone
+  2 s later and left its player tethered (the tester, in game). The 45 s are renewed every 40 s while the unit
+  lives, by a new invisible caster (designed). Killing a unit frees its player. Before, the whole
   group was dropped on one point, so one unit held everyone and a player left outside its 9 m circle could not
   move (the tester, in game).
 - **The exo-lab platforms (reference: a community tester's account of retail: the antenna is used, the platforms

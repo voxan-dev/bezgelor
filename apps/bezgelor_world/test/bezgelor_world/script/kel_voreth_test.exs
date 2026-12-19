@@ -531,7 +531,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     test "Enslave: a place for each player, inside the walls, out of the waves' reach, far apart" do
       [drokk] = Enum.filter(doc()["encounters"], &(&1["id"] == "drokk"))
       [enslave] = Enum.filter(drokk["script"]["encounter"]["abilities"], &(&1["name"] == "Enslave"))
-      assert enslave["actions"] == [%{"signal" => "map", "name" => "drokk_enslave", "data" => %{}}]
+      # (when its 2 s cast is done: the cast shows first)
+      assert enslave["after_cast"] == %{"after_ms" => 2000, "actions" => [%{"signal" => "map", "name" => "drokk_enslave", "data" => %{}}]}
       # (where he mostly stood: the archive's sightings of him)
       drokk_at = {590.0, -882.83, 955.0}
       spots = Dungeon.enslave_spots(drokk_at, 5)
@@ -1135,10 +1136,12 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Instance.scripts(zone, {:signal_maps, :spawn, {35_418, {2.0, 0.0, 0.0}, 25}})
       Instance.scripts(zone, {:signal_maps, :spawn, {35_418, {30.0, 0.0, 0.0}, 25}})
       assert eventually(fn -> length(creatures_of(zone, 35_418, {15.0, 0.0, 0.0}, 20.0)) == 2 end, 3_000)
-      assert_action(zone, {:apply_aura, ^player, 39_274, :self}, 2_000)
+      # (from an Enslave Invis Unit it places, anchored on itself: Proxy 39274 despawns its caster)
+      assert_action(zone, {:spawn, 35_535, _, _}, 2_000)
+      assert_action(zone, {:apply_aura, ^player, 39_274, {:spawned, {:enslaver, _}}, [origin: :self]}, 2_000)
       Process.sleep(500)
       # (only the nearer unit holds the player)
-      assert Enum.count(actions(zone), &match?({_, {:apply_aura, ^player, 39_274, :self}}, &1)) == 1
+      assert Enum.count(actions(zone), &match?({_, {:apply_aura, ^player, 39_274, _, _}}, &1)) == 1
       # (killing the far unit frees nobody: a unit frees only whom it holds; a community tester, retail)
       [%{entity: %{guid: far} = e}] = creatures_of(zone, 35_418, {30.0, 0.0, 0.0}, 1.0)
       {:ok, :killed, _} = damage(zone, far, player, e.health + 10)

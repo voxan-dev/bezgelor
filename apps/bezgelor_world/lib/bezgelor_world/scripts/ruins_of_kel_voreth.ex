@@ -185,6 +185,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @patrol_pack 12.0
   # (who walks with a leader: its drones, its Mechano Slaver, its hounds)
   @patrol_members [37_791, 37_792, 32_547, 32_549, 32_727, 32_726]
+  @hounds [32_727, 32_726]
+  @hound_trail 15.0
   # Both difficulties (the tester, retail): when the group draws near Drokk, a Protector with a drone at each side
   # comes out of his room for each of two places and walks there: the places the two Protector packs by his floor
   # stood at before (the archive's sightings, kv-ruins-9 and kv-ruins-10; the tester: they stood right). The packs
@@ -200,6 +202,14 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # id, position, yaw; derived): a community tester saw them rise when Drokk is pulled (retail). Each is drawn through
   # a door unit bound to the prop (ActivePropId): open (down) until the pull, shut (up) while he fights. Unbound, the
   # client drew them standing all the time. The unit is the Drokk door's Creature2 (34155, a door with no model).
+  # Trogun's arena has three of them (map props of osundungeon's area files; derived): bound the same way, down until
+  # he is pulled and again when he is down or resets. Unbound, the client drew them standing for good: a community
+  # tester could not get past the one at 41.22/932.72 (in game).
+  @trogun_walls [
+    {2_697_115, {37.76, -720.64, 931.9}, -156.3},
+    {2_697_119, {-21.71, -721.72, 909.11}, -179.9},
+    {2_697_123, {61.85, -721.53, 989.87}, -138.6}
+  ]
   @drokk_walls [
     {2_697_142, {548.35, -868.42, 899.54}, 150.2},
     {2_697_141, {543.79, -869.96, 944.34}, 123.3},
@@ -499,7 +509,13 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   defp signal("trogun_stack", _boss, state, ctx), do: fail(state, @trogun_man, "primal fire reached Trogun", ctx)
 
-  defp signal("boss_down", "trogun", state, ctx), do: finish(state, ctx)
+  defp signal("boss_engaged", "trogun", state, _ctx), do: {[trogun_walls(:close)], state}
+  defp signal("boss_reset", "trogun", state, _ctx), do: {[trogun_walls(:open)], state}
+
+  defp signal("boss_down", "trogun", state, ctx) do
+    {actions, state} = finish(state, ctx)
+    {[trogun_walls(:open) | actions], state}
+  end
   defp signal("defenses_down", _boss, state, ctx), do: {despawn_beams(ctx), %{state | defenses_down: true}}
   defp signal(_name, _boss, _state, _ctx), do: :ok
 
@@ -622,9 +638,16 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         member <- pack_of(ctx, leader) do
       offset = sub(member.position, leader.position)
       path = Enum.map([start | points], &add(&1, offset))
-      {:patrol, member.guid, path, speed: @patrol_speed, mode: mode}
+
+      # (a Beastmaster's Warhounds trail him by about 15 m: a community tester, in game; they set off later)
+      if member.creature_id in @hounds,
+        do: {:timer, {:patrol_late, member.guid, path, mode}, round(@hound_trail / @patrol_speed * 1000)},
+        else: {:patrol, member.guid, path, speed: @patrol_speed, mode: mode}
     end
   end
+
+  def on_timer({:patrol_late, guid, path, mode}, _data, _ctx),
+    do: [{:patrol, guid, path, speed: @patrol_speed, mode: mode}]
 
   # Drokk is at his gate: he is gone, and the stage starts.
   def on_timer({:drokk_gone, stage}, _data, ctx) do
@@ -686,7 +709,13 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   end
 
   def on_timer({:drokk_construct_go, tag, player}, _data, _ctx),
-    do: [{:cast, {:spawned, tag}, @tracking_beacon, player}, {:fixate, {:spawned, tag}, player, 120_000}]
+    do: [
+      # (a community tester: they went about 20 m after their player and back to the gate; the gate is far from the
+      # floor, past a creature's leash)
+      {:set_leash, {:spawned, tag}, 200.0},
+      {:cast, {:spawned, tag}, @tracking_beacon, player},
+      {:fixate, {:spawned, tag}, player, 120_000}
+    ]
 
   # Phase 3's Suppression Waves: the first goes on, one after another, until a player is in melee range; then one
   # every 25 s.
@@ -1307,13 +1336,18 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   defp door(id, state), do: {:door, {:spawned, {:door, id}}, state}
 
   defp walls(state), do: {:door, {:spawned, :drokk_walls}, state}
+  defp trogun_walls(state), do: {:door, {:spawned, :trogun_walls}, state}
 
   defp drokk_walls do
     spawns =
       for {prop, at, yaw} <- @drokk_walls,
           do: {:spawn, 34_155, at, door: true, tag: :drokk_walls, active_prop_id: prop, yaw: yaw * :math.pi() / 180}
 
-    spawns ++ [walls(:open)]
+    trogun =
+      for {prop, at, yaw} <- @trogun_walls,
+          do: {:spawn, 34_155, at, door: true, tag: :trogun_walls, active_prop_id: prop, yaw: yaw * :math.pi() / 180}
+
+    spawns ++ [walls(:open)] ++ trogun ++ [trogun_walls(:open)]
   end
 
   # The Drokk door stands open until the fight; the others are closed. A door unit with no model stands in for a
@@ -1428,7 +1462,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
   tester's report of retail): the tether's own 45 s is renewed while it does (every 40 s, designed), and killing the
   unit frees its player. A unit placed without a player of its own tethers the players nearest to it.
   """
-  use BezgelorWorld.Script, creature: [35_418, 35_419, 35_535, 35_536]
+  use BezgelorWorld.Script, creature: [35_418, 35_419]
 
   alias BezgelorWorld.Script.Context
 
@@ -1438,6 +1472,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
   @tether_after_ms 300
   # (before the tether's own 45 s run out)
   @renew_ms 40_000
+  # (a tick after the invisible caster is spawned)
+  @bind_after_ms 200
 
   @impl true
   def on_add_to_map(ctx) do
@@ -1447,29 +1483,39 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
     end
   end
 
+  # The tether comes from an Enslave Invis Unit (35535, veteran 35536): Proxy 39274's last phase despawns its caster
+  # (DespawnUnit 0x61 on the caster, row 158467), so a unit that cast it itself was gone 2 s later and left its player
+  # tethered (a community tester, in game). This unit places one at itself, which casts the tether anchored here.
   @impl true
   def on_timer(:tether, _data, ctx) do
-    with %{guid: me} <- Context.owner(ctx) do
+    with %{guid: me, creature_id: id, position: at} <- Context.owner(ctx) do
       held =
-        case holds(ctx) do
-          player when is_integer(player) -> [player]
+        case {Context.state(ctx), holds(ctx)} do
+          {[_ | _] = held, _} -> held
+          {_, player} when is_integer(player) -> [player]
           _ -> nearest_players(ctx, me)
         end
 
+      veteran? = id == 35_419
+
       # (the unit remembers whom it holds: its death frees only them)
-      {for(guid <- held, do: {:apply_aura, guid, @tether, :self}) ++ [{:timer, :renew, @renew_ms}], held}
+      {[
+         {:spawn, if(veteran?, do: 35_536, else: 35_535), at,
+          tag: {:enslaver, me}, faction: 691, level: if(veteran?, do: 50, else: 25)},
+         {:timer, :bind, @bind_after_ms}
+       ], held}
     else
       _ -> :ok
     end
   end
 
-  def on_timer(:renew, _data, ctx) do
-    case Context.state(ctx) do
-      held when is_list(held) and held != [] ->
-        for(guid <- held, do: {:apply_aura, guid, @tether, :self}) ++ [{:timer, :renew, @renew_ms}]
-
-      _ ->
-        :ok
+  def on_timer(:bind, _data, ctx) do
+    with %{guid: me} <- Context.owner(ctx),
+         held when is_list(held) and held != [] <- Context.state(ctx) do
+      caster = {:spawned, {:enslaver, me}}
+      for(guid <- held, do: {:apply_aura, guid, @tether, caster, origin: :self}) ++ [{:timer, :tether, @renew_ms}]
+    else
+      _ -> :ok
     end
   end
 
