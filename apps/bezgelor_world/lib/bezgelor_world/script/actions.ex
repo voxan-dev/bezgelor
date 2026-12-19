@@ -49,7 +49,8 @@ defmodule BezgelorWorld.Script.Actions do
       `keep_height: true` (keep the supplied height on creation instead of settling
       onto terrain), `loot: true` (a creature script's spawn is its owner's add
       and drops no loot without it; a map script's always drops). The
-      creature's own scripts load.
+      creature's own scripts load. `stats_of:` a unit id: it casts with that creature's offensive stats (a boss's
+      blades a map script throws).
     * `{:despawn, who}` - removed for everyone (ServerEntityDestroy); its
       scripts unload
     * `{:cast, who, spell4_id, target}` - the creature casts a spell through
