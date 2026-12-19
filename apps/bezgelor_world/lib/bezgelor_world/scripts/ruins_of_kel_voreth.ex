@@ -598,9 +598,13 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # Trogun's forge stage: he walks back to the forge, where he stood for the opening (a community tester's /loc), and
   # only there casts his second Exanite Weapon (the tester, retail); phase 4 comes when it is done.
   defp signal("trogun_forge", _boss, state, ctx) do
+    # (a stationary unit does not take a script's move: a community tester saw him cast where he stood; held, he
+    # makes no move of his own and swings at nobody on the way, as Drokk to his gate)
     walk =
       for id <- @trogun, c <- Context.creatures(ctx, id), c.alive?,
-          action <- to_forge(c) ++ [{:timer, {:trogun_at_forge, c.guid}, forge_ms(c) + 200}],
+          action <-
+            [{:set_flags, c.guid, %{stationary: false}}, {:hold, c.guid, forge_ms(c) + 500}] ++
+              to_forge(c) ++ [{:timer, {:trogun_at_forge, c.guid}, forge_ms(c) + 200}],
           do: action
 
     {walk, state}
@@ -1213,7 +1217,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       %{alive?: true, creature_id: id} ->
         {actions, state} = trogun_weapon(state(ctx), 1)
 
-        {[{:cast, guid, @exanite_weapon, :self}, {:timer, {:trogun_forge_done, id}, @exanite_weapon_ms}] ++ actions,
+        {[{:set_flags, guid, %{stationary: true}}, {:cast, guid, @exanite_weapon, :self},
+          {:timer, {:trogun_forge_done, id}, @exanite_weapon_ms}] ++ actions,
          state}
 
       _ ->

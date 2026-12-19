@@ -785,8 +785,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       # the lanes are around his forge: they reach Trogun, and the map script loses challenge 977
       assert eventually(fn -> lost?(zone, 977) end, 40_000), "challenge 977 lost"
       # his own buff (60501 on normal; the player's 58770 takes only on players)
-      assert eventually(fn -> Enum.any?(Map.get(Instance.get_creature(zone, guid), :auras, %{}), fn {_, a} -> a.spell4_id == 60_501 end) end, 3_000),
-             "Trogun has no Flame Sphere buff"
+      assert_action(zone, {:apply_aura, ^guid, 60_501}, 3_000)
       # (the farthest place is some 70 m from him, at 7 m/s)
       assert eventually(fn -> creatures_of(zone, 53_854, forge, 200.0) == [] end, 25_000), "the spheres are gone"
     end
@@ -1434,12 +1433,11 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       # the forge stage: he walks back first and casts Exanite Weapon only there; every Fissure goes, only the first
       # wave breaks open again, and phase 4 comes when the cast is over
+      # (he stands at the forge here: the timer comes at once; the fireballs fill the action log, so the cast is read
+      # off the wire)
+      flush()
       Instance.scripts(zone, {:signal_maps, "trogun_forge", %{}})
-      assert_action(zone, {:timer, {:trogun_at_forge, ^trogun, _}, _}, 2_000)
-      assert map_size(fissures.()) == 4, "the Fissures stay while he walks"
-      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:trogun_at_forge, trogun}, nil])
-      assert_action(zone, {:cast, ^trogun, 38_802, :self}, 1_000)
-      assert_action(zone, {:timer, {:trogun_forge_done, @trogun}, 17_600})
+      await_spell_start(38_802)
       assert eventually(fn -> fissures.() == %{} end, 2_000)
       assert eventually(fn -> standing.(51_431) == 0 end, 2_000)
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:trogun_wave, 1}, nil])
@@ -1449,6 +1447,22 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Instance.scripts(zone, {:signal_maps, "boss_reset", %{"boss" => "trogun"}})
       assert eventually(fn -> fissures.() == %{} and standing.(51_431) == 0 and standing.(53_854) == 0 end, 2_000)
       refute script_state(zone, "RuinsOfKelVoreth").trogun_on
+    end
+
+    # (in game nothing of the Fissures was seen or felt: a player standing on one must see its Inferno and be hit)
+    test "a Fissure of the opening erupts: Inferno at itself, and a player standing on it is hit" do
+      zone = dungeon_zone()
+      player = join(zone, position: {4.0, -741.5, 990.0})
+      flush()
+      Instance.scripts(zone, {:signal_maps, "trogun_opening", %{}})
+      assert eventually(fn -> script_state(zone, "RuinsOfKelVoreth")[:trogun_on] end, 2_000)
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:trogun_wave, 1}, nil])
+      assert eventually(fn -> length(creatures_of(zone, 51_431, {4.0, -741.5, 990.0}, 3.0)) == 1 end, 2_000),
+             "no Fissure at (4, 990): #{inspect(script_errors(zone), limit: 4)}"
+
+      await_spell_start(51_991)
+      assert eventually(fn -> player_health(zone, player) < @sturdy end, 5_000),
+             "no hit from the Fissure: #{inspect(script_errors(zone), limit: 4)}"
     end
 
     test "a patrolling Beastmaster's hounds follow him about 10 m behind" do

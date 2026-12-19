@@ -9757,7 +9757,6 @@
         {
          "flags": {
           "invulnerable": true,
-          "stationary": true,
           "cast_range": 45
          }
         },
