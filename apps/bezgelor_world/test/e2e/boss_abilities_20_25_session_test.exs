@@ -125,6 +125,11 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
       BossWire.pull_and_watch(clients, g, grond.entity.position, 45_000, distance: 5.0, for: kit)
 
     BossWire.assert_cast(seen, g, kit, "Grond phase 1")
+    # (the watch ends when Scratch Itch begins: the fleas come when its 10.1 s cast is done)
+    {clients, more} =
+      BossWire.watch(clients, 15_000, fn per -> Enum.all?(per, &(@flea in BossWire.created(&1))) end)
+
+    seen = Enum.zip_with(seen, more, &(&1 ++ &2))
     BossWire.assert_created(seen, [@flea], "Scratch Itch's fleas")
     BossWire.assert_hurt(seen, g, group, "Grond phase 1", BossWire.autos(@grond))
     refute 37_585 in BossWire.cast_ids(hd(seen), g), "Bellow is the veteran mode's"
