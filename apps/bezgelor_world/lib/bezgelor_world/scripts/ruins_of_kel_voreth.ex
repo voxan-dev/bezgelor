@@ -407,17 +407,22 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # 13323/13324, group 10448) join the orb to it (a community tester: green beams from the orbs, as in Fragment Zero;
   # the beam the other way round put the telegraph up at the orb, where nobody saw it). Without a blaster the beam
   # casts it on itself.
+  # Phase Blast's damage rows are gated by the caster's difficulty (Prerequisite 14409 / 14893, type 143), so the
+  # caster carries the instance's (script flag `difficulty`); without it the telegraph showed and hit for nothing
+  # (a community tester, in game).
   def on_timer(:blast_cast, _data, ctx) do
     blasters = Enum.flat_map(@blasters, &Context.creatures(ctx, &1))
+    difficulty = %{difficulty: if(state(ctx).difficulty == 1, do: 1, else: 0)}
 
     for guid <- Context.spawned(ctx, :blast),
         beam = Context.creature(ctx, guid),
-        beam != nil do
-      case Enum.min_by(blasters, &Context.distance(&1.position, beam.position), fn -> nil end) do
-        nil -> {:cast, guid, @blast_spell, guid}
-        blaster -> {:cast, blaster.guid, @blast_spell, guid}
-      end
-    end
+        beam != nil,
+        action <-
+          (case Enum.min_by(blasters, &Context.distance(&1.position, beam.position), fn -> nil end) do
+             nil -> [{:set_flags, guid, difficulty}, {:cast, guid, @blast_spell, guid}]
+             blaster -> [{:set_flags, blaster.guid, difficulty}, {:cast, blaster.guid, @blast_spell, guid}]
+           end),
+        do: action
   end
 
   # A beam goes after the nearest player within @blast_follow_range while it is on.

@@ -14502,7 +14502,9 @@ its own label and basis.
   20 s cast), then 7 to 15 s off; every blaster with a player within 60 m fires one; while on, a beam moves
   toward the nearest player within 20 m at 3 m/s (range and speed: guess). The nearest blaster casts the 20 s
   Phase Blast on the beam (a creature on the ground): the telegraph (TelegraphDamage 1395, targetTypeFlags 0x2)
-  lies on the primary target, and the spell's caster and target visuals (13323/13324) join the orb to it.
+  lies on the primary target, and the spell's caster and target visuals (13323/13324) join the orb to it. The blaster
+  carries the instance's difficulty (script flag), which the damage rows' caster prerequisite (14409 / 14893,
+  type 143) asks for.
 - **Kel Voreth's hidden challenges (reference: a community tester, retail: of the medal objectives only Deathless
   and the timer bonus are drawn):** Bone-Dancing With Grond (975), The Sky Is Falling (976) and Trogun Man! (977)
   stay Inactive (the tracker draws only Active objectives; their table flags lack the hidden bit 0x200), the
