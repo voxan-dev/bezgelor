@@ -9705,13 +9705,14 @@
       {
        "id": 1,
        "health_below": 100,
-       "basis": "The opening: invulnerable at the forge for about 17 s channeling Exanite Weapon (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/) A community tester's retail videos and notes (2026-12-18/19): three waves of Fissures break open at 3.0, 7.4 and 11.5 s (4 + 4 + 2, at their /loc), the two serpent heads breathe fire, the four inner Fissures go at the end; the map script does that (`trogun_opening`). While he stands at the forge he keeps players up to 90 m away (his arena) (the 32 m knockback throws them out; a stationary boss otherwise lets go of a player beyond its abilities' reach and resets: designed).",
+       "basis": "The opening: invulnerable at the forge for about 17 s channeling Exanite Weapon (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/) A community tester's retail videos and notes (2026-12-18/19): three waves of Fissures break open at 3.0, 7.4 and 11.5 s (4 + 4 + 2, at their /loc), the two serpent heads breathe fire, the four inner Fissures go at the end; the map script does that (`trogun_opening`). While he stands at the forge he keeps players up to 90 m away (his arena) (the 32 m knockback throws them out; a stationary boss otherwise lets go of a player beyond its abilities' reach and resets: designed). No reset but a wipe (a community tester, retail: the barrier closes the room when the fight begins): the flag `vanished` keeps every live player in his fight wherever they are in it, for the whole fight.",
        "on_enter": [
         {
          "flags": {
           "invulnerable": true,
           "stationary": true,
-          "cast_range": 90
+          "cast_range": 90,
+          "vanished": true
          }
         },
         {

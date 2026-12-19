@@ -661,7 +661,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
   describe "Forgemaster Trogun" do
     test "the opening: invulnerable at the forge channeling Exanite Weapon, his cry, then phase 1" do
-      assert Enum.any?(Enum.find(spec_for(@trogun).phases, &(&1.id == 1)).on_enter, &match?({:set_flags, :self, %{cast_range: 90}}, &1)),
+      assert Enum.any?(Enum.find(spec_for(@trogun).phases, &(&1.id == 1)).on_enter, &match?({:set_flags, :self, %{cast_range: 90, vanished: true}}, &1)),
              "he keeps the players his knockback throws out"
 
       spec = spec(@trogun, abilities: [])
