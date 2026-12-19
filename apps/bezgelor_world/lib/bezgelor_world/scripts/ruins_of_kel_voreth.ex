@@ -769,19 +769,6 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     end
   end
 
-  # (a cast of his own in its cast bar or channel, or held for one; not a cast whose cast is over and whose effects
-  # still run: a wave's rings go on landing after its 3 s, and `Caster.casting?/1` counts those too, so the chain
-  # never went on)
-  defp casting?(ctx, guid) do
-    now = Context.now(ctx)
-    pending = with(%{pending: p} <- Map.get(ctx.z.creature_casters, guid), do: Map.values(p), else: (_ -> []))
-    c = Map.get(ctx.z.zone_creatures.creatures, guid) || %{}
-
-    Enum.any?(pending, fn cast ->
-      cast.kind == :channel or now - Map.get(cast, :started_at, now) < cast.spell4.cast_time
-    end) or (Map.get(c, :casting_until) || 0) > now
-  end
-
   # A linked pair pulls together: when one fights, the other, idle, takes on the same target.
   def on_timer(:links, _data, ctx) do
     state = state(ctx)
@@ -939,6 +926,19 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   def on_timer(_name, _data, _ctx), do: :ok
 
   # -- challenges ----------------------------------------------------------------------------
+
+  # (a cast of his own in its cast bar or channel, or held for one; not a cast whose cast is over and whose effects
+  # still run: a wave's rings go on landing after its 3 s, and `Caster.casting?/1` counts those too, so the chain
+  # never went on)
+  defp casting?(ctx, guid) do
+    now = Context.now(ctx)
+    pending = with(%{pending: p} <- Map.get(ctx.z.creature_casters, guid), do: Map.values(p), else: (_ -> []))
+    c = Map.get(ctx.z.zone_creatures.creatures, guid) || %{}
+
+    Enum.any?(pending, fn cast ->
+      cast.kind == :channel or now - Map.get(cast, :started_at, now) < cast.spell4.cast_time
+    end) or (Map.get(c, :casting_until) || 0) > now
+  end
 
   @impl true
   def on_unit_death(%{type: :player}, _killer, ctx) do
