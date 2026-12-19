@@ -210,6 +210,11 @@ defmodule BezgelorWorld.Script.KelVorethTest do
         assert count.(normal_ids(kill)) >= needed, "objective #{id} needs #{needed}, the instance spawns #{count.(normal_ids(kill))}"
       end
 
+      # (846, 15 Osun in 10 minutes: the forges hold more than that; a community tester, retail: the warhounds count)
+      assert 32_727 in credit[846].kill and 32_726 in credit[846].kill
+      forges = Enum.filter(spawns, &String.starts_with?(&1.id, "kv-forge-"))
+      assert Enum.count(forges, &(&1.creature_id in credit[846].kill)) >= objectives[846].count
+
       # (the map script brings a Protector, 37111 on veteran, out of Drokk's room for each of its guard places)
       guards = %{447 => 0, 448 => length(Dungeon.drokk_guards())}
       assert 37_111 in credit[448].kill
