@@ -798,7 +798,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       doors = creatures_of(zone, 32_779, {268.81, -915.3, 296.38}, 5.0)
       assert length(doors) == 1
       assert Enum.any?(actions(zone), &match?({_, {:door, {:spawned, {:door, 34_155}}, :open}}, &1))
-      assert creatures_of(zone, 54_221, {615.94, -881.04, 976.97}, 5.0) != []
+      assert creatures_of(zone, 54_221, {475.13, -859.40, 836.90}, 5.0) != []
       assert creatures_of(zone, 32_777, {116.54, -873.84, 94.87}, 5.0) == [], "the Blood Pit gate is not spawned"
     end
 

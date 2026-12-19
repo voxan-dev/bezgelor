@@ -619,7 +619,10 @@ def main():
             d['name'] = 'Drokk Door'
             d['basis'] = 'Creature2 34155 "[KV] e446 - Drokk - Door"; open until the fight: it closes behind the group when Drokk is engaged (no retreat) and opens when he is down or the fight resets (guess)'
         if d['creature_id'] == 54221:
-            d['basis'] = 'Creature2 54221 "e446 - Drokk - Post Drokk Forcefield": closed until Drokk is down (guess); it stands between his room and the forges'
+            d['position'] = [475.13, -859.40, 836.90]
+            d['yaw'] = 43.36
+            d['provenance'] = 'reference'
+            d['basis'] = 'Creature2 54221 "e446 - Drokk - Post Drokk Forcefield": closed until Drokk is down; at a community tester\'s in-game /loc in retail (x, y, z, yaw), the barrier on the way to the Exanite Forge, which opens after Drokk (the tester); it stands between two Eldan antennas (props 3648864 and 3648865 of osundungeon.4140.area, derived)'
         if d['creature_id'] == 32779:
             d.update(ACT2_GATE)
         if d['creature_id'] == 32777 and 'Not spawned' not in d['basis']:

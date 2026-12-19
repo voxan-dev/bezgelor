@@ -1691,13 +1691,13 @@
    "name": "Post-Drokk Force Field",
    "opens_on_objective": 446,
    "position": [
-    615.94,
-    -881.04,
-    976.97
+    475.13,
+    -859.4,
+    836.9
    ],
-   "yaw": 0,
-   "basis": "Creature2 54221 \"e446 - Drokk - Post Drokk Forcefield\": closed until Drokk is down (guess); it stands between his room and the forges",
-   "provenance": "guess"
+   "yaw": 43.36,
+   "basis": "Creature2 54221 \"e446 - Drokk - Post Drokk Forcefield\": closed until Drokk is down; at a community tester's in-game /loc in retail (x, y, z, yaw), the barrier on the way to the Exanite Forge, which opens after Drokk (the tester); it stands between two Eldan antennas (props 3648864 and 3648865 of osundungeon.4140.area, derived)",
+   "provenance": "reference"
   },
   {
    "creature_id": 32778,
