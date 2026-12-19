@@ -372,6 +372,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   #   lanes: 10 over the half circle that faces the floor (the barriers lie between 96 and 184 degrees from the forge,
   #     the floor's farthest Fissures at 79 and 237; centred on the way to where he casts the Call), every other wave
   #     half a lane on, the staggered rows of the tester's retail screenshot (derived);
+  #   origin: his place at the forge (derived). UNCLEAR: the one blade timed in retail footage flew a line passing 7 m
+  #     from it (see speed), a shifted origin or the /loc's inaccuracy;
   #   reach: 85 m, the barriers 79, 86 and 90 m from the forge (derived from the map props);
   #   speed: 20.7 m/s: one blade timed in retail footage from -9.50/987.89 to 59.76/957.95 (the tester's /loc), 75.5 m
   #     in 3.65 s (measured); it passes its own width in 0.27 s, so a blade is some 5.6 m across (derived);
