@@ -1476,6 +1476,17 @@ defmodule BezgelorWorld.Script.KelVorethTest do
              "no hit from the Fissure: #{inspect(script_errors(zone), limit: 4)}"
       # then it burns on (Inferno's channel 52014)
       await_spell_start(52_014, 3_000)
+      # and keeps striking who stands in it, every 0.5 s (a field: in game it struck twice and stopped); its fireballs
+      # land at most once a second, so more than 6 drops in 4 s are the Fissure's own ticks
+      drops =
+        Enum.reduce(1..16, {player_health(zone, player), 0}, fn _, {last, n} ->
+          Process.sleep(250)
+          now = player_health(zone, player)
+          {now, if(now < last, do: n + 1, else: n)}
+        end)
+        |> elem(1)
+
+      assert drops > 6, "the Fissure stopped striking: #{drops} hits in 4 s"
 
       # and its launcher throws a fireball every second, each one landing (Fireball - AE Proxy 53110); in game a throw
       # while the last one's channel still ran did not start: 350 throws, 11 landed

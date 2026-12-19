@@ -1208,7 +1208,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   def on_timer({:fissure_burn, key}, _data, ctx) do
     if Map.has_key?(Map.get(state(ctx), :fissures, %{}), key),
-      do: [{:cast, {:spawned, {:fissure, key}}, @inferno_channel, :self}],
+      do: [{:cast, {:spawned, {:fissure, key}}, @inferno_channel, :self, field: true}],
       else: :ok
   end
 

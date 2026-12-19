@@ -18202,7 +18202,7 @@ Player bots ([bot-link.md](bot-link.md)). All of these are our choice, to tune o
   it at an unseen mark (the mark goes 1.2 s on: guess). The two serpent heads are Flame Monuments (52572, veteran
   67362) at the tester's places that cast Molten Breath 53077 through each Exanite Weapon (spawned for it, gone at
   its end: guess). Each Volcanic Strike leaves a Fissure where its circle lay (7 m ahead of him, telegraph 7198),
-  burning (Inferno's channel 52014). Forgemaster's Call: 7 spheres at the tester's places and 3 out of the Fissures
+  burning (Inferno's channel 52014, cast as a field: it strikes whoever stands in it every 0.5 s, its damage rows' tickTime; cast plainly it struck twice and stopped). Forgemaster's Call: 7 spheres at the tester's places and 3 out of the Fissures
   farthest from him (they go). Not built: the flying discs of the forge stage (31 waves of 10), the 32 m knockback
   of Exanite Weapon beyond what its spell does. Where: map script (`trogun_weapon`, `:trogun_wave`, `:fissure_fire`,
   `:trogun_volcanic`, `trogun_call`), the encounter's `trogun_opening` / `trogun_volcanic` / `trogun_call` signals.
