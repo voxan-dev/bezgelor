@@ -103,6 +103,40 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       end
     end
 
+    # (a community tester, in game: the Slaver got Rejuvenate's icon, "Healed for 3710 every 1s", and no health)
+    test "Rejuvenate (40740, a 7 s channel) heals the wounded Slaver it is cast at" do
+      zone = start_zone(scripts: [{:map, :all, Spawner, nil}])
+      player = join(zone, position: {30.0, 0.0, 0.0}, health: @sturdy)
+      Instance.scripts(zone, {:signal_maps, :spawn, {37_113, {0.0, 0.0, 0.0}, 25}})
+      Instance.scripts(zone, {:signal_maps, :spawn, {32_547, {5.0, 0.0, 0.0}, 25}})
+      [%{entity: %{guid: augmentor}}] = eventually(fn -> creatures_of(zone, 37_113, {0.0, 0.0, 0.0}, 1.0) end, 3_000)
+      [%{entity: %{guid: slaver} = e}] = eventually(fn -> creatures_of(zone, 32_547, {5.0, 0.0, 0.0}, 1.0) end, 3_000)
+
+      Instance.scripts(zone, {:signal_maps, :act, [
+        {:set_flags, augmentor, %{passive: true, stationary: true}},
+        {:set_flags, slaver, %{passive: true, stationary: true}},
+        {:auto_attack, augmentor, false},
+        {:auto_attack, slaver, false}
+      ]})
+
+      {:ok, :damaged, _} = damage(zone, slaver, player, div(e.max_health, 2))
+      hurt = Instance.get_creature(zone, slaver).entity.health
+      Instance.scripts(zone, {:signal_maps, :act, [{:cast, augmentor, 40_740, slaver}]})
+
+      healed? = eventually(fn -> Instance.get_creature(zone, slaver).entity.health > hurt end, 6_000)
+
+      unless healed? do
+        caster = :sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))).creature_casters[augmentor]
+
+        flunk("""
+        no heal: slaver #{inspect(Map.take(Instance.get_creature(zone, slaver).entity, [:health, :max_health, :faction]))}
+        augmentor #{inspect(Map.take(Instance.get_creature(zone, augmentor).entity, [:health, :max_health, :faction]))}
+        pending #{inspect(caster && Enum.map(caster.pending, fn {id, c} -> {id, c.spell4.id, Map.get(c, :step), Map.get(c, :went)} end))}
+        actions #{inspect(Enum.take(actions(zone), -6), limit: 30)}
+        """)
+      end
+    end
+
     test "text ids, hazard creatures, adds and doors exist in the client data" do
       for e <- doc()["encounters"], enc = script_of(e) do
         for a <- walk(enc), is_integer(a["yell"]) or is_list(a["yell"]), id <- List.wrap(a["yell"]) do
