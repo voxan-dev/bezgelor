@@ -1185,7 +1185,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
     if Map.has_key?(Map.get(state(ctx), :fissures, %{}), key) do
       [
-        {:set_flags, {:spawned, mark}, %{passive: true, invulnerable: true, untargetable: true}},
+        # (Fireball's DespawnUnit row takes the mark 1 s on, while the fireball still flies to it: a community tester
+        # saw every fireball vanish at the top of its arc. The mark goes on @fireball_mark_ms instead.)
+        {:set_flags, {:spawned, mark}, %{passive: true, invulnerable: true, untargetable: true, no_despawn_unit: true}},
         {:set_flags, launcher, %{difficulty: d}},
         {:cast, launcher, @fireball, {:spawned, mark}},
         {:timer, {:fireball_done, launcher}, @fireball_done_ms},

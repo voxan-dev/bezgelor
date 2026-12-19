@@ -5063,6 +5063,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp apply_state_action(state, _guid, {:despawn_unit, unit_id, delay_ms}) do
     case Creatures.get(state.zone_creatures, unit_id, now()) do
+      # A script's `no_despawn_unit` flag: the script removes the unit itself, when it is done with it (Kel Voreth's
+      # fireball marks: Fireball 51976 despawns its target 1 s on, and the fireball still in the air vanished with it).
+      %{script_flags: %{no_despawn_unit: true}} ->
+        state
+
       %{} = creature when delay_ms > 0 ->
         Process.send_after(
           self(),
