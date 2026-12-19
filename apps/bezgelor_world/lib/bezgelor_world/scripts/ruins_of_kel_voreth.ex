@@ -2466,7 +2466,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.ExaniteShard do
   use BezgelorWorld.Script, creature: 51_370
 
   @damage 51_860
-  @pulse_ms 250
+  # (every 100 ms, not the spell's 250: at 20.7 m/s a blade moves 5 m in 250 ms, more than its 4 m circle, and passed
+  # over players between two looks, a tester: "I can get quite close without being hit"; designed)
+  @pulse_ms 100
 
   # (a moment after it appears, once the map script has given it its faction and difficulty: 51860's damage rows ask
   # the caster's difficulty, prerequisites 14409/14893)
