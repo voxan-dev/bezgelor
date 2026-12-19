@@ -923,9 +923,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       _ -> :ok
     end
   end
-  def on_timer(_name, _data, _ctx), do: :ok
 
-  # -- challenges ----------------------------------------------------------------------------
+  def on_timer(_name, _data, _ctx), do: :ok
 
   # (a cast of his own in its cast bar or channel, or held for one; not a cast whose cast is over and whose effects
   # still run: a wave's rings go on landing after its 3 s, and `Caster.casting?/1` counts those too, so the chain
@@ -939,6 +938,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       cast.kind == :channel or now - Map.get(cast, :started_at, now) < cast.spell4.cast_time
     end) or (Map.get(c, :casting_until) || 0) > now
   end
+
+  # -- challenges ----------------------------------------------------------------------------
 
   @impl true
   def on_unit_death(%{type: :player}, _killer, ctx) do
