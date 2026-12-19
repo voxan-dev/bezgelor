@@ -14474,8 +14474,8 @@ its own label and basis.
   stand at their /loc (`TESTER_PACKS` in `tools/research/kel_voreth_jabbithole.py`; drones, hounds and
   partners without a /loc 2 m to the leader's sides, guess); the others stay at the archive's places. Six
   packs patrol (back and forth, one round of four points) at 2 m/s (guess). On both difficulties, when a player
-  comes within 80 m (guess) of Drokk, two Protectors with a drone at each side come out of his room and walk
-  at 4 m/s (guess) to the places the two Protector packs by his floor stood at before (the archive's sightings,
+  comes within 120 m (guess; at 80 m they came too late, a community tester) of Drokk, two Protectors with a drone at each side come out of his room and walk
+  at 8 m/s (guess; twice the 4 m/s before, the tester) to the places the two Protector packs by his floor stood at before (the archive's sightings,
   kv-ruins-9 and kv-ruins-10; the tester: those stood right); level 25 on normal, 50 on veteran. The two
   Protector packs at the tester's /loc on the way to him (kv-drokk-p1, kv-drokk-p2) stand there.
 - **Drokk's walls (reference: a community tester saw them rise when Drokk is pulled, retail; derived: the five

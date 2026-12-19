@@ -192,10 +192,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @hound_trail 15.0
   # Both difficulties (the tester, retail): when the group draws near Drokk, a Protector with a drone at each side
   # comes out of his room for each of two places and walks there: the places the two Protector packs by his floor
-  # stood at before (the archive's sightings, kv-ruins-9 and kv-ruins-10; the tester: they stood right). The packs
-  # at the tester's /loc on the way (kv-drokk-p1, kv-drokk-p2) stand. The range and the pace are guesses.
+  # stood at before (the archive's sightings, kv-ruins-9 and kv-ruins-10; the tester: they stood right). Out at 120 m,
+  # 8 m/s (the tester: sooner than 80 m and twice 4 m/s; both still guesses). The packs
+  # at the tester's /loc on the way (kv-drokk-p1, kv-drokk-p2) stand.
   @drokk_at {596.36, -882.84, 976.53}
-  @drokk_guard_range 80.0
+  @drokk_guard_range 120.0
   # ({protector, drone, drone} places, yaw)
   @drokk_guards [
     {{{579.0, -882.5, 923.0}, {575.0, -882.5, 925.0}, {569.0, -882.5, 930.0}}, 0.0},
@@ -282,7 +283,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @protector %{0 => 37_110, 1 => 37_111}
   @probe %{0 => 37_791, 1 => 37_792}
   @guard_side 2.0
-  @guard_speed 4.0
+  @guard_speed 8.0
 
   @homing_barrage 39_342
   @phase_blast 36_864
