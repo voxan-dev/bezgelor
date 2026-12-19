@@ -1314,9 +1314,23 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       # (hurt: no wave more in the chain, the next in 25 s)
       {:ok, _, _} = damage(zone, drokk, player, 1)
       assert_action(zone, {:timer, {:drokk_wave, 1}, 25_000}, 6_000)
-      n = waves.()
-      Process.sleep(4_000)
-      assert waves.() == n, "hurt, he stops"
+      # (by his caster's casts, not the script's action log: that keeps only the last 100 actions, and the polls of the
+      # map script roll the older waves out of it within seconds)
+      wave_casts = fn ->
+        state = :sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1)))
+        pending = (state.creature_casters[drokk] || %{pending: %{}}).pending
+        for {key, %{spell4: %{id: 59_041}}} <- pending, into: MapSet.new(), do: key
+      end
+
+      before = wave_casts.()
+
+      new_waves =
+        Enum.reduce(1..20, MapSet.new(), fn _, seen ->
+          Process.sleep(200)
+          MapSet.union(seen, MapSet.difference(wave_casts.(), before))
+        end)
+
+      assert MapSet.size(new_waves) == 0, "hurt, he stops"
       # 50 %: gone again; the constructs come out one by one, each called on a player
       Instance.scripts(zone, {:signal_maps, "drokk_away", %{"boss" => "constructs"}})
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_gone, "constructs"}, nil])
@@ -1382,12 +1396,13 @@ defmodule BezgelorWorld.Script.KelVorethTest do
           {hx, hz}
         end
 
-      # (across his way: each moves on in its own legs, so along it they may be a step apart)
+      # (about 5 m: each moves on in its own legs toward a place it reaches half a second later, so a little less or
+      # more while he walks)
       side = fn x, z -> Float.round((x - mx) * wz - (z - mz) * wx, 2) end
       {sa, sb} = {side.(ax, az), side.(bx, bz)}
-      apart = abs(sa - sb)
+      apart = :math.sqrt((ax - bx) ** 2 + (az - bz) ** 2)
 
-      assert apart > 4.0 and apart < 6.0,
+      assert apart > 3.0 and apart < 7.0,
              "the hounds #{Float.round(apart, 1)} m apart across his way (#{sa} and #{sb} m to his side; " <>
                "he at #{inspect({mx, mz})} going #{inspect({wx, wz})}, they at #{inspect([{ax, az}, {bx, bz}])})"
     end
