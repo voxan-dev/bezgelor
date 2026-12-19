@@ -355,10 +355,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @rock_knock_ms 750
   @rock_knock_height 4.0
   @rock_safe_ms 1_500
-  # The player is knocked over at once and flies knocked down, and stands up where they land (a community tester,
-  # retail: "as if knocked over instantly, then knocked away"): Generic Knockdown 2000 ms (39590, CCState 8) put on by
-  # the unseen unit as the flight begins and taken off when it ends (the tables name no knockdown for the Rock Show).
-  @rock_knockdown 39_590
+  # (no knockdown: the flight's own animation is the fall a community tester saw on retail)
   @fissure %{0 => 51_431, 1 => 67_360}
   @fissure_floor -741.5
   @inferno 51_991
@@ -1278,8 +1275,6 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       else: :ok
   end
 
-  def on_timer({:rock_up, guid}, _data, _ctx), do: [{:remove_aura, guid, @rock_knockdown}]
-
   # A pulse of the Rock Show: the players in its circle not still safe from the last knockback are thrown 20 m away.
   def on_timer({:rock_knock, n}, _data, ctx) do
     state = state(ctx)
@@ -1300,12 +1295,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
       pushes =
         for {guid, to} <- thrown,
-            action <- [
-              {:apply_aura, guid, @rock_knockdown, {:spawned, :rock_show}},
-              {:push, guid, to, flight: %{ms: @rock_knock_ms, height: @rock_knock_height}},
-              {:timer, {:rock_up, guid}, @rock_knock_ms}
-            ],
-            do: action
+            do: {:push, guid, to, flight: %{ms: @rock_knock_ms, height: @rock_knock_height}}
 
       knocked = Enum.reduce(thrown, knocked, fn {guid, _}, k -> Map.put(k, guid, now) end)
       {pushes ++ [{:timer, {:rock_knock, n + 1}, @rock_pulse_ms}], Map.put(state, :rock_knocked, knocked)}
