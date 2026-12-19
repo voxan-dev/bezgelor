@@ -329,7 +329,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     {-22.0, 925.0}, {32.0, 1004.0}, {-6.0, 946.0}, {28.0, 981.0},
     {21.0, 953.0}, {33.0, 940.0}
   ]
-  @fissure 51_431
+  # (the Fissure unit 51431 draws nothing of its own, a tester saw none: a visible stand-in marks each place, the
+  # Blood Pit Announcer 39945, friendly)
+  @fissure_marker 39_945
   @fissure_floor -741.5
   @challenges [845, 847, 975, 976, 977]
 
@@ -877,7 +879,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   def on_timer(:fissure_check, _data, _ctx) do
     for {{x, z}, n} <- Enum.with_index(@fissure_check, 1),
         action <- [
-          {:spawn, @fissure, {x, @fissure_floor, z}, %{tag: {:fissure_check, n}, faction: @hostile, level: 25, ground: true}},
+          {:spawn, @fissure_marker, {x, @fissure_floor, z}, %{tag: {:fissure_check, n}, faction: 219, level: 25, ground: true}},
           {:set_flags, {:spawned, {:fissure_check, n}}, %{passive: true, invulnerable: true, stationary: true}},
           {:auto_attack, {:spawned, {:fissure_check, n}}, false}
         ],
