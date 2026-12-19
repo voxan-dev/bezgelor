@@ -249,7 +249,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # grid that leaves no free spot once their 16 m telegraphs are out, cast Detonate there and blow up, each when its
   # own way is done; he comes back when the last is gone. At 50 % Destructo Constructs come out one by one, each
   # called on a player (the Tracking Beacon's warning) and chasing them. Below 50 % three Bombshells fly to players
-  # each time. In phase 3 (and 5) the Suppression Waves go on while nobody hurts him.
+  # each time. In phase 3 (and 5) the Suppression Waves go on while nobody hurts him, then every 25 s.
   @drokk_ids [32_536, 32_539]
   @drokk_gate {596.75, -882.83, 986.50}
   @drokk_walk 7.0
@@ -272,8 +272,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @suppression_wave 59_041
   @wave_first_ms 13_000
   @wave_again_ms 3_500
-  # (while he is being hurt: looked at again this often)
-  @wave_check_ms 1_000
+  @wave_every_ms 25_000
+  # (while he casts something else: looked at again this often)
+  @wave_busy_ms 500
   # Enslave (a community tester's report of retail): every player is put out of the Suppression Wave's reach (its
   # rings go out to 45 m from him) yet inside the walls (49.6 m from the floor's middle to the nearest), each with an
   # Enslavement Unit of their own that holds them on its 9 m tether; never two players within 9 m of one unit.
@@ -628,7 +629,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         {moves, kept} ->
           case closest_player(ctx, b.position, @blast_follow_range) do
             %{position: at} ->
-              {[{:move_to, guid, on_floor(ctx, at, Context.creature(ctx, blaster)), @blast_follow_speed} | moves], kept}
+              {[{:move_to, guid, at, @blast_follow_speed} | moves], kept}
 
             nil ->
               goal = Map.get(goals, guid)
@@ -732,25 +733,49 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       {:fixate, {:spawned, tag}, player, 120_000}
     ]
 
-  # Phase 3's (and phase 5's) Suppression Waves (a community tester, retail): the first is cast through; after it
-  # he casts one after another until he takes damage, and stops while he is being hurt; with no damage he goes on.
-  # A wave he has begun he finishes (it is never cut off here). Looked at when a wave is over (3.5 s) and, while he
-  # is being hurt, every second: he casts again once a second went by with no damage (guess).
+  # Phase 3's (and phase 5's) Suppression Waves (a community tester, retail; their two videos): the first is cast
+  # through; after it he casts one after another until he takes damage (17:38 to 18:09, 25:27 to 25:49: until a
+  # melee player was on him); from then on one every 25 s (18:36, 25:57; phase 5: 20:01, 20:25, 27:40, 28:04).
+  # A wave he has begun he finishes, and none begins while he casts something else: a wave cast over his Enslave
+  # cut it off (no chain thrown, the tester, in game).
   def on_timer({:drokk_wave, n}, _data, ctx) do
     state = state(ctx)
 
     case {Map.get(state, :drokk_stage), drokk(ctx)} do
       {{:back, stage}, %{guid: guid, health: health}} when stage in ["waves", "bombs"] ->
-        hurt? = n > 0 and is_integer(health) and health < (Map.get(state, :wave_health) || health)
-        state = Map.put(state, :wave_health, health)
+        cast = {:cast, guid, @suppression_wave, guid}
+        hurt? = is_integer(health) and health < (Map.get(state, :wave_health) || health)
+        chain? = n == 0 or Map.get(state, :wave_chain, false)
 
-        if hurt?,
-          do: {[{:timer, {:drokk_wave, 1}, @wave_check_ms}], state},
-          else: {[{:cast, guid, @suppression_wave, guid}, {:timer, {:drokk_wave, 1}, @wave_again_ms}], state}
+        cond do
+          casting?(ctx, guid) ->
+            {[{:timer, {:drokk_wave, n}, @wave_busy_ms}], state}
+
+          n == 0 ->
+            {[cast, {:timer, {:drokk_wave, 1}, @wave_again_ms}], Map.merge(state, %{wave_health: health, wave_chain: true})}
+
+          chain? and not hurt? ->
+            {[cast, {:timer, {:drokk_wave, 1}, @wave_again_ms}], Map.put(state, :wave_health, health)}
+
+          chain? ->
+            {[{:timer, {:drokk_wave, 1}, @wave_every_ms}], Map.put(state, :wave_chain, false)}
+
+          true ->
+            {[cast, {:timer, {:drokk_wave, 1}, @wave_every_ms}], state}
+        end
 
       _ ->
         :ok
     end
+  end
+
+  # (a cast of his own under way, or held for one)
+  defp casting?(ctx, guid) do
+    caster = Map.get(ctx.z.creature_casters, guid)
+    c = Map.get(ctx.z.zone_creatures.creatures, guid) || %{}
+
+    (caster != nil and BezgelorWorld.Spell.Caster.casting?(caster)) or
+      (Map.get(c, :casting_until) || 0) > Context.now(ctx)
   end
 
   # A linked pair pulls together: when one fights, the other, idle, takes on the same target.
@@ -1282,7 +1307,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
           b <- Context.creatures(ctx, id),
           not MapSet.member?(busy, b.guid),
           near = Enum.filter(players, &(Context.distance(b.position, &1.position) <= @blast_range)),
-          do: {b.guid, on_floor(ctx, scatter(if(near == [], do: below(b.position), else: Enum.random(near).position)), b)}
+          do: {b.guid, if(near == [], do: on_floor(ctx, scatter(below(b.position)), b), else: scatter(Enum.random(near).position))}
 
     actions =
       Enum.flat_map(fired, fn {b, spot} ->
@@ -1364,7 +1389,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     Enum.find(candidates, beam_at, fn {_, y, _} = at -> floor == nil or terrain(ctx, at, blaster) == nil or abs(y - floor) <= @blast_step end)
   end
 
-  # A beam is on the ground: the height of the client's terrain at its point (`BezgelorData.Terrain`, the map's own
+  # A beam after a player is at the player's own height (where the player stands is the floor; the terrain is not
+  # the floor on a platform: a beam went into it, a community tester's screenshot, in game). Wandering, a beam is on
+  # the ground: the height of the client's terrain at its point (`BezgelorData.Terrain`, the map's own
   # heightmap; it matched a community tester's /locs on the ruins' floor within 0.3 m). The blasters hang 25 to 35 m
   # over it: at @blast_drop under the blaster, the instance data's guess, a beam ended in the air and its pulses (no
   # higher than @blast_height over the circle) missed the players under it (a community tester, in game). Without a

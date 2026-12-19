@@ -1240,26 +1240,22 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [:drokk_bombs_done, nil])
       assert_action(zone, {:signal, {:creature_id, @drokk}, :phase, "3"}, 2_000)
 
-      # phase 3: he is back; the first wave is cast through, then one after another until he takes damage
+      # phase 3: he is back; the first wave is cast through, then one after another until he takes damage, then one
+      # every 25 s
       Instance.scripts(zone, {:signal_maps, "drokk_back", %{"boss" => "waves"}})
       assert_action(zone, {:show_to, :players, ^drokk}, 2_000)
       assert_action(zone, {:set_flags, ^drokk, %{vanished: false}})
       waves = fn -> Enum.count(actions(zone), &match?({_, {:cast, ^drokk, 59_041, ^drokk}}, &1)) end
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_wave, 0}, nil])
-      assert_action(zone, {:cast, ^drokk, 59_041, ^drokk}, 2_000)
-      assert_action(zone, {:timer, {:drokk_wave, 1}, 3_500})
-      # (unhurt: the next one)
-      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_wave, 1}, nil])
-      assert eventually(fn -> waves.() == 2 end, 2_000), "unhurt, he casts on"
-      # (hurt since the last look: no wave, looked at again in a second)
+      assert eventually(fn -> waves.() == 1 end, 3_000), "the first wave"
+      # (unhurt: the next one when it is over, not before: a wave he has begun he finishes)
+      assert eventually(fn -> waves.() == 2 end, 6_000), "unhurt, he casts on"
+      # (hurt: no wave more in the chain, the next in 25 s)
       {:ok, _, _} = damage(zone, drokk, player, 1)
-      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_wave, 1}, nil])
-      assert_action(zone, {:timer, {:drokk_wave, 1}, 1_000}, 2_000)
-      assert waves.() == 2, "hurt, he stops"
-      # (a second with no damage: he goes on)
-      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_wave, 1}, nil])
-      assert eventually(fn -> waves.() == 3 end, 2_000), "no damage again, he casts on"
-
+      assert_action(zone, {:timer, {:drokk_wave, 1}, 25_000}, 6_000)
+      n = waves.()
+      Process.sleep(4_000)
+      assert waves.() == n, "hurt, he stops"
       # 50 %: gone again; the constructs come out one by one, each called on a player
       Instance.scripts(zone, {:signal_maps, "drokk_away", %{"boss" => "constructs"}})
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_gone, "constructs"}, nil])
