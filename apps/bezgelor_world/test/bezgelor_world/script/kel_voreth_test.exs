@@ -1227,7 +1227,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     # so once the beam followed the player away, the pulses struck its first spot. `follow_target` places them again.
     test "Phase Blast's pulses go with the beam that follows the player (cast option follow_target)" do
       zone = start_zone(scripts: [{:map, :all, Spawner, nil}])
-      player = join(zone, position: {0.0, 0.0, 0.0})
+      player = join(zone, position: {0.0, 0.0, 0.0}, health: @sturdy)
       Instance.scripts(zone, {:signal_maps, :spawn, {33_090, {8.0, 0.0, 0.0}, 25}})
       Instance.scripts(zone, {:signal_maps, :spawn, {56_572, {0.0, 0.0, 0.0}, 25}})
       [%{entity: %{guid: blaster}}] = eventually(fn -> creatures_of(zone, 33_090, {8.0, 0.0, 0.0}, 1.0) end, 3_000)
