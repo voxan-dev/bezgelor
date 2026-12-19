@@ -1118,7 +1118,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert_action(zone, {:move_to, ^beam, _, 3.0}, 2_000)
       # (the blaster casts Phase Blast at it: the telegraph lies on the beam, the client draws the beam from the orb)
       # (its telegraph follows the beam at each pulse: placed once, the later pulses struck the beam's first spot)
-      assert_action(zone, {:cast, ^blaster, 36_864, ^beam, [follow_target: true]}, 2_000)
+      assert_action(zone, {:cast, ^blaster, 36_864, ^beam, [follow_target: true, max_height: 5.0]}, 2_000)
       # (with the instance's difficulty on the blaster: Phase Blast's damage rows ask for it)
       assert_action(zone, {:set_flags, ^blaster, %{difficulty: 0}}, 2_000)
       trigger(zone, "RuinsOfKelVoreth", :on_creature_spell, [%{guid: blast.entity.guid}, 36_864, [player]])
@@ -1310,7 +1310,19 @@ defmodule BezgelorWorld.Script.KelVorethTest do
           do: Instance.scripts(zone, {:signal_maps, :spawn, {33_090, at, 25}})
 
       assert eventually(fn -> creatures_of(zone, 33_090, {525.0, -847.5, 543.0}, 1.0) != [] end, 3_000)
-      trigger(zone, "RuinsOfKelVoreth", :on_activate, [player, %{creature_id: 33_768, position: {634.2, -855.02, 593.26}}, :activate])
+      [%{entity: %{guid: over}}] = eventually(fn -> creatures_of(zone, 33_090, {628.0, -845.5, 592.0}, 1.0) end, 3_000)
+      monitor = %{creature_id: 33_768, position: {634.2, -855.02, 593.26}}
+
+      # (only while its beam is on: a community tester, retail)
+      trigger(zone, "RuinsOfKelVoreth", :on_activate, [player, monitor, :activate])
+      Process.sleep(300)
+      assert creatures_of(zone, 33_090, {628.0, -845.5, 592.0}, 1.0) != [], "turned off while its beam was off"
+
+      assert eventually(fn -> MapSet.member?(script_state(zone, "RuinsOfKelVoreth")[:blasters] || MapSet.new(), over) end, 3_000)
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:blast_ready, over}, nil])
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [:blast, nil])
+      assert eventually(fn -> creatures_of(zone, 56_572, {628.0, -855.5, 592.0}, 70.0) != [] end, 3_000), "its beam"
+      trigger(zone, "RuinsOfKelVoreth", :on_activate, [player, monitor, :activate])
       assert eventually(fn -> creatures_of(zone, 33_090, {628.0, -845.5, 592.0}, 1.0) == [] end, 3_000)
       assert creatures_of(zone, 33_090, {525.0, -847.5, 543.0}, 1.0) != []
     end

@@ -1298,6 +1298,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           :keep_aura_open,
           :track,
           :follow_target,
+          :max_height,
           :around,
           :around_players,
           :all_players,

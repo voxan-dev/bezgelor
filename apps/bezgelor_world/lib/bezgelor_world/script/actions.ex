@@ -71,6 +71,8 @@ defmodule BezgelorWorld.Script.Actions do
       target, and its telegraphs are placed again at execution toward where the target then stands, Wrathbone's Flame
       Breath), `follow_target: true` (its telegraphs that sit on its target, TelegraphDamage targetTypeFlags 0x2, are
       placed again at each execution where the target then stands: a channel at a unit that moves),
+      `max_height: metres` (only units within that height of a telegraph are its targets: the Ruins of Kel Voreth's
+      Phase Blast spares a player high up in its beam),
       `around: radius` (a cast with no telegraph takes every foe within the radius of its caster as its
       area's targets: Wrathbone's Ground and Pound)
     * `{:apply_aura, who, spell4_id}` - `who` (creature or player) casts the

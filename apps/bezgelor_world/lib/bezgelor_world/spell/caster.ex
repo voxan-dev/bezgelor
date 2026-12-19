@@ -1785,6 +1785,18 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
+  # A cast with `max_height:` (a script's) takes only units within that many metres above or below its telegraph: the
+  # Ruins of Kel Voreth's Phase Blast struck a player 20 m over its circle on the ground, inside the beam (a community
+  # tester, in game; the telegraph test itself is flat). Without it every height counts, as before.
+  defp within_height?(cast, %{position: {_, ty, _}}, %{position: {_, y, _}}) do
+    case Map.get(cast, :max_height) do
+      h when is_number(h) -> abs(y - ty) <= h
+      _ -> true
+    end
+  end
+
+  defp within_height?(_cast, _telegraph, _candidate), do: true
+
   # Where the cast's target stands now (a cast that follows it, `follow_target: true`); nil without one.
   defp target_point(cast, unit, world) do
     with id when is_integer(id) and id != 0 <- Map.get(cast, :target_id),
@@ -3678,6 +3690,8 @@ defmodule BezgelorWorld.Spell.Caster do
       # draws them on the moving target (a script's: the Ruins of Kel Voreth's Phase Blast on a beam that follows a
       # player; placed once at the cast's start, its later pulses struck the beam's first spot).
       follow_target: Map.get(request, :follow_target, false),
+      # Only units within this many metres of its telegraphs' height (`within_height?/3`), or nil for any.
+      max_height: Map.get(request, :max_height),
       # (a script's: the foes within this radius of the caster are its "telegraph" targets when it has no telegraph)
       around: Map.get(request, :around),
       # (with `around`: only players, and no creature near is built to find them: Wrathbone's two hundred bombs each
@@ -4285,6 +4299,7 @@ defmodule BezgelorWorld.Spell.Caster do
               fn candidate ->
                 candidate.guid != unit.guid and not FieldUnit.field_unit?(candidate) and
                   candidate.guid not in Map.get(cast, :spared, []) and
+                  within_height?(cast, t, candidate) and
                   Telegraph.inside?(
                     t,
                     flat_position(cast, t, candidate.position),

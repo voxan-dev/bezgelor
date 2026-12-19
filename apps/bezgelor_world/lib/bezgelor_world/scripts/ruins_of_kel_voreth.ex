@@ -113,6 +113,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @blast_poll_ms 1_000
   # (the blasters hang about 10 m over their monitors: the instance data)
   @blast_drop 10.0
+  # (its pulses take only who is within this many metres of the circle's height, not a player high up in the beam:
+  # a community tester, in game; the value a guess)
+  @blast_height 5.0
   @hazard 56_572
   # The exo-lab puzzle (a community tester's account of retail): a Monitoring Station (33764) raises the Eldan
   # platforms by it, which lead up to a Phase Monitor (33768); using the monitor turns off the Phase Blaster that
@@ -358,6 +361,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     for id <- @blasters,
         b <- Context.creatures(ctx, id),
         Context.distance(b.position, at) <= @monitor_reach,
+        # (only while its beam is on: a community tester, retail)
+        Enum.any?(Context.spawned(ctx, {:blast, b.guid}), &(Context.creature(ctx, &1) != nil)),
         action <- [{:despawn, b.guid}, {:despawn, {:spawned, {:blast, b.guid}}}],
         do: action
   end
@@ -586,7 +591,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     for guid <- Context.spawned(ctx, {:blast, blaster}),
         Context.creature(ctx, guid) != nil,
         # (`follow_target`: its telegraph goes with the beam at each pulse, as the client draws it)
-        action <- [{:set_flags, caster || guid, difficulty}, {:cast, caster || guid, @blast_spell, guid, follow_target: true}],
+        action <- [{:set_flags, caster || guid, difficulty}, {:cast, caster || guid, @blast_spell, guid, follow_target: true, max_height: @blast_height}],
         do: action
   end
 
@@ -1478,8 +1483,13 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
   @impl true
   def on_add_to_map(ctx) do
     case Context.owner(ctx) do
-      %{creature_id: id} when id in @tether_units -> [{:timer, :tether, @tether_after_ms}]
-      _ -> :ok
+      # (it stands where it was placed: the tether's anchor followed the player it held, who could drag it along and
+      # through the floor; a community tester, in game)
+      %{creature_id: id} when id in @tether_units ->
+        [{:set_flags, :self, %{stationary: true, passive: true}}, {:auto_attack, :self, false}, {:timer, :tether, @tether_after_ms}]
+
+      _ ->
+        :ok
     end
   end
 

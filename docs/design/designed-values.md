@@ -14507,7 +14507,7 @@ its own label and basis.
   (`origin`), so the tether (CCStateAdditionalData 86 / 87: the unit 35418 / 35419, 9 m) holds to it: 39274's
   last phase despawns its caster (DespawnUnit, row 158467, on the caster), so a unit that cast it itself was gone
   2 s later and left its player tethered (the tester, in game). The 45 s are renewed every 40 s while the unit
-  lives, by a new invisible caster (designed). Killing a unit frees its player. Before, the whole
+  lives, by a new invisible caster (designed). The unit stands where it was placed (stationary, passive: a held player dragged it along and through the floor, the tester). Killing a unit frees its player. Before, the whole
   group was dropped on one point, so one unit held everyone and a player left outside its 9 m circle could not
   move (the tester, in game).
 - **The exo-lab platforms (reference: a community tester's account of retail: the antenna is used, the platforms
@@ -14523,7 +14523,7 @@ its own label and basis.
   (the place where the Osun elimination opens) with no blast hit taken, and a later hit no longer loses it.
   The beams come and go (a community tester's retail video https://youtu.be/VCM6cmoxlXg?t=435): 20 s on (the
   20 s cast), then 7 to 15 s off; every blaster with a player within 60 m fires one; while on, a beam moves
-  toward the nearest player within 20 m of it at 3 m/s; with none, it wanders at random to points up to 60 m from its blaster (a community tester; speed: guess). Each blaster keeps its own rhythm,
+  toward the nearest player within 20 m of it at 3 m/s; with none, it wanders at random to points up to 60 m from its blaster (a community tester; speed: guess). Its pulses take only units within 5 m of the circle's height (cast option `max_height`, opt-in; a community tester was hit 20 m above it, inside the beam; 5 m a guess), and a Phase Monitor turns its blaster off only while the beam is on (the tester, retail). Each blaster keeps its own rhythm,
   players near or not (a community tester: all active, each on its own): one first seen starts after a pause of
   its own (7 to 15 s), then fires whenever it is out of its cycle (beam plus pause), checked every second; with
   no player within 60 m the beam falls under it, 10 m down on its monitor's floor (the data hangs each blaster
