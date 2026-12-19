@@ -151,8 +151,8 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
 
     clients = [leader | members]
 
-    # -- Darkwitch Gurka: Deadly Defilement (7 s: a circle under every player, cast by a unit on each), Blinding
-    # Dark (15 s), Afflicted Soil (18 s).
+    # -- Darkwitch Gurka: Deadly Defilement (14 s: a circle under every player, cast by a unit on each), Afflicted
+    # Soil (30 s), Blinding Dark (60 s).
     clients = Enum.map(clients, &GroupRun.move(&1, @gurka_at))
     [gu] = wait_alive(zone, [@gurka])
     gu_guid = gu.entity.guid
@@ -168,7 +168,8 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
     clients = BossWire.gather(clients, gu.entity.position, 5.0)
     [leader | members] = clients
     leader = damage(leader, gu_guid, 1)
-    {clients, seen} = BossWire.watch([leader | members], 30_000, done?)
+    # (normal's retail timings: Deadly Defilement 14 s, Afflicted Soil 30 s, Blinding Dark only at 60 s)
+    {clients, seen} = BossWire.watch([leader | members], 75_000, done?)
     {clients, more} = BossWire.watch(clients, 3_000)
     seen = Enum.zip_with(seen, more, &(&1 ++ &2))
     BossWire.assert_cast(seen, gu_guid, [44_315, 44_303], "Gurka")
