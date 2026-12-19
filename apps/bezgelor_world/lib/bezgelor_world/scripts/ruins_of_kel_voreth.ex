@@ -365,8 +365,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @molten_breath 53_077
   @exanite_weapon_ms 17_600
   # Exanite Shards in his second Exanite Weapon (a community tester's retail videos and notes, 2026-12-19): 31 waves of
-  # 10 spinning blades over the cast, from his forge out to the barriers, swaying left and right more the farther they
-  # fly, never crossing; each blade hits a player once, 1.4k (Exanite Shards - Damage 51860: 1.3 x assault power,
+  # 10 spinning blades, one wave every 0.45 s (the tester, timed in retail footage: a blade reaches where the one
+  # ahead of it was in 0.45 s), from his forge out to the barriers in straight lanes; each blade hits a player once, 1.4k (Exanite Shards - Damage 51860: 1.3 x assault power,
   # normal). The blade is Creature2 51370 "Exanite Shard" (client). Spell 51859 starts them in retail only when a state
   # of the game's own script holds (prerequisite 22225, type 47), which we cannot read: the map script throws them.
   #   lanes: 10 over the half circle that faces the floor (the barriers lie between 96 and 184 degrees from the forge,
@@ -385,7 +385,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @shard_damage 51_860
   @shard_waves 31
   @shard_lanes 10
-  @shard_every_ms 565
+  @shard_every_ms 450
   @shard_reach 85.0
   @shard_speed 16.0
   @shard_scale 1.5
