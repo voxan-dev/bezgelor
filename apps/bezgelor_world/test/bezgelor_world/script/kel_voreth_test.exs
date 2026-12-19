@@ -1464,7 +1464,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert_in_delta flat(at, forge), 7.0, 0.01
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:trogun_volcanic, trogun, at}, nil])
       assert eventually(fn -> map_size(fissures.()) == 7 end, 2_000)
-      assert_action(zone, {:cast, {:spawned, {:fissure, _}}, 52_014, :self}, 1_000)
+      # (its Inferno channel lies as a field once the eruption's cast is done, some 1.7 s after it spawns)
+      assert_action(zone, {:cast, {:spawned, {:fissure, _}}, 52_014, :self, [field: true]}, 3_000)
 
       # Forgemaster's Call: seven spheres at their places and three out of the Fissures farthest from him
       laid = Enum.map(fissures.(), fn {_, %{at: p}} -> p end)

@@ -305,6 +305,11 @@ defmodule BezgelorWorld.Spell.Unit do
       # Counters an encounter script keeps on it (`{:set_flags, who, %{counters: %{id => n}}}`),
       # read by Prerequisite type 76.
       script_counters: get_in(creature_state, [Access.key(:script_flags, %{}), :counters]) || %{},
+      # A script's `combat_prerequisites` flag (Script.EncounterSpec): InCombat (Prerequisite type 28) reads whether it
+      # fights. Without the flag a creature never counts as in combat, as before (Trogun's 60501 needs it, Kel Voreth).
+      in_combat?:
+        get_in(creature_state, [Access.key(:script_flags, %{}), :combat_prerequisites]) == true and
+          BezgelorCore.AI.in_combat?(ai),
       # A script's `invulnerable` flag: spells still take it (an interrupt lands), but their damage is dropped
       # before it is shown (Spell.Caster `damage_target/6`).
       invulnerable?: get_in(creature_state, [Access.key(:script_flags, %{}), :invulnerable]) == true,

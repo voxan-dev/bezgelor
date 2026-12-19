@@ -152,6 +152,11 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       interrupting one that gets past his interrupt armor still interrupts his cast, and that earns his Moment of
       Opportunity; the state itself (a Kick's Knockdown, a Grapple's Root and Pull) and forced moves do not (the
       script flag `cc_immune`, `Spell.AuraEffects`). A Taunt and a Detaunt still land, so a tank can hold him.
+    * `"combat_prerequisites": true` (Ruins of Kel Voreth, Trogun): the InCombat prerequisite (type 28) of the boss's
+      spells reads whether he fights (his AI is in combat). Without it a creature never counts as in combat, so a row
+      that needs its caster in combat never lands: Trogun's Essence of Primal Fire (60501 / 73000, caster persistence
+      17090), the mark his Surge of Primal Fire (58767) needs, never took on him. Opt-in: some 60 creature spells name
+      the prerequisite, and turning it on for all would change fights elsewhere.
     * `"interrupt_armor_recharge": false` (Protogames Academy): armor that an interrupt took does not come back
       on the timer or when a crowd control ends; it stays taken until the script sets the armor again or the boss
       resets. The script flag `armor_recharge` (`{"flags": {"armor_recharge": false}}`) does the same for the
@@ -426,6 +431,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       interrupt_armor: get(enc, :interrupt_armor),
       interrupt_armor_recharge: get(enc, :interrupt_armor_recharge, true) != false,
       cc_immune: get(enc, :cc_immune, false) == true,
+      combat_prerequisites: get(enc, :combat_prerequisites, false) == true,
       ability_gap_ms: get(enc, :ability_gap_ms),
       abilities_on_swing: get(enc, :abilities_on_swing, false) == true,
       moo_spell: get(enc, :moo_spell),

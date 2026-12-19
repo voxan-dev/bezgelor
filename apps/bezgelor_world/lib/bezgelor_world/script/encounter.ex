@@ -167,6 +167,8 @@ defmodule BezgelorWorld.Script.Encounter do
     |> then(&if(Map.get(spec, :helpers_inherit), do: Map.put(&1, :helpers_inherit, true), else: &1))
     |> then(&if(Map.get(spec, :interrupt_armor_recharge) == false, do: Map.put(&1, :armor_recharge, false), else: &1))
     |> then(&if(Map.get(spec, :cc_immune), do: Map.put(&1, :cc_immune, true), else: &1))
+    # (`combat_prerequisites`: its spells' InCombat prerequisites see that it fights, Spell.Unit)
+    |> then(&if(Map.get(spec, :combat_prerequisites), do: Map.put(&1, :combat_prerequisites, true), else: &1))
     |> then(&if((range = EncounterSpec.cast_range(spec)) > 0, do: Map.put(&1, :cast_range, range), else: &1))
     |> then(&if(range = EncounterSpec.engage_range(spec), do: Map.put(&1, :engage_range, range), else: &1))
   end

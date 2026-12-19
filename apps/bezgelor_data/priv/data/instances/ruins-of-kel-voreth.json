@@ -9651,6 +9651,7 @@
       "normal": 2,
       "veteran": 4
      },
+     "combat_prerequisites": true,
      "moo_spell": 51596,
      "on_aggro": [
       {
