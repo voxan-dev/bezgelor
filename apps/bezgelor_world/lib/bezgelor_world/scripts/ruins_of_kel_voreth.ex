@@ -316,6 +316,21 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @trogun_forge {-16.28, -737.08, 998.57}
   @trogun_forge_yaw 119.48
   @trogun_walk 10.0
+  # The exit portal (Leave the Ruins of Kel Voreth, InstancePortal 42) comes when Trogun is down (a community tester,
+  # retail): the map script spawns it on the place the instance data gives its exit (`spawned_by: script`).
+  @exit_portal 40_771
+  @exit_display 22_237
+  @portal_entity 14
+  # TO CHECK IN GAME (a community tester): the places of the ten Fissures of Trogun's opening (Creature2 51431; the
+  # Datacube's sightings of creature 7826, x and z), laid down for good until the fight is built: wave 1 (green),
+  # wave 2 (red), wave 3 (yellow).
+  @fissure_check [
+    {-1.0, 921.0}, {-13.0, 972.0}, {49.0, 973.0}, {4.0, 990.0},
+    {-22.0, 925.0}, {32.0, 1004.0}, {-6.0, 946.0}, {28.0, 981.0},
+    {21.0, 953.0}, {33.0, 940.0}
+  ]
+  @fissure 51_431
+  @fissure_floor -741.5
   @challenges [845, 847, 975, 976, 977]
 
   # The Toric Antevian hologram (47082), receiver of [Dungeon] Into the Flames (9446), at its receiver
@@ -370,6 +385,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
          {:timer, :drokk_poll, @forge_poll_ms},
          {:timer, :links, @link_poll_ms},
          {:timer, :casters_roll, 1_000},
+         {:timer, :fissure_check, 1_000},
          {:spawn, @flames_receiver, @flames_receiver_at, %{tag: :flames_receiver, faction: 170}},
          {:log, :info, "Ruins of Kel Voreth started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})"}
        ] ++ doors ++ [door(34_155, :open)] ++ drokk_walls() ++ platforms() ++ grond ++ cage_actions(), state}
@@ -857,6 +873,17 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     {engage ++ [{:timer, :links, @link_poll_ms}], Map.put(state, :links, links)}
   end
 
+  # (to check in game) the ten Fissures at their places, harmless, for good
+  def on_timer(:fissure_check, _data, _ctx) do
+    for {{x, z}, n} <- Enum.with_index(@fissure_check, 1),
+        action <- [
+          {:spawn, @fissure, {x, @fissure_floor, z}, %{tag: {:fissure_check, n}, faction: @hostile, level: 25, ground: true}},
+          {:set_flags, {:spawned, {:fissure_check, n}}, %{passive: true, invulnerable: true, stationary: true}},
+          {:auto_attack, {:spawned, {:fissure_check, n}}, false}
+        ],
+        do: action
+  end
+
   # Each Darkwitch or Battlesworn place takes one of the two by lot (once, when the instance's creatures stand).
   def on_timer(:casters_roll, _data, ctx) do
     for {darkwitch, battlesworn} <- @casters,
@@ -1075,9 +1102,18 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     actions =
       if(in_time?, do: [{:public_event, :advance, @event, @timer_bonus, 1}], else: []) ++
         ensure(ctx, @trogun_objective) ++
-        [{:public_event, :complete, @event, :success}, {:cancel_timers}]
+        [{:public_event, :complete, @event, :success}, {:cancel_timers}, exit_portal()]
 
     {actions, %{state | complete: true}}
+  end
+
+  defp exit_portal do
+    e = Enum.find((Instances.for_world(@world) || %{})["entrances"] || [], &(&1["kind"] == "exit_portal"))
+    [x, y, z] = e["position"]
+
+    {:spawn, @exit_portal, {x / 1, y / 1, z / 1},
+     %{tag: :exit, entity_type: @portal_entity, display_info: @exit_display, faction: 219, keep_height: true,
+       yaw: (e["yaw"] || 0) * :math.pi() / 180}}
   end
 
   # A main objective done whatever the order the group took: activated if it wasn't, then completed.

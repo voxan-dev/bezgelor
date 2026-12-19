@@ -212,7 +212,8 @@ def grond_gate(doc):
     doc['doors'] = [d for d in doc['doors'] if d['creature_id'] != 32778] + [dict(GROND_GATE)]
 
 
-MOVES = {'kv-blood-pit-announcer': 'Blood Pit Announcer', 'kv-exit': 'Leave the Ruins of Kel Voreth'}
+# (the exit portal is no spawn any more: the map script puts it up when Trogun is down, at the tester's /loc)
+MOVES = {'kv-blood-pit-announcer': 'Blood Pit Announcer'}
 
 
 def sightings(extract):
