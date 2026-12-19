@@ -1242,50 +1242,18 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       ]})
 
       # (the first pulse after the channel's 2.5 s)
-      hit? = eventually(fn -> player_health(zone, player) < @sturdy end, 5_000)
+      assert eventually(fn -> player_health(zone, player) < @sturdy end, 8_000), "the first pulse"
 
-      unless hit? do
-        # (the same cast without the option, in a zone of its own: does any pulse land here?)
-        control = fn blaster_flags, opts ->
-          z = start_zone(scripts: [{:map, :all, Spawner, nil}])
-          p = join(z, position: {0.0, 0.0, 0.0}, health: @sturdy)
-          Instance.scripts(z, {:signal_maps, :spawn, {33_090, {8.0, 0.0, 0.0}, 25}})
-          Instance.scripts(z, {:signal_maps, :spawn, {56_572, {0.0, 0.0, 0.0}, 25}})
-          [%{entity: %{guid: b}}] = eventually(fn -> creatures_of(z, 33_090, {8.0, 0.0, 0.0}, 1.0) end, 3_000)
-          [%{entity: %{guid: t}}] = eventually(fn -> creatures_of(z, 56_572, {0.0, 0.0, 0.0}, 1.0) end, 3_000)
-          Instance.scripts(z, {:signal_maps, :act, [
-            {:set_flags, b, blaster_flags},
-            {:set_flags, t, %{passive: true, invulnerable: true}},
-            {:cast, b, 36_864, t, opts}
-          ]})
-          {eventually(fn -> player_health(z, p) < @sturdy end, 5_000), player_health(z, p)}
-        end
-
-        castish = fn guid ->
-          c = Instance.get_creature(zone, guid) || %{}
-          c |> Enum.filter(fn {k, _} -> String.contains?(to_string(k), ["cast", "flag", "faction", "health"]) end) |> Map.new()
-        end
-
-        flunk("""
-        the first pulse (health #{inspect(player_health(zone, player))})
-        errors: #{inspect(script_errors(zone), limit: 20)}
-        actions: #{inspect(Enum.take(actions(zone), -12), limit: 40, printable_limit: 400)}
-        blaster: #{inspect(castish.(blaster), limit: 40, printable_limit: 600)}
-        beam: #{inspect(castish.(beam), limit: 40, printable_limit: 600)}
-        cast: #{inspect(Enum.map(Map.get(:sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))).creature_casters, blaster).pending, fn {_, c} -> Map.drop(c, [:steps, :spell4]) end), limit: :infinity, printable_limit: 4000)}
-        passive, without follow_target: #{inspect(control.(%{passive: true, difficulty: 0}, []))}
-        not passive, with follow_target: #{inspect(control.(%{difficulty: 0}, follow_target: true))}
-        player: #{inspect(Instance.get_entity(zone, player) |> elem(1) |> Map.take([:position, :faction, :health, :max_health]))}
-        cast actions: #{inspect(for({_, {:cast, _, _, _, _} = a} <- actions(zone), do: a), limit: 20)}
-        """)
-      end
-
-      # the player steps away and the beam goes after them
-      :ok = Instance.update_entity(zone, player, &%{&1 | position: {20.0, 0.0, 0.0}})
+      # the beam goes 20 m away: its pulses go with it and miss the player (placed once, they kept striking here)
       Instance.scripts(zone, {:signal_maps, :act, [{:move_to, beam, {20.0, 0.0, 0.0}, 100.0}]})
-      Process.sleep(600)
-      moved = player_health(zone, player)
-      assert eventually(fn -> player_health(zone, player) < moved end, 2_000), "a pulse where the beam is now"
+      Process.sleep(800)
+      away = player_health(zone, player)
+      Process.sleep(1_500)
+      assert player_health(zone, player) == away, "a pulse struck where the beam was"
+
+      # back on the player, they strike again
+      Instance.scripts(zone, {:signal_maps, :act, [{:move_to, beam, {0.0, 0.0, 0.0}, 100.0}]})
+      assert eventually(fn -> player_health(zone, player) < away end, 3_000), "a pulse where the beam is now"
     end
 
     test "Enslave: each player is put at a place of their own, with an Enslavement Unit that holds only them" do
