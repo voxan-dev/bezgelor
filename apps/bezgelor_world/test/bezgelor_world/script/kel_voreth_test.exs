@@ -1242,7 +1242,22 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       ]})
 
       # (the first pulse after the channel's 2.5 s)
-      assert eventually(fn -> player_health(zone, player) < @sturdy end, 5_000), "the first pulse"
+      hit? = eventually(fn -> player_health(zone, player) < @sturdy end, 5_000)
+
+      unless hit? do
+        castish = fn guid ->
+          c = Instance.get_creature(zone, guid) || %{}
+          c |> Enum.filter(fn {k, _} -> String.contains?(to_string(k), ["cast", "flag", "faction", "health"]) end) |> Map.new()
+        end
+
+        flunk("""
+        the first pulse (health #{inspect(player_health(zone, player))})
+        errors: #{inspect(script_errors(zone), limit: 20)}
+        actions: #{inspect(Enum.take(actions(zone), -12), limit: 40, printable_limit: 400)}
+        blaster: #{inspect(castish.(blaster), limit: 40, printable_limit: 600)}
+        beam: #{inspect(castish.(beam), limit: 40, printable_limit: 600)}
+        """)
+      end
 
       # the player steps away and the beam goes after them
       :ok = Instance.update_entity(zone, player, &%{&1 | position: {20.0, 0.0, 0.0}})
