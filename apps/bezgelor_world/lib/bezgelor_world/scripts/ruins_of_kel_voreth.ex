@@ -375,7 +375,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   #   reach: 85 m, the barriers 79, 86 and 90 m from the forge (derived from the map props);
   #   speed: 10 m/s, faster than a run (the tester) and some 15 waves on the floor at once, as the screenshot shows
   #     the floor covered (derived, not measured);
-  #   sway: up to a fifth of the gap between two lanes either side, so they never cross (guess); hit: within 1.5 m (guess).
+  #   sway: up to a fifth of the gap between two lanes either side, so they never cross (guess); hit: 51860's 2 m
+  #     ellipsoid on the blade (client), see ExaniteShard.
   @shard 51_370
   @shard_damage 51_860
   @shard_waves 31
@@ -2379,34 +2380,30 @@ end
 defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.ExaniteShard do
   @moduledoc """
   Trogun's Exanite Shards (Creature2 51370), the blades of his second Exanite Weapon: the map script throws them from
-  the forge along their lanes. A blade hurts each player it passes once (a community tester, retail: 1.4k): it casts
-  Exanite Shards - Damage (51860) at them. The spell has no telegraph, so its rows land on the player it is cast at.
+  the forge along their lanes. The unit itself is invisible (its model is InvisibleMan_Cinematics); the blade is
+  Exanite Shards - Damage (51860) on it: its visual 24982 puts the saw Saw_TreeCutter_02_OGE on the unit the spell
+  is aimed at, and its four decals (7096/7203/7204/7205, an eight-pointed star 2.5 m out) and its one hit area
+  (7403, an ellipsoid 2 m across, `BezgelorCore.Telegraph`) sit on that unit too (targetTypeFlags 0x2). So the blade
+  casts it at itself and holds it on at the spell's pulse (channelPulseTime 250 ms; `repeat_ms`), and each
+  execution strikes the players then within 2 m of where it is on its way (client tables; derived). A player it
+  struck carries the spell's 300 ms Fluff (row 220235), and the spell takes no one under itself (AoE prerequisite
+  39532), so a passing blade strikes once or twice (a community tester, retail: once).
+
+  Its speed, 10 m/s, is its model's run speed (Creature2DisplayInfo 27557 runLand 10).
   """
   use BezgelorWorld.Script, creature: 51_370
 
-  alias BezgelorWorld.Script.Context
-
   @damage 51_860
-  # (within this of the blade's middle: guess)
-  @hit_reach 1.5
-  @poll_ms 100
+  @pulse_ms 250
+
+  # (a moment after it appears, once the map script has given it its faction and difficulty: 51860's damage rows ask
+  # the caster's difficulty, prerequisites 14409/14893)
+  @impl true
+  def on_add_to_map(_ctx), do: [{:auto_attack, :self, false}, {:timer, :blade, 50}]
 
   @impl true
-  def on_add_to_map(_ctx), do: [{:auto_attack, :self, false}, {:timer, :poll, @poll_ms, []}]
-
-  @impl true
-  def on_timer(:poll, hit, ctx) do
-    # (where it is now on its way: a moving unit's stored position is where its move began)
-    case ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
-      %{entity: _} = c ->
-        position = BezgelorWorld.Zone.CreatureCombat.current_position(c, Context.now(ctx))
-        new = for p <- Context.players_in_range(ctx, position, @hit_reach), p.alive?, p.guid not in hit, do: p.guid
-        for(guid <- new, do: {:cast, :self, @damage, guid}) ++ [{:timer, :poll, @poll_ms, new ++ hit}]
-
-      _ ->
-        :ok
-    end
-  end
+  def on_timer(:blade, _data, _ctx),
+    do: [{:cast, :self, @damage, :self, [repeat_ms: @pulse_ms, quiet_repeats: true]}]
 
   def on_timer(_name, _data, _ctx), do: :ok
 end
