@@ -201,15 +201,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # Both difficulties (the tester, retail): when the group draws near Drokk, a Protector with a drone at each side
   # comes out of his room for each of two places and walks there: the tester's in-game /loc of each Protector in
   # retail (x, y, z, yaw in degrees); its drones 2 m to its sides (guess). Out at 120 m, 8 m/s (the tester: sooner
-  # than 80 m and twice 4 m/s; both still guesses). There they start a fight of their own with a player who comes
-  # within 15 m (the tester, retail: they attack unprovoked; the reach is a guess: with the default 12 m they waited
-  # to be hit, with 25 m they went for a player still outside the arena) and follow them up to 80 m from their place
-  # (guess; with the default 45 m they turned back while the player was still outside, the tester). The packs at
-  # the tester's /loc on the way (kv-drokk-p1, kv-drokk-p2) stand.
+  # than 80 m and twice 4 m/s; both still guesses). There they are ordinary creatures (the tester, retail: they
+  # fight by the usual rules, when attacked or when a player comes in reach). The packs at the tester's /loc on the
+  # way (kv-drokk-p1, kv-drokk-p2) stand.
   @drokk_at {596.36, -882.84, 976.53}
   @drokk_guard_range 120.0
-  @guard_aggro_range 15.0
-  @guard_leash 80.0
   # ({protector place, yaw in degrees})
   @drokk_guards [
     {{573.55, -882.83, 929.48}, 3.01},
@@ -851,13 +847,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     end
   end
 
-  # (at its place: an ordinary creature there, looking the tester's way, that picks a fight itself)
+  # (at its place: an ordinary creature there, looking the tester's way)
   def on_timer({:guard_in, tag, ahead}, _data, _ctx),
     do: [
       {:settle, {:spawned, tag}},
-      {:face, {:spawned, tag}, ahead},
-      {:set_flags, {:spawned, tag}, %{aggro_range: @guard_aggro_range}},
-      {:set_leash, {:spawned, tag}, @guard_leash}
+      {:face, {:spawned, tag}, ahead}
     ]
 
   def on_timer({:face, guid, point}, _data, _ctx), do: [{:face, guid, point}]
