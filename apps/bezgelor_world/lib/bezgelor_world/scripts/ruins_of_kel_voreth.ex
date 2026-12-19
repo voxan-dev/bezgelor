@@ -198,6 +198,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # (who walks with a leader: its drones, its Mechano Slaver, its hounds)
   @patrol_members [37_791, 37_792, 32_547, 32_549, 32_727, 32_726]
   @hounds [32_727, 32_726]
+  @beastmasters [32_606, 32_607]
   # (a community tester, in game: the Beastmaster walks about 10 m ahead of his hounds; they kept 15 m of time behind
   # him on his path, so on a back-and-forth path they met him at each end and walked along with him)
   @hound_trail 10.0
@@ -661,7 +662,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     if goals == %{} and beams(ctx) == [], do: {[], state}, else: {moves ++ [{:timer, :blast_follow, @blast_follow_ms}], state}
   end
 
-  # The packs that walk (the instance data stands them at their first point).
+  # The packs that walk (the instance data stands them at their first point). A Beastmaster walks his way leg by leg
+  # (`:hound_follow`): a straight move to each point in turn, so the client draws him where the server has him while
+  # his hounds go after him (one long path command for the whole back-and-forth drew him behind his hounds in game).
   def on_timer(:patrols, _data, ctx) do
     walks =
       for {leaders, start, points, mode} <- @patrols,
@@ -670,46 +673,65 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         offset = sub(member.position, leader.position)
         path = Enum.map([start | points], &add(&1, offset))
 
-        # (a Beastmaster's Warhounds follow him, `:hound_follow`)
-        if member.creature_id in @hounds,
-          do: {:hound, member.guid, {leader.guid, if(rem(n, 2) == 1, do: @hound_side, else: -@hound_side)}},
-          else: {:patrol, member.guid, path, speed: @patrol_speed, mode: mode}
+        cond do
+          # (a Beastmaster's Warhounds follow him)
+          member.creature_id in @hounds ->
+            {:hound, member.guid, {leader.guid, if(rem(n, 2) == 1, do: @hound_side, else: -@hound_side)}}
+
+          member.creature_id in @beastmasters ->
+            {:master, member.guid, %{route: List.to_tuple(path), mode: mode, at: 1, step: 1}}
+
+          true ->
+            {:patrol, member.guid, path, speed: @patrol_speed, mode: mode}
+        end
       end
 
     hounds = for {:hound, guid, follow} <- walks, into: %{}, do: {guid, follow}
+    masters = for {:master, guid, way} <- walks, into: %{}, do: {guid, way}
     actions = for {:patrol, _, _, _} = a <- walks, do: a
-    follow = if map_size(hounds) > 0, do: [{:timer, :hound_follow, @hound_follow_ms}], else: []
-    {actions ++ follow, Map.merge(state(ctx), %{hounds: hounds, hound_heading: %{}})}
+    follow = if map_size(hounds) + map_size(masters) > 0, do: [{:timer, :hound_follow, @hound_follow_ms}], else: []
+    {actions ++ follow, Map.merge(state(ctx), %{hounds: hounds, masters: masters})}
   end
 
-  # The hounds keep @hound_trail behind their Beastmaster, beside his track, along the way he goes (his heading from
-  # his last two looks); not while either fights or goes home.
+  # Every @hound_follow_ms: each Beastmaster goes on to the point of his way he is after (the next one once there),
+  # and his hounds keep @hound_trail behind him on the line he walks, @hound_side to either side of it; not while
+  # either fights or goes home.
   def on_timer(:hound_follow, _data, ctx) do
     state = state(ctx)
 
-    {actions, headings} =
-      Enum.reduce(Map.get(state, :hounds, %{}), {[], Map.get(state, :hound_heading, %{})}, fn {guid, {leader, side}}, {acts, heads} ->
-        with %{alive?: true, ai_state: hs} = hound when hs in [:idle, :patrol, :wandering] <- Context.creature(ctx, guid),
-             %{alive?: true, ai_state: ls} = lead when ls in [:idle, :patrol, :wandering] <- Context.creature(ctx, leader) do
-          {heading, heads} = heading(heads, leader, lead.position)
-          {hx, _, hz} = heading
-          {lx, ly, lz} = lead.position
-          # (where its place will be at the next look: it walks there in that time, so it keeps up without stopping)
-          ahead = if moving?(heads, leader), do: @patrol_speed * @hound_follow_ms / 1000, else: 0.0
-          back = @hound_trail - ahead
-          to = {lx - hx * back - hz * side, ly, lz - hz * back + hx * side}
-          d = Context.distance(hound.position, to)
-          speed = min(max(d / (@hound_follow_ms / 1000), 1.0), @patrol_speed * 2.5)
+    {master_moves, masters} =
+      Enum.reduce(Map.get(state, :masters, %{}), {[], %{}}, fn {guid, way}, {acts, kept} ->
+        case Context.creature(ctx, guid) do
+          %{alive?: true, ai_state: s} = m when s in [:idle, :patrol, :wandering] ->
+            way = if Context.distance(m.position, elem(way.route, way.at)) < 0.5, do: next_point(way), else: way
+            # (again at each look, from where the server has him: the client draws the same short line)
+            {[{:move_to, guid, elem(way.route, way.at), @patrol_speed} | acts], Map.put(kept, guid, way)}
 
-          if d < 0.3,
-            do: {acts, heads},
-            else: {[{:move_to, guid, to, speed} | acts], heads}
-        else
-          _ -> {acts, heads}
+          %{alive?: true} ->
+            # (fighting or going home: on his way again after)
+            {acts, Map.put(kept, guid, way)}
+
+          _ ->
+            {acts, kept}
         end
       end)
 
-    {actions ++ [{:timer, :hound_follow, @hound_follow_ms}], Map.put(state, :hound_heading, headings)}
+    hound_moves =
+      for {guid, {leader, side}} <- Map.get(state, :hounds, %{}),
+          %{alive?: true, ai_state: hs} = hound <- [Context.creature(ctx, guid)],
+          hs in [:idle, :patrol, :wandering],
+          %{alive?: true, ai_state: ls} = lead <- [Context.creature(ctx, leader)],
+          ls in [:idle, :patrol, :wandering],
+          {hx, hz} = master_heading(Map.get(masters, leader), lead.position),
+          {lx, ly, lz} = lead.position,
+          # (where its place will be at the next look: it walks there in that time, so it keeps up without stopping)
+          back = @hound_trail - @patrol_speed * @hound_follow_ms / 1000,
+          to = {lx - hx * back - hz * side, ly, lz - hz * back + hx * side},
+          d = Context.distance(hound.position, to),
+          d >= 0.3,
+          do: {:move_to, guid, to, min(max(d / (@hound_follow_ms / 1000), 1.0), @patrol_speed * 2.5)}
+
+    {master_moves ++ hound_moves ++ [{:timer, :hound_follow, @hound_follow_ms}], Map.put(state, :masters, masters)}
   end
 
   # Drokk is at his gate: he is gone, and the stage starts.
@@ -1265,23 +1287,30 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   defp sub({x1, y1, z1}, {x2, y2, z2}), do: {x1 - x2, y1 - y2, z1 - z2}
 
-  # (did it move since the look before?)
-  defp moving?(heads, leader), do: Map.get(Map.get(heads, leader) || %{}, :moving, false)
+  # The point after the one reached: back and forth, or round.
+  defp next_point(%{route: route, mode: :back_and_forth, at: at, step: step} = way) do
+    last = tuple_size(route) - 1
+    step = if at + step > last or at + step < 0, do: -step, else: step
+    %{way | at: at + step, step: step}
+  end
 
-  # A leader's heading on the ground (unit {x, 0, z}) from where it was at the last look: kept while it stands.
-  defp heading(heads, leader, {x, _, z} = at) do
-    case Map.get(heads, leader) do
-      %{at: {px, _, pz}} = h ->
-        {dx, dz} = {x - px, z - pz}
-        len = :math.sqrt(dx * dx + dz * dz)
+  defp next_point(%{route: route, at: at} = way), do: %{way | at: rem(at + 1, tuple_size(route))}
 
-        if len > 0.2,
-          do: {{dx / len, 0.0, dz / len}, Map.put(heads, leader, %{at: at, dir: {dx / len, 0.0, dz / len}, moving: true})},
-          else: {h.dir, Map.put(heads, leader, %{h | at: at, moving: false})}
+  # The way a Beastmaster walks (on the ground, unit length): toward the point he is after; straight on where he
+  # stands on it.
+  defp master_heading(nil, _at), do: {0.0, 1.0}
 
-      nil ->
-        {{0.0, 0.0, 1.0}, Map.put(heads, leader, %{at: at, dir: {0.0, 0.0, 1.0}, moving: false})}
+  defp master_heading(%{route: route, at: at} = way, {x, _, z}) do
+    case ground_dir({x, 0.0, z}, elem(route, at)) do
+      nil -> ground_dir(elem(route, at), elem(route, next_point(way).at)) || {0.0, 1.0}
+      dir -> dir
     end
+  end
+
+  defp ground_dir({x, _, z}, {px, _, pz}) do
+    {dx, dz} = {px - x, pz - z}
+    len = :math.sqrt(dx * dx + dz * dz)
+    if len > 0.5, do: {dx / len, dz / len}
   end
   defp add({x1, y1, z1}, {x2, y2, z2}), do: {x1 + x2, y1 + y2, z1 + z2}
 

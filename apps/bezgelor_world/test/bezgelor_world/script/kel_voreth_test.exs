@@ -230,8 +230,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert length(forges) == 6
       forge = Enum.find(forges, &(&1.position == {77.21, -757.34, 842.35}))
       assert_in_delta forge.yaw, 83.84 * :math.pi() / 180, 1.0e-9
-      assert forge.scale == 1.464
-      assert BezgelorWorld.Zone.InstanceHooks.spawn_def(forge, 25).scale == 1.464
+      assert forge.scale == 1.896
+      assert BezgelorWorld.Zone.InstanceHooks.spawn_def(forge, 25).scale == 1.896
       refute Map.has_key?(BezgelorWorld.Zone.InstanceHooks.spawn_def(%{forge | scale: nil}, 25), :scale)
     end
 

@@ -14496,8 +14496,8 @@ its own label and basis.
   they went back after their player had led them past the default 40 m (a community tester, in game).
 - **Kel Voreth's forges in their frames (derived / guess):** each of the six Kel Voreth Forges (33302) stands on the
   middle of its frame, a map prop PRP_Vent_Osun_HeatVent_000 (osundungeon.4140.area), turned as the frame; drawn at
-  the frame's scale over 1.295 (1.0 in the four frames of 1.295, 1.464 in the two of 1.896; guess: that a forge at
-  scale 1 fits a 1.295 frame). Instance spawns take a `scale` (ServerEntityCreate SetScale; opt-in).
+  the frame's scale (1.295 or 1.896; a community tester saw them too small at the frame's over 1.295; guess: that
+  forge and frame are drawn to one size). Instance spawns take a `scale` (ServerEntityCreate SetScale; opt-in).
 - **The Tracking Beacon warning (Drokk's constructs; reference: a retail screenshot, a community tester):** "A tracking
   beacon has been attached to <name>!" (LocalizedText 318681) in the urgent story panel as each construct is called
   on a player, the name as the player actor of the token Beacon_Target. To every player, 5 s (guesses); no client

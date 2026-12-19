@@ -1869,10 +1869,10 @@
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1629502 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale 1.0: its frame's 1.295 against the 1.295 of the frames at the other forges (guess: a forge at scale 1 fits a 1.295 frame).",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1629502 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale as its frame's (a community tester: at its frame's over 1.295 it was too small; guess: forge and frame are drawn to one size).",
    "faction1": 219,
    "faction2": 219,
-   "scale": 1.0
+   "scale": 1.295
   },
   {
    "id": "kv-obj-forge-2",
@@ -1889,10 +1889,10 @@
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1628669 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale 1.0: its frame's 1.295 against the 1.295 of the frames at the other forges (guess: a forge at scale 1 fits a 1.295 frame).",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1628669 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale as its frame's (a community tester: at its frame's over 1.295 it was too small; guess: forge and frame are drawn to one size).",
    "faction1": 219,
    "faction2": 219,
-   "scale": 1.0
+   "scale": 1.295
   },
   {
    "id": "kv-obj-forge-3",
@@ -1909,10 +1909,10 @@
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632362 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale 1.0: its frame's 1.295 against the 1.295 of the frames at the other forges (guess: a forge at scale 1 fits a 1.295 frame).",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632362 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale as its frame's (a community tester: at its frame's over 1.295 it was too small; guess: forge and frame are drawn to one size).",
    "faction1": 219,
    "faction2": 219,
-   "scale": 1.0
+   "scale": 1.295
   },
   {
    "id": "kv-obj-forge-4",
@@ -1929,10 +1929,10 @@
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632481 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale 1.464: its frame's 1.896 against the 1.295 of the frames at the other forges (guess: a forge at scale 1 fits a 1.295 frame).",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632481 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale as its frame's (a community tester: at its frame's over 1.295 it was too small; guess: forge and frame are drawn to one size).",
    "faction1": 219,
    "faction2": 219,
-   "scale": 1.464
+   "scale": 1.896
   },
   {
    "id": "kv-obj-forge-5",
@@ -1949,10 +1949,10 @@
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632364 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale 1.0: its frame's 1.295 against the 1.295 of the frames at the other forges (guess: a forge at scale 1 fits a 1.295 frame).",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632364 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale as its frame's (a community tester: at its frame's over 1.295 it was too small; guess: forge and frame are drawn to one size).",
    "faction1": 219,
    "faction2": 219,
-   "scale": 1.0
+   "scale": 1.295
   },
   {
    "id": "kv-obj-forge-6",
@@ -1969,10 +1969,10 @@
    "role": "object",
    "objective": 461,
    "provenance": "reference",
-   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632482 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale 1.464: its frame's 1.896 against the 1.295 of the frames at the other forges (guess: a forge at scale 1 fits a 1.295 frame).",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4187 Placed on its frame, map prop 1632482 PRP_Vent_Osun_HeatVent_000 (position and yaw from osundungeon.4140.area; a community tester: the forge sat half out of it). Scale as its frame's (a community tester: at its frame's over 1.295 it was too small; guess: forge and frame are drawn to one size).",
    "faction1": 219,
    "faction2": 219,
-   "scale": 1.464
+   "scale": 1.896
   },
   {
    "id": "kv-obj-supplies-1",
