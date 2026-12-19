@@ -370,10 +370,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # normal). The blade is Creature2 51370 "Exanite Shard" (client). Spell 51859 starts them in retail only when a state
   # of the game's own script holds (prerequisite 22225, type 47), which we cannot read: the map script throws them.
   #   lanes: 10 over the half circle that faces the floor (the barriers lie between 96 and 184 degrees from the forge,
-  #     the floor's farthest Fissures at 79 and 237; centred on the way to where he casts the Call), each blade at a
-  #     random angle within its own tenth of the fan, so each wave is spread over it but no line stays safe (the tester:
-  #     fixed lanes, every other wave half a lane on, left a lot of safe spots; a steady turn per wave looked like a
-  #     safe's dial; "we need chance". Designed);
+  #     the floor's farthest Fissures at 79 and 237; centred on the way to where he casts the Call), the lanes evenly
+  #     spaced, the whole wave turned by a random amount of up to one lane gap (the tester: wave 1 at 180 and 185
+  #     degrees, wave 2 at 181 and 186, wave 3 at 178 and 183; their numbers an example; fixed lanes left a lot of
+  #     safe spots);
   #   origin: his place at the forge (derived). UNCLEAR: the one blade timed in retail footage flew a line passing 7 m
   #     from it (see speed), a shifted origin or the /loc's inaccuracy;
   #   reach: 85 m, the barriers 79, 86 and 90 m from the forge (derived from the map props);
@@ -1286,11 +1286,13 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       d = difficulty(state)
       {fx, _fy, fz} = @trogun_forge
       step = @shard_fan / @shard_lanes
+      # (the whole wave turned by one random amount, its lanes evenly spaced as ever)
+      shift = :rand.uniform()
       # (they hit with his numbers: 51860's 1.3 x assault power is his, 1.4k on normal, the tester's retail log)
       stats = case trogun(ctx), do: (%{guid: g} -> %{stats_of: g}; _ -> %{})
 
       for i <- 0..(@shard_lanes - 1),
-          heading = (@shard_heading - @shard_fan / 2 + step * (i + :rand.uniform())) * :math.pi() / 180,
+          heading = (@shard_heading - @shard_fan / 2 + step * (i + shift)) * :math.pi() / 180,
           tag = {:shard, w, i},
           action <- [
             {:spawn, @shard, @trogun_forge,
