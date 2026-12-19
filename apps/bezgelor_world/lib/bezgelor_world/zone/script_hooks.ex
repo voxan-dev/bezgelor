@@ -2401,6 +2401,25 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   # 900 a tick at level 10, retail footage), not the invisible unit's (241). Opt-in: only a boss
   # whose encounter data sets `helpers_inherit` (script flag, Protogames Academy) lends them;
   # every other unit's helpers keep their own stats, as before.
+  # A spawn's `stats_of: guid` names the creature whose offensive stats it casts with, whoever spawned it: a map
+  # script's unit thrown for a boss (the Ruins of Kel Voreth's Exanite Shards hit for Trogun's numbers, 1.4k on
+  # normal, a community tester's retail log). Opt-in: only a spawn that names one.
+  defp inherit_offense(state, _key, guid, _creature_id, %{stats_of: source}) when is_integer(source) do
+    case creature(state, source) do
+      %{entity: %{creature_id: cid} = source_entity} when is_integer(cid) ->
+        own = Map.get(source_entity, :properties) || %{}
+        base = BezgelorWorld.CreatureProperties.properties(cid, source_entity.level || 1)
+        copied = Map.new(@offensive_properties, fn p -> {p, Map.get(own, p) || base[p] || 0.0} end)
+
+        update_creatures(state, [guid], fn c ->
+          %{c | entity: Map.put(c.entity, :properties, Map.merge(Map.get(c.entity, :properties) || %{}, copied))}
+        end)
+
+      _ ->
+        state
+    end
+  end
+
   defp inherit_offense(state, key, guid, creature_id, opts) do
     with true <- opts[:inherit_stats] == true or rankless?(creature_id),
          owner when is_integer(owner) <- owner_of(state, key),

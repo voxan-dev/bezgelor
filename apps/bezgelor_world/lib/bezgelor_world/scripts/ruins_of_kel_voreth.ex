@@ -373,8 +373,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   #     the floor's farthest Fissures at 79 and 237; centred on the way to where he casts the Call), every other wave
   #     half a lane on, the staggered rows of the tester's retail screenshot (derived);
   #   reach: 85 m, the barriers 79, 86 and 90 m from the forge (derived from the map props);
-  #   speed: 16 m/s (estimated from retail footage, a blade near the camera frame by frame: about 4 of its widths a
-  #     second; 10 m/s was definitely too slow, the tester);
+  #   speed: 15 m/s: a blade passes its own width in 0.27 s (the tester, timed in retail footage), taken as 4 m, the
+  #     2 m radius of its hit area (derived; 10 m/s was definitely too slow, the tester);
   #   size: the unit at 1.5 times (its saw is the spell's visual on it: in the footage about 5-6 m across beside a
   #     player, ours looked a little small, the tester; guess);
   #   sway: none, each flies a straight lane (retail videos of a community tester, stills: the rows stay in straight
@@ -387,7 +387,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @shard_lanes 10
   @shard_every_ms 450
   @shard_reach 85.0
-  @shard_speed 16.0
+  @shard_speed 15.0
   @shard_scale 1.5
   @shard_heading 148.0
   @shard_fan 180.0
@@ -1282,13 +1282,15 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       d = difficulty(state)
       {fx, _fy, fz} = @trogun_forge
       step = @shard_fan / @shard_lanes
+      # (they hit with his numbers: 51860's 1.3 x assault power is his, 1.4k on normal, the tester's retail log)
+      stats = case trogun(ctx), do: (%{guid: g} -> %{stats_of: g}; _ -> %{})
 
       for i <- 0..(@shard_lanes - 1),
           heading = (@shard_heading - @shard_fan / 2 + step * (i + 0.5 + rem(w, 2) * 0.5)) * :math.pi() / 180,
           tag = {:shard, w, i},
           action <- [
             {:spawn, @shard, @trogun_forge,
-             %{tag: tag, faction: @hostile, level: trogun_level(state), ground: true, yaw: heading, scale: @shard_scale}},
+             Map.merge(%{tag: tag, faction: @hostile, level: trogun_level(state), ground: true, yaw: heading, scale: @shard_scale}, stats)},
             {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true, untargetable: true, difficulty: d}},
             {:auto_attack, {:spawned, tag}, false},
             {:move_path, {:spawned, tag}, shard_path({fx, @fissure_floor, fz}, heading, step, w + i), @shard_speed},
