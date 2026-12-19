@@ -375,7 +375,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   #   reach: 85 m, the barriers 79, 86 and 90 m from the forge (derived from the map props);
   #   speed: 10 m/s, faster than a run (the tester) and some 15 waves on the floor at once, as the screenshot shows
   #     the floor covered (derived, not measured);
-  #   sway: up to 1 m either side of its lane (guess; a fifth of the lanes' gap, up to 5 m, was too much, the tester);
+  #   sway: none, each flies a straight lane (retail videos of a community tester, stills: the rows stay in straight
+  #     staggered lines; a sway of up to 5 m was too much, the tester);
   #   hit: 51860's 2 m
   #     ellipsoid on the blade (client), see ExaniteShard.
   @shard 51_370
@@ -387,7 +388,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @shard_speed 10.0
   @shard_heading 148.0
   @shard_fan 180.0
-  @shard_sway 1.0
+  @shard_sway 0.0
   # Volcanic Strike (51970, veteran 63106): its 5 m circle lies 7 m ahead of him (TelegraphDamage 7198, its z offset);
   # where it lands it leaves a Fissure, which burns where it lies (Inferno's channel 52014, ticks every 0.5 s) and throws
   # fireballs like the others.
