@@ -1377,8 +1377,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
           {hx, hz}
         end
 
-      apart = :math.sqrt((ax - bx) ** 2 + (az - bz) ** 2)
-      assert apart > 4.0 and apart < 6.5, "the hounds #{Float.round(apart, 1)} m apart"
+      # (across his way: each moves on in its own legs, so along it they may be a step apart)
+      apart = abs((ax - bx) * wz - (az - bz) * wx)
+      assert apart > 4.0 and apart < 6.0, "the hounds #{Float.round(apart, 1)} m apart across his way"
     end
 
     # A community tester (in game): a construct ran to its player, hit once and went back; one stood on after its
