@@ -99,6 +99,8 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:hold, who, ms}` - stand still, no swings, for `ms`
     * `{:settle, who}` - a unit a script has moved about (`:pose`) is an ordinary creature again where it is: on the
       ground, that place its home (where it resets to), and it attacks its target or the nearest living player
+    * `{:settle, who, :idle}` - the same, but it attacks no one: it starts a fight only by the usual rules (a player
+      within its notice range, or one who hits it)
     * `{:set_faction, who, faction_id}` - ServerEntityFaction (NF `SetFaction`)
     * `{:set_flags, who, %{...}}` - server-side behaviour flags, merged:
       `invulnerable` (damage refused), `passive` (never aggroes),

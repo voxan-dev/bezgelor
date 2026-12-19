@@ -1433,6 +1433,10 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     Enum.reduce(guids, state, &aggro_spawn(&2, key, &1))
   end
 
+  # (`:idle`: the same, without the attack: it starts a fight only by the usual rules, `CreatureCombat.aggro_target/3`)
+  defp apply_action(state, key, {:settle, who, :idle}, _e),
+    do: update_creatures(state, units(state, key, who), &CreatureCombat.script_settle(&1, now()))
+
   defp apply_action(state, key, {:stop, who}, _e),
     do: update_creatures(state, units(state, key, who), &CreatureCombat.script_stop(&1, now()))
 

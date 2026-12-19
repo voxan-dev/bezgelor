@@ -1336,6 +1336,25 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
     # A community tester saw Drokk's walls standing from 210 m and more (in game): beyond the view range (200 m) the
     # client knew no door unit for the prop and drew the wall as the map has it. The walls are seen from afar.
+    # A community tester's account of retail: Drokk's Protectors come out to their places and are ordinary creatures
+    # there, fighting when attacked or when a player comes within reach. `{:settle, who}` attacked the nearest player
+    # at any distance; the guards settle `:idle`.
+    test "Drokk's Protectors walk to their places and attack no one out of reach" do
+      zone = dungeon_zone()
+      # (within the 120 m that brings them out, some 70 m from either place)
+      player = join(zone, position: {596.0, -882.84, 860.0})
+
+      assert_action(zone, {:settle, _, :idle}, 12_000)
+      Process.sleep(1_500)
+
+      for {place, _yaw} <- Dungeon.drokk_guards() do
+        assert [%{entity: %{guid: guid}}] = eventually(fn -> creatures_of(zone, 37_110, place, 3.0) end, 2_000)
+        c = Instance.get_creature(zone, guid)
+        refute c.ai.state == :combat
+        refute Map.get(c.ai, :target_guid) == player
+      end
+    end
+
     test "Drokk's walls are seen from afar: their door units come into view beyond the view range" do
       zone = dungeon_zone()
       wall = {594.9, -869.26, 880.7}

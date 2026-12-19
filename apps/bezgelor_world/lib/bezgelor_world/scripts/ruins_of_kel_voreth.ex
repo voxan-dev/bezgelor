@@ -826,7 +826,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # (at its place: an ordinary creature there, looking the tester's way)
   def on_timer({:guard_in, tag, ahead}, _data, _ctx),
     do: [
-      {:settle, {:spawned, tag}},
+      {:settle, {:spawned, tag}, :idle},
       {:face, {:spawned, tag}, ahead}
     ]
 
