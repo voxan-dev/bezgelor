@@ -1332,16 +1332,27 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
     # A community tester (in game): a construct ran to its player, hit once and went back; one stood on after its
     # Self-Destruct. They swing at no one, go off when a player is inside the 7 m circle, and die of it.
-    test "a Destructo Construct does not swing; it self-destructs within 7 m of a player and dies" do
+    # A community tester (retail): a Destructo Construct blows up only by the player it is after, never by another one
+    # who happens to stand near it.
+    test "a Destructo Construct does not swing; it self-destructs within 7 m of its own target and dies" do
       zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [35_424], BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct, nil}])
-      player = join(zone, position: {596.0, -882.83, 930.0})
+      near = join(zone, position: {596.0, -882.83, 930.0})
+      far = join(zone, position: {596.0, -882.83, 966.0})
       Instance.scripts(zone, {:signal_maps, :spawn, {35_424, {596.0, -882.83, 936.0}, 25}})
       [%{entity: %{guid: construct}}] = eventually(fn -> creatures_of(zone, 35_424, {596.0, -882.83, 936.0}, 1.0) end, 3_000)
       assert_action(zone, {:auto_attack, :self, false}, 2_000)
+
+      # after the far player, it stands 6 m from the near one: nothing happens
+      Instance.scripts(zone, {:signal_maps, :act, [{:hold, construct, 60_000}, {:fixate, construct, far, 60_000}]})
+      Process.sleep(1_500)
+      refute Enum.any?(actions(zone), &match?({_, {:cast, :self, 39_202, :self}}, &1)), "it blew up by a player it is not after"
+
+      # now after the near player, 6 m away: it blows up and dies
+      Instance.scripts(zone, {:signal_maps, :act, [{:fixate, construct, near, 60_000}]})
       assert_action(zone, {:cast, :self, 39_202, :self}, 3_000)
       dead? = fn -> match?(%{entity: %{health: 0}}, Instance.get_creature(zone, construct)) or Instance.get_creature(zone, construct) == nil end
       assert eventually(dead?, 3_000), "it dies"
-      assert {:ok, %{health: h}} = Instance.get_entity(zone, player)
+      assert {:ok, %{health: h}} = Instance.get_entity(zone, near)
       assert h > 0, "the player is alive"
     end
 

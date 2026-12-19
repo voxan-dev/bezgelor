@@ -1603,7 +1603,7 @@ end
 defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct do
   @moduledoc """
   Drokk's Destructo Constructs (35424, veteran 56496): chase their fixated player and Self-Destruct (Spell4 39202) when
-  one is inside its circle (TelegraphDamage 2096: 7 m). They swing at no one on the way (a community tester, in game:
+  that player (no other: a community tester, retail) is inside its circle (TelegraphDamage 2096: 7 m). They swing at no one on the way (a community tester, in game:
   one ran to its player, hit once and went back), and die of it (the tester: one stood on after its Self-Destruct): the
   spell's caster row hurts the construct itself, which the server does not take as a kill, so the script kills it.
   """
@@ -1625,13 +1625,12 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct do
   def on_timer(:poll, _data, ctx) do
     case Context.owner(ctx) do
       %{position: position, alive?: true} ->
-        case Context.players_in_range(ctx, position, @reach) do
-          [_ | _] ->
-            [{:set_flags, :self, %{no_loot: true}}, {:cast, :self, @self_destruct, :self}, {:timer, :gone, @dies_ms}]
+        # (only its own target: the player its Tracking Beacon called it on, a community tester, retail)
+        target = target(ctx)
 
-          [] ->
-            [{:timer, :poll, @poll_ms}]
-        end
+        if target != nil and Enum.any?(Context.players_in_range(ctx, position, @reach), &(&1.guid == target)),
+          do: [{:set_flags, :self, %{no_loot: true}}, {:cast, :self, @self_destruct, :self}, {:timer, :gone, @dies_ms}],
+          else: [{:timer, :poll, @poll_ms}]
 
       _ ->
         :ok
@@ -1640,6 +1639,18 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct do
 
   def on_timer(:gone, _data, _ctx), do: [{:kill, :self}]
   def on_timer(_name, _data, _ctx), do: :ok
+
+  # The player it is fixated on (the map script's or the encounter's `fixate`), else the one it fights.
+  defp target(ctx) do
+    c = ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner]
+    now = Context.now(ctx)
+
+    case c do
+      %{fixate: {guid, until}} when until > now -> guid
+      %{ai: %{target_guid: guid}} when is_integer(guid) -> guid
+      _ -> nil
+    end
+  end
 end
 
 defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
