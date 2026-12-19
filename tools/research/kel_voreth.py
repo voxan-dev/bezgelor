@@ -296,7 +296,7 @@ def drokk_script():
                    phases=['1', '3', '5', 'v1', 'v3', 'v5', 'v6', 'v8'], jitter=2000,
                    hazard={'creature': 56572, 'linger_ms': 1500, 'level': LEVEL, 'faction': 691}, burst={'count': 4, 'every_ms': 1500}),
                 ab('Enslave', 39201, 10000, 70000, 'self', 'derived (spell: 2 s cast, tether 45 s via 39274) / reference (everyone to the edge and tethered to Enslavement Units about 10 s in) / guess (the edge point, 3 units, cadence)',
-                   'Spell4 39201 + proxy 39274; units 35418/35535 (' + KVW + '). The tether (hold at the unit for 45 s) is the spell\'s own aura; killing a unit frees the players (script)',
+                   'Spell4 39201 + proxy 39274; units 35418/35535 (' + KVW + '). The tether (hold at the unit for 45 s) is the spell\'s own aura; killing a unit frees only the players it holds (script; a community tester, retail: you free only yourself)',
                    phases=['3'], jitter=0,
                    actions=[{'push': 'players', 'to': DROKK_EDGE}, {'spawn': nv(35418, 35419), 'at': DROKK_TETHER_POINTS, 'tag': 'tethers', 'faction': 691, 'level': LEVEL}]),
                 ab('Suppression Wave', 59041, 22000, 28000, 'self', 'derived (spell 59041 -> 51563: 3 s cast, rings from 10 m to 45 m; interrupt armor 2) / reference (for the rest of the fight) / guess (cadence)',

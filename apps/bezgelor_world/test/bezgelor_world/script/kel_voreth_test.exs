@@ -1130,6 +1130,15 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Process.sleep(500)
       # (only the nearer unit holds the player)
       assert Enum.count(actions(zone), &match?({_, {:apply_aura, ^player, 39_274, :self}}, &1)) == 1
+      # (killing the far unit frees nobody: a unit frees only whom it holds; a community tester, retail)
+      [%{entity: %{guid: far} = e}] = creatures_of(zone, 35_418, {30.0, 0.0, 0.0}, 1.0)
+      {:ok, :killed, _} = damage(zone, far, player, e.health + 10)
+      Process.sleep(300)
+      refute Enum.any?(actions(zone), &match?({_, {:remove_aura, ^player, 39_274}}, &1))
+      # (killing the one that holds the player frees them)
+      [%{entity: %{guid: near} = n}] = creatures_of(zone, 35_418, {2.0, 0.0, 0.0}, 1.0)
+      {:ok, :killed, _} = damage(zone, near, player, n.health + 10)
+      assert_action(zone, {:remove_aura, ^player, 39_274}, 2_000)
     end
 
     test "the Eldan Phase Monitors (459) disable the blasts" do

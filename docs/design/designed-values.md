@@ -14440,7 +14440,7 @@ its own label and basis.
   chase phases at 40% / 63% / 25% are 50 s interludes (invulnerable) with three
   Destructo Constructs fixating a random player, re-targeted every 15 s by
   Reorient; Enslave drops everyone at the room's edge (WL27958) with three
-  Enslavement Units, killing one frees the group.** Basis: reference phases,
+  Enslavement Units, killing one frees the players it holds.** Basis: reference phases,
   derived spells, guess durations, points (unassigned anchors of his room) and
   the interludes. The veteran's room-wide shockwave (phase 6) has no spell in
   the tables and is not built. Where: JSON drokk, `RuinsOfKelVoreth.*Construct`.
@@ -14485,7 +14485,8 @@ its own label and basis.
   (628.8, 943.9) and (612.2, 917.7), anchors of the room's floor (guess), instead of WorldLocation2 27958 and two
   anchors east of the walls. 0.3 s after they appear (guess), each unit casts Enslave's tether (39274) on the
   players nearest to it (guess: which unit holds whom), so the tether (CCStateAdditionalData 86 / 87: the unit
-  35418 / 35419, 9 m) is anchored on the unit (a community tester, retail: the units tether the players).
+  35418 / 35419, 9 m) is anchored on the unit (a community tester, retail: the units tether the players). Killing a unit frees only
+  the players it holds (the tester, retail: you free only yourself).
 - **The exo-lab platforms (reference: a community tester's account of retail: the antenna is used, the platforms
   rise, the panel up top turns the laser off; derived: the fourteen PRP_PlayerPaths_Explorer_EldanPlatform_004
   props of the area files in four groups, the Eldan Energy Platform unit 33763, the prop model's

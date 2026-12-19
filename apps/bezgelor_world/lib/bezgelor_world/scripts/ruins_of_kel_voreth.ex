@@ -1040,7 +1040,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
   the players nearest to it (Enslave's proxy 39274: its Tether rows name CCStateAdditionalData 86 /
   87, whose `dataInt00` is the normal / veteran unit, 35418 / 35419, and a 9 m length), so the
   tether is anchored on the unit, its caster (a community tester, retail: the units tether the
-  players). Killing one frees everyone.
+  players). Killing one frees only the players it holds (the tester: you free only yourself).
   """
   use BezgelorWorld.Script, creature: [35_418, 35_419, 35_535, 35_536]
 
@@ -1064,10 +1064,14 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
     with %{guid: me} <- Context.owner(ctx) do
       units = for id <- @tether_units, c <- Context.creatures(ctx, id), c.alive?, do: c
 
-      for p <- Context.players(ctx),
-          p.alive?,
-          %{guid: ^me} <- [Enum.min_by(units, &Context.distance(&1.position, p.position), fn -> nil end)],
-          do: {:apply_aura, p.guid, @tether, :self}
+      held =
+        for p <- Context.players(ctx),
+            p.alive?,
+            %{guid: ^me} <- [Enum.min_by(units, &Context.distance(&1.position, p.position), fn -> nil end)],
+            do: p.guid
+
+      # (the unit remembers whom it holds: its death frees only them)
+      {for(guid <- held, do: {:apply_aura, guid, @tether, :self}), held}
     else
       _ -> :ok
     end
@@ -1075,8 +1079,14 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
 
   def on_timer(_name, _data, _ctx), do: :ok
 
+  # Killing a unit frees only the players it holds (a community tester, retail: "you free only yourself").
   @impl true
-  def on_death(_killer, _ctx), do: [{:remove_aura, :players, @tether}]
+  def on_death(_killer, ctx) do
+    case Context.state(ctx) do
+      held when is_list(held) -> for guid <- held, do: {:remove_aura, guid, @tether}
+      _ -> :ok
+    end
+  end
 end
 
 defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
