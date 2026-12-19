@@ -364,6 +364,27 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @monument %{0 => 52_572, 1 => 67_362}
   @molten_breath 53_077
   @exanite_weapon_ms 17_600
+  # Exanite Shards in his second Exanite Weapon (a community tester's retail videos and notes, 2026-12-19): 31 waves of
+  # 10 spinning blades over the cast, from his forge out to the barriers, swaying left and right more the farther they
+  # fly, never crossing; each blade hits a player once, 1.4k (Exanite Shards - Damage 51860: 1.3 x assault power,
+  # normal). The blade is Creature2 51370 "Exanite Shard" (client). Spell 51859 starts them in retail only when a state
+  # of the game's own script holds (prerequisite 22225, type 47), which we cannot read: the map script throws them.
+  #   lanes: 10 over the half circle that faces the floor (the barriers lie between 96 and 184 degrees from the forge,
+  #     the floor's farthest Fissures at 79 and 237; centred on the way to where he casts the Call), every other wave
+  #     half a lane on, the staggered rows of the tester's retail screenshot (derived);
+  #   reach: 85 m, the barriers 79, 86 and 90 m from the forge (derived from the map props);
+  #   speed: 10 m/s, faster than a run (the tester) and some 15 waves on the floor at once, as the screenshot shows
+  #     the floor covered (derived, not measured);
+  #   sway: up to a fifth of the gap between two lanes either side, so they never cross (guess); hit: within 1.5 m (guess).
+  @shard 51_370
+  @shard_damage 51_860
+  @shard_waves 31
+  @shard_lanes 10
+  @shard_every_ms 565
+  @shard_reach 85.0
+  @shard_speed 10.0
+  @shard_heading 148.0
+  @shard_fan 180.0
   # Volcanic Strike (51970, veteran 63106): its 5 m circle lies 7 m ahead of him (TelegraphDamage 7198, its z offset);
   # where it lands it leaves a Fissure, which burns where it lies (Inferno's channel 52014, ticks every 0.5 s) and throws
   # fireballs like the others.
@@ -1235,14 +1256,44 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       %{alive?: true, creature_id: id} ->
         {actions, state} = trogun_weapon(state(ctx), 1)
 
+        shards = for w <- 0..(@shard_waves - 1), do: {:timer, {:shard_wave, w}, 300 + w * @shard_every_ms}
+
         {[{:set_flags, guid, %{stationary: true}}, {:cast, guid, @exanite_weapon, :self},
-          {:timer, {:trogun_forge_done, id}, @exanite_weapon_ms}] ++ actions,
+          {:timer, {:trogun_forge_done, id}, @exanite_weapon_ms}] ++ shards ++ actions,
          state}
 
       _ ->
         :ok
     end
   end
+
+  # A wave of Exanite Shards from the forge: each blade flies its lane out to the barriers, swaying (see @shard).
+  def on_timer({:shard_wave, w}, _data, ctx) do
+    state = state(ctx)
+
+    if Map.get(state, :trogun_on, false) do
+      d = difficulty(state)
+      {fx, _fy, fz} = @trogun_forge
+      step = @shard_fan / @shard_lanes
+
+      for i <- 0..(@shard_lanes - 1),
+          heading = (@shard_heading - @shard_fan / 2 + step * (i + 0.5 + rem(w, 2) * 0.5)) * :math.pi() / 180,
+          tag = {:shard, w, i},
+          action <- [
+            {:spawn, @shard, @trogun_forge,
+             %{tag: tag, faction: @hostile, level: trogun_level(state), ground: true, yaw: heading}},
+            {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true, untargetable: true, difficulty: d}},
+            {:auto_attack, {:spawned, tag}, false},
+            {:move_path, {:spawned, tag}, shard_path({fx, @fissure_floor, fz}, heading, step, w + i), @shard_speed},
+            {:timer, {:shard_gone, tag}, round(@shard_reach / @shard_speed * 1000) + 300}
+          ],
+          do: action
+    else
+      :ok
+    end
+  end
+
+  def on_timer({:shard_gone, tag}, _data, _ctx), do: [{:despawn, {:spawned, tag}}]
 
   def on_timer({:trogun_forge_done, id}, _data, ctx) do
     if Map.get(state(ctx), :trogun_on, false), do: [{:signal, {:creature_id, id}, :phase, 4}], else: :ok
@@ -1644,6 +1695,19 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     {fissure_gone(old) ++ heads_gone() ++ heads ++ rock ++ waves ++ fire ++
        [{:timer, :trogun_weapon_done, @exanite_weapon_ms}],
      Map.merge(state, %{trogun_on: true, fissures: %{}, fire_run: run})}
+  end
+
+  # A blade's way out (x grows with sin of the heading, z with its cos: the bearings of the map props above): every 5 m
+  # a point on its lane, pushed aside by a sway that grows with the distance, up to a fifth of the lanes' gap there.
+  defp shard_path({fx, fy, fz}, heading, step_deg, seed) do
+    gap = step_deg * :math.pi() / 180
+    phase = seed * 1.7
+
+    for k <- 1..round(@shard_reach / 5.0) do
+      r = k * 5.0
+      side = r * gap * 0.2 * :math.sin(phase + r / 6.0)
+      {fx + r * :math.sin(heading) + side * :math.cos(heading), fy, fz + r * :math.cos(heading) - side * :math.sin(heading)}
+    end
   end
 
   defp fissure_key(state), do: {Map.get(state, :fissure_n, 0), Map.update(state, :fissure_n, 1, &(&1 + 1))}
@@ -2310,4 +2374,39 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
   end
 
   defp trogun(ctx), do: Enum.find_value(@trogun, &List.first(Context.creatures(ctx, &1)))
+end
+
+defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.ExaniteShard do
+  @moduledoc """
+  Trogun's Exanite Shards (Creature2 51370), the blades of his second Exanite Weapon: the map script throws them from
+  the forge along their lanes. A blade hurts each player it passes once (a community tester, retail: 1.4k): it casts
+  Exanite Shards - Damage (51860) at them. The spell has no telegraph, so its rows land on the player it is cast at.
+  """
+  use BezgelorWorld.Script, creature: 51_370
+
+  alias BezgelorWorld.Script.Context
+
+  @damage 51_860
+  # (within this of the blade's middle: guess)
+  @hit_reach 1.5
+  @poll_ms 100
+
+  @impl true
+  def on_add_to_map(_ctx), do: [{:auto_attack, :self, false}, {:timer, :poll, @poll_ms, []}]
+
+  @impl true
+  def on_timer(:poll, hit, ctx) do
+    # (where it is now on its way: a moving unit's stored position is where its move began)
+    case ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
+      %{entity: _} = c ->
+        position = BezgelorWorld.Zone.CreatureCombat.current_position(c, Context.now(ctx))
+        new = for p <- Context.players_in_range(ctx, position, @hit_reach), p.alive?, p.guid not in hit, do: p.guid
+        for(guid <- new, do: {:cast, :self, @damage, guid}) ++ [{:timer, :poll, @poll_ms, new ++ hit}]
+
+      _ ->
+        :ok
+    end
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
 end
