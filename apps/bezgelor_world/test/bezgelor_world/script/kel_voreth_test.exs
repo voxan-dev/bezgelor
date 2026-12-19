@@ -345,6 +345,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     state
   end
 
+  defp flat({x, _, z}, {a, _, c}), do: :math.sqrt((x - a) ** 2 + (z - c) ** 2)
+
   defp player_health(zone, player) do
     {:ok, e} = Instance.get_entity(zone, player)
     e.health
@@ -524,24 +526,23 @@ defmodule BezgelorWorld.Script.KelVorethTest do
   # -- Drokk ---------------------------------------------------------------------------------------
 
   describe "Slavemaster Drokk" do
-    # A community tester was pushed outside the walls that rise at the pull (the earlier edge point lay beyond them).
-    test "Enslave drops the group and stands its Enslavement Units inside the walls round his floor" do
+    # A community tester's report of retail: Enslave puts every player out of the Suppression Wave's reach (45 m)
+    # yet inside the walls, each with a unit of their own; never two players within 9 m of one unit.
+    test "Enslave: a place for each player, inside the walls, out of the waves' reach, far apart" do
       [drokk] = Enum.filter(doc()["encounters"], &(&1["id"] == "drokk"))
-      [enslave] = Enum.filter(drokk["script"]["encounter"]["abilities"], &(&1["name"] == "Enslave" and &1["actions"]))
-      # (the middle of the five wall props; the nearest east of it stands 49.6 m off)
-      middle = {595.8, 914.4}
+      [enslave] = Enum.filter(drokk["script"]["encounter"]["abilities"], &(&1["name"] == "Enslave"))
+      assert enslave["actions"] == [%{"signal" => "map", "name" => "drokk_enslave", "data" => %{}}]
+      # (where he mostly stood: the archive's sightings of him)
+      drokk_at = {590.0, -882.83, 955.0}
+      spots = Dungeon.enslave_spots(drokk_at, 5)
+      assert length(spots) == 5
 
-      points =
-        Enum.flat_map(enslave["actions"], fn
-          %{"push" => _, "to" => to} -> [to]
-          %{"spawn" => _, "at" => at} -> at
-          _ -> []
-        end)
-
-      assert length(points) == 4
-
-      for [x, _y, z] <- points do
-        assert :math.sqrt((x - elem(middle, 0)) ** 2 + (z - elem(middle, 1)) ** 2) < 45.0, "#{x}/#{z} inside the walls"
+      for {unit, player} <- spots do
+        # (the units at the archive's places: 39 to 46 m from him; the player beyond, and on its tether)
+        assert flat(unit, drokk_at) > 38.0 and flat(player, drokk_at) > flat(unit, drokk_at)
+        assert flat(unit, player) < 9.0
+        # (never two players within 9 m of one unit)
+        for {other, _} <- spots, other != unit, do: assert(flat(other, player) > 9.0, "#{inspect(player)} near #{inspect(other)}")
       end
     end
 
@@ -1249,6 +1250,17 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Process.sleep(600)
       moved = player_health(zone, player)
       assert eventually(fn -> player_health(zone, player) < moved end, 2_000), "a pulse where the beam is now"
+    end
+
+    test "Enslave: each player is put at a place of their own, with an Enslavement Unit that holds only them" do
+      zone = dungeon_zone()
+      one = join(zone, position: {596.0, -882.83, 930.0})
+      two = join(zone, position: {600.0, -882.83, 930.0})
+      Instance.scripts(zone, {:signal_maps, "drokk_enslave", %{}})
+      assert_action(zone, {:push, ^one, _}, 2_000)
+      assert_action(zone, {:push, ^two, _}, 2_000)
+      assert_action(zone, {:spawn, 35_418, _, %{script_data: %{holds: ^one}}})
+      assert_action(zone, {:spawn, 35_418, _, %{script_data: %{holds: ^two}}})
     end
 
     test "the Eldan Phase Monitors (459) disable the blasts" do

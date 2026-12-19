@@ -8094,44 +8094,12 @@
        ],
        "actions": [
         {
-         "push": "players",
-         "to": [
-          637.0,
-          -882.8,
-          918.3
-         ]
-        },
-        {
-         "spawn": {
-          "normal": 35418,
-          "veteran": 35419
-         },
-         "at": [
-          [
-           628.8,
-           -882.8,
-           943.9
-          ],
-          [
-           637.0,
-           -882.8,
-           918.3
-          ],
-          [
-           612.2,
-           -882.8,
-           917.7
-          ]
-         ],
-         "tag": "tethers",
-         "faction": 691,
-         "level": {
-          "normal": 25,
-          "veteran": 50
-         }
+         "signal": "map",
+         "name": "drokk_enslave",
+         "data": {}
         }
        ],
-       "basis": "derived (spell: 2 s cast, tether 45 s via 39274) / reference (everyone to the edge and tethered to Enslavement Units about 10 s in) / guess (the edge point and the 3 units on the east floor of the room, inside the walls that rise at the pull: a community tester was pushed outside them from the earlier points, WorldLocation2 27958 and two anchors east of the walls; cadence); Spell4 39201 + proxy 39274; units 35418/35535 (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). The tether (hold at the unit for 45 s) is the spell's own aura; killing a unit frees only the players it holds (script; a community tester, retail: you free only yourself) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): Enslave 12 s and 23 s after he comes back (12 s taken).",
+       "basis": "derived (spell: 2 s cast, tether 45 s via 39274) / reference (everyone to the edge and tethered to Enslavement Units about 10 s in) / guess (the edge point and the 3 units on the east floor of the room, inside the walls that rise at the pull: a community tester was pushed outside them from the earlier points, WorldLocation2 27958 and two anchors east of the walls; cadence); Spell4 39201 + proxy 39274; units 35418/35535 (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). The tether (hold at the unit for 45 s) is the spell's own aura; killing a unit frees only the players it holds (script; a community tester, retail: you free only yourself) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): Enslave 12 s and 23 s after he comes back (12 s taken). Each player is put out of the Suppression Wave's reach yet inside the walls, each with an Enslavement Unit of their own that tethers them for as long as it lives; never two players within 9 m of one unit (the map script; a community tester's report of retail, 2026-12-19).",
        "provenance": "reference"
       },
       {

@@ -250,6 +250,21 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @wave_again_ms 3_500
   @wave_every_ms 25_000
   @melee 6.0
+  # Enslave (a community tester's report of retail): every player is put out of the Suppression Wave's reach (its
+  # rings go out to 45 m from him) yet inside the walls (49.6 m from the floor's middle to the nearest), each with an
+  # Enslavement Unit of their own that holds them on its 9 m tether; never two players within 9 m of one unit.
+  # The units stand at the five places the Jabbithole archive saw them at (its sightings of "Enslavement Unit",
+  # whole metres; 39 to 46 m from where Drokk mostly stood, 15 to 18 m apart), the middle one first, then outward;
+  # each player 3 m beyond their unit, away from Drokk (guess).
+  @enslave_units [
+    {597.0, -882.83, 911.0},
+    {582.0, -882.83, 913.0},
+    {614.0, -882.83, 917.0},
+    {567.0, -882.83, 923.0},
+    {627.0, -882.83, 927.0}
+  ]
+  @enslave_player_off 3.0
+  @enslave_ids %{0 => 35_418, 1 => 35_419}
   @protector %{0 => 37_110, 1 => 37_111}
   @probe %{0 => 37_791, 1 => 37_792}
   @guard_side 2.0
@@ -427,6 +442,29 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       end
 
     {Enum.map(spots, &bomb_out(state, &1)), state}
+  end
+
+  # Enslave: each player to a place of their own, each with an Enslavement Unit that tethers them.
+  defp signal("drokk_enslave", _boss, state, ctx) do
+    players = for p <- Context.players_in_range(ctx, @floor_middle, 80.0), p.alive?, do: p.guid
+    from = case drokk(ctx) do
+      %{position: at} -> at
+      _ -> @drokk_gate
+    end
+
+    actions =
+      players
+      |> Enum.zip(enslave_spots(from, length(players)))
+      |> Enum.flat_map(fn {player, {unit, spot}} ->
+        [
+          {:push, player, spot},
+          {:spawn, @enslave_ids[difficulty(state)], unit,
+           %{tag: :enslave_units, faction: @hostile, level: if(difficulty(state) == 1, do: 50, else: 25),
+             script_data: %{holds: player}}}
+        ]
+      end)
+
+    {actions, state}
   end
 
   defp signal("boss_down", "drokk", state, ctx),
@@ -935,6 +973,26 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   defp drokk(ctx), do: ctx |> nearest(@drokk_ids, @drokk_gate, 400.0) |> List.first()
 
+  @doc """
+  Enslave's places for `n` players, Drokk standing at `from`: `[{unit place, player place}]`, a unit of the archive's
+  places each (again from the first past five), the player 3 m beyond it, away from him.
+  """
+  def enslave_spots(from, n) do
+    for k <- 0..(n - 1)//1 do
+      unit = Enum.at(@enslave_units, rem(k, length(@enslave_units)))
+      {unit, away(unit, from, @enslave_player_off)}
+    end
+  end
+
+  # `metres` from `at`, away from `from` (on the ground).
+  defp away({x, y, z} = at, {fx, _, fz}, metres) do
+    d = :math.sqrt((x - fx) ** 2 + (z - fz) ** 2)
+
+    if d == 0,
+      do: at,
+      else: {Float.round(x + (x - fx) / d * metres, 2), y, Float.round(z + (z - fz) / d * metres, 2)}
+  end
+
   @doc "The places of Drokk's 80 % Bombshells (a grid over his floor, from the tester's first one)."
   def bomb_spots do
     {ax, y, az} = @bomb_first
@@ -966,7 +1024,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   defp drokk_clear(ctx) do
     show = for d <- List.wrap(drokk(ctx)), a <- back(d.guid), do: a
     constructs = for n <- 0..(@constructs - 1), do: {:despawn, {:spawned, {:drokk_construct, n}}}
-    show ++ [{:despawn, {:spawned, :drokk_bombs}} | constructs]
+    show ++ [{:despawn, {:spawned, :drokk_bombs}}, {:despawn, {:spawned, :enslave_units}} | constructs]
   end
 
   defp nearest(ctx, ids, at, range) do
@@ -1334,11 +1392,12 @@ end
 
 defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
   @moduledoc """
-  Drokk's Enslavement Units (35418, 35419, 35535, 35536). When Enslave brings them, each tethers
-  the players nearest to it (Enslave's proxy 39274: its Tether rows name CCStateAdditionalData 86 /
-  87, whose `dataInt00` is the normal / veteran unit, 35418 / 35419, and a 9 m length), so the
-  tether is anchored on the unit, its caster (a community tester, retail: the units tether the
-  players). Killing one frees only the players it holds (the tester: you free only yourself).
+  Drokk's Enslavement Units (35418, 35419, 35535, 35536). Enslave puts each player at a place of their own with a
+  unit of their own (the map script, `script_data` `holds`), and the unit tethers that player (Enslave's proxy 39274:
+  its Tether rows name CCStateAdditionalData 86 / 87, whose `dataInt00` is the normal / veteran unit, 35418 / 35419,
+  and a 9 m length), anchored on the unit, its caster. The tether holds as long as the unit lives (a community
+  tester's report of retail): the tether's own 45 s is renewed while it does (every 40 s, designed), and killing the
+  unit frees its player. A unit placed without a player of its own tethers the players nearest to it.
   """
   use BezgelorWorld.Script, creature: [35_418, 35_419, 35_535, 35_536]
 
@@ -1346,8 +1405,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
 
   @tether 39_274
   @tether_units [35_418, 35_419]
-  # (a tick after the spawn, when all of Enslave's units stand and the push has landed)
+  # (a tick after the spawn, when the push has landed)
   @tether_after_ms 300
+  # (before the tether's own 45 s run out)
+  @renew_ms 40_000
 
   @impl true
   def on_add_to_map(ctx) do
@@ -1360,18 +1421,26 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
   @impl true
   def on_timer(:tether, _data, ctx) do
     with %{guid: me} <- Context.owner(ctx) do
-      units = for id <- @tether_units, c <- Context.creatures(ctx, id), c.alive?, do: c
-
       held =
-        for p <- Context.players(ctx),
-            p.alive?,
-            %{guid: ^me} <- [Enum.min_by(units, &Context.distance(&1.position, p.position), fn -> nil end)],
-            do: p.guid
+        case holds(ctx) do
+          player when is_integer(player) -> [player]
+          _ -> nearest_players(ctx, me)
+        end
 
       # (the unit remembers whom it holds: its death frees only them)
-      {for(guid <- held, do: {:apply_aura, guid, @tether, :self}), held}
+      {for(guid <- held, do: {:apply_aura, guid, @tether, :self}) ++ [{:timer, :renew, @renew_ms}], held}
     else
       _ -> :ok
+    end
+  end
+
+  def on_timer(:renew, _data, ctx) do
+    case Context.state(ctx) do
+      held when is_list(held) and held != [] ->
+        for(guid <- held, do: {:apply_aura, guid, @tether, :self}) ++ [{:timer, :renew, @renew_ms}]
+
+      _ ->
+        :ok
     end
   end
 
@@ -1384,6 +1453,22 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
       held when is_list(held) -> for guid <- held, do: {:remove_aura, guid, @tether}
       _ -> :ok
     end
+  end
+
+  defp holds(ctx) do
+    case ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
+      %{spawn_def: %{script_data: %{holds: player}}} -> player
+      _ -> nil
+    end
+  end
+
+  defp nearest_players(ctx, me) do
+    units = for id <- @tether_units, c <- Context.creatures(ctx, id), c.alive?, do: c
+
+    for p <- Context.players(ctx),
+        p.alive?,
+        %{guid: ^me} <- [Enum.min_by(units, &Context.distance(&1.position, p.position), fn -> nil end)],
+        do: p.guid
   end
 end
 

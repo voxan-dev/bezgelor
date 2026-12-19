@@ -14490,13 +14490,16 @@ its own label and basis.
   no one when it targeted herself):** the 7 s channel (40740, 5 % health a pulse) goes to the most wounded live
   creature of her faction within 40 m (the spell's range), herself when no one is hurt (encounter target
   `wounded_ally`, opt-in; which ally: guess).
-- **Drokk's Enslave inside the walls (reference: a community tester was pushed outside the walls by it):** the
-  group is dropped on the east floor of the room (637.0, 918.3) and the three Enslavement Units stand there and at
-  (628.8, 943.9) and (612.2, 917.7), anchors of the room's floor (guess), instead of WorldLocation2 27958 and two
-  anchors east of the walls. 0.3 s after they appear (guess), each unit casts Enslave's tether (39274) on the
-  players nearest to it (guess: which unit holds whom), so the tether (CCStateAdditionalData 86 / 87: the unit
-  35418 / 35419, 9 m) is anchored on the unit (a community tester, retail: the units tether the players). Killing a unit frees only
-  the players it holds (the tester, retail: you free only yourself).
+- **Drokk's Enslave (reference: a community tester's report of retail, 2026-12-19: every player is put out of the
+  Suppression Wave's reach but inside the walls, each with an Enslavement Unit of their own that tethers them for
+  as long as it lives, never two players within 9 m of one unit; derived: the unit places):** the map script puts
+  each player 3 m beyond a unit of their own (away from Drokk; guess), the units at the five places the Jabbithole
+  archive saw them at (597/911, 582/913, 614/917, 567/923, 627/927: 39 to 46 m from where he mostly stood, 15 to
+  18 m apart), the middle one first. 0.3 s after it appears (guess) each unit casts Enslave's tether (39274) on its
+  player, so the tether (CCStateAdditionalData 86 / 87: the unit 35418 / 35419, 9 m) is anchored on the unit; its
+  45 s are renewed every 40 s while the unit lives (designed). Killing a unit frees its player. Before, the whole
+  group was dropped on one point, so one unit held everyone and a player left outside its 9 m circle could not
+  move (the tester, in game).
 - **The exo-lab platforms (reference: a community tester's account of retail: the antenna is used, the platforms
   rise, the panel up top turns the laser off; derived: the fourteen PRP_PlayerPaths_Explorer_EldanPlatform_004
   props of the area files in four groups, the Eldan Energy Platform unit 33763, the prop model's
