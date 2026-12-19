@@ -370,8 +370,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # normal). The blade is Creature2 51370 "Exanite Shard" (client). Spell 51859 starts them in retail only when a state
   # of the game's own script holds (prerequisite 22225, type 47), which we cannot read: the map script throws them.
   #   lanes: 10 over the half circle that faces the floor (the barriers lie between 96 and 184 degrees from the forge,
-  #     the floor's farthest Fissures at 79 and 237; centred on the way to where he casts the Call), every other wave
-  #     half a lane on, the staggered rows of the tester's retail screenshot (derived);
+  #     the floor's farthest Fissures at 79 and 237; centred on the way to where he casts the Call), each wave shifted
+  #     across the gap by its own amount (`shard_shift/1`: half a lane on for every other wave, the staggered rows of
+  #     the retail screenshot, left lines between the lanes no blade ever crossed, a tester; designed);
   #   origin: his place at the forge (derived). UNCLEAR: the one blade timed in retail footage flew a line passing 7 m
   #     from it (see speed), a shifted origin or the /loc's inaccuracy;
   #   reach: 85 m, the barriers 79, 86 and 90 m from the forge (derived from the map props);
@@ -1288,7 +1289,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       stats = case trogun(ctx), do: (%{guid: g} -> %{stats_of: g}; _ -> %{})
 
       for i <- 0..(@shard_lanes - 1),
-          heading = (@shard_heading - @shard_fan / 2 + step * (i + 0.5 + rem(w, 2) * 0.5)) * :math.pi() / 180,
+          heading = (@shard_heading - @shard_fan / 2 + step * (i + shard_shift(w))) * :math.pi() / 180,
           tag = {:shard, w, i},
           action <- [
             {:spawn, @shard, @trogun_forge,
@@ -1711,6 +1712,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
        [{:timer, :trogun_weapon_done, @exanite_weapon_ms}],
      Map.merge(state, %{trogun_on: true, fissures: %{}, fire_run: run})}
   end
+
+  # How far across its lane gap wave `w` sits: the golden ratio's steps (0.62, 0.24, 0.85, ...), so the waves cover
+  # every angle in turn, never two alike in a row, and no line between lanes stays safe (a tester: half a lane on for
+  # every other wave left a lot of safe spots; designed).
+  defp shard_shift(w), do: :math.fmod((w + 1) * 0.6180339887, 1.0)
 
   # A blade's way out (x grows with sin of the heading, z with its cos: the bearings of the map props above): every 5 m
   # a point on its lane, pushed aside by a sway of up to `@shard_sway`.
