@@ -14369,8 +14369,11 @@ its own label and basis.
   (three kills of Blood Pit Gladiators or Necromancers) succeeds the gate
   opens and he walks to the middle of the arena (WL25145) in 10 s, where he
   is an ordinary boss (his home) and goes for the nearest player. The rest of
-  the ring that is not fighting runs to the top of the stairs (264.21,
-  -887.47, 292.66) at 7 m/s and is gone when it gets there.** Basis: a
+  the ring that is not fighting runs over the arena's floor to the foot of the
+  stairs (252.75, -897.75, 281.5: 16 m short of the top towards the ring's
+  middle, at the terrain's height; guess) and up to their top (264.21,
+  -887.47, 292.66) at 7 m/s and is gone when it gets there (straight to the
+  top they rose through the air, the tester).** Basis: a
   community tester's report of retail (Grond comes through his gate; after
   three groups the rest leave the arena over the stairs and despawn or go
   elsewhere) and /loc of Grond's place and of the stairs; derived (the door
@@ -14475,8 +14478,10 @@ its own label and basis.
   partners without a /loc 2 m to the leader's sides, guess); the others stay at the archive's places. Six
   packs patrol (back and forth, one round of four points) at 2 m/s (guess). On both difficulties, when a player
   comes within 120 m (guess; at 80 m they came too late, a community tester) of Drokk, two Protectors with a drone at each side come out of his room and walk
-  at 8 m/s (guess; twice the 4 m/s before, the tester) to the places the two Protector packs by his floor stood at before (the archive's sightings,
-  kv-ruins-9 and kv-ruins-10; the tester: those stood right); level 25 on normal, 50 on veteran. The two
+  at 8 m/s (guess; twice the 4 m/s before, the tester) to the tester's in-game /loc of each Protector (573.55 / 929.48,
+  yaw 3.01; 618.63 / 933.54, yaw -1.73), drones 2 m to the sides (guess); level 25 on normal, 50 on veteran. There
+  they pick a fight with a player within 25 m (the tester: they attack unprovoked; the reach is a guess, with the
+  default 12 m they waited to be hit). The two
   Protector packs at the tester's /loc on the way to him (kv-drokk-p1, kv-drokk-p2) stand there.
 - **Drokk's walls (reference: a community tester saw them rise when Drokk is pulled, retail; derived: the five
   PRP_Walls_Generic_BossIndicator_Hexagon_001 props round his floor, ids and places from the area files):** each
@@ -14503,11 +14508,11 @@ its own label and basis.
   archive saw them at (597/911, 582/913, 614/917, 567/923, 627/927: 39 to 46 m from where he mostly stood, 15 to
   18 m apart), the middle one first, when Drokk's 2 s cast of Enslave (39201) is done (`after_cast`; at its start
   the push came before the cast showed, the tester). 0.3 s after it appears (guess) each unit places an Enslave
-  Invis Unit (35535 / 35536) at itself, which casts Enslave's tether (39274) on its player, anchored on the unit
+  Invis Unit (35535 / 35536) where Drokk stands (at itself without him), so that 39274's missile, a harpoon trailing a blue chain (Spell4ClientMissile 5229, Chain_Nuke_01_BLU), flies from him to the player (the chain the tester missed, retail video), which casts Enslave's tether (39274) on its player, anchored on the unit
   (`origin`), so the tether (CCStateAdditionalData 86 / 87: the unit 35418 / 35419, 9 m) holds to it: 39274's
   last phase despawns its caster (DespawnUnit, row 158467, on the caster), so a unit that cast it itself was gone
   2 s later and left its player tethered (the tester, in game). The 45 s are renewed every 40 s while the unit
-  lives, by a new invisible caster (designed). The unit stands where it was placed (stationary, passive: a held player dragged it along and through the floor, the tester). Killing a unit frees its player. Before, the whole
+  lives, by a new invisible caster, for the players still tethered: one who broke free with a CC break stays free (designed). The unit stands where it was placed (stationary, passive: a held player dragged it along and through the floor, the tester). Killing a unit frees its player. Before, the whole
   group was dropped on one point, so one unit held everyone and a player left outside its 9 m circle could not
   move (the tester, in game).
 - **The exo-lab platforms (reference: a community tester's account of retail: the antenna is used, the platforms
@@ -14523,7 +14528,7 @@ its own label and basis.
   (the place where the Osun elimination opens) with no blast hit taken, and a later hit no longer loses it.
   The beams come and go (a community tester's retail video https://youtu.be/VCM6cmoxlXg?t=435): 20 s on (the
   20 s cast), then 7 to 15 s off; every blaster with a player within 60 m fires one; while on, a beam moves
-  toward the nearest player within 20 m of it at 3 m/s; with none, it wanders at random to points up to 60 m from its blaster (a community tester; speed: guess). A beam stays on the floor under its blaster (10 m below it), not at the height of the player it follows (it ended in the air, the tester). Its pulses take only units within 5 m of the circle's height (cast option `max_height`, opt-in; a community tester was hit 20 m above it, inside the beam; 5 m a guess), and a Phase Monitor turns its blaster off only while the beam is on (the tester, retail). Each blaster keeps its own rhythm,
+  toward the nearest player within 20 m of it at 3 m/s; with none, it wanders at random to points up to 60 m from its blaster (a community tester; speed: guess). A beam is on the ground: the height of the client's terrain at its point (`BezgelorData.Terrain`; it matched the tester's /locs on the ruins' floor within 0.3 m), not at the height of the player it follows (it ended in the air, the tester); the blasters hang 25 to 35 m over that ground, so the 10 m under the blaster used before left the beam in the air and its pulses missed (the tester, in game); without a terrain file, 10 m under the blaster. A beam wanders only to points whose ground is within 3 m (guess) of the ground under its blaster: not up a wall or a cliff (the tester saw beams on the walls). Its pulses take only units within 5 m of the circle's height (cast option `max_height`, opt-in; a community tester was hit 20 m above it, inside the beam; 5 m a guess), and a Phase Monitor turns its blaster off only while the beam is on (the tester, retail). Each blaster keeps its own rhythm,
   players near or not (a community tester: all active, each on its own): one first seen starts after a pause of
   its own (7 to 15 s), then fires whenever it is out of its cycle (beam plus pause), checked every second; with
   no player within 60 m the beam falls under it, 10 m down on its monitor's floor (the data hangs each blaster
@@ -14543,7 +14548,7 @@ its own label and basis.
   Homing Barrage 5 s after the pull and every 5 s until 80 %, not after; the Bombshell stage 24 s; Enslave
   12 s after he is back (the videos: 12 s and 23 s); a Suppression Wave a second later and every 25 s; at
   50 % (was 40 %) the construct stage with 10 Destructo Constructs (the videos: 9 and 10; on a ring of 40 m
-  round the room, guess); below 50 % (after the constructs) a wave at once, again every 3.5 s while no player is in melee range, none while one is, as in phase 3 (a community tester: only one came, and "it always goes like that"; was every 22 s), the first Bombshells 37 s in (the
+  round the room, guess); below 50 % (after the constructs) a wave at once, then waves as in phase 3: the first is cast through, then one after another (3.5 s) until he takes damage, none while he is being hurt, again once a second passed with no damage (the second is a guess), a begun wave always finished (a community tester, retail; was: until a player is in melee range), the first Bombshells 37 s in (the
   videos: 35 and 40 s), then every 12 s, each blowing up 12 s after it appears. Veteran unchanged.
   The stages as the tester then described them (2026-12-19), run by the map script (Scripts.RuinsOfKelVoreth):
   at 80 % and at 50 % he walks to his gate (the tester's /loc 596.75 / -882.83 / 986.50; 7 m/s, guess) and is

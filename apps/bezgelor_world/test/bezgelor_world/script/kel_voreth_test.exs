@@ -972,7 +972,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Instance.scripts(zone, {:signal_maps, "pit_cleared", %{}})
       Process.sleep(300)
 
-      walking = for {_, {:move_to, guid, {264.21, -887.47, 292.66}, 7.0}} <- actions(zone), do: guid
+      # (over the floor to the foot of the stairs, then up)
+      walking = for {_, {:move_path, guid, [_foot, {264.21, -887.47, 292.66}], 7.0}} <- actions(zone), do: guid
       refute fighter.entity.guid in walking, "the one in a fight stays"
       assert Enum.sort(walking) == Enum.sort(calm), "all the others walk out"
       assert length(walking) >= 6 + 4 + 18 - 3
@@ -1239,13 +1240,25 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [:drokk_bombs_done, nil])
       assert_action(zone, {:signal, {:creature_id, @drokk}, :phase, "3"}, 2_000)
 
-      # phase 3: he is back; the first wave goes on until a player is in melee range
+      # phase 3: he is back; the first wave is cast through, then one after another until he takes damage
       Instance.scripts(zone, {:signal_maps, "drokk_back", %{"boss" => "waves"}})
       assert_action(zone, {:show_to, :players, ^drokk}, 2_000)
       assert_action(zone, {:set_flags, ^drokk, %{vanished: false}})
+      waves = fn -> Enum.count(actions(zone), &match?({_, {:cast, ^drokk, 59_041, ^drokk}}, &1)) end
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_wave, 0}, nil])
       assert_action(zone, {:cast, ^drokk, 59_041, ^drokk}, 2_000)
       assert_action(zone, {:timer, {:drokk_wave, 1}, 3_500})
+      # (unhurt: the next one)
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_wave, 1}, nil])
+      assert eventually(fn -> waves.() == 2 end, 2_000), "unhurt, he casts on"
+      # (hurt since the last look: no wave, looked at again in a second)
+      {:ok, _, _} = damage(zone, drokk, player, 1)
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_wave, 1}, nil])
+      assert_action(zone, {:timer, {:drokk_wave, 1}, 1_000}, 2_000)
+      assert waves.() == 2, "hurt, he stops"
+      # (a second with no damage: he goes on)
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_wave, 1}, nil])
+      assert eventually(fn -> waves.() == 3 end, 2_000), "no damage again, he casts on"
 
       # 50 %: gone again; the constructs come out one by one, each called on a player
       Instance.scripts(zone, {:signal_maps, "drokk_away", %{"boss" => "constructs"}})
@@ -1258,7 +1271,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       # below 50 %: three Bombshells, each to a player
       Instance.scripts(zone, {:signal_maps, "drokk_back", %{"boss" => "bombs"}})
-      # (and the waves again, the first until a player is in melee range: a community tester, in game)
+      # (and the waves again, as in phase 3: a community tester, in game)
       assert_action(zone, {:timer, {:drokk_wave, 0}, 500}, 2_000)
       Instance.scripts(zone, {:signal_maps, "drokk_bombs", %{}})
       assert eventually(fn -> bombs.() == length(spots) + 3 end, 3_000), "three Bombshells"

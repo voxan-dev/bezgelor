@@ -76,9 +76,13 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @fleas [33_837, 56_485]
   # The Blood Pit's ring (gladiators, necromancers, their slaves; normal and veteran ids). When objective 445 is
   # done (three of them down) the rest leave the arena and go (a community tester's report of retail); they walk to
-  # the top of the stairs out of the pit (a tester's /loc), and are gone when they get there.
+  # the top of the stairs out of the pit (a tester's /loc), and are gone when they get there. They go over the
+  # arena's floor to the foot of the stairs first (16 m short of the top towards the ring's middle, at the height of
+  # the client's terrain there; guess): straight to the top, 11.6 m over the floor, they rose through the air (a
+  # community tester, in game).
   @pit_ring [51_068, 51_069, 50_991, 50_992] ++ Enum.to_list(37_119..37_128)
   @pit_exit {264.21, -887.47, 292.66}
+  @pit_stairs_foot {252.75, -897.75, 281.5}
   @pit_walk 7.0
   # Grond waits behind his gate (32778) from the start, passive and invulnerable (his spawn in the instance data: a
   # tester's /loc); when 445 is done the gate opens and he walks into the middle of the arena (WL25145), where he is
@@ -111,8 +115,12 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @blast_range 60.0
   @blast_scatter 8.0
   @blast_poll_ms 1_000
-  # (the blasters hang about 10 m over their monitors: the instance data)
+  # (with no terrain file: the blasters hang about 10 m over their monitors, the instance data)
   @blast_drop 10.0
+  # (a beam wanders no higher or lower than this from the ground under its blaster: guess)
+  @blast_step 3.0
+  # (the blasters hang 25 to 35 m over the ruins' ground: the client's terrain under the instance data's blasters)
+  @blast_ground_below 50.0
   # (its pulses take only who is within this many metres of the circle's height, not a player high up in the beam:
   # a community tester, in game; the value a guess)
   @blast_height 5.0
@@ -191,16 +199,18 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @hounds [32_727, 32_726]
   @hound_trail 15.0
   # Both difficulties (the tester, retail): when the group draws near Drokk, a Protector with a drone at each side
-  # comes out of his room for each of two places and walks there: the places the two Protector packs by his floor
-  # stood at before (the archive's sightings, kv-ruins-9 and kv-ruins-10; the tester: they stood right). Out at 120 m,
-  # 8 m/s (the tester: sooner than 80 m and twice 4 m/s; both still guesses). The packs
-  # at the tester's /loc on the way (kv-drokk-p1, kv-drokk-p2) stand.
+  # comes out of his room for each of two places and walks there: the tester's in-game /loc of each Protector in
+  # retail (x, y, z, yaw in degrees); its drones 2 m to its sides (guess). Out at 120 m, 8 m/s (the tester: sooner
+  # than 80 m and twice 4 m/s; both still guesses). There they start a fight of their own with a player who comes
+  # within 25 m (the tester, retail: they attack unprovoked; the reach is a guess, the default 12 m left them
+  # waiting to be hit). The packs at the tester's /loc on the way (kv-drokk-p1, kv-drokk-p2) stand.
   @drokk_at {596.36, -882.84, 976.53}
   @drokk_guard_range 120.0
-  # ({protector, drone, drone} places, yaw)
+  @guard_aggro_range 25.0
+  # ({protector place, yaw in degrees})
   @drokk_guards [
-    {{{579.0, -882.5, 923.0}, {575.0, -882.5, 925.0}, {569.0, -882.5, 930.0}}, 0.0},
-    {{{622.0, -882.5, 920.0}, {624.0, -882.5, 929.0}, {615.0, -882.5, 937.0}}, 0.0}
+    {{573.55, -882.83, 929.48}, 3.01},
+    {{618.63, -882.84, 933.54}, -1.73}
   ]
   # The walls round Drokk's floor (map props PRP_Walls_Generic_BossIndicator_Hexagon_001 of osundungeon's area files:
   # id, position, yaw; derived): a community tester saw them rise when Drokk is pulled (retail). Each is drawn through
@@ -240,7 +250,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # grid that leaves no free spot once their 16 m telegraphs are out, cast Detonate there and blow up, each when its
   # own way is done; he comes back when the last is gone. At 50 % Destructo Constructs come out one by one, each
   # called on a player (the Tracking Beacon's warning) and chasing them. Below 50 % three Bombshells fly to players
-  # each time. In phase 3 the first Suppression Wave goes on until a player is in melee range.
+  # each time. In phase 3 (and 5) the Suppression Waves go on while nobody hurts him.
   @drokk_ids [32_536, 32_539]
   @drokk_gate {596.75, -882.83, 986.50}
   @drokk_walk 7.0
@@ -263,9 +273,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @suppression_wave 59_041
   @wave_first_ms 13_000
   @wave_again_ms 3_500
-  # (while a player is in melee range: looked at again this often)
+  # (while he is being hurt: looked at again this often)
   @wave_check_ms 1_000
-  @melee 6.0
   # Enslave (a community tester's report of retail): every player is put out of the Suppression Wave's reach (its
   # rings go out to 45 m from him) yet inside the walls (49.6 m from the floor's middle to the nearest), each with an
   # Enslavement Unit of their own that holds them on its 9 m tether; never two players within 9 m of one unit.
@@ -445,8 +454,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # (back for phase 3, "waves", or phase 5, "bombs")
   defp signal("drokk_back", stage, state, ctx) do
     show = for d <- List.wrap(drokk(ctx)), a <- back(d.guid), do: a
-    # (after the constructs too, back for the last stage: the first wave again until a player is in melee range, a
-    # community tester; it began at once, the phase's own Suppression Wave 0.5 s in)
+    # (after the constructs too, back for the last stage: the waves again, as in phase 3, a community tester; they
+    # begin at once, the first 0.5 s in)
     waves =
       case stage do
         "waves" -> [{:timer, {:drokk_wave, 0}, @wave_first_ms}]
@@ -503,11 +512,12 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
     actions =
       Enum.flat_map(leaving, fn c ->
-        ms = round(Context.distance(c.position, @pit_exit) / @pit_walk * 1000) + 1_000
+        way = Context.distance(c.position, @pit_stairs_foot) + Context.distance(@pit_stairs_foot, @pit_exit)
+        ms = round(way / @pit_walk * 1000) + 1_000
 
         [
           {:set_flags, c.guid, %{passive: true}},
-          {:move_to, c.guid, @pit_exit, @pit_walk},
+          {:move_path, c.guid, [@pit_stairs_foot, @pit_exit], @pit_walk},
           {:timer, {:pit_gone, c.guid}, ms}
         ]
       end)
@@ -619,7 +629,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         {moves, kept} ->
           case closest_player(ctx, b.position, @blast_follow_range) do
             %{position: at} ->
-              {[{:move_to, guid, on_floor(at, Context.creature(ctx, blaster)), @blast_follow_speed} | moves], kept}
+              {[{:move_to, guid, on_floor(ctx, at, Context.creature(ctx, blaster)), @blast_follow_speed} | moves], kept}
 
             nil ->
               goal = Map.get(goals, guid)
@@ -627,7 +637,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
               if goal != nil and Context.distance(b.position, goal) > 1.0 do
                 {moves, Map.put(kept, guid, goal)}
               else
-                goal = wander_point(Context.creature(ctx, blaster), b.position)
+                goal = wander_point(ctx, Context.creature(ctx, blaster), b.position)
                 {[{:move_to, guid, goal, @blast_follow_speed} | moves], Map.put(kept, guid, goal)}
               end
           end
@@ -637,19 +647,54 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     if goals == %{} and beams(ctx) == [], do: {[], state}, else: {moves ++ [{:timer, :blast_follow, @blast_follow_ms}], state}
   end
 
-  # A random point within @blast_range of the blaster (around the beam when the blaster is gone), on its floor.
-  defp wander_point(blaster, beam_at) do
+  # A random point within @blast_range of the blaster (around the beam when the blaster is gone), on its floor: not
+  # one where the ground is more than @blast_step above or below the floor under the blaster (a wall of the ruins,
+  # a cliff, a pit: a community tester saw beams go up the walls, in game). Without terrain heights any point.
+  defp wander_point(ctx, blaster, beam_at) do
     {cx, _, cz} = if blaster, do: blaster.position, else: beam_at
-    angle = :rand.uniform() * 2 * :math.pi()
-    r = @blast_range * :math.sqrt(:rand.uniform())
-    on_floor({cx + r * :math.cos(angle), elem(beam_at, 1), cz + r * :math.sin(angle)}, blaster)
+    floor = floor_height(ctx, blaster)
+
+    candidates =
+      for _ <- 1..12 do
+        angle = :rand.uniform() * 2 * :math.pi()
+        r = @blast_range * :math.sqrt(:rand.uniform())
+        on_floor(ctx, {cx + r * :math.cos(angle), elem(beam_at, 1), cz + r * :math.sin(angle)}, blaster)
+      end
+
+    Enum.find(candidates, beam_at, fn {_, y, _} = at -> floor == nil or terrain(ctx, at, blaster) == nil or abs(y - floor) <= @blast_step end)
   end
 
-  # A beam stays on its blaster's floor (@blast_drop under it), whatever the height of the player it goes after or
-  # where it wandered: at a player's or its own height it ended in the air over lower ground (a community tester's
-  # screenshot, in game). The server has no ground heights; the floor under the blaster is the instance data's.
-  defp on_floor({x, _, z}, %{position: {_, by, _}}), do: {x, by - @blast_drop, z}
-  defp on_floor(at, _blaster), do: at
+  # A beam is on the ground: the height of the client's terrain at its point (`BezgelorData.Terrain`, the map's own
+  # heightmap; it matched a community tester's /locs on the ruins' floor within 0.3 m). The blasters hang 25 to 35 m
+  # over it: at @blast_drop under the blaster, the instance data's guess, a beam ended in the air and its pulses (no
+  # higher than @blast_height over the circle) missed the players under it (a community tester, in game). Without a
+  # terrain file, @blast_drop under the blaster.
+  # (terrain more than @blast_ground_below under the blaster, or over it, is not its floor: a level the instance has
+  # nothing on, or a blaster placed elsewhere, as in a test)
+  defp on_floor(ctx, {x, _, z} = at, blaster) do
+    case terrain(ctx, at, blaster) do
+      h when is_number(h) -> {x, h, z}
+      nil -> drop(at, blaster)
+    end
+  end
+
+  defp drop({x, _, z}, %{position: {_, by, _}}), do: {x, by - @blast_drop, z}
+  defp drop(at, _blaster), do: at
+
+  defp floor_height(ctx, %{position: at} = blaster), do: terrain(ctx, at, blaster)
+  defp floor_height(_ctx, _blaster), do: nil
+
+  defp terrain(ctx, {x, _, z}, blaster) do
+    with h when is_number(h) <- BezgelorData.Terrain.height_at(ctx.world_id, x, z),
+         true <- under?(h, blaster) do
+      h / 1
+    else
+      _ -> nil
+    end
+  end
+
+  defp under?(h, %{position: {_, by, _}}), do: h <= by and h >= by - @blast_ground_below
+  defp under?(_h, _blaster), do: true
 
   # The packs that walk (the instance data stands them at their first point).
   def on_timer(:patrols, _data, ctx) do
@@ -737,20 +782,21 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       {:fixate, {:spawned, tag}, player, 120_000}
     ]
 
-  # Phase 3's Suppression Waves: the first goes on, one after another, until a player is in melee range; then one
-  # every 25 s.
+  # Phase 3's (and phase 5's) Suppression Waves (a community tester, retail): the first is cast through; after it
+  # he casts one after another until he takes damage, and stops while he is being hurt; with no damage he goes on.
+  # A wave he has begun he finishes (it is never cut off here). Looked at when a wave is over (3.5 s) and, while he
+  # is being hurt, every second: he casts again once a second went by with no damage (guess).
   def on_timer({:drokk_wave, n}, _data, ctx) do
-    case {Map.get(state(ctx), :drokk_stage), drokk(ctx)} do
-      {{:back, stage}, %{guid: guid, position: at}} when stage in ["waves", "bombs"] ->
-        cast = {:cast, guid, @suppression_wave, guid}
-        melee? = Context.players_in_range(ctx, at, @melee) != []
+    state = state(ctx)
 
-        # (always: a wave after another while no player is in melee range, none while one is; a community tester,
-        # in game: "it always goes like that". Before, after the first melee contact one came every 25 s.)
-        cond do
-          n == 0 or not melee? -> [cast, {:timer, {:drokk_wave, 1}, @wave_again_ms}]
-          true -> [{:timer, {:drokk_wave, 1}, @wave_check_ms}]
-        end
+    case {Map.get(state, :drokk_stage), drokk(ctx)} do
+      {{:back, stage}, %{guid: guid, health: health}} when stage in ["waves", "bombs"] ->
+        hurt? = n > 0 and is_integer(health) and health < (Map.get(state, :wave_health) || health)
+        state = Map.put(state, :wave_health, health)
+
+        if hurt?,
+          do: {[{:timer, {:drokk_wave, 1}, @wave_check_ms}], state},
+          else: {[{:cast, guid, @suppression_wave, guid}, {:timer, {:drokk_wave, 1}, @wave_again_ms}], state}
 
       _ ->
         :ok
@@ -786,22 +832,30 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       true ->
         @drokk_guards
         |> Enum.with_index()
-        |> Enum.flat_map(fn {{{leader, left, right}, yaw}, i} ->
+        |> Enum.flat_map(fn {{leader, yaw}, i} ->
           ms = round(Context.distance(@drokk_at, leader) / @guard_speed * 1000) + 500
 
-          for {id, side, place, n} <- [{protector, 0.0, leader, 0}, {probe, @guard_side, left, 1}, {probe, -@guard_side, right, 2}],
+          for {id, side, n} <- [{protector, 0.0, 0}, {probe, @guard_side, 1}, {probe, -@guard_side, 2}],
               tag = {:drokk_guard, i, n},
+              place = beside(leader, yaw, side),
               action <- [
-                {:spawn, id, beside(@drokk_at, yaw, side), %{tag: tag, faction: @hostile, level: level, yaw: yaw}},
+                {:spawn, id, beside(@drokk_at, yaw, side), %{tag: tag, faction: @hostile, level: level, yaw: yaw * :math.pi() / 180}},
                 {:move_to, {:spawned, tag}, place, @guard_speed},
-                {:timer, {:guard_in, tag}, ms}
+                {:timer, {:guard_in, tag, beside_forward(place, yaw, 5.0)}, ms}
               ],
               do: action
         end)
     end
   end
 
-  def on_timer({:guard_in, tag}, _data, _ctx), do: [{:settle, {:spawned, tag}}]
+  # (at its place: an ordinary creature there, looking the tester's way, that picks a fight itself)
+  def on_timer({:guard_in, tag, ahead}, _data, _ctx),
+    do: [
+      {:settle, {:spawned, tag}},
+      {:face, {:spawned, tag}, ahead},
+      {:set_flags, {:spawned, tag}, %{aggro_range: @guard_aggro_range}}
+    ]
+
   def on_timer({:face, guid, point}, _data, _ctx), do: [{:face, guid, point}]
 
   # The Osun elimination opens when a player reaches the forges' entrance (once). Dodging Defense (847) is won
@@ -1279,7 +1333,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
           b <- Context.creatures(ctx, id),
           not MapSet.member?(busy, b.guid),
           near = Enum.filter(players, &(Context.distance(b.position, &1.position) <= @blast_range)),
-          do: {b.guid, on_floor(scatter(if(near == [], do: below(b.position), else: Enum.random(near).position)), b)}
+          do: {b.guid, on_floor(ctx, scatter(if(near == [], do: below(b.position), else: Enum.random(near).position)), b)}
 
     actions =
       Enum.flat_map(fired, fn {b, spot} ->
@@ -1488,6 +1542,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
 
   @tether 39_274
   @tether_units [35_418, 35_419]
+  @drokk [32_536, 32_539]
   # (a tick after the spawn, when the push has landed)
   @tether_after_ms 300
   # (before the tether's own 45 s run out)
@@ -1510,27 +1565,40 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
 
   # The tether comes from an Enslave Invis Unit (35535, veteran 35536): Proxy 39274's last phase despawns its caster
   # (DespawnUnit 0x61 on the caster, row 158467), so a unit that cast it itself was gone 2 s later and left its player
-  # tethered (a community tester, in game). This unit places one at itself, which casts the tether anchored here.
+  # tethered (a community tester, in game). This unit places one, which casts the tether anchored here. It is placed
+  # where Drokk stands, as he casts Enslave (its base 39201 is his PBAE, 39274 its proxy on each player): 39274's
+  # missile (Spell4ClientMissile 5229, a harpoon trailing the blue chain Chain_Nuke_01_BLU) then flies from him to the
+  # player, the chain a community tester missed (retail video). Without him, at the unit.
+  # A renewal holds only the players still tethered: one who broke free (a CC break) stays free (designed).
   @impl true
   def on_timer(:tether, _data, ctx) do
-    with %{guid: me, creature_id: id, position: at} <- Context.owner(ctx) do
-      held =
-        case {Context.state(ctx), holds(ctx)} do
-          {[_ | _] = held, _} -> held
-          {_, player} when is_integer(player) -> [player]
-          _ -> nearest_players(ctx, me)
-        end
-
+    with %{guid: me, creature_id: id, position: at} <- Context.owner(ctx),
+         [_ | _] = held <- held(ctx, me) do
       veteran? = id == 35_419
+
+      from =
+        case for(d <- @drokk, c <- Context.creatures(ctx, d), c.alive?, do: c) do
+          [drokk | _] -> drokk.position
+          [] -> at
+        end
 
       # (the unit remembers whom it holds: its death frees only them)
       {[
-         {:spawn, if(veteran?, do: 35_536, else: 35_535), at,
+         {:spawn, if(veteran?, do: 35_536, else: 35_535), from,
           tag: {:enslaver, me}, faction: 691, level: if(veteran?, do: 50, else: 25)},
          {:timer, :bind, @bind_after_ms}
        ], held}
     else
       _ -> :ok
+    end
+  end
+
+  # (first the player the map script placed here, else the nearest; later those it still holds)
+  defp held(ctx, me) do
+    case {Context.state(ctx), holds(ctx)} do
+      {held, _} when is_list(held) -> Enum.filter(held, &Context.has_aura?(ctx, &1, @tether))
+      {_, player} when is_integer(player) -> [player]
+      _ -> nearest_players(ctx, me)
     end
   end
 
