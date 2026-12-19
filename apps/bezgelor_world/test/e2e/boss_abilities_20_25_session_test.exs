@@ -214,9 +214,9 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
     until(fn -> GroupRun.alive(zone, @drokk) == [] end, "Drokk down", 300)
     clients = [leader | members]
 
-    # -- Forgemaster Trogun: the opening (Exanite Weapon 38802, invulnerable 17.6 s), then Volcanic Strike (8 s),
-    # Inferno (14 s), Forgemaster's Call (20 s: six spheres, 53854). At 60% the forge again (38802), then Molten
-    # Breath; from 4 on, Exanite Shards (12 s).
+    # -- Forgemaster Trogun: the opening (Exanite Weapon 38802, invulnerable 17.6 s), then Volcanic Strike and
+    # Forgemaster's Call (spheres, 53854). At 50% the forge again (38802). (His Fissures, their Infernos and the
+    # serpent heads' Molten Breath are the map script's units, not his casts.)
     clients = Enum.map(clients, &GroupRun.move(&1, @trogun_at))
     [tr] = wait_alive(zone, [@trogun])
     t = tr.entity.guid
@@ -224,21 +224,19 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
     {clients, seen} =
       BossWire.pull_and_watch(clients, t, tr.entity.position, 60_000,
         distance: 6.0,
-        for: [38_802, 51_970, 51_991, 52_512]
+        for: [38_802, 51_970, 52_512]
       )
 
-    BossWire.assert_cast(seen, t, [38_802, 51_970, 51_991, 52_512], "Trogun")
+    BossWire.assert_cast(seen, t, [38_802, 51_970, 52_512], "Trogun")
     BossWire.assert_created(seen, [53_854], "Forgemaster's Call's spheres")
     BossWire.assert_hurt(seen, t, group, "Trogun", BossWire.autos(@trogun))
 
     [leader | members] = clients
-    leader = damage(leader, t, 41)
+    leader = damage(leader, t, 51)
     until(fn -> phase(zone, t, "Trogun") == 3 end, "Trogun's second forge")
-    {clients, seen} = BossWire.watch_for([leader | members], t, [38_802, 53_077], 12_000)
-    BossWire.assert_cast(seen, t, [38_802, 53_077], "Trogun phase 3")
+    {clients, seen} = BossWire.watch_for([leader | members], t, [38_802], 12_000)
+    BossWire.assert_cast(seen, t, [38_802], "Trogun phase 3")
     until(fn -> phase(zone, t, "Trogun") == 4 end, "Trogun's last phase", 300)
-    {clients, seen} = BossWire.watch_for(clients, t, [51_860], 20_000)
-    BossWire.assert_cast(seen, t, [51_860], "Exanite Shards")
 
     [leader | members] = clients
     leader = damage(leader, t, 100)

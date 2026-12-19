@@ -321,18 +321,49 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @exit_portal 40_771
   @exit_display 22_237
   @portal_entity 14
-  # TO CHECK IN GAME (a community tester): the places of the ten Fissures of Trogun's opening (Creature2 51431; the
-  # Datacube's sightings of creature 7826, x and z), laid down for good until the fight is built: wave 1 (green),
-  # wave 2 (red), wave 3 (yellow).
-  @fissure_check [
-    {-1.0, 921.0}, {-13.0, 972.0}, {49.0, 973.0}, {4.0, 990.0},
-    {-22.0, 925.0}, {32.0, 1004.0}, {-6.0, 946.0}, {28.0, 981.0},
-    {21.0, 953.0}, {33.0, 940.0}
+  # Trogun's floor (a community tester's report of retail after free-to-play, 2026-12-19; their in-game /loc, their
+  # videos, and the Datacube's sightings of the Fissure, creature 7826, x and z: the places checked in game).
+  # The opening's Exanite Weapon (17.6 s): three waves of Fissures (Creature2 51431, veteran 67360) break open, 3.0,
+  # 7.4 and 11.5 s after it begins (green, red, yellow); each erupts (Inferno 51991: its 1.5 s cast, then the hit)
+  # and from then throws a fireball about every second at a spot within 10 m (Fireball 51976, its 2 m telegraph,
+  # then 53110). When the opening is over the four inner ones go; the other six stay until the next Exanite Weapon.
+  @fissure_waves [
+    [{-1.0, 921.0}, {-13.0, 972.0}, {49.0, 973.0}, {4.0, 990.0}],
+    [{-22.0, 925.0}, {32.0, 1004.0}, {-6.0, 946.0}, {28.0, 981.0}],
+    [{21.0, 953.0}, {33.0, 940.0}]
   ]
-  # (the Fissure unit 51431 draws nothing of its own, a tester saw none: a visible stand-in marks each place, the
-  # Blood Pit Announcer 39945, friendly)
-  @fissure_marker 39_945
+  @fissure_inner [{-6.0, 946.0}, {28.0, 981.0}, {21.0, 953.0}, {33.0, 940.0}]
+  @fissure_wave_ms [3_000, 7_400, 11_500]
+  @fissure %{0 => 51_431, 1 => 67_360}
   @fissure_floor -741.5
+  @inferno 51_991
+  @inferno_cast_ms 1_500
+  @inferno_channel 52_014
+  @fireball 51_976
+  @fireball_every_ms 1_000
+  @fireball_reach 10.0
+  # (the fireball's 0.5 s cast and its hit, then the throw is done: the base is a 120 s channel the client drew once)
+  @fireball_done_ms 1_200
+  # The two serpent heads breathe fire straight ahead through each Exanite Weapon (Molten Breath 53077: a 2 s cast,
+  # then a 17.6 s channel, its 30 degree cone of 24 m from the caster): the tester's /loc of each head. Cast by a
+  # Flame Monument (52572, veteran 67362: the encounter's adds), unseen, at each head.
+  @serpent_heads [{{-27.87, -733.90, 974.85}, -8.06}, {{0.67, -734.36, 1005.78}, -91.30}]
+  @monument %{0 => 52_572, 1 => 67_362}
+  @molten_breath 53_077
+  @exanite_weapon_ms 17_600
+  # Volcanic Strike (51970, veteran 63106): its 5 m circle lies 7 m ahead of him (TelegraphDamage 7198, its z offset);
+  # where it lands it leaves a Fissure, which burns where it lies (Inferno's channel 52014, ticks every 0.5 s) and throws
+  # fireballs like the others.
+  @volcanic_ms 2_000
+  @volcanic_ahead 7.0
+  # Forgemaster's Call (52512): ten Spheres of Primal Fire at once, seven at the tester's places and one out of each of
+  # the three Fissures farthest from him (each Fissure goes, a sphere takes its place).
+  @sphere 53_854
+  @sphere_spots [
+    {-2.58, -741.57, 1022.10}, {54.36, -739.11, 1012.35}, {61.09, -741.45, 977.37}, {-7.53, -741.46, 909.39},
+    {-38.24, -738.89, 918.66}, {-48.38, -741.58, 978.30}, {-26.76, -736.01, 1002.26}
+  ]
+  @spheres_from_fissures 3
   @challenges [845, 847, 975, 976, 977]
 
   # The Toric Antevian hologram (47082), receiver of [Dungeon] Into the Flames (9446), at its receiver
@@ -387,7 +418,6 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
          {:timer, :drokk_poll, @forge_poll_ms},
          {:timer, :links, @link_poll_ms},
          {:timer, :casters_roll, 1_000},
-         {:timer, :fissure_check, 1_000},
          {:spawn, @flames_receiver, @flames_receiver_at, %{tag: :flames_receiver, faction: 170}},
          {:log, :info, "Ruins of Kel Voreth started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})"}
        ] ++ doors ++ [door(34_155, :open)] ++ drokk_walls() ++ platforms() ++ grond ++ cage_actions(), state}
@@ -560,19 +590,45 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   end
 
   # Trogun's forge stage: he goes back to the forge, where he stood for the opening (a community tester's /loc).
-  defp signal("trogun_forge", _boss, _state, ctx) do
-    for id <- @trogun, c <- Context.creatures(ctx, id), c.alive?, action <- to_forge(c), do: action
+  # His second Exanite Weapon: every Fissure goes, then only the first wave breaks open again (the tester, retail).
+  defp signal("trogun_forge", _boss, state, ctx) do
+    walk = for id <- @trogun, c <- Context.creatures(ctx, id), c.alive?, action <- to_forge(c), do: action
+    {actions, state} = trogun_weapon(state, 1)
+    {walk ++ actions, state}
   end
+
+  # The opening: his first Exanite Weapon, the three waves.
+  defp signal("trogun_opening", _boss, state, _ctx), do: trogun_weapon(state, 3)
+
+  # Volcanic Strike begins: its circle lies @volcanic_ahead in front of him (telegraph 7198), where it lands 2 s on.
+  defp signal("trogun_volcanic", _boss, state, ctx) do
+    case trogun(ctx) do
+      %{guid: guid, position: {x, y, z}, rotation: {yaw, _, _}} ->
+        at = {x - @volcanic_ahead * :math.sin(yaw), y, z - @volcanic_ahead * :math.cos(yaw)}
+        {[{:timer, {:trogun_volcanic, guid, at}, @volcanic_ms}], state}
+
+      nil ->
+        :ok
+    end
+  end
+
+  defp signal("trogun_call", _boss, state, ctx), do: trogun_call(state, ctx)
 
   defp signal("trogun_stack", _boss, state, ctx), do: fail(state, @trogun_man, "primal fire reached Trogun", ctx)
 
   defp signal("boss_engaged", "trogun", state, _ctx), do: {[trogun_walls(:close)], state}
-  defp signal("boss_reset", "trogun", state, _ctx), do: {[trogun_walls(:open)], state}
+
+  defp signal("boss_reset", "trogun", state, ctx) do
+    {clear, state} = trogun_clear(state, ctx)
+    {[trogun_walls(:open) | clear], state}
+  end
 
   defp signal("boss_down", "trogun", state, ctx) do
+    {clear, state} = trogun_clear(state, ctx)
     {actions, state} = finish(state, ctx)
-    {[trogun_walls(:open) | actions], state}
+    {[trogun_walls(:open) | clear] ++ actions, state}
   end
+
   defp signal("defenses_down", _boss, state, ctx), do: {despawn_beams(ctx), %{state | defenses_down: true}}
   defp signal(_name, _boss, _state, _ctx), do: :ok
 
@@ -875,17 +931,6 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     {engage ++ [{:timer, :links, @link_poll_ms}], Map.put(state, :links, links)}
   end
 
-  # (to check in game) the ten Fissures at their places, harmless, for good
-  def on_timer(:fissure_check, _data, _ctx) do
-    for {{x, z}, n} <- Enum.with_index(@fissure_check, 1),
-        action <- [
-          {:spawn, @fissure_marker, {x, @fissure_floor, z}, %{tag: {:fissure_check, n}, faction: 219, level: 25, ground: true}},
-          {:set_flags, {:spawned, {:fissure_check, n}}, %{passive: true, invulnerable: true, stationary: true}},
-          {:auto_attack, {:spawned, {:fissure_check, n}}, false}
-        ],
-        do: action
-  end
-
   # Each Darkwitch or Battlesworn place takes one of the two by lot (once, when the instance's creatures stand).
   def on_timer(:casters_roll, _data, ctx) do
     for {darkwitch, battlesworn} <- @casters,
@@ -1086,6 +1131,117 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       true ->
         :ok
     end
+  end
+
+  # -- Trogun's floor -------------------------------------------------------------------------------
+
+  # A wave of Fissures breaks open: each erupts (Inferno), and from then throws fireballs.
+  def on_timer({:trogun_wave, w}, _data, ctx) do
+    state = state(ctx)
+
+    if Map.get(state, :trogun_on, false) do
+      level = trogun_level(state)
+      d = difficulty(state)
+
+      {actions, state} =
+        @fissure_waves
+        |> Enum.at(w - 1)
+        |> Enum.reduce({[], state}, fn {x, z}, {acts, state} ->
+          {key, state} = fissure_key(state)
+          {spawn, state} = fissure_spawn(state, key, {x, z}, d, level, {x, z} in @fissure_inner)
+          {acts ++ spawn ++ [{:timer, {:fissure_erupt, key}, 100}], state}
+        end)
+
+      {actions, state}
+    else
+      :ok
+    end
+  end
+
+  def on_timer({:fissure_erupt, key}, _data, ctx) do
+    if Map.has_key?(Map.get(state(ctx), :fissures, %{}), key),
+      do: [{:cast, {:spawned, {:fissure, key}}, @inferno, :self}],
+      else: :ok
+  end
+
+  # The opening is over: the four inner Fissures go.
+  def on_timer(:trogun_weapon_done, _data, ctx) do
+    state = state(ctx)
+    inner = for {key, %{inner: true}} <- Map.get(state, :fissures, %{}), do: key
+    {fissure_gone(inner) ++ heads_gone(), Map.update(state, :fissures, %{}, &Map.drop(&1, inner))}
+  end
+
+  # Each Fissure throws a fireball at a spot within @fireball_reach (its launcher, an unseen unit on it, casts at an
+  # unseen mark there; the mark goes after the throw).
+  # (the run is numbered: a reset and a fresh pull start a new run, and the old one's timer stops)
+  def on_timer({:fissure_fire, run}, _data, ctx) do
+    state = state(ctx)
+
+    if Map.get(state, :trogun_on, false) and Map.get(state, :fire_run) == run do
+      d = difficulty(state)
+      n = Map.get(state, :fireball_n, 0)
+
+      actions =
+        for {{key, %{at: {x, y, z}, live: true}}, i} <- Enum.with_index(Map.get(state, :fissures, %{})),
+            a = :rand.uniform() * 2 * :math.pi(),
+            r = @fireball_reach * :math.sqrt(:rand.uniform()),
+            mark = {:fireball, n + i},
+            action <- [
+              {:spawn, @hazard, {x + r * :math.cos(a), y, z + r * :math.sin(a)},
+               %{tag: mark, faction: @hostile, level: trogun_level(state), ground: true}},
+              {:timer, {:fireball_go, key, mark, d}, 100}
+            ],
+            do: action
+
+      {actions ++ [{:timer, {:fissure_fire, run}, @fireball_every_ms}], Map.put(state, :fireball_n, n + length(actions))}
+    else
+      :ok
+    end
+  end
+
+  def on_timer({:fireball_go, key, mark, d}, _data, ctx) do
+    launcher = {:spawned, {:fissure_launcher, key}}
+
+    if Map.has_key?(Map.get(state(ctx), :fissures, %{}), key) do
+      [
+        {:set_flags, {:spawned, mark}, %{passive: true, invulnerable: true, untargetable: true}},
+        {:set_flags, launcher, %{difficulty: d}},
+        {:cast, launcher, @fireball, {:spawned, mark}},
+        {:timer, {:fireball_done, key, mark}, @fireball_done_ms}
+      ]
+    else
+      [{:despawn, {:spawned, mark}}]
+    end
+  end
+
+  def on_timer({:fireball_done, key, mark}, _data, _ctx),
+    do: [{:stop_casting, {:spawned, {:fissure_launcher, key}}}, {:despawn, {:spawned, mark}}]
+
+  # Volcanic Strike lands: a Fissure where its circle lay (fixed when the cast began), burning there.
+  def on_timer({:trogun_volcanic, guid, {x, y, z}}, _data, ctx) do
+    state = state(ctx)
+
+    case {Map.get(state, :trogun_on, false), Context.creature(ctx, guid)} do
+      {true, %{alive?: true}} ->
+        {key, state} = fissure_key(state)
+        {spawn, state} = fissure_spawn(state, key, {x, z}, difficulty(state), trogun_level(state), false, y)
+        {spawn ++ [{:timer, {:fissure_burn, key}, 100}], state}
+
+      _ ->
+        :ok
+    end
+  end
+
+  def on_timer({:fissure_burn, key}, _data, ctx) do
+    if Map.has_key?(Map.get(state(ctx), :fissures, %{}), key),
+      do: [{:cast, {:spawned, {:fissure, key}}, @inferno_channel, :self}],
+      else: :ok
+  end
+
+  def on_timer({:serpent_breath, n}, _data, ctx) do
+    if Map.get(state(ctx), :trogun_on, false),
+      do: [{:cast, {:spawned, {:serpent_head, n}}, @molten_breath, :self}],
+      else: :ok
   end
 
   # -- the end: Trogun down ------------------------------------------------------------------------
@@ -1368,6 +1524,93 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       %{thresholds: [_, _, _] = t} -> [{:public_event, :thresholds, @event, Enum.map(t, &(&1 - @veteran_only_points))}]
       _ -> []
     end
+  end
+
+  defp trogun(ctx), do: Enum.find_value(@trogun, &List.first(Context.creatures(ctx, &1)))
+
+  defp trogun_level(state), do: if(difficulty(state) == 1, do: 50, else: 25)
+
+  # An Exanite Weapon: the Fissures there go, `waves` waves break open, the serpent heads breathe through it.
+  defp trogun_weapon(state, waves) do
+    started? = Map.get(state, :trogun_on, false)
+    old = Map.keys(Map.get(state, :fissures, %{}))
+    d = difficulty(state)
+
+    heads =
+      for {{at, yaw}, n} <- Enum.with_index(@serpent_heads),
+          tag = {:serpent_head, n},
+          action <- [
+            {:spawn, @monument[d], at,
+             %{tag: tag, faction: @hostile, level: trogun_level(state), keep_height: true, yaw: yaw * :math.pi() / 180}},
+            {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true, untargetable: true, stationary: true, difficulty: d}},
+            {:auto_attack, {:spawned, tag}, false},
+            {:timer, {:serpent_breath, n}, 300}
+          ],
+          do: action
+
+    waves = for w <- 1..waves, do: {:timer, {:trogun_wave, w}, Enum.at(@fissure_wave_ms, w - 1) - @inferno_cast_ms}
+    run = if started?, do: Map.get(state, :fire_run), else: Map.get(state, :fire_run, 0) + 1
+    fire = if started?, do: [], else: [{:timer, {:fissure_fire, run}, @fireball_every_ms}]
+
+    {fissure_gone(old) ++ heads_gone() ++ heads ++ waves ++ fire ++
+       [{:timer, :trogun_weapon_done, @exanite_weapon_ms}],
+     Map.merge(state, %{trogun_on: true, fissures: %{}, fire_run: run})}
+  end
+
+  defp fissure_key(state), do: {Map.get(state, :fissure_n, 0), Map.update(state, :fissure_n, 1, &(&1 + 1))}
+
+  defp heads_gone, do: for(n <- 0..(length(@serpent_heads) - 1), do: {:despawn, {:spawned, {:serpent_head, n}}})
+
+  defp fissure_spawn(state, key, {x, z}, d, level, inner?, y \\ @fissure_floor) do
+    tag = {:fissure, key}
+    launcher = {:fissure_launcher, key}
+
+    actions = [
+      {:spawn, @fissure[d], {x, y, z}, %{tag: tag, faction: @hostile, level: level, ground: true}},
+      {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true, untargetable: true, stationary: true, difficulty: d}},
+      {:auto_attack, {:spawned, tag}, false},
+      {:spawn, @hazard, {x, y, z}, %{tag: launcher, faction: @hostile, level: level, ground: true}},
+      {:set_flags, {:spawned, launcher}, %{passive: true, invulnerable: true, untargetable: true, stationary: true, difficulty: d}},
+      {:auto_attack, {:spawned, launcher}, false}
+    ]
+
+    fissures = Map.put(Map.get(state, :fissures, %{}), key, %{at: {x, y, z}, inner: inner?, live: true})
+    {actions, Map.put(state, :fissures, fissures)}
+  end
+
+  defp fissure_gone(keys),
+    do: for(key <- keys, tag <- [{:fissure, key}, {:fissure_launcher, key}], do: {:despawn, {:spawned, tag}})
+
+  # Forgemaster's Call: seven spheres at their places, three out of the farthest Fissures.
+  defp trogun_call(state, ctx) do
+    case trogun(ctx) do
+      %{position: at} ->
+        fissures = Map.get(state, :fissures, %{})
+
+        far =
+          fissures
+          |> Enum.sort_by(fn {_, %{at: p}} -> -Context.distance(p, at) end)
+          |> Enum.take(@spheres_from_fissures)
+
+        spots = @sphere_spots ++ for({_, %{at: p}} <- far, do: p)
+        keys = for {key, _} <- far, do: key
+
+        spheres =
+          for p <- spots,
+              do: {:spawn, @sphere, p, %{tag: :spheres, faction: @hostile, level: trogun_level(state), ground: true}}
+
+        {fissure_gone(keys) ++ spheres, Map.put(state, :fissures, Map.drop(fissures, keys))}
+
+      nil ->
+        :ok
+    end
+  end
+
+  defp trogun_clear(state, _ctx) do
+    keys = Map.keys(Map.get(state, :fissures, %{}))
+
+    {fissure_gone(keys) ++ heads_gone() ++ [{:despawn, {:spawned, :spheres}}],
+     Map.merge(state, %{trogun_on: false, fissures: %{}})}
   end
 
   defp to_forge(c) do

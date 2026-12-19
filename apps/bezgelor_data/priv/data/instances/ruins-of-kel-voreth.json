@@ -9705,7 +9705,7 @@
       {
        "id": 1,
        "health_below": 100,
-       "basis": "The opening: invulnerable at the forge for about 17 s channeling Exanite Weapon (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "basis": "The opening: invulnerable at the forge for about 17 s channeling Exanite Weapon (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/) A community tester's retail videos and notes (2026-12-18/19): three waves of Fissures break open at 3.0, 7.4 and 11.5 s (4 + 4 + 2, at their /loc), the two serpent heads breathe fire, the four inner Fissures go at the end; the map script does that (`trogun_opening`).",
        "on_enter": [
         {
          "flags": {
@@ -9715,6 +9715,10 @@
         },
         {
          "yell": 470862
+        },
+        {
+         "signal": "map",
+         "name": "trogun_opening"
         },
         {
          "cast": 38802,
@@ -9805,8 +9809,14 @@
        "phases": [
         2
        ],
-       "basis": "derived (spell: 5 m circle, 2 s cast, knockdown 2 s; veteran 63106) / reference (veteran more often and longer-lasting) / guess (cadence); Spell4 51970 and 63106; the lingering fire is Inferno 51991 -> 52014 A community tester's retail videos (2026-12-18, two kills; timestamps in their report): on normal the first Volcanic Strike 13 and 9 s after the opening ends (12 s taken), then every 14 to 21 s (17 s taken).",
-       "provenance": "guess"
+       "basis": "derived (spell: 5 m circle, 2 s cast, knockdown 2 s; veteran 63106) / reference (veteran more often and longer-lasting) / guess (cadence); Spell4 51970 and 63106; the lingering fire is Inferno 51991 -> 52014 A community tester's retail videos (2026-12-18, two kills; timestamps in their report): on normal the first Volcanic Strike 13 and 9 s after the opening ends (12 s taken), then every 14 to 21 s (17 s taken). Each leaves a Fissure where its circle lay (the tester, retail): the map script spawns it when the strike lands (`trogun_volcanic`).",
+       "provenance": "guess",
+       "actions": [
+        {
+         "signal": "map",
+         "name": "trogun_volcanic"
+        }
+       ]
       },
       {
        "name": "Volcanic Strike",
@@ -9827,34 +9837,14 @@
        "phases": [
         4
        ],
-       "basis": "derived (spell: 5 m circle, 2 s cast, knockdown 2 s; veteran 63106) / reference (veteran more often and longer-lasting) / guess (cadence); Spell4 51970 and 63106; the lingering fire is Inferno 51991 -> 52014 A community tester's retail videos (2026-12-18, two kills; timestamps in their report): on normal the first 10 s after he leaves the forge again (both), then every 15 s or so (17 s taken).",
-       "provenance": "guess"
-      },
-      {
-       "name": "Inferno",
-       "spell4_id": 51991,
-       "first_ms": 14000,
-       "every_ms": 22000,
-       "jitter_ms": 2000,
-       "target": "random_player",
-       "phases": [
-        2,
-        4
-       ],
-       "hazard": {
-        "creature": {
-         "normal": 51431,
-         "veteran": 67360
-        },
-        "linger_ms": 180000,
-        "level": {
-         "normal": 25,
-         "veteran": 50
-        },
-        "faction": 691
-       },
-       "basis": "reference (wildstarlogs: a \"Fissure\" unit is the source of the Inferno ticks, so Inferno is cast by a Fissure on the player) / derived (the Fissure is Creature2 51431 / veteran 67360 \"[KV] e449 - Forgemaster Trogun - Fissure\"; each one stays for the 180 s of the Inferno channel 52014) / derived (spell: 5 m circle, 1.5 s cast, then a damage-over-time channel 52014) / reference (lingering rocks and fire) / guess (cadence, target); Spell4 51991; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
-       "provenance": "guess"
+       "basis": "derived (spell: 5 m circle, 2 s cast, knockdown 2 s; veteran 63106) / reference (veteran more often and longer-lasting) / guess (cadence); Spell4 51970 and 63106; the lingering fire is Inferno 51991 -> 52014 A community tester's retail videos (2026-12-18, two kills; timestamps in their report): on normal the first 10 s after he leaves the forge again (both), then every 15 s or so (17 s taken). Each leaves a Fissure where its circle lay (the tester, retail): the map script spawns it when the strike lands (`trogun_volcanic`).",
+       "provenance": "guess",
+       "actions": [
+        {
+         "signal": "map",
+         "name": "trogun_volcanic"
+        }
+       ]
       },
       {
        "name": "Forgemaster's Call",
@@ -9874,71 +9864,11 @@
        ],
        "actions": [
         {
-         "spawn": {
-          "normal": 53854,
-          "veteran": 53854
-         },
-         "at": [
-          [
-           57.0,
-           -741.5,
-           950.5
-          ],
-          [
-           48.4,
-           -741.5,
-           977.0
-          ],
-          [
-           25.9,
-           -741.5,
-           993.3
-          ],
-          [
-           -1.9,
-           -741.5,
-           993.3
-          ],
-          [
-           -24.4,
-           -741.5,
-           977.0
-          ],
-          [
-           -33.0,
-           -741.5,
-           950.5
-          ],
-          [
-           -24.4,
-           -741.5,
-           924.0
-          ],
-          [
-           -1.9,
-           -741.5,
-           907.7
-          ],
-          [
-           25.9,
-           -741.5,
-           907.7
-          ],
-          [
-           48.4,
-           -741.5,
-           924.0
-          ]
-         ],
-         "tag": "spheres",
-         "faction": 691,
-         "level": {
-          "normal": 25,
-          "veteran": 50
-         }
+         "signal": "map",
+         "name": "trogun_call"
         }
        ],
-       "basis": "derived (spell: 8 m circle, 7 s cast, summons the spheres 58751) / reference (orbs roll in from all sides) / guess (cadence, 6 orbs from six lanes); Spell4 52512 -> 58751; the spheres (Creature2 53854) roll to him from the lanes; the script of the sphere gives the catcher Essence of Primal Fire (58770) and puts a stack on Trogun when one reaches him (challenge 977) A community tester's retail videos (2026-12-18, two kills; timestamps in their report): probably 10 spheres (here 10 on a ring of 45 m round the arena's middle: guess); the catcher's buff lasts 20 s and stacks to 4 or 5, and Trogun buffs himself too. On normal the first Call 21 and 23 s after the opening ends (22 s taken), then every 32 to 34 s (33 s taken).",
+       "basis": "derived (spell: 8 m circle, 7 s cast, summons the spheres 58751) / reference (orbs roll in from all sides) / guess (cadence, 6 orbs from six lanes); Spell4 52512 -> 58751; the spheres (Creature2 53854) roll to him from the lanes; the script of the sphere gives the catcher Essence of Primal Fire (58770) and puts a stack on Trogun when one reaches him (challenge 977) A community tester's retail videos (2026-12-18, two kills; timestamps in their report): 10 spheres at once: 7 at fixed places (their /loc) and 3 out of the Fissures farthest from him, which go (the map script, `trogun_call`); the catcher's buff lasts 20 s and stacks to 4 or 5, and Trogun buffs himself too. On normal the first Call 21 and 23 s after the opening ends (22 s taken), then every 32 to 34 s (33 s taken).",
        "provenance": "guess"
       },
       {
@@ -9959,97 +9889,11 @@
        ],
        "actions": [
         {
-         "spawn": {
-          "normal": 53854,
-          "veteran": 53854
-         },
-         "at": [
-          [
-           57.0,
-           -741.5,
-           950.5
-          ],
-          [
-           48.4,
-           -741.5,
-           977.0
-          ],
-          [
-           25.9,
-           -741.5,
-           993.3
-          ],
-          [
-           -1.9,
-           -741.5,
-           993.3
-          ],
-          [
-           -24.4,
-           -741.5,
-           977.0
-          ],
-          [
-           -33.0,
-           -741.5,
-           950.5
-          ],
-          [
-           -24.4,
-           -741.5,
-           924.0
-          ],
-          [
-           -1.9,
-           -741.5,
-           907.7
-          ],
-          [
-           25.9,
-           -741.5,
-           907.7
-          ],
-          [
-           48.4,
-           -741.5,
-           924.0
-          ]
-         ],
-         "tag": "spheres",
-         "faction": 691,
-         "level": {
-          "normal": 25,
-          "veteran": 50
-         }
+         "signal": "map",
+         "name": "trogun_call"
         }
        ],
-       "basis": "derived (spell: 8 m circle, 7 s cast, summons the spheres 58751) / reference (orbs roll in from all sides) / guess (cadence, 6 orbs from six lanes); Spell4 52512 -> 58751; the spheres (Creature2 53854) roll to him from the lanes; the script of the sphere gives the catcher Essence of Primal Fire (58770) and puts a stack on Trogun when one reaches him (challenge 977) A community tester's retail videos (2026-12-18, two kills; timestamps in their report): probably 10 spheres (here 10 on a ring of 45 m round the arena's middle: guess); the catcher's buff lasts 20 s and stacks to 4 or 5, and Trogun buffs himself too. On normal the first Call 23 and 24 s after he leaves the forge again, then every 32 s.",
-       "provenance": "guess"
-      },
-      {
-       "name": "Exanite Shards",
-       "spell4_id": 51860,
-       "first_ms": 12000,
-       "every_ms": 24000,
-       "jitter_ms": 2000,
-       "target": "self",
-       "phases": [
-        4
-       ],
-       "basis": "derived (spell: four 1 m x 2.5 m squares and a 2 m x 14 m line, damage over time) / reference (outward blades on Forgemaster's Call in phase 3) / guess (cadence); Spell4 51860 \"Exanite Shards - Damage\"; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
-       "provenance": "guess"
-      },
-      {
-       "name": "Molten Breath",
-       "spell4_id": 53077,
-       "first_ms": 3000,
-       "every_ms": 40000,
-       "jitter_ms": 0,
-       "target": "self",
-       "phases": [
-        3
-       ],
-       "basis": "derived (spell: 24 m cone of 30 degrees, 2 s cast + 17.6 s channel) / reference (blades down the stairs at the forge) / guess (cadence); Spell4 53077 \"Rock Show - Molten Breath\"; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+       "basis": "derived (spell: 8 m circle, 7 s cast, summons the spheres 58751) / reference (orbs roll in from all sides) / guess (cadence, 6 orbs from six lanes); Spell4 52512 -> 58751; the spheres (Creature2 53854) roll to him from the lanes; the script of the sphere gives the catcher Essence of Primal Fire (58770) and puts a stack on Trogun when one reaches him (challenge 977) A community tester's retail videos (2026-12-18, two kills; timestamps in their report): 10 spheres at once: 7 at fixed places (their /loc) and 3 out of the Fissures farthest from him, which go (the map script, `trogun_call`); the catcher's buff lasts 20 s and stacks to 4 or 5, and Trogun buffs himself too. On normal the first Call 23 and 24 s after he leaves the forge again, then every 32 s.",
        "provenance": "guess"
       }
      ],

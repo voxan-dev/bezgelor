@@ -675,11 +675,12 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert {:ok, :damaged, _} = damage(zone, guid, player, 5)
     end
 
-    test "Inferno is cast by a Fissure unit on the player (the logs' damage source), not by Trogun" do
-      assert Enum.find(spec_for(@trogun).abilities, &(&1.name == "Inferno")).hazard.creature == 51_431
-      assert Enum.find(spec_for(@trogun_vet).abilities, &(&1.name == "Inferno")).hazard.creature == 67_360
+    # (his Fissures are the map script's now, at their places: see the map script's tests; this keeps the engine's
+    # hazard path that his old Inferno ability used)
+    test "a hazard ability's Inferno is cast by a Fissure unit on the player (the logs' damage source), not by Trogun" do
+      refute Enum.any?(spec_for(@trogun).abilities, &(&1.name == "Inferno")), "the map script places his Fissures"
 
-      spec = spec(@trogun, abilities: ["Inferno"], every: 4_000)
+      spec = hazard_spec(51_991, 51_431, 180_000, 4_000)
       {zone, player, guid} = fight(@trogun, spec, {0.0, 0.0, 0.0}, {6.0, 0.0, 0.0})
       flush()
       # (the pull: he may already have aggroed on the player and be invulnerable)
@@ -702,13 +703,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     test "a hazard stays its linger_ms, not the spell's length; gone hazards leave no tag behind" do
       # Wild Barrage 66359 (Crimelords, Hycrest) runs in phases; an earlier version stretched its hazard's 2300 ms
       # stay to every phase (twice the hits) in fights nobody checked. Its 2300 ms stand.
-      base = spec(@trogun, abilities: ["Inferno"], every: 700)
-
-      abilities =
-        for a <- base.abilities,
-            do: %{a | spell4_id: 66_359, hazard: %{a.hazard | linger_ms: 2_300}}
-
-      {zone, player, guid} = fight(@trogun, %{base | abilities: abilities}, {0.0, 0.0, 0.0}, {6.0, 0.0, 0.0})
+      spec = hazard_spec(66_359, 51_431, 2_300, 700)
+      {zone, player, guid} = fight(@trogun, spec, {0.0, 0.0, 0.0}, {6.0, 0.0, 0.0})
       flush()
       damage(zone, guid, player, 1)
       assert eventually(fn -> state_of(zone, guid).phase == 2 end, 20_000)
@@ -738,9 +734,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert length(plasma) == 2
       [%{"hazard" => %{"creature" => creature, "linger_ms" => linger}} | _] = plasma
 
-      base = spec(@trogun, abilities: ["Inferno"], every: 4_000)
-      abilities = for a <- base.abilities, do: %{a | spell4_id: 66_608, hazard: %{a.hazard | creature: creature, linger_ms: linger}}
-      {zone, player, guid} = fight(@trogun, %{base | abilities: abilities}, {0.0, 0.0, 0.0}, {6.0, 0.0, 0.0})
+      spec = hazard_spec(66_608, creature, linger, 4_000)
+      {zone, player, guid} = fight(@trogun, spec, {0.0, 0.0, 0.0}, {6.0, 0.0, 0.0})
       damage(zone, guid, player, 1)
       assert eventually(fn -> state_of(zone, guid).phase == 2 end, 20_000)
       # Each missile's start, then its go (it landed) or nothing (its unit went first): count the goes.
@@ -760,7 +755,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert 51_970 not in casts(zone), "Volcanic Strike during the opening"
     end
 
-    test "Forgemaster's Call sends ten spheres; they roll to Trogun, and one that reaches him fails challenge 977 (Trogun Man!)" do
+    test "Forgemaster's Call sends its spheres; they roll to Trogun, and one that reaches him fails challenge 977 (Trogun Man!)" do
       # (without the opening's 17.6 s channel: the first phase is the plain fight)
       base = spec(@trogun, abilities: ["Forgemaster's Call"], first: 150, every: 60_000)
       spec = %{base | phases: Enum.map(base.phases, &%{&1 | on_enter: []})}
@@ -781,14 +776,22 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       guid = eventually(fn -> with [c | _] <- creatures_of(zone, @trogun, forge, 5.0), do: c.entity.guid end, 3_000)
       {:ok, :damaged, _} = damage(zone, guid, player, 1)
       trigger(zone, "Forgemaster Trogun", :on_signal, [:phase, 2])
-      # (ten: a community tester's retail videos; the Call of the later phase does not fire in phase 2)
-      assert eventually(fn -> length(creatures_of(zone, 53_854, forge, 200.0)) == 10 end, 8_000), "ten spheres"
+      # (seven at their places; the three out of the farthest Fissures: none lie here, see the map script's test)
+      assert eventually(fn -> length(creatures_of(zone, 53_854, forge, 200.0)) == 7 end, 8_000), "seven spheres"
 
       # the lanes are around his forge: they reach Trogun, and the map script loses challenge 977
       assert eventually(fn -> lost?(zone, 977) end, 40_000), "challenge 977 lost"
-      # (the ring is round the arena's middle, so the far side rolls some 100 m at 7 m/s)
+      # (the farthest place is some 70 m from him, at 7 m/s)
       assert eventually(fn -> creatures_of(zone, 53_854, forge, 200.0) == [] end, 25_000), "the spheres are gone"
     end
+  end
+
+  # Trogun's spec with one hazard ability (his JSON once had one, Inferno: a Fissure 51431 on a random player).
+  defp hazard_spec(spell4_id, creature, linger_ms, every) do
+    base = spec(@trogun, abilities: ["Volcanic Strike"], every: every)
+    [a | _] = Enum.filter(base.abilities, &(2 in &1.phases))
+    hazard = %{creature: creature, linger_ms: linger_ms, level: 25, faction: 691, damage_scale: nil, cast_at: :self}
+    %{base | abilities: [%{a | index: 0, spell4_id: spell4_id, veteran_spell4_id: nil, target: :random_player, hazard: hazard, actions: []}]}
   end
 
   # The ServerSpellStart of Inferno (51991) the player has seen, and sees until `deadline`.
@@ -1363,6 +1366,75 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
     # A community tester (in game): the Beastmaster walks about 10 m ahead of his hounds; with a delay on his path they
     # met him at each end of a back-and-forth walk and went along beside him.
+    # A community tester's retail notes and /loc (2026-12-18/19): the opening's three waves (4 + 4 + 2), the four inner
+    # Fissures gone after it, a Fissure where each Volcanic Strike lands, Forgemaster's Call's 7 + 3 spheres, the
+    # forge stage with only the first wave.
+    test "Trogun's floor: the opening's Fissure waves, Volcanic Strike's Fissure, the Call's spheres, the forge stage" do
+      zone = dungeon_zone()
+      forge = {-16.28, -737.08, 998.57}
+      _player = join(zone, position: {-10.0, -737.08, 990.0})
+      Instance.scripts(zone, {:signal_maps, :spawn, {@trogun, forge, 25}})
+      trogun = eventually(fn -> with [c | _] <- creatures_of(zone, @trogun, forge, 1.0), do: c.entity.guid end, 3_000)
+      fissures = fn -> Map.get(script_state(zone, "RuinsOfKelVoreth"), :fissures, %{}) end
+      spots = fn -> fissures.() |> Map.values() |> Enum.map(fn %{at: {x, _, z}} -> {x, z} end) |> Enum.sort() end
+      standing = fn id -> length(creatures_of(zone, id, {12.0, -741.5, 960.0}, 200.0)) end
+
+      # the opening: the waves break open 3.0, 7.4 and 11.5 s in, each Fissure's Inferno 1.5 s long
+      Instance.scripts(zone, {:signal_maps, "trogun_opening", %{}})
+      assert_action(zone, {:timer, {:trogun_wave, 1}, 1_500}, 2_000)
+      assert_action(zone, {:timer, {:trogun_wave, 2}, 5_900})
+      assert_action(zone, {:timer, {:trogun_wave, 3}, 10_000})
+      assert_action(zone, {:timer, :trogun_weapon_done, 17_600})
+      # the serpent heads breathe through it
+      assert eventually(fn -> standing.(52_572) == 2 end, 2_000), "the serpent heads"
+
+      for w <- 1..3, do: trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:trogun_wave, w}, nil])
+
+      all = [{-1.0, 921.0}, {-13.0, 972.0}, {49.0, 973.0}, {4.0, 990.0}, {-22.0, 925.0}, {32.0, 1004.0}, {-6.0, 946.0},
+             {28.0, 981.0}, {21.0, 953.0}, {33.0, 940.0}]
+      inner = [{-6.0, 946.0}, {28.0, 981.0}, {21.0, 953.0}, {33.0, 940.0}]
+      assert eventually(fn -> spots.() == Enum.sort(all) end, 2_000), inspect(spots.())
+      assert eventually(fn -> standing.(51_431) == 10 end, 2_000), "ten Fissures"
+      assert_action(zone, {:cast, {:spawned, {:fissure, _}}, 51_991, :self}, 1_000)
+
+      # the opening is over: the inner four go, and so do the heads
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [:trogun_weapon_done, nil])
+      outer = Enum.sort(all -- inner)
+      assert eventually(fn -> spots.() == outer end, 2_000), inspect(spots.())
+      assert eventually(fn -> standing.(51_431) == 6 and standing.(52_572) == 0 end, 2_000)
+
+      # Volcanic Strike: its circle lies 7 m in front of him; it leaves a Fissure there
+      Instance.scripts(zone, {:signal_maps, "trogun_volcanic", %{}})
+      assert_action(zone, {:timer, {:trogun_volcanic, ^trogun, _}, 2_000}, 2_000)
+      at = Enum.find_value(actions(zone), fn {_, {:timer, {:trogun_volcanic, ^trogun, at}, _}} -> at; _ -> nil end)
+      assert_in_delta flat(at, forge), 7.0, 0.01
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:trogun_volcanic, trogun, at}, nil])
+      assert eventually(fn -> map_size(fissures.()) == 7 end, 2_000)
+      assert_action(zone, {:cast, {:spawned, {:fissure, _}}, 52_014, :self}, 1_000)
+
+      # Forgemaster's Call: seven spheres at their places and three out of the Fissures farthest from him
+      laid = Enum.map(fissures.(), fn {_, %{at: p}} -> p end)
+      far = laid |> Enum.sort_by(&(-flat(&1, forge))) |> Enum.take(3)
+      Instance.scripts(zone, {:signal_maps, "trogun_call", %{}})
+      assert eventually(fn -> standing.(53_854) == 10 end, 2_000), "ten spheres"
+      assert eventually(fn -> map_size(fissures.()) == 4 end, 2_000)
+      left = Enum.map(fissures.(), fn {_, %{at: p}} -> p end)
+      assert Enum.all?(far, &(&1 not in left)), "the farthest went: #{inspect(far)} / #{inspect(left)}"
+      assert eventually(fn -> standing.(51_431) == 4 end, 2_000)
+
+      # the forge stage: every Fissure goes, only the first wave breaks open again
+      Instance.scripts(zone, {:signal_maps, "trogun_forge", %{}})
+      assert eventually(fn -> fissures.() == %{} end, 2_000)
+      assert eventually(fn -> standing.(51_431) == 0 end, 2_000)
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:trogun_wave, 1}, nil])
+      assert eventually(fn -> spots.() == Enum.sort(Enum.take(all, 4)) end, 2_000), inspect(spots.())
+
+      # a reset clears his floor
+      Instance.scripts(zone, {:signal_maps, "boss_reset", %{"boss" => "trogun"}})
+      assert eventually(fn -> fissures.() == %{} and standing.(51_431) == 0 and standing.(53_854) == 0 end, 2_000)
+      refute script_state(zone, "RuinsOfKelVoreth").trogun_on
+    end
+
     test "a patrolling Beastmaster's hounds follow him about 10 m behind" do
       zone = dungeon_zone()
       join(zone, position: {280.0, -814.95, 760.0})

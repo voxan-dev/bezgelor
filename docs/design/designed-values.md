@@ -14594,10 +14594,10 @@ its own label and basis.
 - **Trogun on normal (reference: a community tester's retail videos, two kills; guess where noted):** he
   stands for the opening at the tester's /loc of his 17 s cast (-16.28, -737.08, 998.57, yaw 119.48); Volcanic
   Strike 12 s after the opening (13 and 9 s), then every 17 s (14 to 21 s); Forgemaster's Call 22 s after
-  the opening (21 and 23 s), then every 33 s; 10 spheres (the tester: probably 10; on a ring of 45 m, guess);
+  the opening (21 and 23 s), then every 33 s; 10 spheres (see his floor below);
   the forge stage at 50 % (was 60 %), 17.6 s, and the map script walks him back to the forge for it (10 m/s,
   guess); after it Volcanic Strike at 10 s and the Call at 23 s, every 17 and 32 s. Veteran keeps its
-  cadences. Open: the snake heads' fire breath, the opening's impacts every 5 s, the knockback.
+  cadences.
 - **Doors: the Act 2 gate (32779) is closed until Grond is down; the Drokk door
   (34155) stands open and closes behind the group while Drokk is engaged; the
   forcefield (54221) opens when he is down. The Blood Pit gate (32777) is not
@@ -18193,3 +18193,16 @@ Player bots ([bot-link.md](bot-link.md)). All of these are our choice, to tune o
   the map script engages the idle rest on its target (polled every 0.5 s, designed).
 - **Darkwitch or Battlesworn by lot (reference: a community tester, retail):** their places are fixed, which of the two
   stands on one is chance; the map script draws each place once, 1 s after the start (even odds: guess).
+- **Trogun's floor (reference: a community tester's retail notes and /loc; derived spells; guess where noted):** each
+  Exanite Weapon breaks Fissures (51431, veteran 67360: no model of their own) open at the tester's places, wave 1
+  at 3.0 s (4), wave 2 at 7.4 s (4), wave 3 at 11.5 s (2), each with Inferno 51991 at itself (its 1.5 s cast ends
+  on the wave's time); the four inner ones go when the cast ends (17.6 s), the others stay. His second Exanite
+  Weapon (the forge stage) clears every Fissure and breaks only wave 1 open again. While he fights, every Fissure
+  throws Fireball 51976 at a spot within 10 m (the tester: about every second, about 10 m), from an unseen unit on
+  it at an unseen mark (the mark goes 1.2 s on: guess). The two serpent heads are Flame Monuments (52572, veteran
+  67362) at the tester's places that cast Molten Breath 53077 through each Exanite Weapon (spawned for it, gone at
+  its end: guess). Each Volcanic Strike leaves a Fissure where its circle lay (7 m ahead of him, telegraph 7198),
+  burning (Inferno's channel 52014). Forgemaster's Call: 7 spheres at the tester's places and 3 out of the Fissures
+  farthest from him (they go). Not built: the flying discs of the forge stage (31 waves of 10), the 32 m knockback
+  of Exanite Weapon beyond what its spell does. Where: map script (`trogun_weapon`, `:trogun_wave`, `:fissure_fire`,
+  `:trogun_volcanic`, `trogun_call`), the encounter's `trogun_opening` / `trogun_volcanic` / `trogun_call` signals.
