@@ -201,8 +201,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # (a community tester, in game: the Beastmaster walks about 10 m ahead of his hounds; they kept 15 m of time behind
   # him on his path, so on a back-and-forth path they met him at each end and walked along with him)
   @hound_trail 10.0
-  # (the hounds beside each other, either side of his track; guess)
-  @hound_side 1.5
+  # (the hounds beside each other, either side of his track, about 5 m apart: a community tester, in game)
+  @hound_side 2.5
   @hound_follow_ms 500
   # Both difficulties (the tester, retail): when the group draws near Drokk, a Protector with a drone at each side
   # comes out of his room for each of two places and walks there: the tester's in-game /loc of each Protector in

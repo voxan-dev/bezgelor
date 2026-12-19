@@ -1319,15 +1319,28 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       [%{entity: %{guid: master}}] = eventually(fn -> creatures_of(zone, 32_606, start, 3.0) end, 3_000)
       hounds = creatures_of(zone, 32_727, start, 5.0) |> Enum.map(& &1.entity.guid)
       assert length(hounds) == 2
-      Process.sleep(12_000)
+      Process.sleep(11_000)
       at = fn guid -> Instance.get_creature(zone, guid).entity.position end
+      {px, _, pz} = at.(master)
+      Process.sleep(1_000)
       {mx, _, mz} = at.(master)
+      # (his way: where he went in the last second)
+      len = :math.sqrt((mx - px) ** 2 + (mz - pz) ** 2)
+      assert len > 0.5, "he walks"
+      {wx, wz} = {(mx - px) / len, (mz - pz) / len}
 
-      for h <- hounds do
-        {hx, _, hz} = at.(h)
-        d = :math.sqrt((hx - mx) ** 2 + (hz - mz) ** 2)
-        assert d > 7.0 and d < 13.0, "a hound #{Float.round(d, 1)} m from him"
-      end
+      [{ax, az}, {bx, bz}] =
+        for h <- hounds do
+          {hx, _, hz} = at.(h)
+          d = :math.sqrt((hx - mx) ** 2 + (hz - mz) ** 2)
+          assert d > 7.0 and d < 13.0, "a hound #{Float.round(d, 1)} m from him"
+          ahead = (hx - mx) * wx + (hz - mz) * wz
+          assert ahead < -6.0, "a hound #{Float.round(ahead, 1)} m ahead of him on his way (he must lead)"
+          {hx, hz}
+        end
+
+      apart = :math.sqrt((ax - bx) ** 2 + (az - bz) ** 2)
+      assert apart > 4.0 and apart < 6.5, "the hounds #{Float.round(apart, 1)} m apart"
     end
 
     # A community tester (in game): a construct ran to its player, hit once and went back; one stood on after its
