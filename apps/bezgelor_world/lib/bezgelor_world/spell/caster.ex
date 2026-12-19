@@ -2111,7 +2111,7 @@ defmodule BezgelorWorld.Spell.Caster do
             # A player's early Go (`go_shift`): the proxy still goes off when it did. The later
             # points of a ProxyLinearAE line (`spread_ms`) wait for any caster.
             own = Map.get(proxied, :proxy_delay_ms, 0) + Map.get(cast, :go_shift, 0)
-            delay = if(delays_proxies?(unit), do: own, else: 0) + Map.get(proxied, :spread_ms, 0)
+            delay = if(delays_proxy?(unit, proxied), do: own, else: 0) + Map.get(proxied, :spread_ms, 0)
 
             request =
               proxied
@@ -6101,7 +6101,13 @@ defmodule BezgelorWorld.Spell.Caster do
   defp scripted_proxy_spell?(_proxied, _unit), do: false
 
   defp delays_proxies?(%{type: :player}), do: true
-  defp delays_proxies?(unit), do: Map.get(unit, :delay_proxies, false)
+  defp delays_proxies?(unit), do: Map.get(unit, :delay_proxies, false) == true
+
+  # `delay_proxies` may also name the proxied Spell4 ids that wait for their row's delay, the creature's other proxies
+  # going off at once as before: Trogun's Surge of Primal Fire 58767 lands with his swing (Clobber's row 866 ms, Smash's
+  # 700 ms), while his Exanite Weapon's proxies keep their timing (Ruins of Kel Voreth).
+  defp delays_proxy?(%{delay_proxies: [_ | _] = ids}, proxied), do: Map.get(proxied, :spell4_id) in ids
+  defp delays_proxy?(unit, _proxied), do: delays_proxies?(unit)
 
   # Personal Defense Unit's caster-targeted proxy delivers mitigation whose effect rows
   # target the child's primary unit, not its caster. All of its ranks use this layout.

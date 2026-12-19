@@ -9651,6 +9651,15 @@
       "normal": 2,
       "veteran": 4
      },
+     "on_spawn": [
+      {
+       "flags": {
+        "delay_proxies": [
+         58767
+        ]
+       }
+      }
+     ],
      "combat_prerequisites": true,
      "moo_spell": 51596,
      "on_aggro": [
