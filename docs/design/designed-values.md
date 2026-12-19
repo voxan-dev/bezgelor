@@ -18206,3 +18206,8 @@ Player bots ([bot-link.md](bot-link.md)). All of these are our choice, to tune o
   farthest from him (they go). Not built: the flying discs of the forge stage (31 waves of 10), the 32 m knockback
   of Exanite Weapon beyond what its spell does. Where: map script (`trogun_weapon`, `:trogun_wave`, `:fissure_fire`,
   `:trogun_volcanic`, `trogun_call`), the encounter's `trogun_opening` / `trogun_volcanic` / `trogun_call` signals.
+- **Trogun's Rock Show and his reach at the forge (derived spell; designed):** Exanite Weapon's knockback is its
+  proxy 52521 (32.1 m circle, a hit and knockback every 0.5 s for 14 s, 1.5 s safe after each knockback), cast 700 ms
+  in by an unseen unit at the forge (the engine does not cast a proxy of a cast still in its cast bar). While he stands
+  there (opening, forge stage) his `cast_range` flag is 45 m, so the players the knockback throws out stay in his fight
+  (a stationary boss otherwise lets go of a player beyond its abilities' reach, and with none left it resets).

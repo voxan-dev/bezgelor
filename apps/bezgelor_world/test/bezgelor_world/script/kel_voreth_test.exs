@@ -661,6 +661,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
   describe "Forgemaster Trogun" do
     test "the opening: invulnerable at the forge channeling Exanite Weapon, his cry, then phase 1" do
+      assert Enum.any?(Enum.find(spec_for(@trogun).phases, &(&1.id == 1)).on_enter, &match?({:set_flags, :self, %{cast_range: 45}}, &1)),
+             "he keeps the players his knockback throws out"
+
       spec = spec(@trogun, abilities: [])
       {zone, player, guid} = fight(@trogun, spec, {0.0, 0.0, 0.0}, {6.0, 0.0, 0.0})
       flush()
@@ -1385,6 +1388,10 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert_action(zone, {:timer, {:trogun_wave, 2}, 5_900})
       assert_action(zone, {:timer, {:trogun_wave, 3}, 10_000})
       assert_action(zone, {:timer, :trogun_weapon_done, 17_600})
+      # Rock Show (52521, the 32 m knockback every 0.5 s) from an unseen unit at the forge, 700 ms in
+      assert_action(zone, {:timer, :rock_show, 700})
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [:rock_show, nil])
+      assert_action(zone, {:cast, {:spawned, :rock_show}, 52_521, :self}, 1_000)
       # the serpent heads breathe through it
       assert eventually(fn -> standing.(52_572) == 2 end, 2_000), "the serpent heads"
 

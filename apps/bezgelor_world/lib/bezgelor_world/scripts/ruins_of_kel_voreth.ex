@@ -334,6 +334,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   ]
   @fissure_inner [{-6.0, 946.0}, {28.0, 981.0}, {21.0, 953.0}, {33.0, 940.0}]
   @fissure_wave_ms [3_000, 7_400, 11_500]
+  # Exanite Weapon's Rock Show (proxy 52521 of 38802 at 700 ms: a 32.1 m circle, a knockback and a hit every 0.5 s
+  # for 14 s, then 1.5 s safe from the next knockback); the engine does not cast a proxy of a cast still in its cast
+  # bar, so an unseen unit at the forge casts it.
+  @rock_show 52_521
+  @rock_show_ms 700
   @fissure %{0 => 51_431, 1 => 67_360}
   @fissure_floor -741.5
   @inferno 51_991
@@ -1120,7 +1125,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   def on_timer(:trogun_weapon_done, _data, ctx) do
     state = state(ctx)
     inner = for {key, %{inner: true}} <- Map.get(state, :fissures, %{}), do: key
-    {fissure_gone(inner) ++ heads_gone(), Map.update(state, :fissures, %{}, &Map.drop(&1, inner))}
+    {fissure_gone(inner) ++ heads_gone() ++ [{:despawn, {:spawned, :rock_show}}],
+     Map.update(state, :fissures, %{}, &Map.drop(&1, inner))}
   end
 
   # Each Fissure throws a fireball at a spot within @fireball_reach (its launcher, an unseen unit on it, casts at an
@@ -1187,6 +1193,12 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   def on_timer({:fissure_burn, key}, _data, ctx) do
     if Map.has_key?(Map.get(state(ctx), :fissures, %{}), key),
       do: [{:cast, {:spawned, {:fissure, key}}, @inferno_channel, :self}],
+      else: :ok
+  end
+
+  def on_timer(:rock_show, _data, ctx) do
+    if Map.get(state(ctx), :trogun_on, false),
+      do: [{:cast, {:spawned, :rock_show}, @rock_show, :self}],
       else: :ok
   end
 
@@ -1552,7 +1564,15 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     run = if started?, do: Map.get(state, :fire_run), else: Map.get(state, :fire_run, 0) + 1
     fire = if started?, do: [], else: [{:timer, {:fissure_fire, run}, @fireball_every_ms}]
 
-    {fissure_gone(old) ++ heads_gone() ++ heads ++ waves ++ fire ++
+    rock = [
+      {:despawn, {:spawned, :rock_show}},
+      {:spawn, @hazard, @trogun_forge, %{tag: :rock_show, faction: @hostile, level: trogun_level(state), keep_height: true}},
+      {:set_flags, {:spawned, :rock_show}, %{passive: true, invulnerable: true, untargetable: true, stationary: true, difficulty: d}},
+      {:auto_attack, {:spawned, :rock_show}, false},
+      {:timer, :rock_show, @rock_show_ms}
+    ]
+
+    {fissure_gone(old) ++ heads_gone() ++ heads ++ rock ++ waves ++ fire ++
        [{:timer, :trogun_weapon_done, @exanite_weapon_ms}],
      Map.merge(state, %{trogun_on: true, fissures: %{}, fire_run: run})}
   end
@@ -1609,7 +1629,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   defp trogun_clear(state, _ctx) do
     keys = Map.keys(Map.get(state, :fissures, %{}))
 
-    {fissure_gone(keys) ++ heads_gone() ++ [{:despawn, {:spawned, :spheres}}],
+    {fissure_gone(keys) ++ heads_gone() ++ [{:despawn, {:spawned, :spheres}}, {:despawn, {:spawned, :rock_show}}],
      Map.merge(state, %{trogun_on: false, fissures: %{}})}
   end
 
