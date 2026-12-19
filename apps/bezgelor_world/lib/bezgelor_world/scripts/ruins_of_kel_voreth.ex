@@ -200,6 +200,19 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     {2_697_135, {648.54, -871.40, 947.48}, 232.8}
   ]
   # (normal and veteran Creature2 ids: the packs stand on both difficulties, only their objective 448 is veteran's)
+  # Linked pairs (a community tester, retail: "gelinkt"): an Enslaved Augmentor and the Mechano Slaver of its pack
+  # pull together, as far apart as they stand. By the places they spawn at (the tester's /loc; the two patrolling
+  # pairs too); each is the nearest of its kind within @link_reach of its place.
+  @augmentors [37_113, 37_114]
+  @slavers [32_547, 32_549]
+  @links [
+    {{647.55, -863.08, 612.79}, {609.72, -863.09, 611.53}},
+    {{658.32, -873.59, 761.10}, {679.38, -873.50, 784.87}},
+    {{575.70, -875.63, 528.74}, nil},
+    {{621.48, -872.84, 746.91}, {631.98, -873.45, 742.76}}
+  ]
+  @link_reach 6.0
+  @link_poll_ms 500
   @protector %{0 => 37_110, 1 => 37_111}
   @probe %{0 => 37_791, 1 => 37_792}
   @guard_side 2.0
@@ -262,6 +275,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
          {:timer, :pit_show, 3_000},
          {:timer, :patrols, 2_000},
          {:timer, :drokk_poll, @forge_poll_ms},
+         {:timer, :links, @link_poll_ms},
          {:spawn, @flames_receiver, @flames_receiver_at, %{tag: :flames_receiver, faction: 170}},
          {:log, :info, "Ruins of Kel Voreth started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})"}
        ] ++ doors ++ [door(34_155, :open)] ++ drokk_walls() ++ platforms() ++ grond ++ cage_actions(), state}
@@ -447,6 +461,23 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       path = Enum.map([start | points], &add(&1, offset))
       {:patrol, member.guid, path, speed: @patrol_speed, mode: mode}
     end
+  end
+
+  # A linked pair pulls together: when one fights, the other, idle, takes on the same target.
+  def on_timer(:links, _data, ctx) do
+    state = state(ctx)
+    # (found once the instance's creatures stand)
+    links = with([_ | _] = l <- Map.get(state, :links), do: l, else: (_ -> link_pairs(ctx)))
+
+    engage =
+      for pair <- links,
+          [a, b] = Enum.map(pair, &Context.creature(ctx, &1)),
+          a != nil and b != nil and a.alive? and b.alive?,
+          {fighting, idle} <- [{a, b}, {b, a}],
+          fighting.in_combat? and not idle.in_combat? and is_integer(fighting.target),
+          do: {:engage, idle.guid, fighting.target}
+
+    {engage ++ [{:timer, :links, @link_poll_ms}], Map.put(state, :links, links)}
   end
 
   # Drokk's two Protector packs come out when a player draws near (once).
@@ -704,6 +735,24 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   @doc "Drokk's Protector packs: the places they walk to and their facing (degrees)."
   def drokk_guards, do: @drokk_guards
+
+  # The guids of the linked pairs (`@links`): an Augmentor and a Slaver spawned at each pair's places. A pair whose
+  # Slaver has no place of its own (kv-drokk-1: the tester placed it beside its Augmentor) takes the nearest Slaver
+  # within the pack's reach.
+  defp link_pairs(ctx) do
+    spawned = fn ids, at, reach ->
+      ids
+      |> Enum.flat_map(&Context.creatures(ctx, &1))
+      |> Enum.map(&{&1, Context.distance(&1.spawn_position || &1.position, at)})
+      |> Enum.filter(fn {_, d} -> d <= reach end)
+      |> Enum.min_by(fn {_, d} -> d end, fn -> nil end)
+    end
+
+    for {augmentor_at, slaver_at} <- @links,
+        {augmentor, _} <- [spawned.(@augmentors, augmentor_at, @link_reach)],
+        {slaver, _} <- [spawned.(@slavers, slaver_at || augmentor_at, if(slaver_at, do: @link_reach, else: @patrol_pack))],
+        do: [augmentor.guid, slaver.guid]
+  end
 
   defp nearest(ctx, ids, at, range) do
     ids

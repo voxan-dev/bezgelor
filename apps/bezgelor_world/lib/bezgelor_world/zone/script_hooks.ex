@@ -1573,6 +1573,25 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
+  # `{:engage, who, target}`: each idle live creature of `who` enters combat with `target`.
+  defp apply_action(state, key, {:engage, who, target}, _e) do
+    case one(state, key, target) do
+      nil ->
+        state
+
+      target_guid ->
+        Enum.reduce(units(state, key, who), state, fn guid, state ->
+          case state.zone_creatures.creatures[guid] do
+            %{ai: %{state: ai_state}} when ai_state not in [:combat, :dead, :evade] ->
+              %{state | zone_creatures: Creatures.enter_combat(state.zone_creatures, guid, target_guid, now())}
+
+            _ ->
+              state
+          end
+        end)
+    end
+  end
+
   defp apply_action(state, key, {:threat_reset, who}, _e),
     do:
       update_creatures(state, units(state, key, who), fn c ->

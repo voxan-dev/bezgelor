@@ -1150,6 +1150,19 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert_action(zone, {:remove_aura, ^player, 39_274}, 2_000)
     end
 
+    # (a community tester, retail: the Augmentor and its Slaver are linked, about 38 m apart)
+    test "an Enslaved Augmentor and its Mechano Slaver pull together" do
+      zone = dungeon_zone()
+      player = join(zone, position: {628.0, -863.0, 612.0})
+      Instance.scripts(zone, {:signal_maps, :spawn, {37_113, {647.55, -863.08, 612.79}, 25}})
+      Instance.scripts(zone, {:signal_maps, :spawn, {32_547, {609.72, -863.09, 611.53}, 25}})
+      [%{entity: %{guid: augmentor}}] = eventually(fn -> creatures_of(zone, 37_113, {647.55, -863.08, 612.79}, 1.0) end, 3_000)
+      [%{entity: %{guid: slaver}}] = eventually(fn -> creatures_of(zone, 32_547, {609.72, -863.09, 611.53}, 1.0) end, 3_000)
+      {:ok, :damaged, _} = damage(zone, augmentor, player, 1)
+      assert_action(zone, {:engage, ^slaver, ^player}, 3_000)
+      assert eventually(fn -> Instance.get_creature(zone, slaver).ai.state == :combat end, 2_000)
+    end
+
     test "the Eldan Phase Monitors (459) disable the blasts" do
       zone = dungeon_zone()
       assert eventually(fn -> public_events(zone)[161] end, 3_000)

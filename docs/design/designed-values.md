@@ -14480,6 +14480,10 @@ its own label and basis.
   PRP_Walls_Generic_BossIndicator_Hexagon_001 props round his floor, ids and places from the area files):** each
   wall is a door unit (Creature2 34155, no model) bound to its prop: open (down) until the pull, shut while he
   fights, open again when he dies or resets. Guess: that the prop's open state is the lowered wall.
+- **Linked Augmentors and Slavers (reference: a community tester, retail: each Augmentor and its Mechano Slaver are
+  linked):** when one of a pair fights, the other, idle, enters combat with the same target (script action `engage`,
+  opt-in), polled every 0.5 s (guess). The pairs are the tester's: the Augmentor at 647.55 / 612.79 with the Slaver
+  at 609.72 / 611.53, 658.32 / 761.10 with 679.38 / 784.87, and the two patrolling pairs.
 - **The Enslaved Augmentor's Rejuvenate (reference: the guides, "heals the Slaver"; a community tester: it healed
   no one when it targeted herself):** the 7 s channel (40740, 5 % health a pulse) goes to the most wounded live
   creature of her faction within 40 m (the spell's range), herself when no one is hurt (encounter target
