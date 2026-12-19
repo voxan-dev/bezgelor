@@ -127,12 +127,18 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       unless healed? do
         caster = :sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))).creature_casters[augmentor]
+        unit = fn guid -> BezgelorWorld.Spell.Unit.from_creature(Instance.get_creature(zone, guid)) end
+        heal_row = Enum.find(BezgelorData.Store.get_spell4_effects(40_740), &(&1.effectType == 10))
 
         flunk("""
         no heal: slaver #{inspect(Map.take(Instance.get_creature(zone, slaver).entity, [:health, :max_health, :faction]))}
         augmentor #{inspect(Map.take(Instance.get_creature(zone, augmentor).entity, [:health, :max_health, :faction]))}
         pending #{inspect(caster && Enum.map(caster.pending, fn {id, c} -> {id, c.spell4.id, Map.get(c, :step), Map.get(c, :went)} end))}
         actions #{inspect(Enum.take(actions(zone), -6), limit: 30)}
+        disposition 691 -> 691: #{inspect(BezgelorWorld.Faction.disposition(691, 691))}
+        healable? #{inspect(BezgelorWorld.Spell.SupportEffects.healable?(unit.(slaver), unit.(augmentor)))}
+        units #{inspect(Map.take(unit.(slaver), [:guid, :type, :faction, :alive?, :health]))} #{inspect(Map.take(unit.(augmentor), [:guid, :type, :faction]))}
+        heal roll #{inspect(BezgelorWorld.Spell.DamageCalculator.heal(unit.(augmentor), unit.(slaver), heal_row) |> Map.take([:raw_damage, :adjusted_damage]))}
         """)
       end
     end
