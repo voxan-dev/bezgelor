@@ -813,6 +813,16 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     end
   end
 
+  defp spell_starts(id, acc, deadline) do
+    receive do
+      {:sent, :server_spell_start, data, _} ->
+        start = BezgelorWorld.Test.SpellPacketDecode.start(data)
+        spell_starts(id, if(start.spell4_id == id, do: acc ++ [start], else: acc), deadline)
+    after
+      max(deadline - System.monotonic_time(:millisecond), 0) -> acc
+    end
+  end
+
   defp inferno_starts(acc, deadline) do
     receive do
       {:sent, :server_spell_start, data, _} ->
@@ -1465,6 +1475,11 @@ defmodule BezgelorWorld.Script.KelVorethTest do
              "no hit from the Fissure: #{inspect(script_errors(zone), limit: 4)}"
       # then it burns on (Inferno's channel 52014)
       await_spell_start(52_014, 3_000)
+
+      # and its launcher throws a fireball every second, each one landing (Fireball - AE Proxy 53110); in game a throw
+      # while the last one's channel still ran did not start: 350 throws, 11 landed
+      landed = spell_starts(53_110, [], System.monotonic_time(:millisecond) + 4_000)
+      assert length(landed) >= 3, "fireballs landed in 4 s: #{length(landed)}"
     end
 
     test "a patrolling Beastmaster's hounds follow him about 10 m behind" do

@@ -349,7 +349,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @fireball_every_ms 1_000
   @fireball_reach 10.0
   # (the fireball's 0.5 s cast and its hit, then the throw is done: the base is a 120 s channel the client drew once)
-  @fireball_done_ms 1_200
+  # (Fireball 51976 is a 0.5 s cast with a 120 s channel behind it: the launcher's channel is stopped before its next
+  # throw 1 s on, else that throw did not start; a community tester's server log: 350 throws, 11 landed. The missile
+  # (7147, 10 m/s) brings Fireball - AE Proxy 53110 down on the mark, which the spell itself takes away.)
+  @fireball_done_ms 850
+  @fireball_mark_ms 3_000
   # The two serpent heads breathe fire straight ahead through each Exanite Weapon (Molten Breath 53077: a 2 s cast,
   # then a 17.6 s channel, its 30 degree cone of 24 m from the caster): the tester's /loc of each head. Cast by a
   # Flame Monument (52572, veteran 67362: the encounter's adds), unseen, at each head.
@@ -1176,15 +1180,16 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         {:set_flags, {:spawned, mark}, %{passive: true, invulnerable: true, untargetable: true}},
         {:set_flags, launcher, %{difficulty: d}},
         {:cast, launcher, @fireball, {:spawned, mark}},
-        {:timer, {:fireball_done, key, mark}, @fireball_done_ms}
+        {:timer, {:fireball_done, key}, @fireball_done_ms},
+        {:timer, {:fireball_mark, mark}, @fireball_mark_ms}
       ]
     else
       [{:despawn, {:spawned, mark}}]
     end
   end
 
-  def on_timer({:fireball_done, key, mark}, _data, _ctx),
-    do: [{:stop_casting, {:spawned, {:fissure_launcher, key}}}, {:despawn, {:spawned, mark}}]
+  def on_timer({:fireball_done, key}, _data, _ctx), do: [{:stop_casting, {:spawned, {:fissure_launcher, key}}}]
+  def on_timer({:fireball_mark, mark}, _data, _ctx), do: [{:despawn, {:spawned, mark}}]
 
   # Volcanic Strike lands: a Fissure where its circle lay (fixed when the cast began), burning there.
   def on_timer({:trogun_volcanic, guid, {x, y, z}}, _data, ctx) do
