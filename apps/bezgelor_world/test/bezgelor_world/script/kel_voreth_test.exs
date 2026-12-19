@@ -1304,6 +1304,26 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(fn -> creatures_of(zone, 35_424, gate, 200.0) == [] end, 3_000)
     end
 
+    # A community tester (in game): the Beastmaster walks about 10 m ahead of his hounds; with a delay on his path they
+    # met him at each end of a back-and-forth walk and went along beside him.
+    test "a patrolling Beastmaster's hounds follow him about 10 m behind" do
+      zone = dungeon_zone()
+      join(zone, position: {280.0, -814.95, 760.0})
+      start = {280.69, -814.95, 729.08}
+      [%{entity: %{guid: master}}] = eventually(fn -> creatures_of(zone, 32_606, start, 3.0) end, 3_000)
+      hounds = creatures_of(zone, 32_727, start, 5.0) |> Enum.map(& &1.entity.guid)
+      assert length(hounds) == 2
+      Process.sleep(12_000)
+      at = fn guid -> Instance.get_creature(zone, guid).entity.position end
+      {mx, _, mz} = at.(master)
+
+      for h <- hounds do
+        {hx, _, hz} = at.(h)
+        d = :math.sqrt((hx - mx) ** 2 + (hz - mz) ** 2)
+        assert d > 7.0 and d < 13.0, "a hound #{Float.round(d, 1)} m from him"
+      end
+    end
+
     # A community tester (in game): a construct ran to its player, hit once and went back; one stood on after its
     # Self-Destruct. They swing at no one, go off when a player is inside the 7 m circle, and die of it.
     test "a Destructo Construct does not swing; it self-destructs within 7 m of a player and dies" do

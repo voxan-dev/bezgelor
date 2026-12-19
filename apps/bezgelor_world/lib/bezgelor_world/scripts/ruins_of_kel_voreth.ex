@@ -198,7 +198,12 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # (who walks with a leader: its drones, its Mechano Slaver, its hounds)
   @patrol_members [37_791, 37_792, 32_547, 32_549, 32_727, 32_726]
   @hounds [32_727, 32_726]
-  @hound_trail 15.0
+  # (a community tester, in game: the Beastmaster walks about 10 m ahead of his hounds; they kept 15 m of time behind
+  # him on his path, so on a back-and-forth path they met him at each end and walked along with him)
+  @hound_trail 10.0
+  # (the hounds beside each other, either side of his track; guess)
+  @hound_side 1.5
+  @hound_follow_ms 500
   # Both difficulties (the tester, retail): when the group draws near Drokk, a Protector with a drone at each side
   # comes out of his room for each of two places and walks there: the tester's in-game /loc of each Protector in
   # retail (x, y, z, yaw in degrees); its drones 2 m to its sides (guess). Out at 120 m, 8 m/s (the tester: sooner
@@ -651,21 +656,51 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   # The packs that walk (the instance data stands them at their first point).
   def on_timer(:patrols, _data, ctx) do
-    for {leaders, start, points, mode} <- @patrols,
-        leader <- nearest(ctx, leaders, start, @patrol_pack),
-        member <- pack_of(ctx, leader) do
-      offset = sub(member.position, leader.position)
-      path = Enum.map([start | points], &add(&1, offset))
+    walks =
+      for {leaders, start, points, mode} <- @patrols,
+          leader <- nearest(ctx, leaders, start, @patrol_pack),
+          {member, n} <- Enum.with_index(pack_of(ctx, leader)) do
+        offset = sub(member.position, leader.position)
+        path = Enum.map([start | points], &add(&1, offset))
 
-      # (a Beastmaster's Warhounds trail him by about 15 m: a community tester, in game; they set off later)
-      if member.creature_id in @hounds,
-        do: {:timer, {:patrol_late, member.guid, path, mode}, round(@hound_trail / @patrol_speed * 1000)},
-        else: {:patrol, member.guid, path, speed: @patrol_speed, mode: mode}
-    end
+        # (a Beastmaster's Warhounds follow him, `:hound_follow`)
+        if member.creature_id in @hounds,
+          do: {:hound, member.guid, {leader.guid, if(rem(n, 2) == 1, do: @hound_side, else: -@hound_side)}},
+          else: {:patrol, member.guid, path, speed: @patrol_speed, mode: mode}
+      end
+
+    hounds = for {:hound, guid, follow} <- walks, into: %{}, do: {guid, follow}
+    actions = for {:patrol, _, _, _} = a <- walks, do: a
+    follow = if map_size(hounds) > 0, do: [{:timer, :hound_follow, @hound_follow_ms}], else: []
+    {actions ++ follow, Map.merge(state(ctx), %{hounds: hounds, hound_heading: %{}})}
   end
 
-  def on_timer({:patrol_late, guid, path, mode}, _data, _ctx),
-    do: [{:patrol, guid, path, speed: @patrol_speed, mode: mode}]
+  # The hounds keep @hound_trail behind their Beastmaster, beside his track, along the way he goes (his heading from
+  # his last two looks); not while either fights or goes home.
+  def on_timer(:hound_follow, _data, ctx) do
+    state = state(ctx)
+
+    {actions, headings} =
+      Enum.reduce(Map.get(state, :hounds, %{}), {[], Map.get(state, :hound_heading, %{})}, fn {guid, {leader, side}}, {acts, heads} ->
+        with %{alive?: true, ai_state: hs} = hound when hs in [:idle, :patrol, :wandering] <- Context.creature(ctx, guid),
+             %{alive?: true, ai_state: ls} = lead when ls in [:idle, :patrol, :wandering] <- Context.creature(ctx, leader) do
+          {heading, heads} = heading(heads, leader, lead.position)
+          {hx, _, hz} = heading
+          {lx, ly, lz} = lead.position
+          to = {lx - hx * @hound_trail - hz * side, ly, lz - hz * @hound_trail + hx * side}
+          d = Context.distance(hound.position, to)
+
+          cond do
+            d < 0.5 -> {acts, heads}
+            true -> {[{:move_to, guid, to, if(d > 3.0, do: @patrol_speed * 1.5, else: @patrol_speed)} | acts], heads}
+          end
+        else
+          _ -> {acts, heads}
+        end
+      end)
+
+    {actions ++ [{:timer, :hound_follow, @hound_follow_ms}], Map.put(state, :hound_heading, headings)}
+  end
 
   # Drokk is at his gate: he is gone, and the stage starts.
   def on_timer({:drokk_gone, stage}, _data, ctx) do
@@ -1174,6 +1209,22 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   end
 
   defp sub({x1, y1, z1}, {x2, y2, z2}), do: {x1 - x2, y1 - y2, z1 - z2}
+
+  # A leader's heading on the ground (unit {x, 0, z}) from where it was at the last look: kept while it stands.
+  defp heading(heads, leader, {x, _, z} = at) do
+    case Map.get(heads, leader) do
+      %{at: {px, _, pz}} = h ->
+        {dx, dz} = {x - px, z - pz}
+        len = :math.sqrt(dx * dx + dz * dz)
+
+        if len > 0.2,
+          do: {{dx / len, 0.0, dz / len}, Map.put(heads, leader, %{at: at, dir: {dx / len, 0.0, dz / len}})},
+          else: {h.dir, heads}
+
+      nil ->
+        {{0.0, 0.0, 1.0}, Map.put(heads, leader, %{at: at, dir: {0.0, 0.0, 1.0}})}
+    end
+  end
   defp add({x1, y1, z1}, {x2, y2, z2}), do: {x1 + x2, y1 + y2, z1 + z2}
 
   # `metres` to the left of a unit at `at` facing `yaw` degrees (forward = -sin, -cos).
