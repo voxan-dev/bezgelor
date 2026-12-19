@@ -1170,7 +1170,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(fn -> creatures_of(zone, @drokk, {596.0, -882.83, 960.0}, 1.0) != [] end, 3_000)
 
       Instance.scripts(zone, {:signal_maps, "drokk_away", %{"boss" => "bombs"}})
-      assert_action(zone, {:move_to, drokk, ^gate, 7.0}, 2_000)
+      assert_action(zone, {:move_to, _, ^gate, 7.0}, 2_000)
+      drokk = Enum.find_value(actions(zone), fn {_, {:move_to, guid, ^gate, 7.0}} -> guid; _ -> nil end)
       assert_action(zone, {:set_flags, ^drokk, %{stationary: false, vanished: true}})
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_gone, "bombs"}, nil])
       assert_action(zone, {:hide_from, :players, ^drokk}, 2_000)
