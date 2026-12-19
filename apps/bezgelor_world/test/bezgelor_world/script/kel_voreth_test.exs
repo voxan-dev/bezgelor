@@ -1310,6 +1310,12 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       zone = dungeon_zone()
       join(zone, position: {280.0, -814.95, 760.0})
       start = {280.69, -814.95, 729.08}
+      # (the test zone has no instance spawns: the pack of kv-forge-12, then the patrols started again)
+      Instance.scripts(zone, {:signal_maps, :spawn, {32_606, start, 25}})
+      Instance.scripts(zone, {:signal_maps, :spawn, {32_727, {279.0, -814.96, 730.15}, 25}})
+      Instance.scripts(zone, {:signal_maps, :spawn, {32_727, {282.38, -814.96, 728.01}, 25}})
+      assert eventually(fn -> length(creatures_of(zone, 32_727, start, 5.0)) == 2 end, 3_000)
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [:patrols, nil])
       [%{entity: %{guid: master}}] = eventually(fn -> creatures_of(zone, 32_606, start, 3.0) end, 3_000)
       hounds = creatures_of(zone, 32_727, start, 5.0) |> Enum.map(& &1.entity.guid)
       assert length(hounds) == 2
