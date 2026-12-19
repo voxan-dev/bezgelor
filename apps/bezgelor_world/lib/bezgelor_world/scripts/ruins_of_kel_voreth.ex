@@ -340,6 +340,19 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @rock_show 52_521
   @exanite_weapon 38_802
   @rock_show_ms 700
+  # Its knockback: row 124164 is a Knockback (CCState 16) whose CCStateAdditionalData 27 names Generic Knockback -
+  # 20m (36217: a ForcedMove away from the caster, 20 m in 750 ms, 4 m high); with it the player takes a Fluff of
+  # 1.5 s (124169) and is not knocked again while it lasts (prerequisite 22227). The engine moves no player for a
+  # Knockback (Spell.AuraEffects cc_move/6: creatures only), so the script throws them (`{:push, ..., flight:}`), at
+  # each of the circle's pulses (500 ms, 14 s) the players in it, from where the unseen unit stands (client tables).
+  @rock_circle {-20.63, 1001.03}
+  @rock_radius 32.1
+  @rock_pulse_ms 500
+  @rock_pulses 28
+  @rock_knock_m 20.0
+  @rock_knock_ms 750
+  @rock_knock_height 4.0
+  @rock_safe_ms 1_500
   @fissure %{0 => 51_431, 1 => 67_360}
   @fissure_floor -741.5
   @inferno 51_991
@@ -1256,8 +1269,33 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   def on_timer(:rock_show, _data, ctx) do
     if Map.get(state(ctx), :trogun_on, false),
-      do: [{:cast, {:spawned, :rock_show}, @rock_show, :self}],
+      do: [{:cast, {:spawned, :rock_show}, @rock_show, :self}, {:timer, {:rock_knock, 0}, 0}],
       else: :ok
+  end
+
+  # A pulse of the Rock Show: the players in its circle not still safe from the last knockback are thrown 20 m away.
+  def on_timer({:rock_knock, n}, _data, ctx) do
+    state = state(ctx)
+
+    if Map.get(state, :trogun_on, false) and n < @rock_pulses do
+      now = Context.now(ctx)
+      knocked = Map.get(state, :rock_knocked, %{})
+      {cx, cz} = @rock_circle
+      {fx, _, fz} = @trogun_forge
+
+      thrown =
+        for p <- Context.players_in_range(ctx, {cx, @fissure_floor, cz}, @rock_radius + 20.0),
+            {px, py, pz} = p.position,
+            :math.sqrt((px - cx) ** 2 + (pz - cz) ** 2) <= @rock_radius,
+            now - Map.get(knocked, p.guid, -@rock_safe_ms) >= @rock_safe_ms,
+            do: {p.guid, rock_landing({px, py, pz}, {fx, fz})}
+
+      pushes = for {guid, to} <- thrown, do: {:push, guid, to, flight: %{ms: @rock_knock_ms, height: @rock_knock_height}}
+      knocked = Enum.reduce(thrown, knocked, fn {guid, _}, k -> Map.put(k, guid, now) end)
+      {pushes ++ [{:timer, {:rock_knock, n + 1}, @rock_pulse_ms}], Map.put(state, :rock_knocked, knocked)}
+    else
+      :ok
+    end
   end
 
   # At the forge: his second Exanite Weapon. Every Fissure goes, then only the first wave breaks open again, once the
@@ -1715,6 +1753,20 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     {fissure_gone(old) ++ heads_gone() ++ heads ++ rock ++ waves ++ fire ++
        [{:timer, :trogun_weapon_done, @exanite_weapon_ms}],
      Map.merge(state, %{trogun_on: true, fissures: %{}, fire_run: run})}
+  end
+
+  # Where a player at `position` lands, thrown 20 m straight away from the unit at the forge (`{fx, fz}`).
+  defp rock_landing({px, py, pz}, {fx, fz}) do
+    {dx, dz} = {px - fx, pz - fz}
+    len = :math.sqrt(dx * dx + dz * dz)
+
+    {ux, uz} =
+      if len < 0.01,
+        do: {-:math.sin(@trogun_forge_yaw * :math.pi() / 180), -:math.cos(@trogun_forge_yaw * :math.pi() / 180)},
+        else: {dx / len, dz / len}
+
+    # (the way he faces at the forge: its circle lies 5 m that way, telegraph 7448)
+    {px + ux * @rock_knock_m, py, pz + uz * @rock_knock_m}
   end
 
   # A blade's way out (x grows with sin of the heading, z with its cos: the bearings of the map props above): every 5 m
