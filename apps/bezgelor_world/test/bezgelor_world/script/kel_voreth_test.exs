@@ -1246,7 +1246,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       unless hit? do
         # (the same cast without the option, in a zone of its own: does any pulse land here?)
-        control = fn ->
+        control = fn blaster_flags, opts ->
           z = start_zone(scripts: [{:map, :all, Spawner, nil}])
           p = join(z, position: {0.0, 0.0, 0.0}, health: @sturdy)
           Instance.scripts(z, {:signal_maps, :spawn, {33_090, {8.0, 0.0, 0.0}, 25}})
@@ -1254,9 +1254,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
           [%{entity: %{guid: b}}] = eventually(fn -> creatures_of(z, 33_090, {8.0, 0.0, 0.0}, 1.0) end, 3_000)
           [%{entity: %{guid: t}}] = eventually(fn -> creatures_of(z, 56_572, {0.0, 0.0, 0.0}, 1.0) end, 3_000)
           Instance.scripts(z, {:signal_maps, :act, [
-            {:set_flags, b, %{difficulty: 0}},
+            {:set_flags, b, blaster_flags},
             {:set_flags, t, %{passive: true, invulnerable: true}},
-            {:cast, b, 36_864, t}
+            {:cast, b, 36_864, t, opts}
           ]})
           {eventually(fn -> player_health(z, p) < @sturdy end, 5_000), player_health(z, p)}
         end
@@ -1273,7 +1273,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
         blaster: #{inspect(castish.(blaster), limit: 40, printable_limit: 600)}
         beam: #{inspect(castish.(beam), limit: 40, printable_limit: 600)}
         cast: #{inspect(Enum.map(Map.get(:sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))).creature_casters, blaster).pending, fn {_, c} -> Map.drop(c, [:steps, :spell4]) end), limit: :infinity, printable_limit: 4000)}
-        without follow_target: #{inspect(control.())}
+        passive, without follow_target: #{inspect(control.(%{passive: true, difficulty: 0}, []))}
+        not passive, with follow_target: #{inspect(control.(%{difficulty: 0}, follow_target: true))}
         player: #{inspect(Instance.get_entity(zone, player) |> elem(1) |> Map.take([:position, :faction, :health, :max_health]))}
         cast actions: #{inspect(for({_, {:cast, _, _, _, _} = a} <- actions(zone), do: a), limit: 20)}
         """)
