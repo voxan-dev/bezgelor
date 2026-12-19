@@ -1121,7 +1121,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
     # (a community tester, retail: Enslave's units tether the players; the tether's rows name the unit)
     test "an Enslavement Unit tethers the players nearest to it, itself the anchor" do
-      zone = dungeon_zone()
+      zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [35_418], BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit, nil}])
       player = join(zone, position: {0.0, 0.0, 0.0})
       Instance.scripts(zone, {:signal_maps, :spawn, {35_418, {2.0, 0.0, 0.0}, 25}})
       Instance.scripts(zone, {:signal_maps, :spawn, {35_418, {30.0, 0.0, 0.0}, 25}})
