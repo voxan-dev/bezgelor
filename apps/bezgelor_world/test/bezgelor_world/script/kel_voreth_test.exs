@@ -7,6 +7,7 @@ defmodule BezgelorWorld.Script.KelVorethTest.Spawner do
     do: [{:spawn, creature_id, position, tag: :boss, level: level, faction: 691}]
 
   def on_signal(:hurt, {amount, source}, _ctx), do: [{:hurt, :players, amount, source}]
+  def on_signal(:act, actions, _ctx), do: actions
   def on_signal(_name, _data, _ctx), do: :ok
 end
 
@@ -1101,7 +1102,10 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       # a blast aimed by the map script hits: 847
       Instance.scripts(zone, {:signal_maps, :spawn, {33_090, {8.0, 0.0, 0.0}, 25}})
-      assert eventually(fn -> creatures_of(zone, 33_090, {8.0, 0.0, 0.0}, 3.0) != [] end, 3_000)
+      [%{entity: %{guid: blaster}}] = eventually(fn -> creatures_of(zone, 33_090, {8.0, 0.0, 0.0}, 3.0) end, 3_000)
+      # (each blaster on its own rhythm: one first seen waits its own pause; here it is ready at once)
+      assert eventually(fn -> MapSet.member?(script_state(zone, "RuinsOfKelVoreth")[:blasters] || MapSet.new(), blaster) end, 3_000)
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:blast_ready, blaster}, nil])
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [:blast, nil])
       # (it falls within 8 m of the player, not always on him)
       blast = eventually(fn -> Enum.find(creatures_of(zone, 56_572, {0.0, 0.0, 0.0}, 9.0), &(&1.entity.guid != hazard)) end, 3_000)
@@ -1111,8 +1115,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [:blast_follow, nil])
       assert_action(zone, {:move_to, ^beam, _, 3.0}, 2_000)
       # (the blaster casts Phase Blast at it: the telegraph lies on the beam, the client draws the beam from the orb)
-      [%{entity: %{guid: blaster}}] = creatures_of(zone, 33_090, {8.0, 0.0, 0.0}, 3.0)
-      assert_action(zone, {:cast, ^blaster, 36_864, ^beam}, 2_000)
+      # (its telegraph follows the beam at each pulse: placed once, the later pulses struck the beam's first spot)
+      assert_action(zone, {:cast, ^blaster, 36_864, ^beam, [follow_target: true]}, 2_000)
       # (with the instance's difficulty on the blaster: Phase Blast's damage rows ask for it)
       assert_action(zone, {:set_flags, ^blaster, %{difficulty: 0}}, 2_000)
       trigger(zone, "RuinsOfKelVoreth", :on_creature_spell, [%{guid: blast.entity.guid}, 36_864, [player]])
@@ -1215,6 +1219,36 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       # a reset takes it all away
       Instance.scripts(zone, {:signal_maps, "boss_reset", %{"boss" => "drokk"}})
       assert eventually(fn -> creatures_of(zone, 35_424, gate, 200.0) == [] end, 3_000)
+    end
+
+    # A community tester (in game): a beam hit once. Phase Blast (36864) is a 20 s channel, a pulse every 0.5 s, with
+    # its telegraph on the beam (targetTypeFlags 0x2); a creature's telegraphs were placed once at the cast's start,
+    # so once the beam followed the player away, the pulses struck its first spot. `follow_target` places them again.
+    test "Phase Blast's pulses go with the beam that follows the player (cast option follow_target)" do
+      zone = start_zone(scripts: [{:map, :all, Spawner, nil}])
+      player = join(zone, position: {0.0, 0.0, 0.0})
+      Instance.scripts(zone, {:signal_maps, :spawn, {33_090, {8.0, 0.0, 0.0}, 25}})
+      Instance.scripts(zone, {:signal_maps, :spawn, {56_572, {0.0, 0.0, 0.0}, 25}})
+      [%{entity: %{guid: blaster}}] = eventually(fn -> creatures_of(zone, 33_090, {8.0, 0.0, 0.0}, 1.0) end, 3_000)
+      [%{entity: %{guid: beam}}] = eventually(fn -> creatures_of(zone, 56_572, {0.0, 0.0, 0.0}, 1.0) end, 3_000)
+
+      Instance.scripts(zone, {:signal_maps, :act, [
+        {:set_flags, blaster, %{passive: true, difficulty: 0}},
+        {:set_flags, beam, %{passive: true, invulnerable: true}},
+        {:auto_attack, blaster, false},
+        {:auto_attack, beam, false},
+        {:cast, blaster, 36_864, beam, [follow_target: true]}
+      ]})
+
+      # (the first pulse after the channel's 2.5 s)
+      assert eventually(fn -> player_health(zone, player) < @sturdy end, 5_000), "the first pulse"
+
+      # the player steps away and the beam goes after them
+      :ok = Instance.update_entity(zone, player, &%{&1 | position: {20.0, 0.0, 0.0}})
+      Instance.scripts(zone, {:signal_maps, :act, [{:move_to, beam, {20.0, 0.0, 0.0}, 100.0}]})
+      Process.sleep(600)
+      moved = player_health(zone, player)
+      assert eventually(fn -> player_health(zone, player) < moved end, 2_000), "a pulse where the beam is now"
     end
 
     test "the Eldan Phase Monitors (459) disable the blasts" do

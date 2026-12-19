@@ -1785,6 +1785,18 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
+  # Where the cast's target stands now (a cast that follows it, `follow_target: true`); nil without one.
+  defp target_point(cast, unit, world) do
+    with id when is_integer(id) and id != 0 <- Map.get(cast, :target_id),
+         false <- id == unit.guid,
+         lookup when is_function(lookup, 1) <- Map.get(world, :unit),
+         %{position: {_, _, _} = at} <- lookup.(id) do
+      at
+    else
+      _ -> nil
+    end
+  end
+
   # The unit the cast was aimed at is no longer in the world (it despawned, left or was removed
   # while the cast went off): the cast fails with TargetUnknown and none of its effects run, not
   # even those aimed at the caster (a quest item's QuestAdvanceObjective on the player counted a
@@ -1873,6 +1885,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
             Map.get(cast, :track, false) ->
               telegraphs(spell4, toward_target(unit, cast, world), Map.get(cast, :ground_position))
+
+            Map.get(cast, :follow_target, false) ->
+              telegraphs(spell4, placed_unit(unit, cast), target_point(cast, unit, world))
 
             origin = Map.get(cast, :pre_move_origin) ->
               pre_move_telegraphs(spell4, unit, origin, placement)
@@ -3659,6 +3674,10 @@ defmodule BezgelorWorld.Spell.Caster do
       # It follows its target: the caster does not hold its facing and its telegraphs are placed again at execution,
       # toward where the target then stands (a script's: Wrathbone's Flame Breath on the tank).
       track: Map.get(request, :track, false),
+      # Its target-placed telegraphs (targetTypeFlags 0x2) go where its target stands at each execution, as the client
+      # draws them on the moving target (a script's: the Ruins of Kel Voreth's Phase Blast on a beam that follows a
+      # player; placed once at the cast's start, its later pulses struck the beam's first spot).
+      follow_target: Map.get(request, :follow_target, false),
       # (a script's: the foes within this radius of the caster are its "telegraph" targets when it has no telegraph)
       around: Map.get(request, :around),
       # (with `around`: only players, and no creature near is built to find them: Wrathbone's two hundred bombs each

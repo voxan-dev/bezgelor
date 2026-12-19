@@ -14508,10 +14508,13 @@ its own label and basis.
   (the place where the Osun elimination opens) with no blast hit taken, and a later hit no longer loses it.
   The beams come and go (a community tester's retail video https://youtu.be/VCM6cmoxlXg?t=435): 20 s on (the
   20 s cast), then 7 to 15 s off; every blaster with a player within 60 m fires one; while on, a beam moves
-  toward the nearest player within 20 m at 3 m/s (range and speed: guess). Each blaster keeps its own time:
-  it fires as soon as a player comes within 60 m and it is out of its cycle (beam plus pause), checked every
-  second (guess); before, all blasters shared one clock that ran even with nobody near, so a player arriving
-  could wait up to 35 s or meet a beam at once (a community tester: the timing did not match). Its blaster casts the 20 s
+  toward the nearest player within 20 m at 3 m/s (range and speed: guess). Each blaster keeps its own rhythm,
+  players near or not (a community tester: all active, each on its own): one first seen starts after a pause of
+  its own (7 to 15 s), then fires whenever it is out of its cycle (beam plus pause), checked every second; with
+  no player within 60 m the beam falls under it, 10 m down on its monitor's floor (the data hangs each blaster
+  about 10 m up). Phase Blast's telegraph goes with the beam at each pulse (cast option `follow_target`, opt-in:
+  a creature's telegraphs were placed once at its cast's start, so the pulses after the beam moved struck its
+  first spot and a player took one hit; the tester, in game). Its blaster casts the 20 s
   Phase Blast on the beam (a creature on the ground): the telegraph (TelegraphDamage 1395, targetTypeFlags 0x2)
   lies on the primary target, and the spell's caster and target visuals (13323/13324) join the orb to it. The blaster
   carries the instance's difficulty (script flag), which the damage rows' caster prerequisite (14409 / 14893,

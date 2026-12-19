@@ -69,7 +69,9 @@ defmodule BezgelorWorld.Script.Actions do
       duration, its telegraphs drawn, even when its aura takes nobody: Icebox Mk. 2's Frost Blast Aura),
       `track: true` (it does not hold its facing: it keeps turning to its
       target, and its telegraphs are placed again at execution toward where the target then stands, Wrathbone's Flame
-      Breath), `around: radius` (a cast with no telegraph takes every foe within the radius of its caster as its
+      Breath), `follow_target: true` (its telegraphs that sit on its target, TelegraphDamage targetTypeFlags 0x2, are
+      placed again at each execution where the target then stands: a channel at a unit that moves),
+      `around: radius` (a cast with no telegraph takes every foe within the radius of its caster as its
       area's targets: Wrathbone's Ground and Pound)
     * `{:apply_aura, who, spell4_id}` - `who` (creature or player) casts the
       spell on itself: its lasting effects (CCStateSet, UnitPropertyModifier,
