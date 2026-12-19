@@ -375,7 +375,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   #   reach: 85 m, the barriers 79, 86 and 90 m from the forge (derived from the map props);
   #   speed: 10 m/s, faster than a run (the tester) and some 15 waves on the floor at once, as the screenshot shows
   #     the floor covered (derived, not measured);
-  #   sway: up to a fifth of the gap between two lanes either side, so they never cross (guess); hit: 51860's 2 m
+  #   sway: up to 1 m either side of its lane (guess; a fifth of the lanes' gap, up to 5 m, was too much, the tester);
+  #   hit: 51860's 2 m
   #     ellipsoid on the blade (client), see ExaniteShard.
   @shard 51_370
   @shard_damage 51_860
@@ -386,6 +387,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @shard_speed 10.0
   @shard_heading 148.0
   @shard_fan 180.0
+  @shard_sway 1.0
   # Volcanic Strike (51970, veteran 63106): its 5 m circle lies 7 m ahead of him (TelegraphDamage 7198, its z offset);
   # where it lands it leaves a Fissure, which burns where it lies (Inferno's channel 52014, ticks every 0.5 s) and throws
   # fireballs like the others.
@@ -1250,12 +1252,12 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       else: :ok
   end
 
-  # At the forge: his second Exanite Weapon. Every Fissure goes, then only the first wave breaks open again (the
-  # tester, retail).
+  # At the forge: his second Exanite Weapon. Every Fissure goes, then only the first wave breaks open again, once the
+  # weapon is over (the tester, retail).
   def on_timer({:trogun_at_forge, guid}, _data, ctx) do
     case Context.creature(ctx, guid) do
       %{alive?: true, creature_id: id} ->
-        {actions, state} = trogun_weapon(state(ctx), 1)
+        {actions, state} = trogun_weapon(state(ctx), 1, @exanite_weapon_ms)
 
         shards = for w <- 0..(@shard_waves - 1), do: {:timer, {:shard_wave, w}, 300 + w * @shard_every_ms}
 
@@ -1659,8 +1661,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   defp trogun_level(state), do: if(difficulty(state) == 1, do: 50, else: 25)
 
-  # An Exanite Weapon: the Fissures there go, `waves` waves break open, the serpent heads breathe through it.
-  defp trogun_weapon(state, waves) do
+  # An Exanite Weapon: the Fissures there go, `waves` waves break open (from `after_ms` on: the opening's during it, the
+  # forge's when it is over), the serpent heads breathe through it.
+  defp trogun_weapon(state, waves, after_ms \\ 0) do
     started? = Map.get(state, :trogun_on, false)
     old = Map.keys(Map.get(state, :fissures, %{}))
     d = difficulty(state)
@@ -1677,7 +1680,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
           ],
           do: action
 
-    waves = for w <- 1..waves, do: {:timer, {:trogun_wave, w}, Enum.at(@fissure_wave_ms, w - 1) - @inferno_cast_ms}
+    waves =
+      if after_ms > 0,
+        do: for(w <- 1..waves, do: {:timer, {:trogun_wave, w}, after_ms + 100 * (w - 1)}),
+        else: for(w <- 1..waves, do: {:timer, {:trogun_wave, w}, Enum.at(@fissure_wave_ms, w - 1) - @inferno_cast_ms})
     run = if started?, do: Map.get(state, :fire_run), else: Map.get(state, :fire_run, 0) + 1
     fire = if started?, do: [], else: [{:timer, {:fissure_fire, run}, @fireball_every_ms}]
 
@@ -1699,14 +1705,13 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   end
 
   # A blade's way out (x grows with sin of the heading, z with its cos: the bearings of the map props above): every 5 m
-  # a point on its lane, pushed aside by a sway that grows with the distance, up to a fifth of the lanes' gap there.
-  defp shard_path({fx, fy, fz}, heading, step_deg, seed) do
-    gap = step_deg * :math.pi() / 180
+  # a point on its lane, pushed aside by a sway of up to `@shard_sway`.
+  defp shard_path({fx, fy, fz}, heading, _step_deg, seed) do
     phase = seed * 1.7
 
     for k <- 1..round(@shard_reach / 5.0) do
       r = k * 5.0
-      side = r * gap * 0.2 * :math.sin(phase + r / 6.0)
+      side = @shard_sway * :math.sin(phase + r / 6.0)
       {fx + r * :math.sin(heading) + side * :math.cos(heading), fy, fz + r * :math.cos(heading) - side * :math.sin(heading)}
     end
   end
