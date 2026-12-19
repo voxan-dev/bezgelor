@@ -1256,7 +1256,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
         actions: #{inspect(Enum.take(actions(zone), -12), limit: 40, printable_limit: 400)}
         blaster: #{inspect(castish.(blaster), limit: 40, printable_limit: 600)}
         beam: #{inspect(castish.(beam), limit: 40, printable_limit: 600)}
-        caster: #{inspect(Map.get(:sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))).creature_casters, blaster), limit: 60, printable_limit: 1500)}
+        cast: #{inspect(Enum.map(Map.get(:sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))).creature_casters, blaster).pending, fn {_, c} -> Map.drop(c, [:steps, :spell4]) end), limit: :infinity, printable_limit: 4000)}
+        player: #{inspect(Instance.get_entity(zone, player) |> elem(1) |> Map.take([:position, :faction, :health, :max_health]))}
         cast actions: #{inspect(for({_, {:cast, _, _, _, _} = a} <- actions(zone), do: a), limit: 20)}
         """)
       end
