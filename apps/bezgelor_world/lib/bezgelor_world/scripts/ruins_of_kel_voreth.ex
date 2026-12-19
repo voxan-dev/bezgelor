@@ -2230,6 +2230,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
 
   @essence 58_770
   @boss_essence [60_501, 73_000]
+  # Its green 2 m circle (a community tester's retail screenshot): Flame Sphere Aura 58764 on itself (telegraph 8773,
+  # subtype 1, beneficial). A player in it makes it cast Generic Kill Self 60387 (its proxy, players only: prerequisite
+  # 1050), so it may die before the poll sees the catch: its death gives the essence too.
+  @aura 58_764
   @trogun [32_531, 32_533]
   @catch_reach 2.5
   @hit_reach 3.0
@@ -2239,7 +2243,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
   @impl true
   def on_add_to_map(ctx) do
     case trogun(ctx) do
-      %{position: position} -> [{:set_flags, :self, %{passive: true}}, {:move_to, :self, position, @speed}, {:timer, :poll, @poll_ms}]
+      %{position: position} ->
+        [{:set_flags, :self, %{passive: true}}, {:cast, :self, @aura, :self}, {:move_to, :self, position, @speed},
+         {:timer, :poll, @poll_ms}]
+
       nil -> [{:despawn, :self}]
     end
   end
@@ -2263,6 +2270,16 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
   end
 
   def on_timer(_name, _data, _ctx), do: :ok
+
+  @impl true
+  def on_death(_killer, ctx) do
+    with %{position: position} <- Context.owner(ctx),
+         [player | _] <- Context.players_in_range(ctx, position, @catch_reach + 1.0) do
+      [{:apply_aura, player.guid, @essence}]
+    else
+      _ -> :ok
+    end
+  end
 
   defp trogun(ctx), do: Enum.find_value(@trogun, &List.first(Context.creatures(ctx, &1)))
 end

@@ -774,7 +774,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
           ]
         )
 
-      player = join(zone, position: {-24.77, -736.46, 1_000.0})
+      # (off the spheres' ways: a player they pass catches them)
+      player = join(zone, position: {-60.0, -736.46, 1_000.0})
       Instance.scripts(zone, {:signal_maps, :spawn, {@trogun, forge, 25}})
       guid = eventually(fn -> with [c | _] <- creatures_of(zone, @trogun, forge, 5.0), do: c.entity.guid end, 3_000)
       {:ok, :damaged, _} = damage(zone, guid, player, 1)
