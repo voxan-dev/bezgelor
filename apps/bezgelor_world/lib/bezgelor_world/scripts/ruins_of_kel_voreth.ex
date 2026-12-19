@@ -349,10 +349,13 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @fireball_every_ms 1_000
   @fireball_reach 10.0
   # (the fireball's 0.5 s cast and its hit, then the throw is done: the base is a 120 s channel the client drew once)
-  # (Fireball 51976 is a 0.5 s cast with a 120 s channel behind it: the launcher's channel is stopped before its next
-  # throw 1 s on, else that throw did not start; a community tester's server log: 350 throws, 11 landed. The missile
-  # (7147, 10 m/s) brings Fireball - AE Proxy 53110 down on the mark, which the spell itself takes away.)
-  @fireball_done_ms 850
+  # (Fireball 51976 is a 0.5 s cast whose cast stays open until its missile (7147, 10 m/s) lands and its effect 97 takes
+  # the mark away 1 s on: a launcher throwing every second found its last throw still open and the next did not start
+  # (a community tester's server log: 350 throws, 11 landed). Stopping the throw at 0.85 s let them land, but cut the
+  # missile off in the air: no fireball was seen flying. So each Fissure has two launchers that throw in turn, 2 s
+  # apart each, and a throw is only stopped once it is surely over.)
+  @fireball_launchers 2
+  @fireball_done_ms 1_900
   @fireball_mark_ms 3_000
   # The two serpent heads breathe fire straight ahead through each Exanite Weapon (Molten Breath 53077: a 2 s cast,
   # then a 17.6 s channel, its 30 degree cone of 24 m from the caster): the tester's /loc of each head. Cast by a
@@ -1173,14 +1176,14 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   end
 
   def on_timer({:fireball_go, key, mark, d}, _data, ctx) do
-    launcher = {:spawned, {:fissure_launcher, key}}
+    launcher = {:spawned, {:fissure_launcher, key, rem(elem(mark, 1), @fireball_launchers)}}
 
     if Map.has_key?(Map.get(state(ctx), :fissures, %{}), key) do
       [
         {:set_flags, {:spawned, mark}, %{passive: true, invulnerable: true, untargetable: true}},
         {:set_flags, launcher, %{difficulty: d}},
         {:cast, launcher, @fireball, {:spawned, mark}},
-        {:timer, {:fireball_done, key}, @fireball_done_ms},
+        {:timer, {:fireball_done, launcher}, @fireball_done_ms},
         {:timer, {:fireball_mark, mark}, @fireball_mark_ms}
       ]
     else
@@ -1188,7 +1191,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     end
   end
 
-  def on_timer({:fireball_done, key}, _data, _ctx), do: [{:stop_casting, {:spawned, {:fissure_launcher, key}}}]
+  def on_timer({:fireball_done, launcher}, _data, _ctx), do: [{:stop_casting, launcher}]
   def on_timer({:fireball_mark, mark}, _data, _ctx), do: [{:despawn, {:spawned, mark}}]
 
   # Volcanic Strike lands: a Fissure where its circle lay (fixed when the cast began), burning there.
@@ -1642,15 +1645,23 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   defp fissure_spawn(state, key, {x, z}, d, level, inner?, y \\ @fissure_floor) do
     tag = {:fissure, key}
-    launcher = {:fissure_launcher, key}
+
+    launchers =
+      for n <- 0..(@fireball_launchers - 1),
+          launcher = {:fissure_launcher, key, n},
+          action <- [
+            {:spawn, @hazard, {x, y, z}, %{tag: launcher, faction: @hostile, level: level, ground: true}},
+            {:set_flags, {:spawned, launcher},
+             %{passive: true, invulnerable: true, untargetable: true, stationary: true, difficulty: d}},
+            {:auto_attack, {:spawned, launcher}, false}
+          ],
+          do: action
 
     actions = [
       {:spawn, @fissure[d], {x, y, z}, %{tag: tag, faction: @hostile, level: level, ground: true}},
       {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true, untargetable: true, stationary: true, difficulty: d}},
-      {:auto_attack, {:spawned, tag}, false},
-      {:spawn, @hazard, {x, y, z}, %{tag: launcher, faction: @hostile, level: level, ground: true}},
-      {:set_flags, {:spawned, launcher}, %{passive: true, invulnerable: true, untargetable: true, stationary: true, difficulty: d}},
-      {:auto_attack, {:spawned, launcher}, false}
+      {:auto_attack, {:spawned, tag}, false}
+      | launchers
     ]
 
     fissures = Map.put(Map.get(state, :fissures, %{}), key, %{at: {x, y, z}, inner: inner?, live: true})
@@ -1658,7 +1669,12 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   end
 
   defp fissure_gone(keys),
-    do: for(key <- keys, tag <- [{:fissure, key}, {:fissure_launcher, key}], do: {:despawn, {:spawned, tag}})
+    do:
+      for(
+        key <- keys,
+        tag <- [{:fissure, key} | for(n <- 0..(@fireball_launchers - 1), do: {:fissure_launcher, key, n})],
+        do: {:despawn, {:spawned, tag}}
+      )
 
   # Forgemaster's Call: seven spheres at their places, three out of the farthest Fissures.
   defp trogun_call(state, ctx) do

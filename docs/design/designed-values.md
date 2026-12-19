@@ -18198,8 +18198,9 @@ Player bots ([bot-link.md](bot-link.md)). All of these are our choice, to tune o
   at 3.0 s (4), wave 2 at 7.4 s (4), wave 3 at 11.5 s (2), each with Inferno 51991 at itself (its 1.5 s cast ends
   on the wave's time); the four inner ones go when the cast ends (17.6 s), the others stay. His second Exanite
   Weapon (the forge stage) clears every Fissure and breaks only wave 1 open again. While he fights, every Fissure
-  throws Fireball 51976 at a spot within 10 m (the tester: about every second, about 10 m), from an unseen unit on
-  it at an unseen mark (the mark goes 1.2 s on: guess). The two serpent heads are Flame Monuments (52572, veteran
+  throws Fireball 51976 at a spot within 10 m (the tester: about every second, about 10 m), from one of two unseen units on
+  it in turn (a throw stays open until its missile lands, so each unit throws every 2 s) at an unseen mark (the mark
+  goes 3 s on: guess). The two serpent heads are Flame Monuments (52572, veteran
   67362) at the tester's places that cast Molten Breath 53077 through each Exanite Weapon (spawned for it, gone at
   its end: guess). Each Volcanic Strike leaves a Fissure where its circle lay (7 m ahead of him, telegraph 7198),
   burning (Inferno's channel 52014, cast as a field: it strikes whoever stands in it every 0.5 s, its damage rows' tickTime; cast plainly it struck twice and stopped). Forgemaster's Call: 7 spheres at the tester's places and 3 out of the Fissures
