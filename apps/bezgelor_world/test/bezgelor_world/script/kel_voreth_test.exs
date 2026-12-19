@@ -1290,7 +1290,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     # A community tester (in game): a construct ran to its player, hit once and went back; one stood on after its
     # Self-Destruct. They swing at no one, go off when a player is inside the 7 m circle, and die of it.
     test "a Destructo Construct does not swing; it self-destructs within 7 m of a player and dies" do
-      zone = dungeon_zone()
+      zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [35_424], BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct, nil}])
       player = join(zone, position: {596.0, -882.83, 930.0})
       Instance.scripts(zone, {:signal_maps, :spawn, {35_424, {596.0, -882.83, 936.0}, 25}})
       [%{entity: %{guid: construct}}] = eventually(fn -> creatures_of(zone, 35_424, {596.0, -882.83, 936.0}, 1.0) end, 3_000)
