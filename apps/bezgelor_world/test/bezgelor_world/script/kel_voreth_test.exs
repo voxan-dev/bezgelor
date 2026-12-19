@@ -1249,7 +1249,14 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_wave, 0}, nil])
       assert eventually(fn -> waves.() == 1 end, 3_000), "the first wave"
       # (unhurt: the next one when it is over, not before: a wave he has begun he finishes)
-      assert eventually(fn -> waves.() == 2 end, 6_000), "unhurt, he casts on"
+      assert eventually(fn -> waves.() == 2 end, 6_000),
+             "unhurt, he casts on: " <>
+               inspect(%{
+                 health: Instance.get_creature(zone, drokk).entity.health,
+                 state: with(%{} = m <- script_state(zone, "RuinsOfKelVoreth"), do: Map.take(m, [:wave_health, :wave_chain, :drokk_stage])),
+                 timers: for({_, {:timer, {:drokk_wave, _}, _} = t} <- actions(zone), do: t),
+                 casts: for({_, {:cast, ^drokk, _, _} = c} <- actions(zone), do: c)
+               })
       # (hurt: no wave more in the chain, the next in 25 s)
       {:ok, _, _} = damage(zone, drokk, player, 1)
       assert_action(zone, {:timer, {:drokk_wave, 1}, 25_000}, 6_000)
