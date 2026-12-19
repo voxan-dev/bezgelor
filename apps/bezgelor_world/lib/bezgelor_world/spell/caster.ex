@@ -200,8 +200,10 @@ defmodule BezgelorWorld.Spell.Caster do
   # Pillar - Damage 77139 (up to 20 in 200 m), which hit nobody without it (Protogames Academy, 2026-12-09);
   # and Protogames Academy's "IA Cycle - Reset Cooldowns" 76329 (each Shield and Destroy of the first
   # room's bosses proxies it on the boss: AoE constraints 517, 360 degrees, 200 m, 5 targets, so the
-  # group's cooldowns reset as the cast begins).
-  @round_caster_spells [40_599, 76_742, 82_381, 77_139, 76_329]
+  # group's cooldowns reset as the cast begins). Ruins of Kel Voreth: Trogun's Surge of Primal Fire 58767 (proxied
+  # by his Clobber / Smash / Volcanic Strike while he carries Essence of Primal Fire: AoE constraints 566, 360
+  # degrees, 0-200 m, 40 targets; a community tester saw it hit for about 2k next to his swing).
+  @round_caster_spells [40_599, 76_742, 82_381, 77_139, 76_329, 58_767]
 
   # CastResult (NexusForever Game.Static/Spell/CastResult.cs)
   @cast_result_spell_unknown 0x04
