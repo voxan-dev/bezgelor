@@ -400,7 +400,6 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   #   hit: 51860's 2 m
   #     ellipsoid on the blade (client), see ExaniteShard.
   @shard 51_370
-  @shard_damage 51_860
   @shard_waves 31
   @shard_lanes 10
   @shard_every_ms 450
