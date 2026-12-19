@@ -182,8 +182,9 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
 
     # -- Slavemaster Drokk, phase 1: Homing Barrage (5 s, a unit on a random player). At 80% he walks to his gate
     # and is gone (invulnerable); Bombshells (35538) fly out of it to a grid over his floor, and when the last has
-    # blown up he is back (phase 3) with Enslave (12 s: the tethers, 35418) and Suppression Wave (13 s). At 50% he
-    # is gone again and the Destructo Constructs (35424) come out one by one, each calling a player (63237).
+    # blown up (some 22 s on; retail 24 s) he is back (phase 3) with Enslave (12 s: the tethers, 35418) and
+    # Suppression Wave (13 s). At 50% he is gone again and the Destructo Constructs (35424) come out one by one,
+    # one every 5 s, each calling a player (63237); he is back after 50 s (phase 5).
     clients = Enum.map(clients, &GroupRun.move(&1, @drokk_at))
     [dr] = wait_alive(zone, [@drokk])
     d = dr.entity.guid
@@ -224,29 +225,35 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
     until(fn -> GroupRun.alive(zone, @drokk) == [] end, "Drokk down", 300)
     clients = [leader | members]
 
-    # -- Forgemaster Trogun: the opening (Exanite Weapon 38802, invulnerable 17.6 s), then Volcanic Strike and
-    # Forgemaster's Call (spheres, 53854). At 50% the forge again (38802). (His Fissures, their Infernos and the
-    # serpent heads' Molten Breath are the map script's units, not his casts.)
+    # -- Forgemaster Trogun: the opening (Exanite Weapon 38802, invulnerable 17.6 s), then Volcanic Strike (12 s) and
+    # Forgemaster's Call (22 s: spheres, 53854), so the Call begins some 40 s after the pull. At 50% he walks back to
+    # the forge (about 5 s) and casts it again (17.6 s). (His Fissures, their Infernos and the serpent heads' Molten
+    # Breath are the map script's units, not his casts.)
     clients = Enum.map(clients, &GroupRun.move(&1, @trogun_at))
     [tr] = wait_alive(zone, [@trogun])
     t = tr.entity.guid
 
     {clients, seen} =
-      BossWire.pull_and_watch(clients, t, tr.entity.position, 60_000,
+      BossWire.pull_and_watch(clients, t, tr.entity.position, 75_000,
         distance: 6.0,
         for: [38_802, 51_970, 52_512]
       )
 
     BossWire.assert_cast(seen, t, [38_802, 51_970, 52_512], "Trogun")
+    # (the watch ends as the Call begins: a little longer for its spheres)
+    {clients, more} =
+      BossWire.watch(clients, 10_000, fn per -> Enum.all?(per, &(53_854 in BossWire.created(&1))) end)
+
+    seen = Enum.zip_with(seen, more, &(&1 ++ &2))
     BossWire.assert_created(seen, [53_854], "Forgemaster's Call's spheres")
     BossWire.assert_hurt(seen, t, group, "Trogun", BossWire.autos(@trogun))
 
     [leader | members] = clients
     leader = damage(leader, t, 51)
     until(fn -> phase(zone, t, "Trogun") == 3 end, "Trogun's second forge")
-    {clients, seen} = BossWire.watch_for([leader | members], t, [38_802], 12_000)
+    {clients, seen} = BossWire.watch_for([leader | members], t, [38_802], 20_000)
     BossWire.assert_cast(seen, t, [38_802], "Trogun phase 3")
-    until(fn -> phase(zone, t, "Trogun") == 4 end, "Trogun's last phase", 300)
+    until(fn -> phase(zone, t, "Trogun") == 4 end, "Trogun's last phase", 400)
 
     [leader | members] = clients
     leader = damage(leader, t, 100)
