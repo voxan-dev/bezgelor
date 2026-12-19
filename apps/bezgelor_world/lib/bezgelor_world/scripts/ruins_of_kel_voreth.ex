@@ -101,12 +101,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @blasters [33_090, 33_091]
   @blast_spell 36_864
   # A community tester (retail video https://youtu.be/VCM6cmoxlXg?t=435): the beams are on for 20 s (Phase Blast's
-  # cast) with a pause of 7 to 15 s between; a player near a beam is followed (range and speed: guess). In game a
-  # beam that came on under its blaster stayed there with a 20 m reach (a community tester): it goes after the nearest
-  # player within the blaster's reach (@blast_range).
+  # cast) with a pause of 7 to 15 s between. A community tester: a beam wanders at random up to 60 m (from its
+  # blaster: @blast_range) and goes after a player who comes within 20 m of it (speed: guess).
   @blast_active_ms 20_000
   @blast_pause_ms {7_000, 15_000}
-  @blast_follow_range 60.0
+  @blast_follow_range 20.0
   @blast_follow_speed 3.0
   @blast_follow_ms 500
   @blast_range 60.0
@@ -575,17 +574,45 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         do: action
   end
 
-  # A beam goes after the nearest player within @blast_follow_range (the blaster's reach) while it is on.
+  # A beam goes after the nearest player within @blast_follow_range while it is on; with none, it wanders to random
+  # points within @blast_range of its blaster (on the beam's own height), a new one when it got there.
   def on_timer(:blast_follow, _data, ctx) do
-    beams = for guid <- beams(ctx), do: Context.creature(ctx, guid)
+    state = state(ctx)
+    goals = Map.get(state, :beam_goals, %{})
 
-    moves =
-      for b <- beams,
-          p = closest_player(ctx, b.position, @blast_follow_range),
-          p != nil,
-          do: {:move_to, b.guid, p.position, @blast_follow_speed}
+    {moves, goals} =
+      for {{:blast, blaster}, guids} <- ctx.spawned,
+          guid <- guids,
+          b = Context.creature(ctx, guid),
+          b != nil,
+          reduce: {[], %{}} do
+        {moves, kept} ->
+          case closest_player(ctx, b.position, @blast_follow_range) do
+            %{position: at} ->
+              {[{:move_to, guid, at, @blast_follow_speed} | moves], kept}
 
-    if beams == [], do: :ok, else: moves ++ [{:timer, :blast_follow, @blast_follow_ms}]
+            nil ->
+              goal = Map.get(goals, guid)
+
+              if goal != nil and Context.distance(b.position, goal) > 1.0 do
+                {moves, Map.put(kept, guid, goal)}
+              else
+                goal = wander_point(Context.creature(ctx, blaster), b.position)
+                {[{:move_to, guid, goal, @blast_follow_speed} | moves], Map.put(kept, guid, goal)}
+              end
+          end
+      end
+
+    state = Map.put(state, :beam_goals, goals)
+    if goals == %{} and beams(ctx) == [], do: {[], state}, else: {moves ++ [{:timer, :blast_follow, @blast_follow_ms}], state}
+  end
+
+  # A random point within @blast_range of the blaster (around the beam when the blaster is gone), at the beam's height.
+  defp wander_point(blaster, {_, y, _} = beam_at) do
+    {cx, _, cz} = if blaster, do: blaster.position, else: beam_at
+    angle = :rand.uniform() * 2 * :math.pi()
+    r = @blast_range * :math.sqrt(:rand.uniform())
+    {cx + r * :math.cos(angle), y, cz + r * :math.sin(angle)}
   end
 
   # The packs that walk (the instance data stands them at their first point).
