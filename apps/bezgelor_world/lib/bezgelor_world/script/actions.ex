@@ -108,7 +108,9 @@ defmodule BezgelorWorld.Script.Actions do
       `teleport_to` (`%{spell4_id => :location | {x, y, z}}`: a Teleport of that spell moves it, to the
       spell's WorldLocation or to the point; no other Teleport moves a creature),
       `scripted_proxies` (`[spell4_id]`: spells the script casts itself, on units of its own; a Proxy row of the
-      unit's spells does not cast them as well, `Spell.Caster`)
+      unit's spells does not cast them as well, `Spell.Caster`),
+      `vanished` (`true`: it keeps the players it fights while hidden from them, `{:hide_from, ...}`; without it a
+      creature its players no longer see drops them and resets, `Zone.CreatureCombat`)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
     * `{:set_run_speed, who, metres_per_second}` - the pace it chases and runs home at, in place of its

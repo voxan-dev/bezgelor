@@ -7569,7 +7569,7 @@
       {
        "id": "2",
        "health_below": 80,
-       "basis": "reference (80%) / guess (that he is untargetable, and 26 s, the veteran stage's length from video, as normal was not measured) (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); modelled as invulnerable for 26 s A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): he comes back 24 s after 80 % in both.",
+       "basis": "reference (80%) / guess (that he is untargetable, and 26 s, the veteran stage's length from video, as normal was not measured) (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); modelled as invulnerable for 26 s A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): he comes back 24 s after 80 % in both. At 80 % he walks to his gate (596.75 / 986.50) and is gone; then Bombshells fly out of it, each to its place of a grid that leaves no free spot (the map script, RuinsOfKelVoreth), and he comes back (phase 3) when the last has blown up (a community tester's report of retail (2026-12-19)).",
        "on_enter": [
         {
          "flags": {
@@ -7578,37 +7578,11 @@
          }
         },
         {
-         "spawn": {
-          "normal": 35538,
-          "veteran": 56497
-         },
-         "at": [
-          [
-           601.6,
-           -882.8,
-           943.4
-          ],
-          [
-           628.8,
-           -882.8,
-           943.9
-          ],
-          [
-           578.4,
-           -882.8,
-           946.0
-          ]
-         ],
-         "tag": "bombs_1",
-         "faction": 691,
-         "level": {
-          "normal": 25,
-          "veteran": 50
+         "signal": "map",
+         "name": "drokk_away",
+         "data": {
+          "boss": "bombs"
          }
-        },
-        {
-         "set_phase_after": 24000,
-         "phase": "3"
         }
        ],
        "difficulty": "normal",
@@ -7617,12 +7591,19 @@
       {
        "id": "3",
        "health_below": 0.0,
-       "basis": "80-40%: Enslave about 10 s in, Suppression Wave for the rest (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); entered when the interlude ends",
+       "basis": "80-40%: Enslave about 10 s in, Suppression Wave for the rest (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); entered when the interlude ends He is back from his gate; the first Suppression Wave goes on, one after another, until a player is in melee range, then one every 25 s (the map script; a community tester's report of retail (2026-12-19)).",
        "on_enter": [
         {
          "flags": {
           "invulnerable": false,
           "stationary": false
+         }
+        },
+        {
+         "signal": "map",
+         "name": "drokk_back",
+         "data": {
+          "boss": "waves"
          }
         }
        ],
@@ -7632,7 +7613,7 @@
       {
        "id": "4",
        "health_below": 50,
-       "basis": "reference (40%) / guess (that he is untargetable, 50 s); Destructo Constructs follow the Tracking Beacon holder, Reorient re-targets every ~15 s, 2-3 times (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): at 50 % (both), with 9 and 10 Destructo Constructs (10 here, on a ring round the room: guess).",
+       "basis": "reference (40%) / guess (that he is untargetable, 50 s); Destructo Constructs follow the Tracking Beacon holder, Reorient re-targets every ~15 s, 2-3 times (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): at 50 % (both), with 9 and 10 Destructo Constructs (10 here, on a ring round the room: guess). He walks to his gate and is gone; then the Destructo Constructs come out of it one by one, each called on a player (Tracking Beacon) and chasing them (the map script; a community tester's report of retail (2026-12-19); 5 s apart: guess).",
        "on_enter": [
         {
          "flags": {
@@ -7641,77 +7622,11 @@
          }
         },
         {
-         "cast": 63237,
-         "target": "random_player"
-        },
-        {
-         "spawn": {
-          "normal": 35424,
-          "veteran": 56496
-         },
-         "at": [
-          [
-           636.0,
-           -882.8,
-           914.0
-          ],
-          [
-           628.4,
-           -882.8,
-           937.5
-          ],
-          [
-           608.4,
-           -882.8,
-           952.0
-          ],
-          [
-           583.6,
-           -882.8,
-           952.0
-          ],
-          [
-           563.6,
-           -882.8,
-           937.5
-          ],
-          [
-           556.0,
-           -882.8,
-           914.0
-          ],
-          [
-           563.6,
-           -882.8,
-           890.5
-          ],
-          [
-           583.6,
-           -882.8,
-           876.0
-          ],
-          [
-           608.4,
-           -882.8,
-           876.0
-          ],
-          [
-           628.4,
-           -882.8,
-           890.5
-          ]
-         ],
-         "tag": "chasers",
-         "faction": 691,
-         "level": {
-          "normal": 25,
-          "veteran": 50
+         "signal": "map",
+         "name": "drokk_away",
+         "data": {
+          "boss": "constructs"
          }
-        },
-        {
-         "fixate": "chasers",
-         "target": "random_player",
-         "ms": 15000
         },
         {
          "set_phase_after": 50000,
@@ -7724,12 +7639,19 @@
       {
        "id": "5",
        "health_below": 0.0,
-       "basis": "40-0%: Deplete Silo, Suppression Wave and 3 Bombshells at intervals (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+       "basis": "40-0%: Deplete Silo, Suppression Wave and 3 Bombshells at intervals (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth) He comes back from his gate when the construct stage ends (a community tester's report of retail (2026-12-19)).",
        "on_enter": [
         {
          "flags": {
           "invulnerable": false,
           "stationary": false
+         }
+        },
+        {
+         "signal": "map",
+         "name": "drokk_back",
+         "data": {
+          "boss": "bombs"
          }
         }
        ],
@@ -8101,20 +8023,6 @@
       {
        "name": "Suppression Wave",
        "spell4_id": 59041,
-       "first_ms": 13000,
-       "every_ms": 25000,
-       "jitter_ms": 0,
-       "target": "self",
-       "phases": [
-        "3"
-       ],
-       "basis": "derived (spell 59041 -> 51563: 3 s cast, rings from 10 m to 45 m; interrupt armor 2) / reference (for the rest of the fight) / guess (cadence); Spell4 59041; interrupting it (CC through the 2 interrupt armor) gives the Moment of Opportunity 39290 (Vulnerability 7 s) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): the first wave a second after Enslave, then every 25 s.",
-       "provenance": "reference",
-       "difficulty": "normal"
-      },
-      {
-       "name": "Suppression Wave",
-       "spell4_id": 59041,
        "first_ms": 500,
        "every_ms": 22000,
        "jitter_ms": 0,
@@ -8164,7 +8072,6 @@
        "jitter_ms": 0,
        "target": "self",
        "phases": [
-        "4",
         "v4",
         "v7"
        ],
@@ -8194,36 +8101,12 @@
        ],
        "actions": [
         {
-         "spawn": {
-          "normal": 35538,
-          "veteran": 56497
-         },
-         "at": [
-          [
-           612.2,
-           -882.8,
-           917.7
-          ],
-          [
-           586.3,
-           -882.8,
-           917.3
-          ],
-          [
-           637.0,
-           -882.8,
-           918.3
-          ]
-         ],
-         "tag": "bombs_2",
-         "faction": 691,
-         "level": {
-          "normal": 25,
-          "veteran": 50
-         }
+         "signal": "map",
+         "name": "drokk_bombs",
+         "data": {}
         }
        ],
-       "basis": "reference (3 Bombshells at intervals) / guess (cadence); https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth; each Bombshell Construct casts Detonate 39303 (16 m, 6 s) on itself (map script of the add) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): the first Bombshells 35 and 40 s after he comes back below 50 % (37 s taken), then every 12 s; each blows up 12 s after it appears.",
+       "basis": "reference (3 Bombshells at intervals) / guess (cadence); https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth; each Bombshell Construct casts Detonate 39303 (16 m, 6 s) on itself (map script of the add) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): the first Bombshells 35 and 40 s after he comes back below 50 % (37 s taken), then every 12 s; each blows up 12 s after it appears. Each time three Bombshells fly out of his gate, each to a player, and blow up there after their cast (the map script; a community tester's report of retail (2026-12-19)).",
        "provenance": "reference"
       },
       {

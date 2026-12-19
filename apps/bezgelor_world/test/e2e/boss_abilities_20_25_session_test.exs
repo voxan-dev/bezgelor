@@ -170,9 +170,10 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
     until(fn -> GroupRun.alive(zone, @gurka) == [] end, "Gurka down")
     clients = [leader | members]
 
-    # -- Slavemaster Drokk, phase 1: Homing Barrage (8 s, a unit on a random player). At 80% he vanishes
-    # (invulnerable) and three Bombshells (35538) are placed; 14 s later he is back (phase 3) with Enslave (10 s:
-    # the tethers, 35418) and Suppression Wave (22 s). At 40% Reorient: the chasers (35424) and its cast (63237).
+    # -- Slavemaster Drokk, phase 1: Homing Barrage (5 s, a unit on a random player). At 80% he walks to his gate
+    # and is gone (invulnerable); Bombshells (35538) fly out of it to a grid over his floor, and when the last has
+    # blown up he is back (phase 3) with Enslave (12 s: the tethers, 35418) and Suppression Wave (13 s). At 50% he
+    # is gone again and the Destructo Constructs (35424) come out one by one, each calling a player (63237).
     clients = Enum.map(clients, &GroupRun.move(&1, @drokk_at))
     [dr] = wait_alive(zone, [@drokk])
     d = dr.entity.guid
@@ -190,19 +191,20 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
     [leader | members] = clients
     leader = damage(leader, d, 21)
     until(fn -> phase(zone, d, "Drokk") == "2" end, "Drokk's Bombshells")
-    {clients, seen} = BossWire.watch([leader | members], 2_000)
+    {clients, seen} = BossWire.watch([leader | members], 8_000)
     BossWire.assert_created(seen, [35_538], "the Bombshells")
-    until(fn -> phase(zone, d, "Drokk") == "3" end, "Drokk back", 200)
+    # (the farthest Bombshell's flight and cast)
+    until(fn -> phase(zone, d, "Drokk") == "3" end, "Drokk back", 400)
     {clients, seen} = BossWire.watch_for(clients, d, [39_201, 59_041], 30_000)
     BossWire.assert_cast(seen, d, [39_201, 59_041], "Drokk phase 3")
     BossWire.assert_created(seen, [35_418], "Enslave's tethers")
 
     [leader | members] = clients
-    leader = damage(leader, d, 41)
-    until(fn -> phase(zone, d, "Drokk") == "4" end, "Reorient")
-    {clients, seen} = BossWire.watch_for([leader | members], d, [63_237, 74_965], 22_000)
-    BossWire.assert_cast(seen, d, [63_237, 74_965], "Drokk phase 4")
-    BossWire.assert_created(seen, [35_424], "the chasers")
+    leader = damage(leader, d, 31)
+    until(fn -> phase(zone, d, "Drokk") == "4" end, "the constructs' stage")
+    {clients, seen} = BossWire.watch_for([leader | members], :any, [63_237], 22_000)
+    BossWire.assert_cast(seen, :any, [63_237], "a construct calls a player")
+    BossWire.assert_created(seen, [35_424], "the constructs")
 
     # He stays out of reach until the interlude ends by itself (50 s), then he can be killed.
     {clients, _} = BossWire.watch(clients, 60_000, fn _ -> phase(zone, d, "Drokk") == "5" end)

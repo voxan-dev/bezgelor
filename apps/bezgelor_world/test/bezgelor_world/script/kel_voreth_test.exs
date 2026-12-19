@@ -551,36 +551,38 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert Instance.get_creature(zone, guid).script_flags.moo_spell == 39_290
     end
 
-    test "the Bombshell stage lasts 24 s on normal (a community tester's retail videos) and 26 s on veteran (video: 25.7 s after Reloaded)" do
-      for {creature, phase, ms} <- [{@drokk, "2", 24_000}, {@drokk_vet, "v2", 26_000}] do
-        %{on_enter: actions} = Enum.find(spec_for(creature).phases, &(&1.id == phase))
-        assert Enum.any?(actions, &match?({:timer, {:enter_phase, _}, ^ms}, &1)), "#{creature} #{phase}: #{inspect(actions, limit: 4)}"
-      end
+    # (normal: a community tester's report of retail; veteran: video, 25.7 s after Reloaded)
+    test "the Bombshell stage: on normal the map script runs it (he walks to his gate first); 26 s on veteran" do
+      %{on_enter: normal} = Enum.find(spec_for(@drokk).phases, &(&1.id == "2"))
+      assert Enum.any?(normal, &match?({:signal, :map, "drokk_away", %{"boss" => "bombs"}}, &1)), inspect(normal, limit: 4)
+      refute Enum.any?(normal, &match?({:timer, {:enter_phase, _}, _}, &1)), "the last Bombshell ends it, not a timer"
+      %{on_enter: veteran} = Enum.find(spec_for(@drokk_vet).phases, &(&1.id == "v2"))
+      assert Enum.any?(veteran, &match?({:timer, {:enter_phase, _}, 26_000}, &1)), inspect(veteran, limit: 4)
     end
 
     # A community tester's retail videos (two normal kills): the cadence of each stage.
-    test "normal: Homing Barrage every 5 s until 80 %, Enslave and the waves after it, 10 constructs at 50 %, Bombshells every 12 s" do
+    test "normal: Homing Barrage every 5 s until 80 %, Enslave after it, the constructs' stage at 50 %, Bombshells every 12 s" do
       spec = spec_for(@drokk)
       by = fn name -> Enum.filter(spec.abilities, &(&1.name == name)) end
 
       assert [%{first_ms: 5_000, every_ms: 5_000, phases: ["1"]}] = by.("Homing Barrage")
       assert [%{first_ms: 12_000, phases: ["3"]}] = by.("Enslave")
+      # (phase 3's waves are the map script's: the first goes on until a player is in melee range)
       waves = Map.new(by.("Suppression Wave"), &{&1.phases, {&1.first_ms, &1.every_ms}})
-      assert waves[["3"]] == {13_000, 25_000} and waves[["5"]] == {500, 22_000}
-      assert [%{first_ms: 37_000, every_ms: 12_000}] = by.("Bombshells")
+      assert waves[["3"]] == nil and waves[["5"]] == {500, 22_000}
+      assert [%{first_ms: 37_000, every_ms: 12_000, actions: [{:signal, :map, "drokk_bombs", _}]}] = by.("Bombshells")
 
       four = Enum.find(spec.phases, &(&1.id == "4"))
       assert four.health_below == 50.0
-      assert [points] = for({:spawn, _, points, _} <- four.on_enter, is_list(points), do: points)
-      assert length(points) == 10
+      assert Enum.any?(four.on_enter, &match?({:signal, :map, "drokk_away", %{"boss" => "constructs"}}, &1))
+      assert Enum.any?(four.on_enter, &match?({:timer, {:enter_phase, _}, 50_000}, &1))
+      refute Enum.any?(by.("Reorient"), &("4" in &1.phases)), "he is gone: the constructs are called one by one"
     end
 
-    test "Homing Barrage: a circle on a random player, four times; at 80% he vanishes, Bombshells detonate, and he returns" do
+    test "Homing Barrage: a circle on a random player, four times; at 80% he is invulnerable and leaves for his gate" do
       capture_events()
       spec = spec(@drokk, abilities: ["Homing Barrage"], first: 150, every: 60_000)
-      # The stage lasts 24 s (the test above); here 3 s, so the test does not wait it out.
-      spec = %{spec | phases: for(p <- spec.phases, do: %{p | on_enter: for(a <- p.on_enter, do: with({:timer, {:enter_phase, _} = t, 24_000} <- a, do: {:timer, t, 3_000}))})}
-      zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [@drokk], Encounter, spec}, {:creature, [35_538], BezgelorWorld.Scripts.RuinsOfKelVoreth.BombshellConstruct, nil}])
+      zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [@drokk], Encounter, spec}])
       player = join(zone, position: {4.0, 0.0, 0.0})
       Instance.scripts(zone, {:signal_maps, :spawn, {@drokk, {0.0, 0.0, 0.0}, 25}})
       guid = eventually(fn -> with [c | _] <- creatures_of(zone, @drokk, {0.0, 0.0, 0.0}, 5.0), do: c.entity.guid end, 3_000)
@@ -590,16 +592,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       health_pct(zone, guid, player, 78)
       assert state_of(zone, guid).phase == "2"
-      # invulnerable while he is gone
+      # invulnerable while he is gone; the map script walks him to his gate and runs the stage (the map script's test)
       assert {:error, :invulnerable} = damage(zone, guid, player, 5)
-      assert eventually(fn -> length(creatures_of(zone, 35_538, {600.0, -882.8, 930.0}, 60.0)) == 3 end, 3_000), "three Bombshells"
-      # (normal: the cast starts 6 s after a Bombshell appears, so it blows up 12 s after: the tester's videos)
-      assert eventually(fn -> 39_303 in (for({_, {:cast, _, s, _}} <- actions(zone), do: s)) end, 9_000), "Detonate"
-
-      # the interlude ends by itself
-      assert eventually(fn -> state_of(zone, guid).phase == "3" end, 6_000), "phase 3 after the interlude"
-      assert {:ok, :damaged, _} = damage(zone, guid, player, 5)
-      assert_receive {:encounter_event, :phase, %{phase: "3", from_phase: "2"}}, 1_000
+      assert_action(zone, {:signal, :map, "drokk_away", %{"boss" => "bombs"}})
     end
   end
 
@@ -1161,6 +1156,64 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       {:ok, :damaged, _} = damage(zone, augmentor, player, 1)
       assert_action(zone, {:engage, ^slaver, ^player}, 3_000)
       assert eventually(fn -> Instance.get_creature(zone, slaver).ai.state == :combat end, 2_000)
+    end
+
+    # A community tester's report of retail (normal): at 80 % and at 50 % Drokk walks to his gate and is gone; the
+    # Bombshells fly out of it to a grid with no free spot, he is back when the last is gone; the constructs come out
+    # one by one, each called on a player; below 50 % three Bombshells fly to players; phase 3's first wave goes on
+    # until a player is in melee range.
+    test "Drokk's stages on normal: his gate, the Bombshell grid, the constructs one by one, the waves" do
+      zone = dungeon_zone()
+      gate = {596.75, -882.83, 986.50}
+      player = join(zone, position: {596.0, -882.83, 930.0})
+      Instance.scripts(zone, {:signal_maps, :spawn, {@drokk, {596.0, -882.83, 960.0}, 25}})
+      assert eventually(fn -> creatures_of(zone, @drokk, {596.0, -882.83, 960.0}, 1.0) != [] end, 3_000)
+
+      Instance.scripts(zone, {:signal_maps, "drokk_away", %{"boss" => "bombs"}})
+      assert_action(zone, {:move_to, drokk, ^gate, 7.0}, 2_000)
+      assert_action(zone, {:set_flags, ^drokk, %{stationary: false, vanished: true}})
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_gone, "bombs"}, nil])
+      assert_action(zone, {:hide_from, :players, ^drokk}, 2_000)
+      # (the grid: no gap once their 16 m circles are out)
+      spots = Dungeon.bomb_spots()
+      assert length(spots) > 10
+      assert {596.4, -882.83, 973.97} in spots, "the tester's first Bombshell"
+
+      for x <- 550..640//5, z <- 875..960//5, :math.sqrt((x - 595.6) ** 2 + (z - 914.0) ** 2) <= 50 do
+        assert Enum.any?(spots, fn {sx, _, sz} -> :math.sqrt((sx - x) ** 2 + (sz - z) ** 2) <= 16.0 end), "#{x}/#{z} is covered"
+      end
+
+      bombs = fn -> Enum.count(actions(zone), &match?({_, {:spawn, 35_538, ^gate, _}}, &1)) end
+      assert eventually(fn -> bombs.() == length(spots) end, 3_000), "one for each place, out of the gate"
+      # he comes back when the last is gone: phase 3
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [:drokk_bombs_done, nil])
+      assert_action(zone, {:signal, {:creature_id, @drokk}, :phase, "3"}, 2_000)
+
+      # phase 3: he is back; the first wave goes on until a player is in melee range
+      Instance.scripts(zone, {:signal_maps, "drokk_back", %{"boss" => "waves"}})
+      assert_action(zone, {:show_to, :players, ^drokk}, 2_000)
+      assert_action(zone, {:set_flags, ^drokk, %{vanished: false}})
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_wave, 0}, nil])
+      assert_action(zone, {:cast, ^drokk, 59_041, ^drokk}, 2_000)
+      assert_action(zone, {:timer, {:drokk_wave, 1}, 3_500})
+
+      # 50 %: gone again; the constructs come out one by one, each called on a player
+      Instance.scripts(zone, {:signal_maps, "drokk_away", %{"boss" => "constructs"}})
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_gone, "constructs"}, nil])
+      assert_action(zone, {:timer, {:drokk_construct, 9}, 45_000}, 2_000)
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_construct, 0}, nil])
+      assert eventually(fn -> creatures_of(zone, 35_424, gate, 5.0) != [] end, 3_000), "a construct out of the gate"
+      assert_action(zone, {:cast, {:spawned, {:drokk_construct, 0}}, 63_237, ^player}, 2_000)
+      assert_action(zone, {:fixate, {:spawned, {:drokk_construct, 0}}, ^player, 120_000})
+
+      # below 50 %: three Bombshells, each to a player
+      Instance.scripts(zone, {:signal_maps, "drokk_back", %{"boss" => "bombs"}})
+      Instance.scripts(zone, {:signal_maps, "drokk_bombs", %{}})
+      assert eventually(fn -> bombs.() == length(spots) + 3 end, 3_000), "three Bombshells"
+
+      # a reset takes it all away
+      Instance.scripts(zone, {:signal_maps, "boss_reset", %{"boss" => "drokk"}})
+      assert eventually(fn -> creatures_of(zone, 35_424, gate, 200.0) == [] end, 3_000)
     end
 
     test "the Eldan Phase Monitors (459) disable the blasts" do

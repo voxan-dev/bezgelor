@@ -14526,8 +14526,21 @@ its own label and basis.
   12 s after he is back (the videos: 12 s and 23 s); a Suppression Wave a second later and every 25 s; at
   50 % (was 40 %) the construct stage with 10 Destructo Constructs (the videos: 9 and 10; on a ring of 40 m
   round the room, guess); below 50 % a wave at once and every 22 s, the first Bombshells 37 s in (the
-  videos: 35 and 40 s), then every 12 s, each blowing up 12 s after it appears. Veteran unchanged. Open: the
-  first wave of the Enslave stage lasted until a melee reached him (22 to 31 s), not modelled.
+  videos: 35 and 40 s), then every 12 s, each blowing up 12 s after it appears. Veteran unchanged.
+  The stages as the tester then described them (2026-12-19), run by the map script (Scripts.RuinsOfKelVoreth):
+  at 80 % and at 50 % he walks to his gate (the tester's /loc 596.75 / -882.83 / 986.50; 7 m/s, guess) and is
+  gone (hidden from the players, held, invulnerable; the new script flag `vanished` keeps his fight while
+  hidden, opt-in, `Zone.CreatureCombat`); a stage starts only then. At 80 % Bombshells fly out of the gate
+  (12 m/s, guess), each to its place of a staggered grid that leaves no free spot once their 16 m circles are
+  out: rows 25 m apart from the tester's first one (596.40 / 973.97), the step derived from the three
+  Bombshell places the data had (23.3 m and 27.2 m apart), every place within 58 m of the floor's middle, so
+  nothing within 50 m is left uncovered (derived); each casts Detonate when it is there, so they blow up one
+  after another, and he comes back (phase 3) a second after the last (it replaces the 24 s). At 50 % the 10
+  constructs come out of the gate one by one, 5 s apart (guess), each casting the Tracking Beacon on a random
+  player (the warning) and chasing them for up to 120 s (guess); Reorient is no longer cast on normal; he
+  comes back after 50 s as before. Below 50 % each Bombshell call sends three out of the gate, each to a
+  player, blowing up there after its cast. Phase 3's first Suppression Wave goes on, a wave every 3.5 s (the
+  spell's cast plus a moment, guess), until a player is within 6 m of him (melee, guess), then one every 25 s.
 - **Gurka on normal (reference: a community tester's retail videos, two kills):** Afflicted Soil 30 s after
   the pull (the videos: 28 and 33 s), then every 17.5 s (20 and 15 s); Deadly Defilement first at 14 s (8 and
   21 s), then on the same 17.5 s beat, so it falls due while the Soil is cast and follows it (as in the

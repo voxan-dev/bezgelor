@@ -215,6 +215,36 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   ]
   @link_reach 6.0
   @link_poll_ms 500
+  # Drokk's stages on normal (a community tester's retail videos and report, 2026-12-19): at 80 % and at 50 % he walks
+  # to his gate and is gone; the stage starts then. At 80 % Bombshells fly out of the gate, each to its place of a
+  # grid that leaves no free spot once their 16 m telegraphs are out, cast Detonate there and blow up, each when its
+  # own way is done; he comes back when the last is gone. At 50 % Destructo Constructs come out one by one, each
+  # called on a player (the Tracking Beacon's warning) and chasing them. Below 50 % three Bombshells fly to players
+  # each time. In phase 3 the first Suppression Wave goes on until a player is in melee range.
+  @drokk_ids [32_536, 32_539]
+  @drokk_gate {596.75, -882.83, 986.50}
+  @drokk_walk 7.0
+  # (longer than any stage: his return lets him go)
+  @drokk_away_ms 120_000
+  @bomb_ids %{0 => 35_538, 1 => 56_497}
+  @construct_ids %{0 => 35_424, 1 => 56_496}
+  @bomb_fly 12.0
+  # (the grid: rows from the tester's first Bombshell, 596.40 / 973.97, 25 m apart as the three Bombshells the data
+  # had stood (23.3 m and 27.2 m), staggered rows so the 16 m circles leave no gap; every place within 58 m of the
+  # floor's middle, the walls' ring: no gap within 50 m of it)
+  @bomb_first {596.40, -882.83, 973.97}
+  @bomb_step 25.0
+  @floor_middle {595.6, -882.83, 914.0}
+  @bomb_reach 58.0
+  @detonate_ms 6_000
+  @constructs 10
+  @construct_every_ms 5_000
+  @tracking_beacon 63_237
+  @suppression_wave 59_041
+  @wave_first_ms 13_000
+  @wave_again_ms 3_500
+  @wave_every_ms 25_000
+  @melee 6.0
   @protector %{0 => 37_110, 1 => 37_111}
   @probe %{0 => 37_791, 1 => 37_792}
   @guard_side 2.0
@@ -346,16 +376,58 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   defp signal("boss_engaged", "drokk", state, ctx) do
     mechanic(ctx, "drokk_door_closed", "drokk")
-    {[door(34_155, :close), walls(:close)], %{state | drokk: true}}
+    # (he walks to his gate and back, farther than his leash)
+    leash = for id <- @drokk_ids, do: {:set_leash, {:creature_id, id}, 200.0}
+    {[door(34_155, :close), walls(:close)] ++ leash, %{state | drokk: true}}
   end
 
-  defp signal("boss_reset", "drokk", state, _ctx),
-    do: {[door(34_155, :open), walls(:open)], %{state | drokk: false}}
+  defp signal("boss_reset", "drokk", state, ctx),
+    do: {[door(34_155, :open), walls(:open)] ++ drokk_clear(ctx), Map.merge(%{state | drokk: false}, %{drokk_stage: nil})}
 
-  defp signal("boss_down", "drokk", state, _ctx),
+  # (Drokk's encounter, normal: "bombs" at 80 %, "constructs" at 50 %)
+  defp signal("drokk_away", stage, state, ctx) do
+    case drokk(ctx) do
+      nil ->
+        {[], state}
+
+      d ->
+        ms = round(Context.distance(d.position, @drokk_gate) / @drokk_walk * 1000) + 300
+
+        # (held, he makes no move of his own and swings at nobody; not stationary, so he keeps the players farther
+        # than his reach; `vanished` keeps them while he is hidden at the gate)
+        {[
+           {:set_flags, d.guid, %{stationary: false, vanished: true}},
+           {:hold, d.guid, @drokk_away_ms},
+           {:move_to, d.guid, @drokk_gate, @drokk_walk},
+           {:timer, {:drokk_gone, stage}, ms}
+         ], Map.put(state, :drokk_stage, {:away, stage})}
+    end
+  end
+
+  # (back for phase 3, "waves", or phase 5, "bombs")
+  defp signal("drokk_back", stage, state, ctx) do
+    show = for d <- List.wrap(drokk(ctx)), a <- back(d.guid), do: a
+    waves = if stage == "waves", do: [{:timer, {:drokk_wave, 0}, @wave_first_ms}], else: []
+    {show ++ waves, Map.put(state, :drokk_stage, {:back, stage})}
+  end
+
+  # Below 50 %: three Bombshells fly out of the gate, each to a player, and blow up there.
+  defp signal("drokk_bombs", _boss, state, ctx) do
+    players = for p <- Context.players_in_range(ctx, @floor_middle, 80.0), p.alive?, do: p.position
+
+    spots =
+      case players do
+        [] -> []
+        ps -> for n <- 0..2, do: Enum.at(Enum.shuffle(ps), rem(n, length(ps)))
+      end
+
+    {Enum.map(spots, &bomb_out(state, &1)), state}
+  end
+
+  defp signal("boss_down", "drokk", state, ctx),
     do:
       {[door(34_155, :open), walls(:open), door(54_221, :open), {:timer, :forge_poll, @forge_poll_ms}] ++
-         activate(@after_drokk), %{state | drokk: false}}
+         drokk_clear(ctx) ++ activate(@after_drokk), Map.merge(%{state | drokk: false}, %{drokk_stage: nil})}
 
   defp signal("pit_cleared", _boss, state, ctx) do
     leaving =
@@ -469,6 +541,88 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       offset = sub(member.position, leader.position)
       path = Enum.map([start | points], &add(&1, offset))
       {:patrol, member.guid, path, speed: @patrol_speed, mode: mode}
+    end
+  end
+
+  # Drokk is at his gate: he is gone, and the stage starts.
+  def on_timer({:drokk_gone, stage}, _data, ctx) do
+    state = state(ctx)
+
+    case {Map.get(state, :drokk_stage), drokk(ctx)} do
+      {{:away, ^stage}, %{guid: guid}} ->
+        hide = {:hide_from, :players, guid}
+
+        actions =
+          case stage do
+            "bombs" ->
+              spots = bomb_spots()
+              last = spots |> Enum.map(&bomb_ms/1) |> Enum.max()
+              [hide | Enum.map(spots, &bomb_out(state, &1))] ++ [{:timer, :drokk_bombs_done, last + 1_000}]
+
+            "constructs" ->
+              [hide | for(n <- 0..(@constructs - 1), do: {:timer, {:drokk_construct, n}, n * @construct_every_ms})]
+
+            _ ->
+              [hide]
+          end
+
+        # (once: gone)
+        {actions, Map.put(state, :drokk_stage, {:gone, stage})}
+
+      _ ->
+        :ok
+    end
+  end
+
+  # The last Bombshell of the stage is gone: Drokk comes back (phase 3).
+  def on_timer(:drokk_bombs_done, _data, ctx) do
+    case Map.get(state(ctx), :drokk_stage) do
+      {:gone, "bombs"} -> for id <- @drokk_ids, do: {:signal, {:creature_id, id}, :phase, "3"}
+      _ -> :ok
+    end
+  end
+
+  # A Destructo Construct comes out of the gate, called on a player (Tracking Beacon), and goes after them.
+  def on_timer({:drokk_construct, n}, _data, ctx) do
+    state = state(ctx)
+    players = for p <- Context.players_in_range(ctx, @floor_middle, 80.0), p.alive?, do: p
+
+    case {Map.get(state, :drokk_stage), players} do
+      {{:gone, "constructs"}, [_ | _]} ->
+        target = Enum.random(players)
+        tag = {:drokk_construct, n}
+        level = if difficulty(state) == 1, do: 50, else: 25
+
+        [
+          {:spawn, @construct_ids[difficulty(state)], @drokk_gate, %{tag: tag, faction: @hostile, level: level, aggro: true}},
+          {:timer, {:drokk_construct_go, tag, target.guid}, 100}
+        ]
+
+      _ ->
+        :ok
+    end
+  end
+
+  def on_timer({:drokk_construct_go, tag, player}, _data, _ctx),
+    do: [{:cast, {:spawned, tag}, @tracking_beacon, player}, {:fixate, {:spawned, tag}, player, 120_000}]
+
+  # Phase 3's Suppression Waves: the first goes on, one after another, until a player is in melee range; then one
+  # every 25 s.
+  def on_timer({:drokk_wave, n}, _data, ctx) do
+    case {Map.get(state(ctx), :drokk_stage), drokk(ctx)} do
+      {{:back, "waves"}, %{guid: guid, position: at}} ->
+        cast = {:cast, guid, @suppression_wave, guid}
+        melee? = Context.players_in_range(ctx, at, @melee) != []
+
+        cond do
+          n == 0 -> [cast, {:timer, {:drokk_wave, 1}, @wave_again_ms}]
+          n == 1 and not melee? -> [cast, {:timer, {:drokk_wave, 1}, @wave_again_ms}]
+          n == 1 -> [{:timer, {:drokk_wave, 2}, @wave_every_ms}]
+          true -> [cast, {:timer, {:drokk_wave, 2}, @wave_every_ms}]
+        end
+
+      _ ->
+        :ok
     end
   end
 
@@ -763,6 +917,43 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         do: [augmentor.guid, slaver.guid]
   end
 
+  defp difficulty(state), do: if(state.difficulty == 1, do: 1, else: 0)
+
+  defp drokk(ctx), do: ctx |> nearest(@drokk_ids, @drokk_gate, 400.0) |> List.first()
+
+  @doc "The places of Drokk's 80 % Bombshells (a grid over his floor, from the tester's first one)."
+  def bomb_spots do
+    {ax, y, az} = @bomb_first
+    row = @bomb_step * :math.sqrt(3) / 2
+
+    for j <- -1..9,
+        i <- -6..6,
+        x = ax + i * @bomb_step + rem(abs(j), 2) * @bomb_step / 2,
+        z = az - j * row,
+        {i, j} == {0, 0} or Context.distance({x, y, z}, @floor_middle) <= @bomb_reach,
+        do: {Float.round(x, 2), y, Float.round(z, 2)}
+  end
+
+  # How long a Bombshell takes from the gate to `to` and through its cast.
+  defp bomb_ms(to), do: round(Context.distance(@drokk_gate, to) / @bomb_fly * 1000) + @detonate_ms + 500
+
+  defp bomb_out(state, to) do
+    level = if difficulty(state) == 1, do: 50, else: 25
+
+    {:spawn, @bomb_ids[difficulty(state)], @drokk_gate,
+     %{tag: :drokk_bombs, faction: @hostile, level: level, script_data: %{to: to, speed: @bomb_fly}}}
+  end
+
+  # Drokk in view and in the fight again.
+  defp back(guid), do: [{:show_to, :players, guid}, {:set_flags, guid, %{vanished: false}}, {:hold, guid, 0}]
+
+  # Drokk's stage things gone, and him in view again (a reset or his death).
+  defp drokk_clear(ctx) do
+    show = for d <- List.wrap(drokk(ctx)), a <- back(d.guid), do: a
+    constructs = for n <- 0..(@constructs - 1), do: {:despawn, {:spawned, {:drokk_construct, n}}}
+    show ++ [{:despawn, {:spawned, :drokk_bombs}} | constructs]
+  end
+
   defp nearest(ctx, ids, at, range) do
     ids
     |> Enum.flat_map(&Context.creatures(ctx, &1))
@@ -1055,9 +1246,9 @@ end
 
 defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.BombshellConstruct do
   @moduledoc """
-  Drokk's Bombshell Constructs (35538, veteran 56497): detonate (Spell4 39303: 16 m, 6 s cast) after they appear. On
-  normal they blow up 12 s after they appear (a community tester's retail videos), so the cast starts after 6 s; on
-  veteran after 2 s (guess, unchanged).
+  Drokk's Bombshell Constructs (35538, veteran 56497): detonate (Spell4 39303: 16 m, 6 s cast). One the map script
+  sends out of Drokk's gate (`script_data` `to`, `speed`) flies to its place and casts when it is there (a community
+  tester's report of retail); one an encounter places casts after 6 s on normal, 2 s on veteran (guess).
   """
   use BezgelorWorld.Script, creature: [35_538, 56_497]
 
@@ -1068,8 +1259,24 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.BombshellConstruct do
 
   @impl true
   def on_add_to_map(ctx) do
-    wait = if match?(%{creature_id: @normal}, Context.owner(ctx)), do: 6_000, else: 2_000
-    [{:timer, :boom, wait}]
+    case flight(ctx) do
+      # (Drokk's map script sends it out of his gate to a place: it flies there, then casts; a community tester)
+      %{to: {_, _, _} = to, speed: speed} ->
+        %{position: from} = Context.owner(ctx)
+        ms = round(Context.distance(from, to) / speed * 1000)
+        [{:set_flags, :self, %{passive: true}}, {:move_to, :self, to, speed}, {:timer, :boom, ms + 200}]
+
+      _ ->
+        wait = if match?(%{creature_id: @normal}, Context.owner(ctx)), do: 6_000, else: 2_000
+        [{:timer, :boom, wait}]
+    end
+  end
+
+  defp flight(ctx) do
+    case ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
+      %{spawn_def: %{script_data: %{} = data}} -> data
+      _ -> nil
+    end
   end
 
   @impl true
