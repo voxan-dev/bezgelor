@@ -14495,7 +14495,7 @@ its own label and basis.
 - **The Enslaved Augmentor's Rejuvenate (reference: the guides, "heals the Slaver"; a community tester: it healed
   no one when it targeted herself):** the 7 s channel (40740, 5 % health a pulse) goes to the most wounded live
   creature of her faction within 40 m (the spell's range), herself when no one is hurt (encounter target
-  `wounded_ally`, opt-in; which ally: guess).
+  `wounded_ally`, opt-in; which ally: guess). A creature's direct heal now lands (`Zone.Instance` dropped a creature caster's `{:heal, ...}` action: the channel ran and its icon showed, and no health came back; the tester, in game).
 - **Drokk's Enslave (reference: a community tester's report of retail, 2026-12-19: every player is put out of the
   Suppression Wave's reach but inside the walls, each with an Enslavement Unit of their own that tethers them for
   as long as it lives, never two players within 9 m of one unit; derived: the unit places):** the map script puts

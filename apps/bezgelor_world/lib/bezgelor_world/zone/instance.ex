@@ -6154,6 +6154,12 @@ defmodule BezgelorWorld.Zone.Instance do
       {:modify_cooldown_of, _, _, _, _, _} = action, state ->
         apply_state_action(state, guid, action)
 
+      # A creature's heal (an Enslaved Augmentor's Rejuvenate on its Slaver): it was dropped here, so the channel ran,
+      # the icon showed and no health came back (a community tester, in game). The heal lands as a player's does
+      # (`apply_state_action/3`: a player's health, or the friendly creature's).
+      {:heal, _target, _amount} = action, state ->
+        apply_state_action(state, guid, action)
+
       _other, state ->
         state
     end)
