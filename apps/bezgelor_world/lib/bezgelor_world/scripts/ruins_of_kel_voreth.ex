@@ -1621,7 +1621,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
     rock = [
       {:despawn, {:spawned, :rock_show}},
-      {:spawn, @hazard, @trogun_forge, %{tag: :rock_show, faction: @hostile, level: trogun_level(state), keep_height: true}},
+      # (facing as he does at the forge: the circle lies 5 m ahead of its caster, telegraph 7448; a community tester's
+      # retail /loc of its edge, 1.62/975.87, is 33.6 m from there, its 32.1 m radius and a player's reach)
+      {:spawn, @hazard, @trogun_forge,
+       %{tag: :rock_show, faction: @hostile, level: trogun_level(state), keep_height: true,
+         yaw: @trogun_forge_yaw * :math.pi() / 180}},
       {:set_flags, {:spawned, :rock_show}, %{passive: true, invulnerable: true, untargetable: true, stationary: true, difficulty: d}},
       {:auto_attack, {:spawned, :rock_show}, false},
       {:timer, :rock_show, @rock_show_ms}
