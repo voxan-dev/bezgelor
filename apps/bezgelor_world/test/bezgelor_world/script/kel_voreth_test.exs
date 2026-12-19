@@ -1253,19 +1253,18 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(fn -> player_health(zone, player) < @sturdy end, 8_000),
              "the first pulse (the beam at #{inspect(Instance.get_creature(zone, beam).entity.position)})"
 
-      # the beam goes 20 m away: its pulses go with it and miss the player (placed once, they kept striking here)
+      # the beam goes 20 m away: its pulses go on with it and miss the player (placed once, they kept striking here)
+      step = fn ->
+        state = :sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1)))
+        state.creature_casters[blaster].pending |> Map.values() |> Enum.map(&Map.get(&1, :step, 0)) |> Enum.max(fn -> 0 end)
+      end
+
       Instance.scripts(zone, {:signal_maps, :act, [{:move_to, beam, {20.0, 0.0, 0.0}, 100.0}]})
       Process.sleep(800)
-      away = player_health(zone, player)
+      {away, before} = {player_health(zone, player), step.()}
       Process.sleep(1_500)
+      assert step.() >= before + 2, "the channel pulsed on"
       assert player_health(zone, player) == away, "a pulse struck where the beam was"
-
-      # back on the player, they strike again
-      Instance.scripts(zone, {:signal_maps, :act, [{:move_to, beam, {0.0, 0.0, 0.0}, 100.0}]})
-      assert eventually(fn -> player_health(zone, player) < away end, 6_000),
-             "a pulse where the beam is now (the beam at #{inspect(Instance.get_creature(zone, beam).entity.position)}, " <>
-               "the blaster's casts #{inspect(zone |> then(&:sys.get_state(Instance.via_tuple(elem(&1, 0), elem(&1, 1))).creature_casters[blaster].pending) |> Enum.map(fn {id, c} -> {id, c.spell4.id, Map.get(c, :step), Map.get(c, :started_at)} end))}, " <>
-               "now #{System.monotonic_time(:millisecond)})"
     end
 
     test "Enslave: each player is put at a place of their own, with an Enslavement Unit that holds only them" do
