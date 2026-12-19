@@ -784,6 +784,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       # the lanes are around his forge: they reach Trogun, and the map script loses challenge 977
       assert eventually(fn -> lost?(zone, 977) end, 40_000), "challenge 977 lost"
+      # his own buff (60501 on normal; the player's 58770 takes only on players)
+      assert eventually(fn -> Enum.any?(Map.get(Instance.get_creature(zone, guid), :auras, %{}), fn {_, a} -> a.spell4_id == 60_501 end) end, 3_000),
+             "Trogun has no Flame Sphere buff"
       # (the farthest place is some 70 m from him, at 7 m/s)
       assert eventually(fn -> creatures_of(zone, 53_854, forge, 200.0) == [] end, 25_000), "the spheres are gone"
     end

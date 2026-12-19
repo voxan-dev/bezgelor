@@ -2157,14 +2157,18 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
   Trogun's Spheres of Primal Fire (Creature2 53854), summoned by Forgemaster's
   Call: they roll to Trogun. A player within 2.5 m catches one and gets
   Essence of Primal Fire (58770: +5% assault and support); a sphere that
-  reaches Trogun stacks the essence on him (challenge 977 "Trogun Man!" is lost
-  through the map script's `trogun_stack` signal).
+  reaches Trogun stacks his own buff on him (challenge 977 "Trogun Man!" is lost
+  through the map script's `trogun_stack` signal). The player's 58770 has every row
+  behind IsPlayer (prerequisite 1050), so it never took on him; his is 60501 (normal)
+  / 73000 (veteran), each behind its Difficulty prerequisite (14409 / 14893): both are
+  cast and the one of his difficulty takes.
   """
   use BezgelorWorld.Script, creature: 53_854
 
   alias BezgelorWorld.Script.{Context, Encounter}
 
   @essence 58_770
+  @boss_essence [60_501, 73_000]
   @trogun [32_531, 32_533]
   @catch_reach 2.5
   @hit_reach 3.0
@@ -2188,7 +2192,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
 
         {[], %{guid: boss, position: boss_position}} ->
           if Context.distance(position, boss_position) <= @hit_reach,
-            do: [{:apply_aura, boss, @essence}, {:signal, :map, :trogun_stack, nil}, {:despawn, :self}],
+            do: for(id <- @boss_essence, do: {:apply_aura, boss, id}) ++ [{:signal, :map, :trogun_stack, nil}, {:despawn, :self}],
             else: [{:move_to, :self, boss_position, @speed}, {:timer, :poll, @poll_ms}]
 
         _ ->
