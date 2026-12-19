@@ -14543,7 +14543,7 @@ its own label and basis.
   Homing Barrage 5 s after the pull and every 5 s until 80 %, not after; the Bombshell stage 24 s; Enslave
   12 s after he is back (the videos: 12 s and 23 s); a Suppression Wave a second later and every 25 s; at
   50 % (was 40 %) the construct stage with 10 Destructo Constructs (the videos: 9 and 10; on a ring of 40 m
-  round the room, guess); below 50 % (after the constructs) a wave at once, again every 3.5 s until a player is in melee range, then every 25 s as in phase 3 (a community tester: only one came; was every 22 s), the first Bombshells 37 s in (the
+  round the room, guess); below 50 % (after the constructs) a wave at once, again every 3.5 s while no player is in melee range, none while one is, as in phase 3 (a community tester: only one came, and "it always goes like that"; was every 22 s), the first Bombshells 37 s in (the
   videos: 35 and 40 s), then every 12 s, each blowing up 12 s after it appears. Veteran unchanged.
   The stages as the tester then described them (2026-12-19), run by the map script (Scripts.RuinsOfKelVoreth):
   at 80 % and at 50 % he walks to his gate (the tester's /loc 596.75 / -882.83 / 986.50; 7 m/s, guess) and is
@@ -14558,7 +14558,7 @@ its own label and basis.
   player (the warning) and chasing them for up to 120 s (guess); Reorient is no longer cast on normal; he
   comes back after 50 s as before. Below 50 % each Bombshell call sends three out of the gate, each to a
   player, blowing up there after its cast. Phase 3's first Suppression Wave goes on, a wave every 3.5 s (the
-  spell's cast plus a moment, guess), until a player is within 6 m of him (melee, guess), then one every 25 s.
+  spell's cast plus a moment, guess) while no player is within 6 m of him (melee, guess), none while one is: always so, not only the first time (a community tester, in game; before, one every 25 s after the first melee contact).
 - **Gurka on normal (reference: a community tester's retail videos, two kills):** Afflicted Soil 30 s after
   the pull (the videos: 28 and 33 s), then every 17.5 s (20 and 15 s); Deadly Defilement first at 14 s (8 and
   21 s), then on the same 17.5 s beat, so it falls due while the Soil is cast and follows it (as in the

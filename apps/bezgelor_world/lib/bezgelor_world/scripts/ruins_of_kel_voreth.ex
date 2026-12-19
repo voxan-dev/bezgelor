@@ -263,7 +263,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @suppression_wave 59_041
   @wave_first_ms 13_000
   @wave_again_ms 3_500
-  @wave_every_ms 25_000
+  # (while a player is in melee range: looked at again this often)
+  @wave_check_ms 1_000
   @melee 6.0
   # Enslave (a community tester's report of retail): every player is put out of the Suppression Wave's reach (its
   # rings go out to 45 m from him) yet inside the walls (49.6 m from the floor's middle to the nearest), each with an
@@ -744,11 +745,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         cast = {:cast, guid, @suppression_wave, guid}
         melee? = Context.players_in_range(ctx, at, @melee) != []
 
+        # (always: a wave after another while no player is in melee range, none while one is; a community tester,
+        # in game: "it always goes like that". Before, after the first melee contact one came every 25 s.)
         cond do
-          n == 0 -> [cast, {:timer, {:drokk_wave, 1}, @wave_again_ms}]
-          n == 1 and not melee? -> [cast, {:timer, {:drokk_wave, 1}, @wave_again_ms}]
-          n == 1 -> [{:timer, {:drokk_wave, 2}, @wave_every_ms}]
-          true -> [cast, {:timer, {:drokk_wave, 2}, @wave_every_ms}]
+          n == 0 or not melee? -> [cast, {:timer, {:drokk_wave, 1}, @wave_again_ms}]
+          true -> [{:timer, {:drokk_wave, 1}, @wave_check_ms}]
         end
 
       _ ->
