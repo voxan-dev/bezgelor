@@ -815,10 +815,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       # (on his other side, out of the player's reach: it reaches him at once)
       Instance.scripts(zone, {:signal_maps, :spawn, {53_854, {fx, fy, fz + 1.0}, 25}})
 
-      assert eventually(fn -> 60_501 in aura_ids(Instance.get_creature(zone, guid)) end, 5_000),
-             "no 60501 on Trogun: #{inspect(aura_ids(Instance.get_creature(zone, guid)))}, ai " <>
-               "#{inspect(Instance.get_creature(zone, guid).ai.state)}, flags " <>
-               "#{inspect(Map.get(Instance.get_creature(zone, guid), :script_flags))}"
+      # (the sphere puts 60501 on him; his next swing's Surge 58767 takes it off again (its effect 80), so with the
+      # player at his feet it may be gone before a look at his auras: the action and the burst are what count)
+      assert_action(zone, {:apply_aura, ^guid, 60_501}, 5_000)
 
       surges = spell_starts(58_767, [], System.monotonic_time(:millisecond) + 8_000)
       assert surges != [], "his swings did not burst (no Surge of Primal Fire 58767 in 8 s)"
@@ -846,9 +845,6 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       max(deadline - System.monotonic_time(:millisecond), 0) -> {starts, goes}
     end
   end
-
-  # (a creature's auras: a `Spell.Auras` container, its values with their spell4_id)
-  defp aura_ids(creature), do: creature |> Map.get(:auras, %{}) |> Map.values() |> Enum.map(& &1.spell4_id)
 
   defp spell_starts(id, acc, deadline) do
     receive do
@@ -1495,6 +1491,97 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Instance.scripts(zone, {:signal_maps, "boss_reset", %{"boss" => "trogun"}})
       assert eventually(fn -> fissures.() == %{} and standing.(51_431) == 0 and standing.(53_854) == 0 end, 2_000)
       refute script_state(zone, "RuinsOfKelVoreth").trogun_on
+    end
+
+    # (retail footage of a community tester: ten blades a wave, straight lanes from the forge, one wave every 0.45 s,
+    # 75.5 m in 3.65 s; the whole wave turned by one random amount, the lanes evenly spaced)
+    test "the forge stage's Exanite Shards: ten blades a wave in a fan from the forge, straight, 20.7 m/s, Trogun's numbers" do
+      zone = dungeon_zone()
+      forge = {-16.28, -737.08, 998.57}
+      _player = join(zone, position: {-60.0, -737.08, 1_040.0})
+      Instance.scripts(zone, {:signal_maps, :spawn, {@trogun, forge, 25}})
+      trogun = eventually(fn -> with [c | _] <- creatures_of(zone, @trogun, forge, 1.0), do: c.entity.guid end, 3_000)
+      # (the opening starts his fight: the waves come only while it goes on)
+      Instance.scripts(zone, {:signal_maps, "trogun_opening", %{}})
+      assert_action(zone, {:timer, :trogun_weapon_done, 17_600}, 2_000)
+
+      blades = fn w ->
+        for {_, {:spawn, 51_370, _, %{tag: {:shard, ^w, i}} = opts}} <- actions(zone), into: %{}, do: {i, opts}
+      end
+
+      paths = fn w ->
+        for {_, {:move_path, {:spawned, {:shard, ^w, i}}, path, speed}} <- actions(zone), into: %{}, do: {i, {path, speed}}
+      end
+
+      # (the script log keeps only the last 100 actions and a wave is 50: each wave is read as soon as it is out)
+      waves =
+        for w <- [0, 1], into: %{} do
+          trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:shard_wave, w}, nil])
+          assert eventually(fn -> map_size(blades.(w)) == 10 and map_size(paths.(w)) == 10 end, 2_000), "wave #{w}: ten blades"
+          {w, {blades.(w), paths.(w)}}
+        end
+
+      for {_w, {spawns, wave_paths}} <- waves do
+        # they cast with Trogun's offense (spawn option stats_of), seen at 1.5 times
+        assert Enum.all?(spawns, fn {_, o} -> o[:stats_of] == trogun and o[:scale] == 1.5 end), inspect(spawns)
+
+        # evenly spaced: 18 degrees between lanes, the fan 180 degrees around 148 degrees (give or take half a lane)
+        yaws = for i <- 0..9, do: spawns[i].yaw * 180 / :math.pi()
+        for [a, b] <- Enum.chunk_every(yaws, 2, 1, :discard), do: assert_in_delta(b - a, 18.0, 0.01)
+        assert_in_delta hd(yaws), 148.0 - 90.0 + 9.0, 9.0 + 0.01
+
+        for {i, {path, speed}} <- wave_paths do
+          assert speed == 20.7
+          # out to the barriers, 85 m, along one straight line (no sway)
+          last = List.last(path)
+          assert_in_delta flat(last, forge), 85.0, 0.01
+          heading = spawns[i].yaw
+
+          for {x, _, z} = point <- path do
+            r = flat(point, forge)
+            assert_in_delta x, elem(forge, 0) + r * :math.sin(heading), 0.01
+            assert_in_delta z, elem(forge, 2) + r * :math.cos(heading), 0.01
+          end
+        end
+      end
+
+      # each wave's turn is its own (random; two equal draws are next to impossible)
+      {{first, _}, {second, _}} = {waves[0], waves[1]}
+      refute first[0].yaw == second[0].yaw
+
+      # the blade itself: Exanite Shards - Damage 51860 on itself, every 100 ms (a 20.7 m/s blade moves 2 m a pulse,
+      # less than its 4 m across: no player slips between two pulses)
+      shard = BezgelorWorld.Scripts.RuinsOfKelVoreth.ExaniteShard
+      assert {:timer, :blade, 50} in shard.on_add_to_map(nil)
+      assert shard.on_timer(:blade, nil, nil) == [{:cast, :self, 51_860, :self, [repeat_ms: 100, quiet_repeats: true]}]
+    end
+
+    # (a community tester, retail: thrown 20 m straight away from the forge, the flight's own animation the fall, no
+    # knockdown; retail /loc -9.77/993.05 to 6.72/979.03, 21.6 m)
+    test "the Rock Show throws a player in its circle 20 m away from the forge, once in 1.5 s, without a knockdown" do
+      zone = dungeon_zone()
+      forge = {-16.28, -737.08, 998.57}
+      inside = join(zone, position: {-9.77, -739.11, 993.05})
+      outside = join(zone, position: {-60.0, -739.11, 1_045.0})
+      # (the opening spawns the Rock Show's unseen unit and starts his fight)
+      Instance.scripts(zone, {:signal_maps, "trogun_opening", %{}})
+      assert_action(zone, {:timer, :rock_show, 700}, 2_000)
+
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:rock_knock, 0}, nil])
+      assert_action(zone, {:push, ^inside, _, flight: %{ms: 750, height: 4.0}}, 2_000)
+      to = Enum.find_value(actions(zone), fn {_, {:push, ^inside, to, _}} -> to; _ -> nil end)
+      from = {-9.77, -739.11, 993.05}
+      assert_in_delta flat(to, from), 20.0, 0.01
+      assert_in_delta flat(to, forge), flat(from, forge) + 20.0, 0.01
+
+      # the next pulse, 0.5 s on: still safe; the one outside the 32.1 m circle is never thrown
+      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:rock_knock, 1}, nil])
+      assert_action(zone, {:timer, {:rock_knock, 2}, 500}, 2_000)
+      pushes = for {_, {:push, guid, _, _}} <- actions(zone), do: guid
+      assert pushes == [inside], inspect(pushes)
+      refute outside in pushes
+      # no knockdown (Generic Knockdown 39590 was put on once; the flight is the fall)
+      refute Enum.any?(actions(zone), &match?({_, {:apply_aura, _, 39_590, _}}, &1))
     end
 
     # (in game nothing of the Fissures was seen or felt: a player standing on one must see its Inferno and be hit)
