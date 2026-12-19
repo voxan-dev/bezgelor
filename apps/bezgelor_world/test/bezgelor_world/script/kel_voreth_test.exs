@@ -816,7 +816,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Instance.scripts(zone, {:signal_maps, :spawn, {53_854, {fx, fy, fz + 1.0}, 25}})
 
       assert eventually(fn -> 60_501 in aura_ids(Instance.get_creature(zone, guid)) end, 5_000),
-             "no 60501 on Trogun: #{inspect(aura_ids(Instance.get_creature(zone, guid)))}"
+             "no 60501 on Trogun: #{inspect(aura_ids(Instance.get_creature(zone, guid)))}, ai " <>
+               "#{inspect(Instance.get_creature(zone, guid).ai.state)}, flags " <>
+               "#{inspect(Map.get(Instance.get_creature(zone, guid), :script_flags))}"
 
       surges = spell_starts(58_767, [], System.monotonic_time(:millisecond) + 8_000)
       assert surges != [], "his swings did not burst (no Surge of Primal Fire 58767 in 8 s)"

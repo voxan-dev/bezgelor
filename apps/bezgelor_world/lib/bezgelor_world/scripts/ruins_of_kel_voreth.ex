@@ -2243,6 +2243,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
   use BezgelorWorld.Script, creature: 53_854
 
   alias BezgelorWorld.Script.{Context, Encounter}
+  require Logger
 
   @essence 58_770
   @boss_essence [60_501, 73_000]
@@ -2274,9 +2275,13 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
         {[player | _], _} ->
           [{:apply_aura, player.guid, @essence}, {:despawn, :self}]
 
-        {[], %{guid: boss, position: boss_position}} ->
+        {[], %{guid: boss, position: boss_position} = trogun} ->
           if Context.distance(position, boss_position) <= @hit_reach,
-            do: for(id <- @boss_essence, do: {:apply_aura, boss, id}) ++ [{:signal, :map, :trogun_stack, nil}, {:despawn, :self}],
+            do:
+              tap(
+                for(id <- @boss_essence, do: {:apply_aura, boss, id}) ++ [{:signal, :map, :trogun_stack, nil}, {:despawn, :self}],
+                fn _ -> Logger.info("[Script] a Sphere of Primal Fire reached Trogun (#{trogun.ai_state})") end
+              ),
             else: [{:move_to, :self, boss_position, @speed}, {:timer, :poll, @poll_ms}]
 
         _ ->
