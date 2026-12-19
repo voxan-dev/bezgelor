@@ -8052,20 +8052,6 @@
       {
        "name": "Suppression Wave",
        "spell4_id": 59041,
-       "first_ms": 500,
-       "every_ms": 22000,
-       "jitter_ms": 0,
-       "target": "self",
-       "phases": [
-        "5"
-       ],
-       "basis": "derived (spell 59041 -> 51563: 3 s cast, rings from 10 m to 45 m; interrupt armor 2) / reference (for the rest of the fight) / guess (cadence); Spell4 59041; interrupting it (CC through the 2 interrupt armor) gives the Moment of Opportunity 39290 (Vulnerability 7 s) A community tester's retail videos (2026-12-18, two normal kills, timestamps in their report): a wave as soon as he comes back below 50 %, then every 22 to 24 s (22 s taken).",
-       "provenance": "reference",
-       "difficulty": "normal"
-      },
-      {
-       "name": "Suppression Wave",
-       "spell4_id": 59041,
        "first_ms": 22000,
        "every_ms": 28000,
        "jitter_ms": 2000,

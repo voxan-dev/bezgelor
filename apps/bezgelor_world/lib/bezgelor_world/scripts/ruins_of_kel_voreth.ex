@@ -444,7 +444,14 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # (back for phase 3, "waves", or phase 5, "bombs")
   defp signal("drokk_back", stage, state, ctx) do
     show = for d <- List.wrap(drokk(ctx)), a <- back(d.guid), do: a
-    waves = if stage == "waves", do: [{:timer, {:drokk_wave, 0}, @wave_first_ms}], else: []
+    # (after the constructs too, back for the last stage: the first wave again until a player is in melee range, a
+    # community tester; it began at once, the phase's own Suppression Wave 0.5 s in)
+    waves =
+      case stage do
+        "waves" -> [{:timer, {:drokk_wave, 0}, @wave_first_ms}]
+        "bombs" -> [{:timer, {:drokk_wave, 0}, 500}]
+        _ -> []
+      end
     {show ++ waves, Map.put(state, :drokk_stage, {:back, stage})}
   end
 
@@ -733,7 +740,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # every 25 s.
   def on_timer({:drokk_wave, n}, _data, ctx) do
     case {Map.get(state(ctx), :drokk_stage), drokk(ctx)} do
-      {{:back, "waves"}, %{guid: guid, position: at}} ->
+      {{:back, stage}, %{guid: guid, position: at}} when stage in ["waves", "bombs"] ->
         cast = {:cast, guid, @suppression_wave, guid}
         melee? = Context.players_in_range(ctx, at, @melee) != []
 
@@ -1541,10 +1548,14 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
   # Killing a unit frees only the players it holds (a community tester, retail: "you free only yourself").
   @impl true
   def on_death(_killer, ctx) do
-    case Context.state(ctx) do
-      held when is_list(held) -> for guid <- held, do: {:remove_aura, guid, @tether}
-      _ -> :ok
-    end
+    freed =
+      case Context.state(ctx) do
+        held when is_list(held) -> for guid <- held, do: {:remove_aura, guid, @tether}
+        _ -> []
+      end
+
+    # (it is gone once destroyed, no body left: a community tester, in game)
+    freed ++ [{:despawn, :self}]
   end
 
   defp holds(ctx) do

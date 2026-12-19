@@ -570,9 +570,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       assert [%{first_ms: 5_000, every_ms: 5_000, phases: ["1"]}] = by.("Homing Barrage")
       assert [%{first_ms: 12_000, phases: ["3"]}] = by.("Enslave")
-      # (phase 3's waves are the map script's: the first goes on until a player is in melee range)
+      # (phase 3's and phase 5's waves are the map script's: the first goes on until a player is in melee range)
       waves = Map.new(by.("Suppression Wave"), &{&1.phases, {&1.first_ms, &1.every_ms}})
-      assert waves[["3"]] == nil and waves[["5"]] == {500, 22_000}
+      assert waves[["3"]] == nil and waves[["5"]] == nil
       assert [%{first_ms: 37_000, every_ms: 12_000, actions: [{:signal, :map, "drokk_bombs", _}]}] = by.("Bombshells")
 
       four = Enum.find(spec.phases, &(&1.id == "4"))
@@ -1218,6 +1218,8 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       # below 50 %: three Bombshells, each to a player
       Instance.scripts(zone, {:signal_maps, "drokk_back", %{"boss" => "bombs"}})
+      # (and the waves again, the first until a player is in melee range: a community tester, in game)
+      assert_action(zone, {:timer, {:drokk_wave, 0}, 500}, 2_000)
       Instance.scripts(zone, {:signal_maps, "drokk_bombs", %{}})
       assert eventually(fn -> bombs.() == length(spots) + 3 end, 3_000), "three Bombshells"
 

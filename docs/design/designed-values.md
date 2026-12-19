@@ -14543,7 +14543,7 @@ its own label and basis.
   Homing Barrage 5 s after the pull and every 5 s until 80 %, not after; the Bombshell stage 24 s; Enslave
   12 s after he is back (the videos: 12 s and 23 s); a Suppression Wave a second later and every 25 s; at
   50 % (was 40 %) the construct stage with 10 Destructo Constructs (the videos: 9 and 10; on a ring of 40 m
-  round the room, guess); below 50 % a wave at once and every 22 s, the first Bombshells 37 s in (the
+  round the room, guess); below 50 % (after the constructs) a wave at once, again every 3.5 s until a player is in melee range, then every 25 s as in phase 3 (a community tester: only one came; was every 22 s), the first Bombshells 37 s in (the
   videos: 35 and 40 s), then every 12 s, each blowing up 12 s after it appears. Veteran unchanged.
   The stages as the tester then described them (2026-12-19), run by the map script (Scripts.RuinsOfKelVoreth):
   at 80 % and at 50 % he walks to his gate (the tester's /loc 596.75 / -882.83 / 986.50; 7 m/s, guess) and is
