@@ -259,6 +259,8 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
 
     [c | _] = alive(zone, @channeler)
     guid = c.entity.guid
+    # The barrier is cast as phase 2 starts: a strike that lands before it is up is overwritten by it.
+    assert eventually(fn -> 26_613 in auras(zone, guid) end, 1_000)
     trigger(zone, "Blade-Wind the Invoker", :on_timer, [:strike_land, c.entity.position])
     assert eventually(fn -> 63_171 in auras(zone, guid) and 26_613 not in auras(zone, guid) end, 1_000)
 

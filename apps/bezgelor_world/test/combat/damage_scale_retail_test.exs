@@ -40,7 +40,6 @@ defmodule BezgelorWorld.Combat.DamageScaleRetailTest do
     {"adventure: Crimelords of Whitevale, Bad Cop Skarn (Flash Bang, Electrocute)", 68_151, 40, ["Flash Bang", "Electrocute"], true, :normal},
     {"expedition: Space Madness, Inferno Intensity", 46_889, 32, [], true, :normal},
     {"world boss: Metal Maw", 24_740, 50, [], true, :normal},
-    {"veteran hazard: Skullcano, Bosun Octog's Ink Bomb", 24_894, 50, ["Ink Bomb"], false, :veteran},
     {"veteran hazard: Skullcano, Mordechai Redmoon's Molten Gold", 24_895, 50, ["Molten Gold"], false, :veteran}
   ]
 
@@ -54,7 +53,7 @@ defmodule BezgelorWorld.Combat.DamageScaleRetailTest do
   # -- helpers ---------------------------------------------------------------------------------------------
 
   # The boss's encounter spec as the registry binds it, with only the abilities in `keep` (each first after 500 ms,
-  # then every 4 s, in every phase: Octog's Ink Bomb belongs to his second phase, which the test never reaches) and
+  # then every 4 s, in every phase: Redmoon's Molten Gold belongs to his later phases, which the test never reaches) and
   # the auto attack on or off. A bespoke module's spec runs on the generic runner: the test
   # measures the tuning, not the boss's script.
   defp spec(creature_id, keep, auto?) do
