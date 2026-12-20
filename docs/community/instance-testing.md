@@ -203,13 +203,13 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Invulnotron | 2 | 49,350 | 1.0 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
-| Gromka the Flamewitch | 2 | 65,690 | 1.0 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
-| Iruki Boldbeard | 2 | 65,690 | 1.0 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
-| Seek-N-Slaughter | 2 | 105,000 | 1.0 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
-| Icebox Mk. 2 | 2 | 105,000 | 1.0 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
-| Super-Invulnotron | 2 | 110,000 | 1.0 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
-| Wrathbone | 2 | 130,690 | 1.0 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Invulnotron | 2 | 49,350 | 1.0 (default) | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Gromka the Flamewitch | 2 | 65,690 | 1.0 (default) | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Iruki Boldbeard | 2 | 65,690 | 1.0 (default) | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Seek-N-Slaughter | 2 | 105,000 | 1.0 (default) | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Icebox Mk. 2 | 2 | 105,000 | 1.0 (default) | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Super-Invulnotron | 2 | 110,000 | 1.0 (default) | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Wrathbone | 2 | 130,690 | 1.0 (default) | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
 
 Issues: [#223](https://github.com/jrimmer/bezgelor/issues/223) (client test); #227 Level 3, #224 veteran, #225 interactions, #226 unguided fights.
 
@@ -566,11 +566,11 @@ Issues: [#352](https://github.com/jrimmer/bezgelor/issues/352) (client test); #3
 
 ### Kraggar the Earth-Render (world boss, level 50)
 
-Fidelity level 3. Simulated with report [kraggar-sim-2026-10-15.md](test-reports/kraggar-sim-2026-10-15.md) (commit `8d2df792`), 2026-10-15. Health is the client formula for a level 50 raid boss; the damage scale is 0.35.
+Fidelity level 3. Simulated with report [kraggar-sim-2026-10-15.md](test-reports/kraggar-sim-2026-10-15.md) (commit `8d2df792`), 2026-10-15. Health is the client formula for a level 50 raid boss; the damage scale is 1.0.
 
 | Group | Level | Health | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Kraggar, 20 players, 4 more joining mid-fight | 3 | 16,781,287 | 0.35 | 10:20 (10:20 to 10:20), 1 of 1 killed | 0 / 9 | none published; balanced for 20 (official 2015 post); 5-15 min is the guess; label: guess | #184, #180, #181, #182, #171 |
+| Kraggar, 20 players, 4 more joining mid-fight | 3 | 16,781,287 | 1.0 | 10:20 (10:20 to 10:20), 1 of 1 killed | 0 / 9 | none published; balanced for 20 (official 2015 post); 5-15 min is the guess; label: guess | #184, #180, #181, #182, #171 |
 
 Deaths are totals over the runs; nobody is resurrected during a pull. Issues: [#184](https://github.com/jrimmer/bezgelor/issues/184) (client test); #180 Seismic Wave, Landslides, #181 Data Cache, respawn, #182 ground telegraphs, #171 simulator limits.
 
@@ -582,7 +582,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Metal Maw | 2 | 16,781,287 (formula) | 0.35 | not simulated yet |  | none recorded | #279, #273, #274, #278, #181 |
+| Metal Maw | 2 | 16,781,287 (formula) | 1.0 | not simulated yet |  | none recorded | #279, #273, #274, #278, #181 |
 
 Issues: [#279](https://github.com/jrimmer/bezgelor/issues/279) (client test); #273 instant casts, #274 jump-aware Shockwave, #278 simulator, #181 Data Cache, respawn.
 
@@ -594,7 +594,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Metal Maw Prime | 2 | 16,781,287 (formula) | 0.35 | not simulated yet |  | none recorded | #279, #273, #277, #278, #181 |
+| Metal Maw Prime | 2 | 16,781,287 (formula) | 1.0 | not simulated yet |  | none recorded | #279, #273, #277, #278, #181 |
 
 Issues: [#279](https://github.com/jrimmer/bezgelor/issues/279) (client test); #273 instant casts, #277 aura, dome, drones, #278 simulator, #181 Data Cache, respawn.
 
@@ -606,7 +606,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Scorchwing | 2 | 15,633,211 (formula) | 0.35 | not simulated yet |  | none recorded | #279, #273, #274, #275, #278, #181 |
+| Scorchwing | 2 | 15,633,211 (formula) | 1.0 | not simulated yet |  | none recorded | #279, #273, #274, #275, #278, #181 |
 
 Issues: [#279](https://github.com/jrimmer/bezgelor/issues/279) (client test); #273 instant casts, #274 Wind Buffet push, #275 egg, Scorchlings, yetis, #278 simulator, #181 Data Cache, respawn.
 
@@ -618,7 +618,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Dreamspore | 2 | 16,781,287 (formula) | 0.35 | not simulated yet |  | none recorded | #279, #273, #276, #278, #181 |
+| Dreamspore | 2 | 16,781,287 (formula) | 1.0 | not simulated yet |  | none recorded | #279, #273, #276, #278, #181 |
 
 Issues: [#279](https://github.com/jrimmer/bezgelor/issues/279) (client test); #273 instant casts, #276 spore heal, hallucination, #278 simulator, #181 Data Cache, respawn.
 
@@ -630,7 +630,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Gargantua | 2 | 16,781,287 (formula) | 0.35 | not simulated yet |  | none recorded | #288, #273, #274, #278, #289, #181 |
+| Gargantua | 2 | 16,781,287 (formula) | 1.0 | not simulated yet |  | none recorded | #288, #273, #274, #278, #289, #181 |
 
 Issues: [#288](https://github.com/jrimmer/bezgelor/issues/288) (client test); #273 instant casts, #274 jump, pulls, #278 simulator, #289 bubble, Lethargic, Euthanize, #181 Data Cache, respawn.
 
@@ -642,7 +642,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Grendelus the Guardian | 2 | 16,781,287 (formula) | 0.35 | not simulated yet |  | none recorded | #288, #273, #278, #290, #181 |
+| Grendelus the Guardian | 2 | 16,781,287 (formula) | 1.0 | not simulated yet |  | none recorded | #288, #273, #278, #290, #181 |
 
 Issues: [#288](https://github.com/jrimmer/bezgelor/issues/288) (client test); #273 instant casts, #278 simulator, #290 bomb, tower, #181 Data Cache, respawn.
 
@@ -654,7 +654,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| King Honeygrave | 2 | 14,264,586 (formula) | 0.35 | not simulated yet |  | none recorded | #288, #273, #278, #291, #181 |
+| King Honeygrave | 2 | 14,264,586 (formula) | 1.0 | not simulated yet |  | none recorded | #288, #273, #278, #291, #181 |
 
 Issues: [#288](https://github.com/jrimmer/bezgelor/issues/288) (client test); #273 instant casts, #278 simulator, #291 heal phase numbers, #181 Data Cache, respawn.
 
@@ -666,7 +666,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Mechathorn | 2 | 16,781,287 (formula) | 0.35 | not simulated yet |  | none recorded | #288, #273, #274, #278, #292, #181 |
+| Mechathorn | 2 | 16,781,287 (formula) | 1.0 | not simulated yet |  | none recorded | #288, #273, #274, #278, #292, #181 |
 
 Issues: [#288](https://github.com/jrimmer/bezgelor/issues/288) (client test); #273 instant casts, #274 pull, float, #278 simulator, #292 plates, Accelerite Dust, #181 Data Cache, respawn.
 
@@ -678,7 +678,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| King Plush | 2 | 16,781,287 (formula) | 0.35 | not simulated yet |  | none recorded | #304, #273, #274, #278, #299, #303, #181 |
+| King Plush | 2 | 16,781,287 (formula) | 1.0 | not simulated yet |  | none recorded | #304, #273, #274, #278, #299, #303, #181 |
 
 Issues: [#304](https://github.com/jrimmer/bezgelor/issues/304) (client test); #273 instant casts, #274 jump, #278 simulator, #299 jump, Dust Devil, #303 delayed Proxy effects, #181 Data Cache, respawn.
 
@@ -690,7 +690,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Zoetic | 2 | 16,781,287 (formula) | 0.35 | not simulated yet |  | none recorded | #304, #273, #278, #300, #181 |
+| Zoetic | 2 | 16,781,287 (formula) | 1.0 | not simulated yet |  | none recorded | #304, #273, #278, #300, #181 |
 
 Issues: [#304](https://github.com/jrimmer/bezgelor/issues/304) (client test); #273 instant casts, #278 simulator, #300 Storm Shield, tornado, armor, #181 Data Cache, respawn.
 
@@ -702,7 +702,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Tower-Engineer Renhakul | 2 | 13,215,140 (formula) | 0.35 | not simulated yet |  | none recorded | #304, #273, #278, #301, #181 |
+| Tower-Engineer Renhakul | 2 | 13,215,140 (formula) | 1.0 | not simulated yet |  | none recorded | #304, #273, #278, #301, #181 |
 
 Issues: [#304](https://github.com/jrimmer/bezgelor/issues/304) (client test); #273 instant casts, #278 simulator, #301 machines, armor, the cycle, #181 Data Cache, respawn.
 
@@ -714,7 +714,7 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Sulak the Xenophage | 2 | 9,659,956 (formula) | 0.35 | not simulated yet |  | none recorded | #304, #273, #278, #302, #181 |
+| Sulak the Xenophage | 2 | 9,659,956 (formula) | 1.0 | not simulated yet |  | none recorded | #304, #273, #278, #302, #181 |
 
 Issues: [#304](https://github.com/jrimmer/bezgelor/issues/304) (client test); #273 instant casts, #278 simulator, #302 Binding, Pheromones, the cave, #181 Data Cache, respawn.
 
