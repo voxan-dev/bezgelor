@@ -25,6 +25,7 @@ defmodule BezgelorWorld.Combat.DamageScaleRetailTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Combat.DamageScaleRetailTest.Spawner
   alias BezgelorWorld.Script.{Encounter, Registry}
 
@@ -35,8 +36,8 @@ defmodule BezgelorWorld.Combat.DamageScaleRetailTest do
   # {label, creature, level, abilities kept (none: the auto attack alone), auto attack?, difficulty}
   @cases [
     {"dungeon: Stormtalon's Lair, Blade-Wind the Invoker", 17_160, 20, [], true, :normal},
-    {"dungeon: Ruins of Kel Voreth, Grond the Corpsemaker", 32_534, 25, [], true, :normal},
-    {"adventure: Crimelords of Whitevale, Bad Cop Skarn", 68_151, 40, [], true, :normal},
+    {"dungeon: Ruins of Kel Voreth, Grond the Corpsemaker (Headbutt)", 32_534, 25, ["Headbutt"], true, :normal},
+    {"adventure: Crimelords of Whitevale, Bad Cop Skarn (Flash Bang, Electrocute)", 68_151, 40, ["Flash Bang", "Electrocute"], true, :normal},
     {"expedition: Space Madness, Inferno Intensity", 46_889, 32, [], true, :normal},
     {"world boss: Metal Maw", 24_740, 50, [], true, :normal},
     {"veteran hazard: Skullcano, Bosun Octog's Ink Bomb", 24_894, 50, ["Ink Bomb"], false, :veteran}
@@ -52,7 +53,8 @@ defmodule BezgelorWorld.Combat.DamageScaleRetailTest do
   # -- helpers ---------------------------------------------------------------------------------------------
 
   # The boss's encounter spec as the registry binds it, with only the abilities in `keep` (each first after 500 ms,
-  # then every 4 s) and the auto attack on or off. A bespoke module's spec runs on the generic runner: the test
+  # then every 4 s, in every phase: Octog's Ink Bomb belongs to his second phase, which the test never reaches) and
+  # the auto attack on or off. A bespoke module's spec runs on the generic runner: the test
   # measures the tuning, not the boss's script.
   defp spec(creature_id, keep, auto?) do
     spec =
@@ -64,7 +66,7 @@ defmodule BezgelorWorld.Combat.DamageScaleRetailTest do
       spec.abilities
       |> Enum.filter(&(&1.name in keep))
       |> Enum.with_index()
-      |> Enum.map(fn {a, i} -> %{a | index: i, first_ms: 500, every_ms: 4_000, jitter_ms: 0} end)
+      |> Enum.map(fn {a, i} -> %{a | index: i, first_ms: 500 + i * 1_500, every_ms: 4_000, jitter_ms: 0, phases: nil} end)
 
     auto = if auto?, do: spec.auto_attack || true, else: false
     %{spec | abilities: abilities, auto_attack: auto, stationary: true}
@@ -89,39 +91,58 @@ defmodule BezgelorWorld.Combat.DamageScaleRetailTest do
     {:ok, :damaged, _} = damage(zone, boss.entity.guid, player, 1)
 
     t0 = now()
-    hits = sample(zone, player, health(zone, player), t0, t0 + ms, [])
-    report(label, scale(spec, keep, difficulty), hits)
+    {hits, casts} = sample(zone, player, health(zone, player), t0, t0 + ms, {[], []})
+    report(label, scale(spec, keep, difficulty), hits, casts)
     diagnose(zone, boss)
     hits
   end
 
-  # The scale the data gives: the hazard's for an ability with one, else the tuning's at the difficulty.
-  defp scale(spec, [_ | _] = keep, _difficulty) do
-    Enum.find_value(spec.abilities, fn a -> a.name in keep and a.hazard && Map.get(a.hazard, :damage_scale) end)
+  # The scale the data gives: the hazard's for a kept ability with one, else the tuning's at the difficulty.
+  defp scale(spec, keep, difficulty) do
+    hazard = Enum.find_value(spec.abilities, fn a -> a.name in keep and a.hazard && Map.get(a.hazard, :damage_scale) end)
+    hazard || spec |> Map.get(:tuning, %{}) |> Map.get(Atom.to_string(difficulty), %{}) |> Map.get(:damage_scale)
   end
 
-  defp scale(spec, [], difficulty),
-    do: spec |> Map.get(:tuning, %{}) |> Map.get(Atom.to_string(difficulty), %{}) |> Map.get(:damage_scale)
-
-  defp sample(zone, player, last, t0, deadline, acc) do
+  # Every 10 ms: the player's health (a drop is a hit) and the spells started meanwhile (ServerSpellStart packets to
+  # the player's connection), so each hit can be matched to the cast just before it.
+  defp sample(zone, player, last, t0, deadline, {hits, casts}) do
     if now() >= deadline do
-      Enum.reverse(acc)
+      {Enum.reverse(hits), Enum.reverse(casts)}
     else
       Process.sleep(10)
+      casts = Enum.reduce(spell_starts(), casts, fn id, acc -> [{now() - t0, id} | acc] end)
       current = health(zone, player)
-      acc = if current < last, do: [{now() - t0, last - current} | acc], else: acc
-      sample(zone, player, current, t0, deadline, acc)
+      hits = if current < last, do: [{now() - t0, last - current} | hits], else: hits
+      sample(zone, player, current, t0, deadline, {hits, casts})
     end
   end
 
-  defp report(label, scale, hits) do
+  # The Spell4 ids of the ServerSpellStart packets waiting in the mailbox; other packets are dropped.
+  defp spell_starts do
+    receive do
+      {:sent, :server_spell_start, data, _verdict} -> [spell_start_id(data) | spell_starts()]
+      {:sent, _op, _data, _verdict} -> spell_starts()
+    after
+      0 -> []
+    end
+  end
+
+  # ServerSpellStart: the cast's server unique id (32 bits), then the Spell4 id (18 bits).
+  defp spell_start_id(data) do
+    {:ok, _cast, reader} = PacketReader.read_uint32(PacketReader.new(data))
+    {:ok, spell4_id, _} = PacketReader.read_bits(reader, 18)
+    spell4_id
+  end
+
+  defp report(label, scale, hits, casts) do
     amounts = Enum.map(hits, &elem(&1, 1))
 
     IO.puts("""
 
     #{label} (damage_scale #{inspect(scale)}): #{length(hits)} hits, min #{Enum.min(amounts, fn -> 0 end)}, \
     max #{Enum.max(amounts, fn -> 0 end)}, mean #{mean(amounts)}
-      #{Enum.map_join(hits, "  ", fn {t, d} -> "#{t}ms:#{d}" end)}\
+      hits:  #{Enum.map_join(hits, "  ", fn {t, d} -> "#{t}ms:#{d}" end)}
+      casts: #{Enum.map_join(casts, "  ", fn {t, id} -> "#{t}ms:#{id}" end)}\
     """)
   end
 
