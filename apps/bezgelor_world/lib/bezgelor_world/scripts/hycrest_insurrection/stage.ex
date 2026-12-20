@@ -27,7 +27,7 @@ defmodule BezgelorWorld.Scripts.HycrestInsurrection.Stage do
   **Verbs** (`do`), each a map with one verb key:
 
     * `{"spawn": id | [ids], "wl": 13106, "dx": 0, "dz": 0, "ring": 6, "n": 2, "at": [x, y, z], "group": "guards",
-       "aggro": true, "faction": 1452, "yaw": 90, "hp": 12000, "scale": 0.08, "passive": true, "stationary": true,
+       "aggro": true, "faction": 1452, "yaw": 90, "hp": 12000, "scale": 1.0, "passive": true, "stationary": true,
        "invulnerable": true}` - creatures at a WorldLocation2 anchor (plus offsets, on a ring of `n`) or a position
     * `{"despawn": "guards"}`, `{"kill": "guards"}`, `{"flags": "guards", "set": {...}}`, `{"faction": "guards", "to": 1452}`
     * `{"advance": 1768, "n": 1, "event": 419}`, `{"activate": 1768}`, `{"fail": 1768}`, `{"finish": "success"}`

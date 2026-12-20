@@ -130,9 +130,8 @@ BLOOD_PIT_FLEA = nv(33837, 56485)
 # veteran numbers ([DU], July 2014: Grond 1M, Gurka 626k, Drokk 1.2M, Trogun 1.2M) and Jabbithole's
 # (Drop 5) are an older era: the final build's Creature2OverrideProperties rows differ (Drokk's and
 # Trogun's level-20 rows are exactly 50,000 higher than the Drop 5 pages).
-# Damage scale on normal 0.08: the same finding as Stormtalon's Lair (GitHub #169: the client's
-# CreatureLevel x Group Prime damage kills a level-appropriate group within seconds), veteran untuned.
-DAMAGE_SCALE_NORMAL = 0.08
+# Damage scale 1.0, the retail formula unscaled (the former 0.08 on normal was a stopgap for the bot simulator, GitHub #169).
+DAMAGE_SCALE_NORMAL = 1.0
 TUNING = {'normal': {'damage_scale': DAMAGE_SCALE_NORMAL}}
 
 

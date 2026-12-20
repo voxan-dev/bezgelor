@@ -7044,7 +7044,7 @@
    ],
    "sources": [],
    "script": {
-    "basis": "derived (spells, telegraphs, interrupt armor, Moments of Opportunity) / reference (health, Carbonated Destruction, Stir, Shake, Reboot, Beverage Barrage, the coins) / guess (cadence, phases, thresholds, the shield window); Spell4 \"e2680 - Vending Machine -...\" rows are his kit (derived). Jabbithole lists Carbonated Destruction, Stir and Shake (reference, https://web.archive.org/web/20220519173501/http://www.jabbithole.com/npcs/bev-o-rage-177-veteran). Patch notes (https://wildstar.fandom.com/wiki/Patch_03/03/2015) (https://web.archive.org/web/20150316193131/https://forums.wildstar-online.com/forums/index.php?/topic/121661-game-update-03-feb-2015-the-protogames-initiative/) (https://wildstar.fandom.com/wiki/Patch_09/29/2015). The client objectives name the mechanics: stopping his anti-theft attempts gives coins (3207), fewer than five Spark hits (3205), 20% of his health within 15 s (3210), the obstacle course (3209). The Carbonated Destruction spell is a 10 s cast over a 50 m circle with \"interrupt armor 0\" and a 2 s Moment of Opportunity (79329); each interrupt that gets through it is \"stopping his anti-theft attempt\" and gives 25 coins here (guess: the Anti-Theft Protection Shield, Spell4 75064, is a 75 s cast that a script cannot end early, so it is not cast). Order and cadence are ours. health 2538856 (reference, archived Jabbithole creature page https://web.archive.org/web/20220519173501/http://www.jabbithole.com/npcs/bev-o-rage-177-veteran, level 50, Group); damage scale 0.08 (GitHub #169; the retail damage is not in any table); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
+    "basis": "derived (spells, telegraphs, interrupt armor, Moments of Opportunity) / reference (health, Carbonated Destruction, Stir, Shake, Reboot, Beverage Barrage, the coins) / guess (cadence, phases, thresholds, the shield window); Spell4 \"e2680 - Vending Machine -...\" rows are his kit (derived). Jabbithole lists Carbonated Destruction, Stir and Shake (reference, https://web.archive.org/web/20220519173501/http://www.jabbithole.com/npcs/bev-o-rage-177-veteran). Patch notes (https://wildstar.fandom.com/wiki/Patch_03/03/2015) (https://web.archive.org/web/20150316193131/https://forums.wildstar-online.com/forums/index.php?/topic/121661-game-update-03-feb-2015-the-protogames-initiative/) (https://wildstar.fandom.com/wiki/Patch_09/29/2015). The client objectives name the mechanics: stopping his anti-theft attempts gives coins (3207), fewer than five Spark hits (3205), 20% of his health within 15 s (3210), the obstacle course (3209). The Carbonated Destruction spell is a 10 s cast over a 50 m circle with \"interrupt armor 0\" and a 2 s Moment of Opportunity (79329); each interrupt that gets through it is \"stopping his anti-theft attempt\" and gives 25 coins here (guess: the Anti-Theft Protection Shield, Spell4 75064, is a 75 s cast that a script cannot end early, so it is not cast). Order and cadence are ours. health 2538856 (reference, archived Jabbithole creature page https://web.archive.org/web/20220519173501/http://www.jabbithole.com/npcs/bev-o-rage-177-veteran, level 50, Group); damage scale 1.0, the retail formula unscaled (the former 0.08 was a bot-simulator stopgap, GitHub #169); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
     "encounter": {
      "auto_attack": [
       71196,
@@ -7129,7 +7129,7 @@
         "linger_ms": 2300,
         "level": 50,
         "faction": 691,
-        "damage_scale": 0.08
+        "damage_scale": 1.0
        },
        "burst": {
         "count": 3,
@@ -7153,7 +7153,7 @@
         "linger_ms": 2300,
         "level": 50,
         "faction": 691,
-        "damage_scale": 0.08
+        "damage_scale": 1.0
        },
        "burst": {
         "count": 4,
@@ -7189,7 +7189,7 @@
         "linger_ms": 600,
         "level": 50,
         "faction": 691,
-        "damage_scale": 0.08
+        "damage_scale": 1.0
        },
        "burst": {
         "count": 5,
@@ -7241,7 +7241,7 @@
         "linger_ms": 1500,
         "level": 50,
         "faction": 691,
-        "damage_scale": 0.08
+        "damage_scale": 1.0
        },
        "basis": "derived (spell: 2 m x 15 m square) / guess (cadence); Spell4 72390 \"e2680 - Vending Machine - Steam Blast - Base\"",
        "provenance": "guess"
@@ -7262,7 +7262,7 @@
         "linger_ms": 1300,
         "level": 50,
         "faction": 691,
-        "damage_scale": 0.08
+        "damage_scale": 1.0
        },
        "basis": "derived (spell: a 20 m beam, 1 s cast) / guess (cadence); Spell4 71111 \"e2680 - Vending Machine - Lazer Spark - Base\"",
        "provenance": "guess"
@@ -7295,7 +7295,7 @@
      "tuning": {
       "normal": {
        "health": 2538856,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 100.0,
@@ -7303,7 +7303,7 @@
       "after_ms": 600000,
       "actions": [
        {
-        "damage_scale": 0.24
+        "damage_scale": 3.0
        },
        {
         "say": "The audience is getting restless!"
@@ -9434,7 +9434,7 @@
    ],
    "sources": [],
    "script": {
-    "basis": "derived (spells, telegraphs, food and buff units, Moment of Opportunity) / reference (health, ability names, the food and bomb rule) / guess (cadence, phases, how food is fed and denied); Spell4 \"Slimy Feast - ...\" rows are his kit (derived). Jabbithole lists Acid Reflux, Heat Wave, Radioactive Waste, Devour, Loftite Lift, Sputter, Splattered Parts and Gastric Rupture (reference, https://web.archive.org/web/20150417133541/http://www.jabbithole.com/npcs/slimy-feast-167-veteran). The client objectives name the rule: deprive him of food for 30 s (3148), feed him ten pieces without a purge (3149), purge him with a bomb within 15 s (3150), kill him in three minutes (3151), give him all three food buffs at once (3152). The food units are Creature2 61537-61540 (Loftite, Accelerite, power cell, explosive barrel) and the Sludgeon Bomb 61541; Gastric Rupture is a 7 s cast over a 100 m circle followed by a 10 s Moment of Opportunity (72392). The script is ours: food appears, he runs to it and eats it unless the group destroys it; a bomb makes him purge. health 2500014 (reference, archived Jabbithole creature page https://web.archive.org/web/20150417133541/http://www.jabbithole.com/npcs/slimy-feast-167-veteran, level 50, Group); damage scale 0.08 (GitHub #169; the retail damage is not in any table); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
+    "basis": "derived (spells, telegraphs, food and buff units, Moment of Opportunity) / reference (health, ability names, the food and bomb rule) / guess (cadence, phases, how food is fed and denied); Spell4 \"Slimy Feast - ...\" rows are his kit (derived). Jabbithole lists Acid Reflux, Heat Wave, Radioactive Waste, Devour, Loftite Lift, Sputter, Splattered Parts and Gastric Rupture (reference, https://web.archive.org/web/20150417133541/http://www.jabbithole.com/npcs/slimy-feast-167-veteran). The client objectives name the rule: deprive him of food for 30 s (3148), feed him ten pieces without a purge (3149), purge him with a bomb within 15 s (3150), kill him in three minutes (3151), give him all three food buffs at once (3152). The food units are Creature2 61537-61540 (Loftite, Accelerite, power cell, explosive barrel) and the Sludgeon Bomb 61541; Gastric Rupture is a 7 s cast over a 100 m circle followed by a 10 s Moment of Opportunity (72392). The script is ours: food appears, he runs to it and eats it unless the group destroys it; a bomb makes him purge. health 2500014 (reference, archived Jabbithole creature page https://web.archive.org/web/20150417133541/http://www.jabbithole.com/npcs/slimy-feast-167-veteran, level 50, Group); damage scale 1.0, the retail formula unscaled (the former 0.08 was a bot-simulator stopgap, GitHub #169); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
     "encounter": {
      "auto_attack": [
       71105,
@@ -9507,7 +9507,7 @@
         "linger_ms": 700,
         "level": 50,
         "faction": 691,
-        "damage_scale": 0.08
+        "damage_scale": 1.0
        },
        "burst": {
         "count": 3,
@@ -9555,7 +9555,7 @@
         "linger_ms": 900,
         "level": 50,
         "faction": 691,
-        "damage_scale": 0.08
+        "damage_scale": 1.0
        },
        "basis": "derived (spell: 2.5 m circle on a player) / reference (name) / guess (cadence); Spell4 72415 \"Slimy Feast - Splattered Parts - PPAE for Player\"",
        "provenance": "guess"
@@ -9637,7 +9637,7 @@
      "tuning": {
       "normal": {
        "health": 2500014,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 100.0,
@@ -9645,7 +9645,7 @@
       "after_ms": 600000,
       "actions": [
        {
-        "damage_scale": 0.24
+        "damage_scale": 3.0
        },
        {
         "say": "The audience is getting restless!"
@@ -10740,7 +10740,7 @@
    ],
    "sources": [],
    "script": {
-    "basis": "derived (spells, telegraphs, absorb shield, fumble, endzone and lineman units) / reference (health, ability names, the football rule) / guess (cadence, phases, the football is simplified); Spell4 \"e2675 - Hut-Hut -...\" rows are his kit (derived). Jabbithole lists Swipe, Tackle, Going All The Way and Celebration Dance (reference, https://web.archive.org/web/20160409144059/http://www.jabbithole.com/npcs/hut-hut-204-veteran). The client objectives name the rules: force a fumble within 30 s (2878), score without fumbling the Protostar Intern (2879), score an extra point (4541, 2880), do not let him score (2882), beat him in five minutes (2884). Going All The Way is a line charge with a 35 s absorb shield (72695); breaking it makes him Fumble (Butterfingers 72698); if it holds he scores (the Boss Touchdown, 72061) and dances (Celebration Dance 71709, 5 s, Lowered Morale 71710). (https://wildstar.fandom.com/wiki/Patch_03/03/2015). Team Evil linemen (61691) and special teams (63032, 65694) come with him. Carrying the Intern to the Player Endzone (61608) is not built: the group scores by breaking the shield. health 2400000 (reference, archived Jabbithole creature page https://web.archive.org/web/20160409144059/http://www.jabbithole.com/npcs/hut-hut-204-veteran, level 50, Group); damage scale 0.08 (GitHub #169; the retail damage is not in any table); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
+    "basis": "derived (spells, telegraphs, absorb shield, fumble, endzone and lineman units) / reference (health, ability names, the football rule) / guess (cadence, phases, the football is simplified); Spell4 \"e2675 - Hut-Hut -...\" rows are his kit (derived). Jabbithole lists Swipe, Tackle, Going All The Way and Celebration Dance (reference, https://web.archive.org/web/20160409144059/http://www.jabbithole.com/npcs/hut-hut-204-veteran). The client objectives name the rules: force a fumble within 30 s (2878), score without fumbling the Protostar Intern (2879), score an extra point (4541, 2880), do not let him score (2882), beat him in five minutes (2884). Going All The Way is a line charge with a 35 s absorb shield (72695); breaking it makes him Fumble (Butterfingers 72698); if it holds he scores (the Boss Touchdown, 72061) and dances (Celebration Dance 71709, 5 s, Lowered Morale 71710). (https://wildstar.fandom.com/wiki/Patch_03/03/2015). Team Evil linemen (61691) and special teams (63032, 65694) come with him. Carrying the Intern to the Player Endzone (61608) is not built: the group scores by breaking the shield. health 2400000 (reference, archived Jabbithole creature page https://web.archive.org/web/20160409144059/http://www.jabbithole.com/npcs/hut-hut-204-veteran, level 50, Group); damage scale 1.0, the retail formula unscaled (the former 0.08 was a bot-simulator stopgap, GitHub #169); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
     "encounter": {
      "auto_attack": [
       71107,
@@ -10889,7 +10889,7 @@
      "tuning": {
       "normal": {
        "health": 2400000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 100.0,
@@ -10897,7 +10897,7 @@
       "after_ms": 600000,
       "actions": [
        {
-        "damage_scale": 0.24
+        "damage_scale": 3.0
        },
        {
         "say": "The audience is getting restless!"
@@ -13702,7 +13702,7 @@
    ],
    "sources": [],
    "script": {
-    "basis": "derived (spells, telegraphs, the attunement and booster spells, the four disguises) / reference (health, ability names) / guess (form order and length, the second round); Spell4 \"e2674 - Mini Boss - ...\" rows are his kit (derived). Jabbithole lists Elemental Bolt, Blast Back, Elemental Missile, Burning, Rapid Overgrowth, Swat, Pound, Restless Roots, Ice Field, Conjure Twister, Lingering Venom, Cold Snap and Lightning Field (reference, https://web.archive.org/web/20210124180401/http://www.jabbithole.com/npcs/elemental-master-162-veteran). He has four disguises (Creature2 67340-67343) and \"Elemental Roulette\" (75893) changes his form; the client calls him the Mixed Wave miniboss. The order and the 22 s a form lasts are ours; two rounds of the four forms, then every form at once below 20%. health 1302657 (reference, archived Jabbithole creature page https://web.archive.org/web/20210124180401/http://www.jabbithole.com/npcs/elemental-master-162-veteran, level 50, Group); damage scale 0.08 (GitHub #169; the retail damage is not in any table); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
+    "basis": "derived (spells, telegraphs, the attunement and booster spells, the four disguises) / reference (health, ability names) / guess (form order and length, the second round); Spell4 \"e2674 - Mini Boss - ...\" rows are his kit (derived). Jabbithole lists Elemental Bolt, Blast Back, Elemental Missile, Burning, Rapid Overgrowth, Swat, Pound, Restless Roots, Ice Field, Conjure Twister, Lingering Venom, Cold Snap and Lightning Field (reference, https://web.archive.org/web/20210124180401/http://www.jabbithole.com/npcs/elemental-master-162-veteran). He has four disguises (Creature2 67340-67343) and \"Elemental Roulette\" (75893) changes his form; the client calls him the Mixed Wave miniboss. The order and the 22 s a form lasts are ours; two rounds of the four forms, then every form at once below 20%. health 1302657 (reference, archived Jabbithole creature page https://web.archive.org/web/20210124180401/http://www.jabbithole.com/npcs/elemental-master-162-veteran, level 50, Group); damage scale 1.0, the retail formula unscaled (the former 0.08 was a bot-simulator stopgap, GitHub #169); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
     "encounter": {
      "auto_attack": [
       76215,
@@ -14098,7 +14098,7 @@
      "tuning": {
       "normal": {
        "health": 1302657,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 100.0,
@@ -14106,7 +14106,7 @@
       "after_ms": 600000,
       "actions": [
        {
-        "damage_scale": 0.24
+        "damage_scale": 3.0
        },
        {
         "say": "The audience is getting restless!"
@@ -14129,12 +14129,12 @@
    "abilities": [],
    "sources": [],
    "script": {
-    "basis": "derived (spells, telegraphs, Moment of Opportunity) / guess (health, which of the Sneaky Prison spells are his, cadence, thresholds); Spell4 \"e2678 - Sneaky Prison - ...\" rows: Divide and Conquer (72538, three 12 m 45 degree cones), Lockdown (72543, pull), Smoke 'em Out (72544, 5 s cast, blind), Control the Battlefield (72586) and Shield Matrix (72590, a 180 s channel with a 50 m 90 degree protected quadrant) are the gate guardian's kit by name (guess: the table does not say which creature casts which, and no archived page lists the Gatekeeper). Health 900000 is a guess (the Warden, a Group Prime of the same room, has 830,314 on the archived page). Damage scale 0.08. soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
+    "basis": "derived (spells, telegraphs, Moment of Opportunity) / guess (health, which of the Sneaky Prison spells are his, cadence, thresholds); Spell4 \"e2678 - Sneaky Prison - ...\" rows: Divide and Conquer (72538, three 12 m 45 degree cones), Lockdown (72543, pull), Smoke 'em Out (72544, 5 s cast, blind), Control the Battlefield (72586) and Shield Matrix (72590, a 180 s channel with a 50 m 90 degree protected quadrant) are the gate guardian's kit by name (guess: the table does not say which creature casts which, and no archived page lists the Gatekeeper). Health 900000 is a guess (the Warden, a Group Prime of the same room, has 830,314 on the archived page). Damage scale 1.0. soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
     "encounter": {
      "tuning": {
       "normal": {
        "health": 900000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 90.0,
@@ -14180,7 +14180,7 @@
       "after_ms": 600000,
       "actions": [
        {
-        "damage_scale": 0.24
+        "damage_scale": 3.0
        },
        {
         "say": "The audience is getting restless!"
@@ -16532,7 +16532,7 @@
    ],
    "sources": [],
    "script": {
-    "basis": "derived (spells, telegraphs) / reference (health, ability names) / guess (cadence, thresholds, the Radio Reinforcements); Jabbithole lists Ripper, Guillotine and Shredder Slice (reference, https://web.archive.org/web/20150418094929/http://www.jabbithole.com/npcs/warden-167-veteran). Guillotine (72579, a 12 m 60 degree cone, 2 s cast), Lunge (72599, knockdown), Tear (72602) and Radio Reinforcements (72179, a 5 s cast that summons a heavy guard, an overwatch guard and a guard dog) are the \"Sneaky Prison\" spells that fit a melee boss (guess). The client objective 2855 wants him dead within 90 s (\"Undetectable\"). health 830314 (reference, archived Jabbithole creature page https://web.archive.org/web/20150418094929/http://www.jabbithole.com/npcs/warden-167-veteran, level 50, Group); damage scale 0.08 (GitHub #169; the retail damage is not in any table); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
+    "basis": "derived (spells, telegraphs) / reference (health, ability names) / guess (cadence, thresholds, the Radio Reinforcements); Jabbithole lists Ripper, Guillotine and Shredder Slice (reference, https://web.archive.org/web/20150418094929/http://www.jabbithole.com/npcs/warden-167-veteran). Guillotine (72579, a 12 m 60 degree cone, 2 s cast), Lunge (72599, knockdown), Tear (72602) and Radio Reinforcements (72179, a 5 s cast that summons a heavy guard, an overwatch guard and a guard dog) are the \"Sneaky Prison\" spells that fit a melee boss (guess). The client objective 2855 wants him dead within 90 s (\"Undetectable\"). health 830314 (reference, archived Jabbithole creature page https://web.archive.org/web/20150418094929/http://www.jabbithole.com/npcs/warden-167-veteran, level 50, Group); damage scale 1.0, the retail formula unscaled (the former 0.08 was a bot-simulator stopgap, GitHub #169); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
     "encounter": {
      "auto_attack": [
       72473,
@@ -16664,7 +16664,7 @@
      "tuning": {
       "normal": {
        "health": 830314,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 100.0,
@@ -16672,7 +16672,7 @@
       "after_ms": 600000,
       "actions": [
        {
-        "damage_scale": 0.24
+        "damage_scale": 3.0
        },
        {
         "say": "The audience is getting restless!"
@@ -18136,7 +18136,7 @@
    ],
    "sources": [],
    "script": {
-    "basis": "derived (spells, telegraphs, Moments of Opportunity) / reference (health, ability names) / guess (cadence, thresholds, which spells are his); Jabbithole lists Piercing Poison, Earthquake and Snap (reference, https://web.archive.org/web/20150417134251/http://www.jabbithole.com/npcs/mondos-monstrosity-164). The \"e2673 - Crate Destruction\" spells that fit a miniboss: Pinch (72814) and Snap (72815) with the Piercing Poison stacks (75312), Earthquake (72816, an 8.25 s channel), Burrowed Pursuit (72818, summons an invisible crate monster, Moment of Opportunity 72820), Entomb (72821), Pounce (72797), Crush (75322), Shield (75310, a 5 s channel) and Report in Triplicate! (76785) (guess for the assignment). The client objectives 2926 and 2941 want him dead within 60 s of the big crate breaking. health 1369030 (reference, archived Jabbithole creature page https://web.archive.org/web/20150417134251/http://www.jabbithole.com/npcs/mondos-monstrosity-164, level 50, Group); damage scale 0.08 (GitHub #169; the retail damage is not in any table); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
+    "basis": "derived (spells, telegraphs, Moments of Opportunity) / reference (health, ability names) / guess (cadence, thresholds, which spells are his); Jabbithole lists Piercing Poison, Earthquake and Snap (reference, https://web.archive.org/web/20150417134251/http://www.jabbithole.com/npcs/mondos-monstrosity-164). The \"e2673 - Crate Destruction\" spells that fit a miniboss: Pinch (72814) and Snap (72815) with the Piercing Poison stacks (75312), Earthquake (72816, an 8.25 s channel), Burrowed Pursuit (72818, summons an invisible crate monster, Moment of Opportunity 72820), Entomb (72821), Pounce (72797), Crush (75322), Shield (75310, a 5 s channel) and Report in Triplicate! (76785) (guess for the assignment). The client objectives 2926 and 2941 want him dead within 60 s of the big crate breaking. health 1369030 (reference, archived Jabbithole creature page https://web.archive.org/web/20150417134251/http://www.jabbithole.com/npcs/mondos-monstrosity-164, level 50, Group); damage scale 1.0, the retail formula unscaled (the former 0.08 was a bot-simulator stopgap, GitHub #169); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
     "encounter": {
      "auto_attack": [
       72814,
@@ -18309,7 +18309,7 @@
      "tuning": {
       "normal": {
        "health": 1369030,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 100.0,
@@ -18317,7 +18317,7 @@
       "after_ms": 600000,
       "actions": [
        {
-        "damage_scale": 0.24
+        "damage_scale": 3.0
        },
        {
         "say": "The audience is getting restless!"
@@ -19209,7 +19209,7 @@
    ],
    "sources": [],
    "script": {
-    "basis": "derived (spells, telegraphs, Moment of Opportunity, the squirg units) / reference (health, ability names, the ink shield phase) / guess (cadence, thresholds, the shield rule); Jabbithole lists Swipe, Leeching Squirg and Pulverize (reference, https://web.archive.org/web/20150416193105/http://www.jabbithole.com/npcs/bubbles-169-veteran). Pulverize (72140) is a 15 s cast of ground pounds (72142, 5x damage each; the client objective 3200 counts 15); Squirg Toss (72191) throws a Leeching Squirg (72194, a damage-over-time that disorients); Call of the Squirg (72196, a 3 s cast and a 55 s channel) is the ink shield: \"Squirg now stop chasing players at the end of his Ink Shield phase\" and (https://wildstar.fandom.com/wiki/Patch_09/29/2015). Bubbles is the Squirg Gorganoth (Creature2 62010). The shield phases at 66% and 33% and their rule (he is untouchable until his squirglings are down) are ours. health 1430014 (reference, archived Jabbithole creature page https://web.archive.org/web/20150416193105/http://www.jabbithole.com/npcs/bubbles-169-veteran, level 50, Group); damage scale 0.08 (GitHub #169; the retail damage is not in any table); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
+    "basis": "derived (spells, telegraphs, Moment of Opportunity, the squirg units) / reference (health, ability names, the ink shield phase) / guess (cadence, thresholds, the shield rule); Jabbithole lists Swipe, Leeching Squirg and Pulverize (reference, https://web.archive.org/web/20150416193105/http://www.jabbithole.com/npcs/bubbles-169-veteran). Pulverize (72140) is a 15 s cast of ground pounds (72142, 5x damage each; the client objective 3200 counts 15); Squirg Toss (72191) throws a Leeching Squirg (72194, a damage-over-time that disorients); Call of the Squirg (72196, a 3 s cast and a 55 s channel) is the ink shield: \"Squirg now stop chasing players at the end of his Ink Shield phase\" and (https://wildstar.fandom.com/wiki/Patch_09/29/2015). Bubbles is the Squirg Gorganoth (Creature2 62010). The shield phases at 66% and 33% and their rule (he is untouchable until his squirglings are down) are ours. health 1430014 (reference, archived Jabbithole creature page https://web.archive.org/web/20150416193105/http://www.jabbithole.com/npcs/bubbles-169-veteran, level 50, Group); damage scale 1.0, the retail formula unscaled (the former 0.08 was a bot-simulator stopgap, GitHub #169); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
     "encounter": {
      "auto_attack": [
       72137,
@@ -19302,7 +19302,7 @@
         "linger_ms": 900,
         "level": 50,
         "faction": 691,
-        "damage_scale": 0.08
+        "damage_scale": 1.0
        },
        "burst": {
         "count": 15,
@@ -19351,7 +19351,7 @@
      "tuning": {
       "normal": {
        "health": 1430014,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 100.0,
@@ -19359,7 +19359,7 @@
       "after_ms": 600000,
       "actions": [
        {
-        "damage_scale": 0.24
+        "damage_scale": 3.0
        },
        {
         "say": "The audience is getting restless!"
@@ -20175,7 +20175,7 @@
    ],
    "sources": [],
    "script": {
-    "basis": "derived (spells, telegraphs, Moment of Opportunity) / reference (health, ability names) / guess (cadence, thresholds); Jabbithole lists On Fire, Incinerate and Blast (reference, https://web.archive.org/web/20170915065737/http://www.jabbithole.com/npcs/incinerator-173-veteran). Incinerate (72616) is a 2 s cast line with the On Fire debuff (72628) and the 15 s Turret Vulnerability (77314); Heal (77333) is his combat heal. The Environmentalist objective (2873) wants On Fire to hit one player the whole room. health 1000000 (reference, archived Jabbithole creature page https://web.archive.org/web/20170915065737/http://www.jabbithole.com/npcs/incinerator-173-veteran, level 50, Group); damage scale 0.08 (GitHub #169; the retail damage is not in any table); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
+    "basis": "derived (spells, telegraphs, Moment of Opportunity) / reference (health, ability names) / guess (cadence, thresholds); Jabbithole lists On Fire, Incinerate and Blast (reference, https://web.archive.org/web/20170915065737/http://www.jabbithole.com/npcs/incinerator-173-veteran). Incinerate (72616) is a 2 s cast line with the On Fire debuff (72628) and the 15 s Turret Vulnerability (77314); Heal (77333) is his combat heal. The Environmentalist objective (2873) wants On Fire to hit one player the whole room. health 1000000 (reference, archived Jabbithole creature page https://web.archive.org/web/20170915065737/http://www.jabbithole.com/npcs/incinerator-173-veteran, level 50, Group); damage scale 1.0, the retail formula unscaled (the former 0.08 was a bot-simulator stopgap, GitHub #169); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
     "encounter": {
      "auto_attack": [
       72615
@@ -20264,7 +20264,7 @@
      "tuning": {
       "normal": {
        "health": 1000000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 100.0,
@@ -20272,7 +20272,7 @@
       "after_ms": 600000,
       "actions": [
        {
-        "damage_scale": 0.24
+        "damage_scale": 3.0
        },
        {
         "say": "The audience is getting restless!"
@@ -21546,7 +21546,7 @@
    ],
    "sources": [],
    "script": {
-    "basis": "derived (spells, the final-game \"BEAX\" rows) / reference (health, older ability names) / guess (cadence, thresholds, what the eggs hatch); Jabbithole (Drop 4, 2015-04) lists Tear, Swipe and Crush (reference, https://web.archive.org/web/20150417025510/http://www.jabbithole.com/npcs/ruffles-181-veteran) Auto-Attack #1 and #2 (75270, 75271) and Crush (75273, proxy 75278). The tables of the final game (post-Reloaded, rows tagged BEAX) add Pounce (77293, 0.5 s cast, 16 m), Chomp (77309), Rush (77312), Lay Eggs (77267, a 7.3 s cast) and Grow (77272) and a \"Tasty Jabbits\" row (77290); we use the final set. He is the \"Rampant Ravenok\" critter the group hunts (challenge 4561 \"Hunt Ruffles\"); the rampage at half health is ours. health 3420014 (reference, archived Jabbithole creature page https://web.archive.org/web/20150417025510/http://www.jabbithole.com/npcs/ruffles-181-veteran, level 50, Group); damage scale 0.08 (GitHub #169; the retail damage is not in any table); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
+    "basis": "derived (spells, the final-game \"BEAX\" rows) / reference (health, older ability names) / guess (cadence, thresholds, what the eggs hatch); Jabbithole (Drop 4, 2015-04) lists Tear, Swipe and Crush (reference, https://web.archive.org/web/20150417025510/http://www.jabbithole.com/npcs/ruffles-181-veteran) Auto-Attack #1 and #2 (75270, 75271) and Crush (75273, proxy 75278). The tables of the final game (post-Reloaded, rows tagged BEAX) add Pounce (77293, 0.5 s cast, 16 m), Chomp (77309), Rush (77312), Lay Eggs (77267, a 7.3 s cast) and Grow (77272) and a \"Tasty Jabbits\" row (77290); we use the final set. He is the \"Rampant Ravenok\" critter the group hunts (challenge 4561 \"Hunt Ruffles\"); the rampage at half health is ours. health 3420014 (reference, archived Jabbithole creature page https://web.archive.org/web/20150417025510/http://www.jabbithole.com/npcs/ruffles-181-veteran, level 50, Group); damage scale 1.0, the retail formula unscaled (the former 0.08 was a bot-simulator stopgap, GitHub #169); soft enrage after 10 minutes (guess: no source gives an enrage for this dungeon; the longest optional time in the client table is Chronophobia, 10 minutes for a whole room)",
     "encounter": {
      "auto_attack": [
       75270,
@@ -21655,7 +21655,7 @@
      "tuning": {
       "normal": {
        "health": 3420014,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 100.0,
@@ -21663,7 +21663,7 @@
       "after_ms": 600000,
       "actions": [
        {
-        "damage_scale": 0.24
+        "damage_scale": 3.0
        },
        {
         "say": "The audience is getting restless!"
@@ -23115,12 +23115,12 @@
    ],
    "sources": [],
    "script": {
-    "basis": "derived (spells) / reference (health, ability names) / guess (cadence); Jabbithole lists Left Jab, Right Hook and Uppercut for the Grimvoid Brawler (reference, archived creature page, fact store: python3 -I tools/ground_truth/query.py creature 61822); health 62,700 (reference). Uppercut is Spell4 72478 \"e2677 - Super Smash - Uppercut - Base\". The light marauder is the room's basic wave unit. Damage scale 0.08.",
+    "basis": "derived (spells) / reference (health, ability names) / guess (cadence); Jabbithole lists Left Jab, Right Hook and Uppercut for the Grimvoid Brawler (reference, archived creature page, fact store: python3 -I tools/ground_truth/query.py creature 61822); health 62,700 (reference). Uppercut is Spell4 72478 \"e2677 - Super Smash - Uppercut - Base\". The light marauder is the room's basic wave unit. Damage scale 1.0.",
     "encounter": {
      "tuning": {
       "normal": {
        "health": 62700,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 80.0,
@@ -23238,7 +23238,7 @@
      "tuning": {
       "normal": {
        "health": 90000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -23283,7 +23283,7 @@
      "tuning": {
       "normal": {
        "health": 110000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "extra": {
@@ -23328,7 +23328,7 @@
      "tuning": {
       "normal": {
        "health": 4000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true,
@@ -23371,7 +23371,7 @@
      "tuning": {
       "normal": {
        "health": 4000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true,
@@ -23414,7 +23414,7 @@
      "tuning": {
       "normal": {
        "health": 4000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true,
@@ -23457,7 +23457,7 @@
      "tuning": {
       "normal": {
        "health": 4000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true,
@@ -23500,7 +23500,7 @@
      "tuning": {
       "normal": {
        "health": 4000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true,
@@ -23567,7 +23567,7 @@
      "tuning": {
       "normal": {
        "health": 70000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -23625,7 +23625,7 @@
      "tuning": {
       "normal": {
        "health": 70000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -23683,7 +23683,7 @@
      "tuning": {
       "normal": {
        "health": 70000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -23751,7 +23751,7 @@
      "tuning": {
       "normal": {
        "health": 70000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -23809,7 +23809,7 @@
      "tuning": {
       "normal": {
        "health": 70000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -23877,7 +23877,7 @@
      "tuning": {
       "normal": {
        "health": 70000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -23945,7 +23945,7 @@
      "tuning": {
       "normal": {
        "health": 70000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -24003,7 +24003,7 @@
      "tuning": {
       "normal": {
        "health": 70000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -24051,7 +24051,7 @@
      "tuning": {
       "normal": {
        "health": 80000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -24099,7 +24099,7 @@
      "tuning": {
       "normal": {
        "health": 80000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -24146,7 +24146,7 @@
      "tuning": {
       "normal": {
        "health": 80000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -24191,7 +24191,7 @@
      "tuning": {
       "normal": {
        "health": 70000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true
@@ -24226,7 +24226,7 @@
      "tuning": {
       "normal": {
        "health": 3000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true,
@@ -24268,7 +24268,7 @@
      "tuning": {
       "normal": {
        "health": 40000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true,
@@ -24324,7 +24324,7 @@
      "tuning": {
       "normal": {
        "health": 30000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -24382,7 +24382,7 @@
      "tuning": {
       "normal": {
        "health": 70000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -24416,7 +24416,7 @@
      "tuning": {
       "normal": {
        "health": 25000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "extra": {
@@ -24497,7 +24497,7 @@
      "tuning": {
       "normal": {
        "health": 70000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "interrupt_armor": -1,
@@ -24570,7 +24570,7 @@
      "tuning": {
       "normal": {
        "health": 1563977,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true
@@ -24616,7 +24616,7 @@
      "tuning": {
       "normal": {
        "health": 1563977,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true
@@ -24672,7 +24672,7 @@
      "tuning": {
       "normal": {
        "health": 1563977,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true
@@ -24707,7 +24707,7 @@
      "tuning": {
       "normal": {
        "health": 12000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "on_spawn": [
@@ -24748,7 +24748,7 @@
      "tuning": {
       "normal": {
        "health": 12000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "extra": {
@@ -24793,7 +24793,7 @@
      "tuning": {
       "normal": {
        "health": 24000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "on_spawn": [
@@ -24834,7 +24834,7 @@
      "tuning": {
       "normal": {
        "health": 60000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "on_spawn": [
@@ -24889,7 +24889,7 @@
      "tuning": {
       "normal": {
        "health": 90000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -24937,7 +24937,7 @@
      "tuning": {
       "normal": {
        "health": 150000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -24995,7 +24995,7 @@
      "tuning": {
       "normal": {
        "health": 90000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      }
     },
@@ -25029,7 +25029,7 @@
      "tuning": {
       "normal": {
        "health": 20000,
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "stationary": true,

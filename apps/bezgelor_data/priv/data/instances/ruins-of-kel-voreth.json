@@ -4169,7 +4169,7 @@
     "encounter": {
      "tuning": {
       "normal": {
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 90.0,
@@ -5025,7 +5025,7 @@
     "encounter": {
      "tuning": {
       "normal": {
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 60.0,
@@ -5919,7 +5919,7 @@
     "encounter": {
      "tuning": {
       "normal": {
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 100.0,
@@ -8005,7 +8005,7 @@
     "encounter": {
      "tuning": {
       "normal": {
-       "damage_scale": 0.08
+       "damage_scale": 1.0
       }
      },
      "leash_range": 100.0,
