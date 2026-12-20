@@ -82,6 +82,15 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
   defp warrior(zone, n, position),
     do: enter(zone, connection(), id: 7_800 + n, position: position, login: false, character: [level: 20, class: 1])
 
+  # A warrior who outlasts the boss's swings: at the retail damage scale Blade-Wind's auto attack (38818) hits a
+  # level 20 player for about 1,900, which fells the 1,000-health default at once, and the wipe ends the fight the
+  # test is looking at. (The health is set after entering: entering sets it from the character.)
+  defp sturdy_warrior(zone, n, position) do
+    guid = warrior(zone, n, position)
+    :ok = Instance.update_entity(zone, guid, &%{&1 | health: 1_000_000, max_health: 1_000_000})
+    guid
+  end
+
   test "the data: encounter modules and tuning bound to both difficulties, event 145 defined" do
     assert [{BladeWind, %{tuning: %{"normal" => %{health: 117_600}}}}] = Registry.lookup(:creature, 17_160)
     assert [{BladeWind, _}] = Registry.lookup(:creature, 33_405)
@@ -241,7 +250,7 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
   # the opening (63171) and no Sonic Barrier (26613) for the rest of its 8.5 s.
   test "a wipe puts a struck Channeler's barrier aura back and takes its opening away" do
     zone = start_lair()
-    player = warrior(zone, 1, {-80.0, -11.5, 123.0})
+    player = sturdy_warrior(zone, 1, {-80.0, -11.5, 123.0})
     bw = one!(zone, @blade_wind).entity.guid
 
     {:ok, :damaged, _} = damage(zone, bw, player, 1)
@@ -311,7 +320,7 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
   test "Lightning Strike breaks the barrier of the Channeler it is dropped on, not of one it started on" do
     zone = start_lair()
     centre = {-80.0, -11.5, 123.0}
-    player = warrior(zone, 1, centre)
+    player = sturdy_warrior(zone, 1, centre)
     [first, second | _] = phase_two(zone, player)
 
     # Cast with the player in the middle of the room; they walk onto a Channeler before the circle is dropped.
@@ -331,7 +340,7 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
   test "Lightning Strike's opening lands under the strike, not on Blade-Wind, and his rotation goes on" do
     zone = start_lair()
     [post | _] = BladeWind.posts()
-    player = warrior(zone, 1, post)
+    player = sturdy_warrior(zone, 1, post)
     bw = one!(zone, @blade_wind).entity.guid
     {:ok, :damaged, _} = damage(zone, bw, player, 1)
     assert eventually(fn -> state_of(zone, bw).phase == 1 end, 2_000)

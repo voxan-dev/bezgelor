@@ -40,7 +40,8 @@ defmodule BezgelorWorld.Combat.DamageScaleRetailTest do
     {"adventure: Crimelords of Whitevale, Bad Cop Skarn (Flash Bang, Electrocute)", 68_151, 40, ["Flash Bang", "Electrocute"], true, :normal},
     {"expedition: Space Madness, Inferno Intensity", 46_889, 32, [], true, :normal},
     {"world boss: Metal Maw", 24_740, 50, [], true, :normal},
-    {"veteran hazard: Skullcano, Bosun Octog's Ink Bomb", 24_894, 50, ["Ink Bomb"], false, :veteran}
+    {"veteran hazard: Skullcano, Bosun Octog's Ink Bomb", 24_894, 50, ["Ink Bomb"], false, :veteran},
+    {"veteran hazard: Skullcano, Mordechai Redmoon's Molten Gold", 24_895, 50, ["Molten Gold"], false, :veteran}
   ]
 
   for {label, creature_id, level, keep, auto?, difficulty} <- @cases do
@@ -84,6 +85,9 @@ defmodule BezgelorWorld.Combat.DamageScaleRetailTest do
       )
 
     player = enter(zone, connection(), position: @player_at, health: @hp, luck: false, character: [level: level])
+    # Entering sets the health from the character (a level 40 player: 8,000, felled by one retail hit); the
+    # measurement needs a player who outlasts every hit.
+    :ok = Instance.update_entity(zone, player, &%{&1 | health: @hp, max_health: @hp})
     Instance.scripts(zone, {:signal_maps, :spawn, {creature_id, @boss_at, level}})
 
     boss = eventually(fn -> List.first(creatures_of(zone, creature_id, @boss_at, 5.0)) end, 3_000)
