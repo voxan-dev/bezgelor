@@ -91,6 +91,7 @@ defmodule BezgelorWorld.Combat.DamageScaleRetailTest do
     t0 = now()
     hits = sample(zone, player, health(zone, player), t0, t0 + ms, [])
     report(label, scale(spec, keep, difficulty), hits)
+    diagnose(zone, boss)
     hits
   end
 
@@ -122,6 +123,13 @@ defmodule BezgelorWorld.Combat.DamageScaleRetailTest do
     max #{Enum.max(amounts, fn -> 0 end)}, mean #{mean(amounts)}
       #{Enum.map_join(hits, "  ", fn {t, d} -> "#{t}ms:#{d}" end)}\
     """)
+  end
+
+  # What the zone's scripts did (casts, errors): tells a boss that never attacked from one that missed.
+  defp diagnose(zone, boss) do
+    IO.puts("  boss #{inspect(boss.entity.guid)} level #{inspect(boss.entity.level)} health #{inspect(boss.entity.health)}")
+    IO.puts("  script errors: #{inspect(script_errors(zone), limit: 5)}")
+    IO.puts("  last actions: #{inspect(Enum.take(actions(zone), -12), limit: 40)}")
   end
 
   defp mean([]), do: 0

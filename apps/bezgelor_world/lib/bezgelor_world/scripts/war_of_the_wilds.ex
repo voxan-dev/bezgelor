@@ -1064,7 +1064,6 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
   # The Chieftain's damage: the retail formula (scale 1.0 on both tiers, like the other bosses) times the level's factor
   # (derived: Dark Energy's gated effects).
   defp dark_scale(s, _ctx), do: max(Control.dark_energy(control_cfg(), s.level), 0.001)
-  end
 
   # The bars: the Totems' health, from the creatures'.
   defp bars(s, ctx) do
