@@ -158,6 +158,11 @@ config :bezgelor_world,
   # as 0 and purchases are granted). Override per environment, or with STOREFRONT_MODE=free
   # (config/runtime.exs).
   storefront_mode: :paid,
+  # Which period of the live game the server plays (BezgelorWorld.Era, docs/design/game-eras.md):
+  # :reloaded (the default, after the free-to-play relaunch of 09/29/2015) or :pre_f2p (the
+  # subscription period: no store, no OmniBits from kills, no login rewards). GAME_ERA=pre_f2p
+  # (config/runtime.exs).
+  game_era: :reloaded,
   # Movement cancels only a Stationary cast (Spell4 propertyFlags 0x40; the client's tooltip
   # calls every other cast "Mobile"). One pressed while running goes off: movement in its first
   # stationary_cast_grace_ms doesn't cancel it, nor does drift within stationary_cast_drift_m

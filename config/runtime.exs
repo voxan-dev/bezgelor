@@ -160,6 +160,14 @@ case System.get_env("STOREFRONT_MODE") do
   _ -> :ok
 end
 
+# GAME_ERA: reloaded (the default) or pre_f2p, the period of the live game the server plays
+# (BezgelorWorld.Era, docs/design/game-eras.md). Unset keeps config.exs.
+case config_env() != :test && String.downcase(String.trim(System.get_env("GAME_ERA", ""))) do
+  value when value in [false, ""] -> :ok
+  value when value in ~w(reloaded pre_f2p) -> config :bezgelor_world, game_era: String.to_atom(value)
+  value -> raise "GAME_ERA is not reloaded or pre_f2p: #{inspect(value)}"
+end
+
 # Days the client keeps the store's offers after a catalog (the client erases an offer whose end time
 # has passed; BezgelorProtocol.Packets.World.ServerStoreOffers). Default 14, at most 24 (a longer one
 # overflows the client's timer). 0 sends an end time of 0, which empties the store: only to reproduce that.

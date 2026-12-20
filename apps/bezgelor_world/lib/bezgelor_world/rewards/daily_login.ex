@@ -154,6 +154,12 @@ defmodule BezgelorWorld.Rewards.DailyLogin do
   """
   @spec claim(map()) :: {[struct()], [atom()]}
   def claim(ctx) do
+    # Before free-to-play there were no login rewards (BezgelorWorld.Era): days counted while the
+    # server played Reloaded stay waiting and are not granted.
+    if BezgelorWorld.Era.login_rewards?(), do: claim_days(ctx), else: {[], []}
+  end
+
+  defp claim_days(ctx) do
     case DailyLogins.claim(ctx.account_id, @max_day) do
       {:ok, from, to} ->
         grants = for day <- from..to, reward = reward(day), do: {day, reward}

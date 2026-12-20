@@ -88,7 +88,7 @@ defmodule BezgelorWorld.Storefront do
 
     offers =
       for offer <- Catalog.offers() do
-        apply_setting(offer, Map.get(settings, offer.id))
+        offer |> apply_setting(Map.get(settings, offer.id)) |> apply_era()
       end
 
     %{categories: Catalog.categories(), offers: offers}
@@ -99,9 +99,13 @@ defmodule BezgelorWorld.Storefront do
   def offer(id) do
     case Catalog.offer(id) do
       nil -> nil
-      offer -> apply_setting(offer, Storefront.setting(id))
+      offer -> offer |> apply_setting(Storefront.setting(id)) |> apply_era()
     end
   end
+
+  # Before free-to-play there was no store (BezgelorWorld.Era): every offer is inactive, so the
+  # catalog sends none and a purchase is refused as an invalid offer.
+  defp apply_era(offer), do: if(BezgelorWorld.Era.store?(), do: offer, else: Map.put(offer, :active, false))
 
   defp apply_setting(offer, nil), do: Map.put(offer, :active, true)
 

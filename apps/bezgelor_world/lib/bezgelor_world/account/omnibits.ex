@@ -77,6 +77,13 @@ defmodule BezgelorWorld.Account.OmniBits do
   def earn(account_id, player_guid \\ nil, now \\ DateTime.utc_now())
 
   def earn(account_id, player_guid, now) when is_integer(account_id) do
+    if BezgelorWorld.Era.omnibits?(), do: earn_now(account_id, player_guid, now), else: []
+  end
+
+  def earn(_account_id, _player_guid, _now), do: []
+
+  # Before free-to-play kills dropped no OmniBits (BezgelorWorld.Era).
+  defp earn_now(account_id, player_guid, now) do
     # One query decides most kills: a drop inside the last minute, or a week used up for every tier.
     {earned, recent} =
       Db.gained_since_and_recent(account_id, @omnibits, @reason, week_start(now), DateTime.add(now, -@cooldown_s))
@@ -93,8 +100,6 @@ defmodule BezgelorWorld.Account.OmniBits do
       Logger.error("[OmniBits] no drop for account #{account_id}: #{Exception.message(error)}")
       []
   end
-
-  def earn(_account_id, _player_guid, _now), do: []
 
   defp drop(account_id, player_guid, earned) do
     tier = Tier.of(account_id)

@@ -19,11 +19,18 @@ defmodule BezgelorWorld.Rewards.Login do
     ctx = %{account_id: account_id, character_id: character_id}
 
     safely("reward tracks", fn -> [Tracks.login_packet(ctx)] end) ++
-      safely("daily login", fn -> [DailyLogin.world_entry(account_id, character_id)] end) ++
+      daily_login(account_id, character_id) ++
       safely("learning to shop", fn -> LearningToShop.world_entry(ctx_character(ctx)) end)
   end
 
   def packets(_character), do: []
+
+  # Before free-to-play there were no login rewards (BezgelorWorld.Era): the day is not counted.
+  defp daily_login(account_id, character_id) do
+    if BezgelorWorld.Era.login_rewards?(),
+      do: safely("daily login", fn -> [DailyLogin.world_entry(account_id, character_id)] end),
+      else: []
+  end
 
   defp ctx_character(ctx), do: %{id: ctx.character_id, account_id: ctx.account_id}
 
