@@ -184,6 +184,29 @@ tests need the tables you extracted, and the client-oracle tests need your own c
 workspace that is not part of this repository. Every app except `bezgelor_world` finishes in about a minute; the
 world suite takes several minutes. [AGENTS.md](AGENTS.md) has the full details.
 
+**Tip: hear when a test run is finished.** The world suite takes minutes, so let the shell play a sound when a
+command ends: one sound for success, another for failure. On WSL this plays the Windows system sounds. Add the
+function to `~/.bashrc` and run `source ~/.bashrc`:
+
+```bash
+ready() {
+  local rc=$?
+  local wav=tada.wav
+  [ $rc -ne 0 ] && wav="Windows Critical Stop.wav"
+  powershell.exe -NoProfile -c "(New-Object Media.SoundPlayer 'C:\\Windows\\Media\\$wav').PlaySync()" >/dev/null 2>&1
+  return $rc
+}
+```
+
+Then end a long command with `; ready` (a semicolon, not `&&`, so a failing run plays the failure sound too):
+
+```bash
+cd apps/bezgelor_world && mix test; ready
+```
+
+Any `.wav` in `C:\Windows\Media` works; change the two file names to taste. Without WSL, use `paplay`, `afplay`
+or `aplay` with a sound file of your choice.
+
 ## Contributing and reporting bugs
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It covers the tests, the conventions, release notes and how to cite
