@@ -60,6 +60,52 @@ defmodule BezgelorWorld.Spell.CreatureHitCastOrderProbeTest do
     IO.puts("=== end ===")
   end
 
+  # Settler improvement "Friend or Foe" (Exile 46733, Dominion 46399): an Aura-method spell on the
+  # player whose damage row (tick 1000 ms, telegraph targets) hits enemies around them.
+  test "Friend or Foe: where its ticks on an enemy come from" do
+    IO.puts("\n=== friend or foe probe ===")
+    zone = start_zone(scripts: [{:map, :all, Spawner, nil}])
+
+    player =
+      enter(zone, connection(),
+        position: {0.0, 0.0, -3.0},
+        health: @hp,
+        luck: false,
+        character: [level: 30]
+      )
+
+    :ok = Instance.update_entity(zone, player, &%{&1 | health: @hp, max_health: @hp})
+    Instance.scripts(zone, {:signal_maps, :spawn, {32_727, @at, 30}})
+    foe = eventually(fn -> List.first(creatures_of(zone, 32_727, @at, 5.0)) end, 3_000)
+    drain()
+
+    for spell4 <- [46_733, 46_734] do
+      Instance.cast_spell(zone, player, %{
+        spell4_id: spell4,
+        target_id: player,
+        user_initiated: false
+      })
+    end
+
+    packets = gather(System.monotonic_time(:millisecond) + 6_000)
+    IO.puts("opcodes: #{inspect(packets |> Enum.map(&elem(&1, 0)) |> Enum.frequencies())}")
+
+    for {:server_spell_start, data} <- packets do
+      s = SpellPacketDecode.start(data)
+      IO.puts("START cast #{s.server_unique_id} spell #{s.spell4_id} caster #{s.caster_id}")
+    end
+
+    if foe, do: report("Friend or Foe on #{foe.entity.name}", 46_733, foe.entity.guid, packets)
+
+    for {:server_combat_log, <<_::2, type::6, _::binary>> = bin} <- packets do
+      IO.puts(
+        "LOG type #{type} #{inspect(log3(bin))} periodic_bits=#{inspect(binary_part(bin, 0, min(byte_size(bin), 32)), base: :hex)}"
+      )
+    end
+
+    IO.puts("=== end ===")
+  end
+
   defp probe(creature_id, distance, ms) do
     scripts =
       [{:map, :all, Spawner, nil}] ++
