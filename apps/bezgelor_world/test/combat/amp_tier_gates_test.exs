@@ -97,7 +97,16 @@ defmodule BezgelorWorld.Combat.AmpTierGatesTest do
       holder_condition: Map.get(effect, :dataBits09, 0)
     }
 
-    %{1 => %{spell4_id: spell4, effect_id: row, caster_guid: @other + 1, expires_at: nil, proc: proc}}
+    %{
+      1 => %{
+        effect_unique_id: 1,
+        spell4_id: spell4,
+        effect_id: row,
+        caster_guid: @other + 1,
+        expires_at: nil,
+        proc: proc
+      }
+    }
   end
 
   defp fire_row(auras, event, holder, spell4, now) do
