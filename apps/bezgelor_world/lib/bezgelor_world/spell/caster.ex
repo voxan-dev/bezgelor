@@ -1447,7 +1447,11 @@ defmodule BezgelorWorld.Spell.Caster do
   defp drop(caster, cast_id, cast, actions) do
     {caster, release} =
       release_child(
-        %{caster | pending: Map.delete(caster.pending, cast_id)},
+        %{
+          caster
+          | pending: Map.delete(caster.pending, cast_id),
+            finishing: drop_spread(caster.finishing, cast_id)
+        },
         Map.get(cast, :parent_cast_id)
       )
 
@@ -1464,6 +1468,15 @@ defmodule BezgelorWorld.Spell.Caster do
     do: [{:despawn_field_unit, guid}]
 
   defp field_unit_gone(_entry), do: []
+
+  # A channel or multiphase cast that ends early no longer waits for its hits in flight
+  # (`add_impact_results/4`).
+  defp drop_spread(finishing, cast_id) do
+    case finishing do
+      %{^cast_id => %{spread: true}} -> Map.delete(finishing, cast_id)
+      _ -> finishing
+    end
+  end
 
   defp owned_field_unit(%{owns_field_unit: true, field_unit: %{guid: guid}}), do: guid
   defp owned_field_unit(_cast), do: nil
@@ -1813,7 +1826,7 @@ defmodule BezgelorWorld.Spell.Caster do
           cast_root: Map.get(cast, :activate_root) || cast_id,
           periodic_origin: Map.get(cast, :periodic_origin, false),
           lethal_crit_group: Map.get(cast, :lethal_crit_group),
-          announce_cast_id: if(Map.get(cast, :kind, :single) == :single, do: cast_id),
+          announce_cast_id: cast_id,
           go_shift: Map.get(cast, :go_shift, 0),
           aura_duration_ms: Map.get(cast, :aura_duration_ms),
           ground_position: Map.get(cast, :ground_position),
@@ -2036,6 +2049,8 @@ defmodule BezgelorWorld.Spell.Caster do
         # quest credit, but show the hologram on the copy instead.
         go_actions = if spell4.id == 33_665, do: [], else: go_packet(cast, hit, go)
 
+        caster = add_impact_results(caster, cast_id, cast, effect_actions)
+
         {caster, next} =
           cond do
             not last? and index >= length(steps) - 1 ->
@@ -2045,8 +2060,7 @@ defmodule BezgelorWorld.Spell.Caster do
               {caster, [{:schedule, max(Enum.at(steps, index + 1).at - step.at, 0), cast_id}]}
 
             Map.get(cast, :kind, :single) != :single ->
-              {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
-              {caster, [finish_packet(cast_id) | release] ++ field_unit_gone(cast)}
+              finish_spread_cast(caster, cast_id, cast)
 
             true ->
               schedule_finish(caster, cast_id, cast, spell4, effect_actions, children)
@@ -2326,6 +2340,65 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp new_finishing, do: %{due: false, held: false, children: 0, parent: nil}
+
+  # A channel's or multiphase cast's hit that lands later (`Spell.HitTiming`, a missile) is
+  # announced with its cast (ServerSpellEffectResultAnnounce), and the client takes the hit's
+  # spell from the cast it holds: a hit it reads after the cast's ServerSpellFinish, or one
+  # sent as a plain damage entry, it logs as "uses Unknown". So every execution counts the
+  # results it leaves in flight (a single cast counts its last one in `schedule_finish/6`)...
+  defp add_impact_results(caster, cast_id, cast, effect_actions) do
+    n =
+      if Map.get(cast, :kind, :single) == :single,
+        do: 0,
+        else: impact_result_count(effect_actions, cast_id)
+
+    if n == 0 do
+      caster
+    else
+      entry =
+        caster.finishing
+        |> Map.get(cast_id, Map.put(new_finishing(), :spread, true))
+        |> Map.update(:impact_results, n, &(&1 + n))
+
+      %{caster | finishing: Map.put(caster.finishing, cast_id, entry)}
+    end
+  end
+
+  defp impact_result_count(effect_actions, cast_id) do
+    Enum.sum(
+      for {:impact, _, _, landed, _} <- effect_actions,
+          do: Enum.count(impact_result_ids(landed), &(&1 == cast_id))
+    )
+  end
+
+  # ... and its last execution sends the Finish at once, or once the last of them is sent
+  # (`finish_impact_result/2`).
+  defp finish_spread_cast(caster, cast_id, cast) do
+    case Map.get(caster.finishing, cast_id) do
+      %{impact_results: n} = entry when n > 0 ->
+        entry =
+          Map.merge(entry, %{
+            due: true,
+            parent: Map.get(cast, :parent_cast_id),
+            field_unit: spread_field_unit(cast)
+          })
+
+        {%{caster | finishing: Map.put(caster.finishing, cast_id, entry)}, []}
+
+      _ ->
+        caster = %{caster | finishing: Map.delete(caster.finishing, cast_id)}
+        {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
+        {caster, [finish_packet(cast_id) | release] ++ field_unit_gone(cast)}
+    end
+  end
+
+  # The field unit the cast's Finish takes away (`field_unit_gone/1` of the cast).
+  defp spread_field_unit(cast) do
+    case field_unit_gone(cast) do
+      [{:despawn_field_unit, guid}] -> guid
+      [] -> nil
+    end
+  end
 
   # A cast asked to stay open for its aura's time (`keep_aura_open`): an Aura-method spell with a duration holds its
   # Finish that long, whoever holds its aura (none, when its script spares everyone).
