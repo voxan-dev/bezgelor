@@ -5604,33 +5604,39 @@
         "1814": 1,
         "1815": 1,
         "1816": 1,
-        "2161": 3,
-        "2162": 3,
-        "2163": 3,
+        "2161": 5,
+        "2162": 5,
+        "2163": 5,
         "2150": 0
       },
       "credit": {
         "2161": {
           "kill": [
             49118,
-            50378
+            50378,
+            18516,
+            18517
           ]
         },
         "2162": {
           "kill": [
             49118,
-            50378
+            50378,
+            18516,
+            18517
           ]
         },
         "2163": {
           "kill": [
             49118,
-            50378
+            50378,
+            18516,
+            18517
           ]
         }
       },
       "provenance": "guess",
-      "basis": "designed. Objectives 205 (an 18 s TimedWin at the barn: \"Wait for Vesna to inspect the Weapons Skiff acquired by Thrumfort's team\", WL38898), 1814 / 1815 / 1816 (disarm the skiffs 50448 / 50449 / 50450 at the farmhouse, the silo and the silo by Checkpoint Gamma: ActivateTargetGroup), 2161 / 2162 / 2163 (eliminate the Dominion attackers at each), 2148-2150 (three more 18 s waits) and 2169 (report to Vesna at the Arcwulff Farmhouse; flag 0x10) (derived). (https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/). The memory game is the client's (Disarming (CSI) 48637). The order puts each wait after its skiff (guess: nothing says where the four waits come); three attackers come for each skiff (guess). Reward tier: any contribution is the top tier (guess: \"blue gear at each regroup\", https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/)."
+      "basis": "designed. Objectives 205 (an 18 s TimedWin at the barn: \"Wait for Vesna to inspect the Weapons Skiff acquired by Thrumfort's team\", WL38898), 1814 / 1815 / 1816 (disarm the skiffs 50448 / 50449 / 50450 at the farmhouse, the silo and the silo by Checkpoint Gamma: ActivateTargetGroup), 2161 / 2162 / 2163 (eliminate the Dominion attackers at each), 2148-2150 (three more 18 s waits) and 2169 (report to Vesna at the Arcwulff Farmhouse; flag 0x10) (derived). (https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/). The memory game is the client's (Disarming (CSI) 48637). The order puts each wait after its skiff (guess: nothing says where the four waits come); five attackers come for each skiff, a Tracker and a Lizard among them, and all five have to fall (guess). Reward tier: any contribution is the top tier (guess: \"blue gear at each regroup\", https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/)."
     },
     {
       "id": 431,

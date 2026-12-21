@@ -2673,6 +2673,8 @@
   "18501": {"guesses":[{"what":"drops"}]},
   "18504": {"guesses":[{"what":"drops"}]},
   "18509": {"instance":"hycrest-insurrection","guesses":[{"what":"the fight as a whole","basis":"Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)"},{"what":{"text_id":501609},"basis":"derived (spell) / reference (the ability is on the archived page) / guess (cadence)."},{"what":{"text_id":346171},"basis":"derived (spell) / reference (the ability is on the archived page) / guess (cadence)."},{"what":{"text_id":129506},"basis":"derived (spell) / reference (the ability is on the archived page) / guess (cadence)."}],"name":{"text_id":163686}},
+  "18516": {"guesses":[{"what":"it appears in the public event \"Raid Warning (Hycrest Insurrection)\"","basis":"designed. The order puts each wait after its skiff (guess: nothing says where the four waits come); five attackers come for each skiff, a Tracker and a Lizar..."}]},
+  "18517": {"guesses":[{"what":"it appears in the public event \"Raid Warning (Hycrest Insurrection)\"","basis":"designed. The order puts each wait after its skiff (guess: nothing says where the four waits come); five attackers come for each skiff, a Tracker and a Lizar..."}]},
   "18577": {"guesses":[{"what":"drops"}]},
   "18586": {"guesses":[{"what":"drops"}]},
   "18588": {"guesses":[{"what":"drops"}]},

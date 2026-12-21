@@ -283,6 +283,20 @@ defmodule BezgelorWorld.Script.HycrestInsurrectionRunTest do
       assert eventually(fn -> status_of(zone, 429, 2167) == :active end, 3_000)
     end
 
+    test "Raid Warning: the Tracker and the Lizard count as attackers like the others" do
+      zone = adventure_zone()
+      player = join(zone)
+      stage(zone, 430)
+      activity(zone, {:activate, 430, 2161})
+      attackers = [49_118, 50_378, 18_516, 18_517]
+      assert eventually(fn -> attackers |> Enum.map(&length(live(zone, &1))) |> Enum.sum() == 5 end, 3_000)
+
+      for id <- [18_516, 18_517], do: kill_all(zone, player, id)
+      assert eventually(fn -> count_of(zone, 430, 2161) == 2 end, 3_000), "counted: #{count_of(zone, 430, 2161)}"
+      for id <- [49_118, 50_378], do: kill_all(zone, player, id)
+      assert eventually(fn -> status_of(zone, 430, 2161) == :succeeded end, 3_000)
+    end
+
     test "All Aboard: the guards, the explosives, three waves, then the Suppressionbot; the stage and the adventure end" do
       zone = adventure_zone([50_758])
       player = join(zone, Stage.anchor(39_450))

@@ -411,11 +411,11 @@ for disarm, attack, skiff, wl, wait in SKIFFS:
     ]
 STAGES[430] = {'name': 'Raid Warning', 'rally': 1776, 'triggers': s430}
 DEFS[430] = {'sequence': [[205], [1814, 2161], [2148], [1815, 2162], [2149], [1816, 2163], [2150], [2169]],
-             'counts': {'1814': 1, '1815': 1, '1816': 1, '2161': 3, '2162': 3, '2163': 3, '2150': 0},
-             'credit': {'2161': {'kill': [49118, 50378]}, '2162': {'kill': [49118, 50378]}, '2163': {'kill': [49118, 50378]}}}
+             'counts': {'1814': 1, '1815': 1, '1816': 1, '2161': 5, '2162': 5, '2163': 5, '2150': 0},
+             'credit': {str(o): {'kill': [49118, 50378, 18516, 18517]} for o in (2161, 2162, 2163)}}
 BASIS[430] = ('Objectives 205 (an 18 s TimedWin at the barn: "Wait for Vesna to inspect the Weapons Skiff acquired by Thrumfort\'s team", WL38898), 1814 / 1815 / 1816 (disarm the skiffs 50448 / 50449 / 50450 at the farmhouse, the silo and the silo by Checkpoint Gamma: ActivateTargetGroup), '
               '2161 / 2162 / 2163 (eliminate the Dominion attackers at each), 2148-2150 (three more 18 s waits) and 2169 (report to Vesna at the Arcwulff Farmhouse; flag 0x10) (derived). "Disarm 3 weapon skiffs by doing memory commands at each location. After each one, you fight enemies. Regroup after all 3 get disarmed" (' + GS + '). '
-              'The memory game is the client\'s (Disarming (CSI) 48637). The order puts each wait after its skiff (guess: nothing says where the four waits come); three attackers come for each skiff (guess).')
+              'The memory game is the client\'s (Disarming (CSI) 48637). The order puts each wait after its skiff (guess: nothing says where the four waits come); five attackers come for each skiff, a Tracker and a Lizard among them, and all five have to fall (guess).')
 
 # 431 The Underground ---------------------------------------------------------------------------------------------------------------------------
 TUNNEL_IN, TUNNEL_END, TUNNEL_OUT = 13112, 38835, 40635
