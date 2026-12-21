@@ -13,7 +13,9 @@ defmodule BezgelorWorld.Combat.AmpTierGatesTest do
     * Volatile Injection Tier 4 (Engineer): the tier buff 84001, row 222259 on trigger 87, casts the Empower
       83154 while Volatility is between 30 and 70 (prerequisite 38897).
 
-  The proc auras come from a real zone instance (the tier spell put on the player as the spec does). The cast,
+  The proc auras of Flame Burst, Shield Burst and Volatile Injection come from a real zone instance (the tier
+  spell put on the player as the spec does). The Wound and Empowering Probes' buff land on a unit other than their
+  caster, so their auras are built from their Spell4Effects rows as `Spell.AuraEffects` builds a proc. The cast,
   heal and Multi-Heal events are fired on those auras as the zone fires them; Volatility changes as a spell's
   VitalModifier changes it.
   """
@@ -30,7 +32,6 @@ defmodule BezgelorWorld.Combat.AmpTierGatesTest do
   @pos {1000.0, 10.0, 1000.0}
   @warrior 1
   @engineer 2
-  @medic 4
   @spellslinger 7
   @volatility 6
 
@@ -49,6 +50,8 @@ defmodule BezgelorWorld.Combat.AmpTierGatesTest do
   @yeti_swing 3_941
 
   @other 0x4000_0001
+  @medic_guid 0x4000_0010
+  @wounded_guid 0x4000_0011
 
   setup do
     packet_log()
@@ -69,6 +72,39 @@ defmodule BezgelorWorld.Combat.AmpTierGatesTest do
     )
 
     player
+  end
+
+  # A proc aura built from its Spell4Effects row as `Spell.AuraEffects` builds one, for the tier buffs that a
+  # cast puts on a unit other than its caster (the Wound on the foe hit, Empowering Probes' buff).
+  defp row_aura(spell4, row) do
+    effect = Enum.find(Store.get_spell4_effects(spell4), &(&1.id == row))
+
+    proc = %{
+      trigger: Map.get(effect, :dataBits00, 0),
+      spell4_id: Map.get(effect, :dataBits01, 0),
+      chance: 1.0,
+      target: Map.get(effect, :dataBits03, 0),
+      cooldown_ms: Map.get(effect, :dataBits04, 0),
+      times: Map.get(effect, :dataBits05, 0),
+      window_at: nil,
+      fired: 0,
+      target_condition: Map.get(effect, :dataBits06, 0),
+      filter:
+        case {Map.get(effect, :dataBits07, 0), Map.get(effect, :dataBits08, 0)} do
+          {0, 0} -> nil
+          filter -> filter
+        end,
+      holder_condition: Map.get(effect, :dataBits09, 0)
+    }
+
+    %{1 => %{spell4_id: spell4, effect_id: row, caster_guid: @other + 1, expires_at: nil, proc: proc}}
+  end
+
+  defp fire_row(auras, event, holder, spell4, now) do
+    Procs.fire(auras, event, holder, @other, now,
+      source: %{spell4_id: spell4, root_spell4_id: 0},
+      random: fn -> 0.0 end
+    )
   end
 
   defp info(ctx, player), do: zone_state(ctx.zone).player_info[player]
@@ -130,32 +166,25 @@ defmodule BezgelorWorld.Combat.AmpTierGatesTest do
     assert [] == fire(ctx, warrior, :spell_cast, @charged_shot)
   end
 
-  test "Empowering Probes T8: a direct heal Multi-Hit heals the ally, a damage one does not", ctx do
-    medic = holder(ctx, 1053, @medic, @empowering_probes_tier)
+  test "Empowering Probes T8: a direct heal Multi-Hit heals the ally, a damage one does not" do
+    auras = row_aura(@empowering_probes_tier, 219_621)
+    now = System.monotonic_time(:millisecond)
 
-    assert [{83_181, @other}] == fire(ctx, medic, :dealt_multi_heal, @vitality_burst)
-    assert [] == fire(ctx, medic, :dealt_multi_heal, @yeti_swing)
+    assert {_, _, [{_, %{spell4_id: 83_181, target_id: @other}}]} =
+             fire_row(auras, :dealt_multi_heal, @medic_guid, @vitality_burst, now)
+
+    assert {_, _, []} = fire_row(auras, :dealt_multi_heal, @medic_guid, @yeti_swing, now)
   end
 
-  test "Ripsaw T8: a heal on the Wounded unit hits the healer, once in 3 s", ctx do
-    wounded = holder(ctx, 1054, @warrior, @ripsaw_wound)
+  test "Ripsaw T8: a heal on the Wounded unit hits the healer, once in 3 s" do
     now = System.monotonic_time(:millisecond)
 
     {auras, _events, casts} =
-      Procs.fire(auras(ctx, wounded), :took_heal, wounded, @other, now,
-        source: %{spell4_id: @vitality_burst, root_spell4_id: 0},
-        random: fn -> 0.0 end
-      )
+      fire_row(row_aura(@ripsaw_wound, 212_306), :took_heal, @wounded_guid, @vitality_burst, now)
 
     assert [{_, %{spell4_id: 80_248, target_id: @other}}] = casts
-
-    {_auras, _events, again} =
-      Procs.fire(auras, :took_heal, wounded, @other, now + 1_000,
-        source: %{spell4_id: @vitality_burst, root_spell4_id: 0},
-        random: fn -> 0.0 end
-      )
-
-    assert again == []
+    assert {_, _, []} = fire_row(auras, :took_heal, @wounded_guid, @vitality_burst, now + 1_000)
+    assert {_, _, [_]} = fire_row(auras, :took_heal, @wounded_guid, @vitality_burst, now + 3_100)
   end
 
   test "Volatile Injection T4: the Empower between 30 and 70 Volatility, gone above", ctx do
