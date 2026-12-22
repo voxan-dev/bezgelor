@@ -16,36 +16,156 @@ defmodule BezgelorWorld.KillExperienceTest do
   # B-819 "Brawler" (Fragment Zero): archetype 27, whose XpMultiplier is 0, with 0.04 of its own.
   @brawler 67_516
 
-  test "a same-level Challenger: 1% of the player's level (retail: about 1% of the bar)" do
-    # XpPerLevel: level 3 needs 2860 - 1710 = 1150 to reach level 4.
-    assert KillExperience.level_span(3) == 1150
-    assert KillExperience.for_kill(@snowstalker, 3, 3) == 12
-    # Level 15: 101,530 -> 131,820, about 1% = 303 (a measured level 15 kill: 1.00%).
-    assert KillExperience.for_kill(@snowstalker, 15, 15) == 303
+  # Creatures that carry the XpMultiplier of their rank.
+  @fodder 38_077
+  @minion 27_673
+  @superior 61_899
+
+  # {creature level, player level, XP multiplier of the rank, XP in the chat} of the recordings in
+  # docs/research/2026-12-22-kill-xp-curve.md, without the ones under an XP bonus.
+  @recorded [
+    {5, 4, 1.0, 61},
+    {5, 4, 0.3, 18},
+    {5, 5, 1.0, 60},
+    {5, 5, 0.2, 12},
+    {5, 5, 1.75, 105},
+    {4, 5, 1.0, 45},
+    {4, 5, 0.2, 9},
+    {5, 7, 1.0, 42},
+    {4, 7, 1.0, 25},
+    {6, 9, 1.0, 43},
+    {6, 9, 0.5, 21},
+    {6, 9, 0.3, 12},
+    {6, 9, 1.75, 75},
+    {7, 10, 1.0, 49},
+    {7, 10, 0.3, 14},
+    {7, 10, 1.75, 85},
+    {8, 10, 1.0, 79},
+    {8, 10, 0.3, 23},
+    {12, 13, 1.0, 175},
+    {12, 13, 0.3, 52},
+    {11, 14, 1.0, 86},
+    {11, 14, 0.5, 43},
+    {17, 19, 1.0, 241},
+    {17, 19, 0.5, 120},
+    {17, 19, 1.75, 422},
+    {20, 21, 1.0, 414},
+    {20, 21, 0.5, 207},
+    {21, 21, 1.0, 503},
+    {21, 21, 0.5, 251},
+    {21, 21, 0.3, 150},
+    {22, 21, 1.0, 558},
+    {22, 21, 0.5, 279},
+    {22, 21, 0.3, 167},
+    {22, 22, 0.3, 164},
+    {38, 40, 1.0, 2451},
+    {38, 40, 1.75, 4289},
+    {38, 40, 0.3, 735},
+    {39, 40, 1.0, 3301},
+    {39, 40, 0.5, 1650},
+    {39, 40, 0.3, 990},
+    {40, 41, 1.0, 3455},
+    {40, 41, 0.3, 1036},
+    {41, 41, 1.0, 4022},
+    {41, 41, 1.75, 7038},
+    {41, 41, 0.5, 2011},
+    {41, 41, 0.3, 1206},
+    {42, 43, 1.0, 3792},
+    {42, 43, 0.5, 1896},
+    {41, 43, 0.3, 844},
+    {44, 45, 0.5, 2080},
+    {44, 45, 0.3, 1248},
+    {44, 45, 1.75, 7282},
+    {45, 45, 1.0, 4846},
+    {45, 45, 0.5, 2423},
+    {45, 45, 0.3, 1453},
+    {46, 45, 0.5, 2587},
+    {46, 45, 0.3, 1552},
+    {46, 45, 0.2, 1034}
+  ]
+
+  # The same under a 50% XP bonus, which quests of the time show too (5472 for a table 3648).
+  @recorded_boosted [
+    {23, 23, 1.0, 894},
+    {23, 23, 1.75, 1564},
+    {23, 23, 0.5, 447},
+    {23, 23, 0.3, 267},
+    {24, 23, 1.0, 985},
+    {22, 23, 0.3, 220},
+    {22, 24, 1.0, 574},
+    {23, 24, 0.5, 402},
+    {23, 24, 0.3, 240},
+    {24, 24, 1.0, 967},
+    {25, 25, 1.0, 1126},
+    {25, 25, 0.3, 337},
+    {24, 25, 0.3, 261},
+    {24, 27, 1.75, 846},
+    {24, 27, 0.5, 241},
+    {31, 32, 0.5, 1143},
+    {31, 32, 0.3, 685},
+    {30, 32, 0.5, 784},
+    {30, 32, 0.3, 469},
+    {34, 35, 0.5, 1629},
+    {34, 35, 0.2, 651},
+    {33, 35, 0.5, 1131},
+    {33, 35, 0.2, 451},
+    {37, 38, 1.75, 7911},
+    {37, 38, 0.3, 1356},
+    {36, 38, 1.75, 5533},
+    {36, 38, 1.0, 3162},
+    {36, 38, 0.5, 1581},
+    {36, 38, 0.3, 948}
+  ]
+
+  defp creature_of(rank) do
+    Map.fetch!(
+      %{
+        0.2 => @fodder,
+        0.3 => @minion,
+        0.5 => @frostclaw,
+        1.0 => @snowstalker,
+        1.75 => @superior
+      },
+      rank
+    )
   end
 
-  test "the creature's rank scales it by its XpMultiplier (a Grunt is half a Challenger)" do
-    assert KillExperience.for_kill(@frostclaw, 15, 15) == 151
+  test "the XP of every kill read from the retail recordings" do
+    for {creature, player, rank, xp} <- @recorded do
+      assert {creature, player, rank,
+              KillExperience.for_kill(creature_of(rank), creature, player)} ==
+               {creature, player, rank, xp}
+    end
+  end
 
-    assert KillExperience.for_kill(@frostclaw, 15, 15) * 2 <=
-             KillExperience.for_kill(@snowstalker, 15, 15) + 1
+  test "the XP of the kills recorded under a 50% XP bonus" do
+    for {creature, player, rank, xp} <- @recorded_boosted do
+      plain = KillExperience.for_kill(creature_of(rank), creature, player)
+      assert {creature, player, rank, trunc(plain * 1.5)} == {creature, player, rank, xp}
+    end
+  end
+
+  test "the base follows the creature's level and rises with every level" do
+    values = for level <- 1..50, do: KillExperience.base(level)
+    assert values == Enum.sort(values)
+    assert values == Enum.uniq(values)
+    assert KillExperience.base(53) == KillExperience.base(50)
+
+    # Not the player's level: a level 40 creature at level 41 is worth nine tenths of its own base.
+    assert KillExperience.for_kill(@snowstalker, 40, 41) == trunc(0.9 * KillExperience.base(40))
   end
 
   test "a creature's own XpMultiplier replaces its rank's (retail: Dominion Ultrabot 48, Swordsman 120)" do
-    # The recording pays 48 and 120 to a level 8 player, 0.4 : 1.0
+    # The recording pays a level 8 player twice the plain award, 48 and 120
     # (https://www.youtube.com/watch?v=oHHbHPAMOIE&t=1035); a Superior's 1.75 would be 210.
-    # XpPerLevel: level 6 needs 2,640, so a Challenger is worth 26.4 here.
-    assert KillExperience.for_kill(@swordsman, 6, 6) == 26
-    assert KillExperience.for_kill(@ultrabot, 6, 6) == 11
-    assert_in_delta KillExperience.for_kill(@ultrabot, 6, 6) / KillExperience.for_kill(@swordsman, 6, 6),
-                    48 / 120,
-                    0.03
+    assert KillExperience.for_kill(@swordsman, 6, 8) * 2 == 120
+    assert KillExperience.for_kill(@ultrabot, 6, 8) * 2 == 48
   end
 
   test "an own XpMultiplier of 0 gives nothing, one above 0 gives XP where the archetype has none" do
     assert KillExperience.for_kill(@target_practice, 10, 10) == 0
-    # Level 20 needs 82,350: 823.5 x 0.04.
-    assert KillExperience.for_kill(@brawler, 20, 20) == 33
+    # A level 20 Challenger's 461 x 0.04.
+    assert KillExperience.for_kill(@brawler, 20, 20) == 18
   end
 
   test "there is no kill XP at the level cap (the bar is Elder Points)" do
@@ -81,13 +201,15 @@ defmodule BezgelorWorld.KillExperienceTest do
     assert xp.(5) > 0
   end
 
-  test "the modifier: 40% at -3, 80% at -1, 100% at 0, 140% from +4" do
-    assert_in_delta KillExperience.level_modifier(-3), 0.4, 1.0e-9
-    assert_in_delta KillExperience.level_modifier(-1), 0.8, 1.0e-9
+  test "the modifier: 50% at -3, 70% at -2, 90% at -1, 100% at 0, +2% per level above to +4" do
+    assert KillExperience.level_modifier(-4) == 0.0
+    assert KillExperience.level_modifier(-3) == 0.5
+    assert KillExperience.level_modifier(-2) == 0.7
+    assert KillExperience.level_modifier(-1) == 0.9
     assert KillExperience.level_modifier(0) == 1.0
-    assert_in_delta KillExperience.level_modifier(2), 1.2, 1.0e-9
-    assert_in_delta KillExperience.level_modifier(4), 1.4, 1.0e-9
-    assert_in_delta KillExperience.level_modifier(9), 1.4, 1.0e-9
+    assert_in_delta KillExperience.level_modifier(1), 1.02, 1.0e-9
+    assert_in_delta KillExperience.level_modifier(4), 1.08, 1.0e-9
+    assert_in_delta KillExperience.level_modifier(9), 1.08, 1.0e-9
   end
 
   test "a level 3 player gets nothing for level 3-4 creatures only above the grey line" do

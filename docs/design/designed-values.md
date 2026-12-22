@@ -3062,31 +3062,21 @@ docs/research/2026-10-14-death-and-flavour.md.
 
 ## Experience and progression
 
-- **Kill XP** = the XP the player's level needs to reach the next
-  (XpPerLevel span) x **1%** x the creature's XpMultiplier (UnitProperty2 131
+- **Kill XP** = what a Challenger of the creature's level is worth
+  (`KillExperience.base/1`, a table by level: 43 at 3, 86 at 6, 278 at 15, 645 at
+  24, 3,349 at 37, 4,846 at 45) x the creature's XpMultiplier (UnitProperty2 131
   through Creature2Difficulty, Tier and ArcheType: Fodder 0.2, Minion 0.3, Grunt
   0.5, Challenger 1.0, Superior 1.75, Prime 3.2; the creature's own value in
-  Creature2OverrideProperties when it has one) x the level modifier, where the
-  modifier follows the client's level-differential bands (creature level minus
-  player level): **+10% per level above, up to +4 (140%); -20% per level below
-  (-1 80%, -2 60%, -3 40%); nothing at -4 or lower** (the client's "Trivial"
-  con, "No XP"). A same-level Challenger gives 12 XP to a level 3 player (1% of
-  1,150) and 303 to a level 15 one. Basis: the rank weights are the client's
-  XpMultiplier column, which matches a Carbine developer's statement exactly
-  (Fodder 20%, Superior +75%, Challenger the baseline; `reddit.com/r/WildStar`
-  2k7l9u, 2014); the 1% is two player measurements (a level 15 creature at level
-  15: 1.00% of the bar, a level 19 one 1.2%; level 35 Wilderrun: 0.7-1.2%); the
-  band edges are the client's (TargetFrame.lua `karConInfo`,
-  LevelDifferentialAttribute.tbl); the percentages per level are ours. It
-  replaced `base quest XP x 0.2 x clusterContributionValueDifficulty` (24 XP at
-  level 3, 0.55% at level 15, and the wrong rank weights: Challenger 0.8,
-  Prime 1.8). Where: `kill_experience.ex` `@span_fraction`, `@grey_diff`,
-  `@max_diff`, `level_modifier/1`. Status: designed, anchored on two retail
-  measurements. Against it at low levels: a retail recording of November 2018 pays
-  a level 8 player 120 XP for a Challenger of level 6, twice the plain award (its
-  quests pay twice their table XP and the Signature bonus is an eighth, not a
-  quarter), so 60 where the 1% gives 29
-  (docs/research/2026-12-22-creature-xp-overrides.md). Open.
+  Creature2OverrideProperties when it has one) x the level difference (creature
+  minus player): 102% at +1, 90% at -1, 70% at -2, 50% at -3, nothing at -4 or
+  lower (the client's "Trivial" con, "No XP"); rounded down. Status: **measured**,
+  87 kills in recordings of October and November 2018, creature levels 4 to 46,
+  all to the point (docs/research/2026-12-22-kill-xp-curve.md). **Designed:** the
+  base of the levels no recording shows (1, 2, 9, 10, 13, 16, 18, 19, 26 to 29,
+  32, 35, 47 up), taken from the curve through their neighbours, and +2% per level
+  from +2 up, to the client's last band, +4. It replaced 1% of the XP the
+  player's level needs, x 0.8, 0.6 and 0.4 below and +10% per level above. Where:
+  `kill_experience.ex` `@base`, `level_modifier/1`, `@max_diff`.
 - **Rested XP:** 5% of the current level's span per hour offline, after the
   first 15 minutes, capped at 1.5 levels' worth (the cap is retail: "150% of a
   level", fan wiki). Kills and quests take NF's 50% bonus out of the pool (NF

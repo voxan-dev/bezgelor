@@ -78,9 +78,9 @@ When damage brings a creature to zero health, the zone credits the kill:
   pick up, with group rules (need and greed rolls, round robin, master loot) and overflow to mail when bags
   are full. What drops is decided by the pure modules `BezgelorWorld.Loot.Profile`, `Roller` and `Rules`.
 - **Experience**: `BezgelorWorld.KillExperience` (`kill_experience.ex`) works out the experience for the kill
-  from the creature's difficulty and the level difference. Neither the client's tables nor NexusForever give
-  this amount, so the formula is designed from what the original developers said and players measured; the
-  module explains it.
+  from the creature's level, its difficulty and the level difference. Neither the client's tables nor
+  NexusForever give this amount, so it is measured in recordings of the retail servers; the module explains
+  it.
 - **Quest credit**: `Zone.PlayerQuests` advances any quest objective that counts this kill.
 
 Some time later the zone sends itself a respawn message and the creature comes back.
