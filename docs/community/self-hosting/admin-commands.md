@@ -515,7 +515,7 @@ From NexusForever's script commands (`reload`), with testing aids added.
 | `/c script errors` | `server.view_logs` | Its recent script errors |
 | `/c script reload` | `server.reload_data` | Reload changed script modules and the encounter data |
 | `/c script signal <name> [boss]` | `world.scripts` | Send a signal to your zone's map scripts; world bosses answer `summon`, `spawn_now` and `despawn` (`boss` picks one where a world has several) |
-| `/c script cinematic <name>` | `world.scripts` | Play a cinematic to yourself: northern_wilds, everstar, crimson, levian or tutorial |
+| `/c script cinematic <name>` | `world.scripts` | Play a cinematic to yourself: northern_wilds, everstar, crimson, levian, tutorial or trailer (the server's trailer; `trailer_brawl` and its other parts play one alone) |
 | `/c script damage <percent>` | `world.scripts` | Your target loses that share of its maximum health, dealt by you |
 | `/c script interrupt` | `world.scripts` | Your target's cast stops as if an interrupt got through its armor (a Moment of Opportunity, and a boss script hears it: a shield breaks) |
 | `/c script aura <spell id>`, `aura off <spell id>` | `world.scripts` | A spell's aura on yourself, as a script's `aura` / `unaura` puts it on, to try a scene's buff before writing it into a stage |

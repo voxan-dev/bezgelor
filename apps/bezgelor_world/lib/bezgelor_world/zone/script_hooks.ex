@@ -3043,6 +3043,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
     %{
       guid: guid,
+      world_id: state.zone_id,
       position: e.position,
       faction: Map.get(character, :faction_id),
       race: Map.get(character, :race),

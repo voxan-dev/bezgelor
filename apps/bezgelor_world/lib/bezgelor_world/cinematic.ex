@@ -54,13 +54,14 @@ defmodule BezgelorWorld.Cinematic do
     }
 
   @typedoc """
-  Who watches: `guid`, `position`, `faction` (Faction2 id; 166 Dominion, 167
+  Who watches: `guid`, `position`, `world_id`, `faction` (Faction2 id; 166 Dominion, 167
   Exile), `race`, and `visible_creature` (a Creature2 id -> the unit id of such a
   creature the player can see, or nil).
   """
   @type viewer :: %{
           required(:guid) => non_neg_integer(),
           required(:position) => {float(), float(), float()},
+          optional(:world_id) => non_neg_integer(),
           optional(:faction) => non_neg_integer(),
           optional(:race) => non_neg_integer(),
           optional(:visible_creature) => (non_neg_integer() -> non_neg_integer() | nil)

@@ -24,7 +24,8 @@ defmodule BezgelorWorld.CinematicTest do
     OpeningDoorsRescue,
     RageLogicArrival,
     RageLogicBossIntro,
-    RageLogicDeparture
+    RageLogicDeparture,
+    ServerTrailer
   }
 
   @cinematics [
@@ -40,7 +41,12 @@ defmodule BezgelorWorld.CinematicTest do
     OpeningDoorsRescue,
     RageLogicArrival,
     RageLogicBossIntro,
-    RageLogicDeparture
+    RageLogicDeparture,
+    ServerTrailer.ExileFleet,
+    ServerTrailer.DominionFleet,
+    ServerTrailer.ExileLanding,
+    ServerTrailer.DominionLanding,
+    ServerTrailer.Brawl
   ]
   @exile %{guid: 0x2000_0042, position: {4100.0, -660.0, -5140.0}, faction: 167, race: 1}
   @dominion %{guid: 0x2000_0043, position: {40.0, -852.0, -530.0}, faction: 166, race: 4}
@@ -390,6 +396,75 @@ defmodule BezgelorWorld.CinematicTest do
       assert_in_delta y, at.position1, 0.001
       assert_in_delta z, at.position2, 0.001
     end
+  end
+
+  test "the server trailer's fleets: Exile and Dominion ships of the client's story intros, a shot after the other, high above" do
+    for {module, camera, prefix, effects, sky} <- [
+          {ServerTrailer.ExileFleet, 60_039, "GC101 - Exile Story Intro", [{11_096, 0}, {11_097, 6000}], 40_240},
+          {ServerTrailer.DominionFleet, 60_100, "GC102 - Dominion Story Intro", [{11_098, 0}, {15_318, 6000}], 39_028}
+        ] do
+      packets = packets(module, @exile)
+      actors = for %World.ServerCinematicActorAdd{} = a <- packets, do: a
+      assert hd(actors).creature2_id == camera
+      {x, y, z} = @exile.position
+      assert Enum.uniq(Enum.map(actors, & &1.position)) == [{x, y + 20_000.0, z}]
+
+      for %{creature2_id: id} <- actors do
+        {:ok, creature} = BezgelorData.get_creature(id)
+        assert String.starts_with?(creature.description, prefix)
+      end
+
+      # Every ship plays every shot, or it would hang in space where the last shot left it.
+      for %{unit_id: unit} <- actors do
+        assert effects == for(%World.ServerCinematicVisualEffectAdd{unit_id: ^unit} = v <- packets, do: {v.visual_effect_id, v.delay})
+      end
+
+      assert [_] = for(%World.ServerCinematicVisualEffectAdd{visual_effect_id: ^sky, unit_id: unit} <- packets, unit == @exile.guid, do: unit)
+      parent = hd(actors).unit_id
+      assert [%{attach_id: 40, parent_unit_id: ^parent}] = for(%World.ServerCinematicCameraAttach{} = a <- packets, do: a)
+    end
+  end
+
+  test "the server trailer: its parts by turns, a ship of each faction and then one fighter of each playable race" do
+    assert [ServerTrailer.ExileFleet, ServerTrailer.DominionFleet, ServerTrailer.ExileLanding, ServerTrailer.DominionLanding, ServerTrailer.Brawl] =
+             ServerTrailer.parts()
+
+    assert BezgelorWorld.Script.Commands.cinematics()["trailer"] == ServerTrailer.parts()
+
+    names = for {creature, _} <- ServerTrailer.Brawl.fighters(), do: elem(BezgelorData.get_creature(creature), 1).description
+    # Human, Mordesh, Granok, Aurin; Draken, Mechari, Chua, and the Cassian, whom the table's text names by his class alone.
+    for word <- ["Hevruk - Granok", "Durazen - Draken", "Virna Cutter - Human", "Lectro", "Jeck Darkthistle - Aurin", "Chua", "Kovrin Ulovic - Mordesh", "Empirius"] do
+      assert Enum.any?(names, &String.contains?(&1, word)), "no #{word} in #{inspect(names)}"
+    end
+
+    assert length(names) == 8
+  end
+
+  test "the server trailer's brawl: opponents face each other, strike by turns, and the last blows end before the scene" do
+    packets = packets(ServerTrailer.Brawl, @exile)
+    %{delay: duration} = hd(packets)
+    actors = for %World.ServerCinematicActorAdd{} = a <- packets, do: a
+    angles = for %World.ServerCinematicActorAngle{} = a <- packets, into: %{}, do: {a.unit_id, a.angle}
+    blows = fn unit -> for %World.ServerCinematicVisualEffectAdd{unit_id: ^unit} = v <- packets, v.visual_effect_id not in [1484, 1961], uniq: true, do: v.delay end
+
+    for [a, b] <- Enum.chunk_every(actors, 2) do
+      for {one, other} <- [{a, b}, {b, a}] do
+        {x, _, z} = one.position
+        {tx, _, tz} = other.position
+        yaw = angles[one.unit_id]
+        distance = :math.sqrt((tx - x) ** 2 + (tz - z) ** 2)
+        # A unit's forward at yaw 0 is -Z.
+        assert_in_delta x - :math.sin(yaw) * distance, tx, 0.01
+        assert_in_delta z - :math.cos(yaw) * distance, tz, 0.01
+      end
+
+      assert blows.(a.unit_id) != []
+      assert Enum.all?(blows.(a.unit_id) ++ blows.(b.unit_id), &(&1 < duration - 500))
+      assert blows.(a.unit_id) -- blows.(b.unit_id) == blows.(a.unit_id)
+    end
+
+    cameras = for %World.ServerCinematicCameraPosVel{} = p <- packets, do: {p.delay, p.target}
+    assert Enum.chunk_every(cameras, 2) |> Enum.all?(&match?([{t, false}, {t, true}], &1))
   end
 
   test "ids are unique across cinematics" do

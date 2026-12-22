@@ -11,7 +11,9 @@ defmodule BezgelorWorld.Script.Commands do
       scripts (world bosses: `summon`, `spawn_now`, `despawn`; where a world has
       several, `[boss]` is the slug of one, otherwise the nearest hears it)
     * `/c script cinematic <name>` - play a cinematic to yourself
-      (#{Enum.join(~w(northern_wilds everstar crimson levian tutorial), ", ")})
+      (#{Enum.join(~w(northern_wilds everstar crimson levian tutorial), ", ")}); `trailer` plays the server's
+      trailer (`BezgelorWorld.Cinematic.ServerTrailer`), `trailer_exile_fleet`, `trailer_dominion_fleet`,
+      `trailer_exile_landing`, `trailer_dominion_landing` and `trailer_brawl` one part of it
     * `/c script damage <percent>` - your target loses that share of its
       maximum health, dealt by you (health phases, kill credit)
     * `/c script interrupt` - your target's cast stops as if an interrupt got through its armor (a
@@ -34,12 +36,21 @@ defmodule BezgelorWorld.Script.Commands do
   alias BezgelorWorld.Script.Registry
   alias BezgelorWorld.Zone.Instance
 
+  alias BezgelorWorld.Cinematic.ServerTrailer
+
+  # A name, and the cinematic it plays, or several that follow one another.
   @cinematics %{
     "northern_wilds" => BezgelorWorld.Cinematic.NorthernWildsOnCreate,
     "everstar" => BezgelorWorld.Cinematic.EverstarGroveOnCreate,
     "crimson" => BezgelorWorld.Cinematic.CrimsonIsleOnCreate,
     "levian" => BezgelorWorld.Cinematic.LevianBayOnCreate,
-    "tutorial" => BezgelorWorld.Cinematic.NoviceTutorialOnEnter
+    "tutorial" => BezgelorWorld.Cinematic.NoviceTutorialOnEnter,
+    "trailer" => ServerTrailer.parts(),
+    "trailer_exile_fleet" => ServerTrailer.ExileFleet,
+    "trailer_dominion_fleet" => ServerTrailer.DominionFleet,
+    "trailer_exile_landing" => ServerTrailer.ExileLanding,
+    "trailer_dominion_landing" => ServerTrailer.DominionLanding,
+    "trailer_brawl" => ServerTrailer.Brawl
   }
 
   @usage "Usage: /c script list | errors | reload | signal <name> [boss] | cinematic <" <>
@@ -94,9 +105,10 @@ defmodule BezgelorWorld.Script.Commands do
 
   def run(["cinematic", name], zone, guid) do
     case Map.fetch(@cinematics, name) do
-      {:ok, module} ->
-        :ok = Instance.scripts(zone, {:cinematic, guid, module})
-        "Playing #{module.name()}."
+      {:ok, modules} ->
+        modules = List.wrap(modules)
+        for module <- modules, do: :ok = Instance.scripts(zone, {:cinematic, guid, module})
+        "Playing #{Enum.map_join(modules, ", ", & &1.name())}."
 
       :error ->
         @usage
