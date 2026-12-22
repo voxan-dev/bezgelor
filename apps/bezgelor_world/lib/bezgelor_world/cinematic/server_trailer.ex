@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Cinematic.ServerTrailer do
   @moduledoc """
   A trailer for the server, played in the client and recorded there: the ships of the Exiles and of the Dominion reach Nexus by
-  turns, then one fighter of each playable race. `/c script cinematic trailer` plays `parts/0` one after the other;
+  turns, then one fighter of each playable race. `/c script cinematic trailer` plays them as one film (`ServerTrailer.Film`);
   `trailer_exile_fleet` and so on play one part. What happens to the picture afterwards (slow motion, black and white, the logo,
   the rewind) is the edit's: `tools/trailer/edit_trailer.py`.
 
@@ -19,21 +19,9 @@ defmodule BezgelorWorld.Cinematic.ServerTrailer do
   """
   import BezgelorWorld.Cinematic
 
-  alias BezgelorWorld.Cinematic.ServerTrailer
-
   @height 20_000.0
   @first_camera 7
   @mute_game_audio 21_853
-
-  @doc "The trailer's parts, in order."
-  def parts,
-    do: [
-      ServerTrailer.ExileFleet,
-      ServerTrailer.DominionFleet,
-      ServerTrailer.ExileLanding,
-      ServerTrailer.DominionLanding,
-      ServerTrailer.Brawl
-    ]
 
   @doc """
   A fleet in space. `scene`: `:actors` (Creature2 ids, the camera first), `:shots` (`[{VisualEffect that plays the shot's sequence,

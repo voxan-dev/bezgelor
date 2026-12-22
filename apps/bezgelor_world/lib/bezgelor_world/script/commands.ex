@@ -45,7 +45,7 @@ defmodule BezgelorWorld.Script.Commands do
     "crimson" => BezgelorWorld.Cinematic.CrimsonIsleOnCreate,
     "levian" => BezgelorWorld.Cinematic.LevianBayOnCreate,
     "tutorial" => BezgelorWorld.Cinematic.NoviceTutorialOnEnter,
-    "trailer" => ServerTrailer.parts(),
+    "trailer" => ServerTrailer.Film,
     "trailer_exile_fleet" => ServerTrailer.ExileFleet,
     "trailer_dominion_fleet" => ServerTrailer.DominionFleet,
     "trailer_exile_landing" => ServerTrailer.ExileLanding,
@@ -105,10 +105,9 @@ defmodule BezgelorWorld.Script.Commands do
 
   def run(["cinematic", name], zone, guid) do
     case Map.fetch(@cinematics, name) do
-      {:ok, modules} ->
-        modules = List.wrap(modules)
-        for module <- modules, do: :ok = Instance.scripts(zone, {:cinematic, guid, module})
-        "Playing #{Enum.map_join(modules, ", ", & &1.name())}."
+      {:ok, module} ->
+        :ok = Instance.scripts(zone, {:cinematic, guid, module})
+        "Playing #{module.name()}."
 
       :error ->
         @usage

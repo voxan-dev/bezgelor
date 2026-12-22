@@ -42,6 +42,7 @@ defmodule BezgelorWorld.CinematicTest do
     RageLogicArrival,
     RageLogicBossIntro,
     RageLogicDeparture,
+    ServerTrailer.Film,
     ServerTrailer.ExileFleet,
     ServerTrailer.DominionFleet,
     ServerTrailer.ExileLanding,
@@ -443,9 +444,9 @@ defmodule BezgelorWorld.CinematicTest do
 
   test "the server trailer: its parts by turns, a ship of each faction and then one fighter of each playable race" do
     assert [ServerTrailer.ExileFleet, ServerTrailer.DominionFleet, ServerTrailer.ExileLanding, ServerTrailer.DominionLanding, ServerTrailer.Brawl] =
-             ServerTrailer.parts()
+             Enum.map(ServerTrailer.Film.parts(), &elem(&1, 0))
 
-    assert BezgelorWorld.Script.Commands.cinematics()["trailer"] == ServerTrailer.parts()
+    assert BezgelorWorld.Script.Commands.cinematics()["trailer"] == ServerTrailer.Film
 
     names = for {creature, _} <- ServerTrailer.Brawl.fighters(), do: elem(BezgelorData.get_creature(creature), 1).description
     # Human, Mordesh, Granok, Aurin; Draken, Mechari, Chua, and the Cassian, whom the table's text names by his class alone.
@@ -454,6 +455,42 @@ defmodule BezgelorWorld.CinematicTest do
     end
 
     assert length(names) == 8
+  end
+
+  test "the server trailer as one film: no gap between the parts, and in each only its own actors and one sky" do
+    packets = packets(ServerTrailer.Film, @exile)
+    [%{delay: duration} | _] = packets
+    assert duration == 52_000
+
+    added = for %World.ServerCinematicActorAdd{} = a <- packets, into: %{}, do: {a.unit_id, a}
+    removed = for %World.ServerCinematicActorRemove{} = a <- packets, into: %{}, do: {a.unit_id, a.delay}
+    attached = for %World.ServerCinematicCameraAttach{} = a <- packets, do: {a.delay, a.parent_unit_id}
+    views = for %World.ServerCinematicCameraPosVel{target: false} = p <- packets, do: p.delay
+    cuts = Enum.map(attached, &elem(&1, 0)) ++ views
+    assert [0, 5000, 10_000, 15_000, 20_000, 26_000, 32_000 | _] = cuts
+    assert cuts == Enum.sort(cuts)
+
+    # A camera is there from the start until the cut to the next part.
+    for {at, unit} <- attached, do: assert(added[unit].delay == 0 and removed[unit] > at)
+
+    # Nobody plays before they are there or after they are gone, and all of them are gone at the end.
+    for {unit, actor} <- added do
+      assert removed[unit] <= duration
+      plays = for %World.ServerCinematicVisualEffectAdd{unit_id: ^unit} = v <- packets, do: v.delay
+      assert plays != [] and Enum.all?(plays, &(&1 >= actor.delay and &1 < removed[unit]))
+      assert [%{delay: turned}] = for(%World.ServerCinematicActorAngle{unit_id: ^unit} = a <- packets, do: a)
+      assert turned == actor.delay
+    end
+
+    on_screen = fn at -> for {unit, a} <- added, a.delay <= at and at < removed[unit], uniq: true, do: a.creature2_id end
+    fleets = fn at -> for id <- on_screen.(at), id in 60_040..60_053 or id in 60_101..60_119, uniq: true, do: id < 60_100 end
+    assert fleets.(9_999) == [true]
+    assert fleets.(10_000) == [false]
+    assert fleets.(20_000) == []
+
+    skies = for %World.ServerCinematicVisualEffectAdd{visual_effect_id: id} = v when id in [40_240, 39_028] <- packets, do: v
+    ends = for %World.ServerCinematicVisualEffectEnd{} = e <- packets, into: %{}, do: {e.visual_effect_unique_id, e.delay}
+    assert [{40_240, 0, 10_000}, {39_028, 10_000, 20_000}] = Enum.map(skies, &{&1.visual_effect_id, &1.delay, ends[&1.visual_effect_unique_id]})
   end
 
   test "the server trailer's brawl: opponents face each other, strike by turns, and the last blows end before the scene" do
