@@ -221,6 +221,7 @@ defmodule BezgelorWorld.Script do
                       on_remove_from_map: 2,
                       on_enter_zone: 3,
                       on_cinematic_end: 3,
+                      on_objective_teleport: 3,
                       on_unit_death: 3,
                       on_unit_evade: 2,
                       on_public_event_finish: 3,
