@@ -12,7 +12,10 @@ defmodule BezgelorWorld.CinematicTest do
   alias BezgelorWorld.Cinematic
 
   alias BezgelorWorld.Cinematic.{
+    CrimsonIsleDominionInvasion,
+    CrimsonIsleEldanAnnihilator,
     CrimsonIsleOnCreate,
+    CrimsonIsleShieldGenerator,
     ElderootAwakens,
     ElderootBurns,
     EverstarGroveOnCreate,
@@ -27,7 +30,10 @@ defmodule BezgelorWorld.CinematicTest do
   @cinematics [
     NorthernWildsOnCreate,
     EverstarGroveOnCreate,
+    CrimsonIsleDominionInvasion,
+    CrimsonIsleEldanAnnihilator,
     CrimsonIsleOnCreate,
+    CrimsonIsleShieldGenerator,
     LevianBayOnCreate,
     NoviceTutorialOnEnter,
     NoviceTutorialCombatProjector,
