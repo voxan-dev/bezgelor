@@ -8,10 +8,11 @@ defmodule BezgelorWorld.Cinematic.ServerTrailer do
   It copies no retail cinematic. The models, their sequences and their cameras are the client's:
 
     * the fleets are the actors of "GC101 - Exile Story Intro" and "GC102 - Dominion Story Intro" (Creature2), each with its own
-      Nexus and sky. Their sequences "Cinematic_Misc_01" to "_05" are the shots, and the camera model carries the camera on its
-      attachment 40, so a shot is one VisualEffect on every actor and needs no camera change;
+      Nexus and sky. Their sequences "Cinematic_Misc_01" to "_05" are the shots, each with a camera of its own in the camera
+      model: ids 7 to 11 for the Exiles, 7 to 10 for the Dominion. ServerCinematicCameraAttach names such a camera id. The
+      model's attachment 40 is not one: the client got it once, showed one still picture and crashed;
     * the landings are "GC142" (Exile transport) and "GC141" (Dominion transport), 10 s, with the camera model all planet
-      arrivals share.
+      arrivals share (camera 7).
 
   Chosen here: which shots, how long each is held, that the fleets are 20,000 units above the viewer (the client's space scene
   reaches 16,000 units around its origin, and the ground must stay outside it), and that the ships land where the viewer stands.
@@ -21,7 +22,7 @@ defmodule BezgelorWorld.Cinematic.ServerTrailer do
   alias BezgelorWorld.Cinematic.ServerTrailer
 
   @height 20_000.0
-  @camera_attachment 40
+  @first_camera 7
   @mute_game_audio 21_853
 
   @doc "The trailer's parts, in order."
@@ -36,11 +37,13 @@ defmodule BezgelorWorld.Cinematic.ServerTrailer do
 
   @doc """
   A fleet in space. `scene`: `:actors` (Creature2 ids, the camera first), `:shots` (`[{VisualEffect that plays the shot's sequence,
-  how long it is held}]`), `:sky` and `:sound` (VisualEffects).
+  the shot's camera, how long it is held}]`), `:sky` and `:sound` (VisualEffects).
   """
   def fleet(%{position: {x, y, z}} = viewer, scene) do
     {shots, duration} =
-      Enum.map_reduce(scene.shots, 0, fn {effect, held}, at -> {{effect, at, held}, at + held} end)
+      Enum.map_reduce(scene.shots, 0, fn {effect, camera, held}, at ->
+        {{effect, camera, at, held}, at + held}
+      end)
 
     keyframes = [
       visual_effect(scene.sky, viewer.guid),
@@ -48,28 +51,35 @@ defmodule BezgelorWorld.Cinematic.ServerTrailer do
       visual_effect(scene.sound, viewer.guid)
     ]
 
-    ships(scene.actors, {x, y + @height, z}, duration, fn ->
-      for {effect, at, held} <- shots, do: visual_effect(effect, 0, delay: at, duration: held)
+    cameras = for {_, camera, at, _} <- shots, do: {camera, at}
+
+    ships(scene.actors, {x, y + @height, z}, duration, cameras, fn ->
+      for {effect, _, at, held} <- shots, do: visual_effect(effect, 0, delay: at, duration: held)
     end)
     |> add_keyframes(keyframes)
   end
 
   @doc "A transport comes down over the viewer's place: `actors` are the camera and the ship."
   def landing(viewer, actors),
-    do: ships(actors, viewer.position, 10_000, fn -> [visual_effect(45_237)] end)
+    do:
+      ships(actors, viewer.position, 10_000, [{@first_camera, 0}], fn ->
+        [visual_effect(45_237)]
+      end)
 
-  defp ships([camera | _] = actors, origin, duration, effects) do
+  defp ships([camera | _] = actors, origin, duration, cameras, effects) do
     c =
       for creature <- actors, reduce: framed(duration, 500) do
-        c -> add_actor(c, actor(creature, 0x6, 0.0, origin), effects.())
+        c -> add_actor(c, actor(creature, 0x6, :math.pi(), origin), effects.())
       end
 
-    add_camera(
-      c,
-      []
-      |> camera_attach(get_actor(c, camera), 0, @camera_attachment)
-      |> camera_transition(0, 0, 0, 0, 0)
-    )
+    camera = get_actor(c, camera)
+
+    shots =
+      for {id, at} <- cameras, reduce: [] do
+        shots -> shots |> camera_attach(camera, at, id) |> camera_transition(at, 0, 0, 0, 0)
+      end
+
+    add_camera(c, shots)
   end
 
   @doc "An empty cinematic of `duration` ms that fades in from black and out to black within `fade` ms."
@@ -82,13 +92,13 @@ defmodule BezgelorWorld.Cinematic.ServerTrailer do
 end
 
 defmodule BezgelorWorld.Cinematic.ServerTrailer.ExileFleet do
-  @moduledoc "The Exile fleet before Nexus: the ark ship from afar, then close by (see `BezgelorWorld.Cinematic.ServerTrailer`)."
+  @moduledoc "The Exile fleet before Nexus: past the ark ship, then the whole of it (see `BezgelorWorld.Cinematic.ServerTrailer`)."
   use BezgelorWorld.Cinematic
 
-  # The first sequence is 13.4 s long, of which 6 are shown; the second is shown whole.
+  # The first sequence is 13.4 s long, the third 7.5 s.
   @scene %{
     actors: [60_039] ++ Enum.to_list(60_040..60_053) ++ [63_250],
-    shots: [{11_096, 6000}, {11_097, 3700}],
+    shots: [{11_096, 7, 5000}, {11_098, 9, 5000}],
     sky: 40_240,
     sound: 38_966
   }
@@ -101,10 +111,10 @@ defmodule BezgelorWorld.Cinematic.ServerTrailer.DominionFleet do
   @moduledoc "The Dominion fleet over Nexus, in two shots (see `BezgelorWorld.Cinematic.ServerTrailer`)."
   use BezgelorWorld.Cinematic
 
-  # 60106, the fifth ark ship, has no model in the client. The third sequence is 11.5 s long, the fourth 23.9 s.
+  # 60106, the fifth ark ship, has no model in the client. The first sequence is 14.8 s long, the second 7.7 s.
   @scene %{
     actors: [60_100] ++ Enum.to_list(60_101..60_105) ++ Enum.to_list(60_107..60_119),
-    shots: [{11_098, 6000}, {15_318, 4000}],
+    shots: [{11_096, 7, 5000}, {11_097, 8, 5000}],
     sky: 39_028,
     sound: 38_970
   }

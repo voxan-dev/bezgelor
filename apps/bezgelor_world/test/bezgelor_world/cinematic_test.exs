@@ -399,9 +399,9 @@ defmodule BezgelorWorld.CinematicTest do
   end
 
   test "the server trailer's fleets: Exile and Dominion ships of the client's story intros, a shot after the other, high above" do
-    for {module, camera, prefix, effects, sky} <- [
-          {ServerTrailer.ExileFleet, 60_039, "GC101 - Exile Story Intro", [{11_096, 0}, {11_097, 6000}], 40_240},
-          {ServerTrailer.DominionFleet, 60_100, "GC102 - Dominion Story Intro", [{11_098, 0}, {15_318, 6000}], 39_028}
+    for {module, camera, prefix, effects, cameras, sky} <- [
+          {ServerTrailer.ExileFleet, 60_039, "GC101 - Exile Story Intro", [{11_096, 0}, {11_098, 5000}], [{7, 0}, {9, 5000}], 40_240},
+          {ServerTrailer.DominionFleet, 60_100, "GC102 - Dominion Story Intro", [{11_096, 0}, {11_097, 5000}], [{7, 0}, {8, 5000}], 39_028}
         ] do
       packets = packets(module, @exile)
       actors = for %World.ServerCinematicActorAdd{} = a <- packets, do: a
@@ -421,7 +421,23 @@ defmodule BezgelorWorld.CinematicTest do
 
       assert [_] = for(%World.ServerCinematicVisualEffectAdd{visual_effect_id: ^sky, unit_id: unit} <- packets, unit == @exile.guid, do: unit)
       parent = hd(actors).unit_id
-      assert [%{attach_id: 40, parent_unit_id: ^parent}] = for(%World.ServerCinematicCameraAttach{} = a <- packets, do: a)
+      # Each sequence has its own camera in the camera model.
+      attached = for %World.ServerCinematicCameraAttach{} = a <- packets, do: a
+      assert cameras == Enum.map(attached, &{&1.attach_id, &1.delay})
+      assert Enum.all?(attached, &(&1.parent_unit_id == parent))
+    end
+  end
+
+  test "the server trailer attaches the view to cameras its models have, never to their attachment 40" do
+    for {module, ids} <- [
+          {ServerTrailer.ExileFleet, 7..11},
+          {ServerTrailer.DominionFleet, 7..10},
+          {ServerTrailer.ExileLanding, [7]},
+          {ServerTrailer.DominionLanding, [7]}
+        ] do
+      attached = for %World.ServerCinematicCameraAttach{} = a <- packets(module, @exile), do: a.attach_id
+      assert attached != []
+      assert Enum.all?(attached, &(&1 in ids))
     end
   end
 
