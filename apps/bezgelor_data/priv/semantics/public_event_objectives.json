@@ -1549,6 +1549,160 @@
      ],
      "issue": "#242",
      "reason": "A dungeon or expedition script names objective 846 (type 0, Challenge) of event 161 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "boss_objective: 483",
+     "ids": [
+      483,
+      614,
+      493,
+      505,
+      639,
+      641,
+      497,
+      494
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objectives 483, 614, 493, 505, 639, 641, 497, 494 of event 166 by id: the objectives of the Moldwood wing, opened as the group gets there. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "boss_objective: 486",
+     "ids": [
+      486,
+      615,
+      495,
+      1366,
+      504,
+      499,
+      503,
+      500
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objectives 486, 615, 495, 1366, 504, 499, 503, 500 of event 166 by id: the objectives of the Temple wing, opened as the group gets there. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "@terrace %{boss_objective: 480",
+     "ids": [
+      480,
+      613,
+      629,
+      501,
+      630,
+      496
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objectives 480, 613, 629, 501, 630, 496 of event 166 by id: the objectives of the Lifeweaver Terrace, opened as the group gets there. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 479",
+     "ids": [
+      479
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 479 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 483",
+     "ids": [
+      483
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 483 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 486",
+     "ids": [
+      486
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 486 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 480",
+     "ids": [
+      480
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 480 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 492",
+     "ids": [
+      492
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 492 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 493",
+     "ids": [
+      493
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 493 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 639",
+     "ids": [
+      639
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 639 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 494",
+     "ids": [
+      494
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 494 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 1366",
+     "ids": [
+      1366
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 1366 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 504",
+     "ids": [
+      504
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 504 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 500",
+     "ids": [
+      500
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 500 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "=> 629",
+     "ids": [
+      629
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 629 of event 166 by id: the encounter's own objective, done when it falls. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
     }
    ],
    "next_experiment": "",
@@ -2041,6 +2195,17 @@
      ],
      "issue": "bez-wnxy",
      "reason": "The Winterfest AutoMania script (public event 679) names the display count of TargetGroup 12429 by id to read its status: the store's Salesbots and Helperbot come out while it runs and stand down when it is done."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden_bosses.ex",
+     "match": "when objective in [613, 614, 615]",
+     "ids": [
+      613,
+      614,
+      615
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objectives 613, 614, 615 of event 166 by id: the group is in the area. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
     }
    ],
    "next_experiment": "",
@@ -2345,6 +2510,24 @@
      ],
      "issue": "#242",
      "reason": "A dungeon or expedition script names objectives 451 (type 4, Optional), 461 (type 4, Optional) of event 161 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "@relics_objective 481",
+     "ids": [
+      481
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 481 of event 166 by id: a relic taken counts it. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "@place_objective 482",
+     "ids": [
+      482
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 482 of event 166 by id: the relics are placed. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
     }
    ],
    "next_experiment": "Send a bitmask count for types 4 and 18 and see whether the tracker ticks the entries; decompile the status apply function at the point it tests types 4/18.",
@@ -2807,15 +2990,6 @@
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
-     "match": "@no_falling 2211",
-     "ids": [
-      2211
-     ],
-     "issue": "#242",
-     "reason": "A dungeon or expedition script names objective 2211 (type 5, Challenge) of event 166 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
-    },
-    {
-     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
      "match": "@full_health 2212",
      "ids": [
       2212
@@ -2867,15 +3041,6 @@
      ],
      "issue": "#242",
      "reason": "A dungeon or expedition script names objective 1503 (type 5, Challenge) of event 166 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
-    },
-    {
-     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
-     "match": "@kill_enemies 5346",
-     "ids": [
-      5346
-     ],
-     "issue": "#242",
-     "reason": "A dungeon or expedition script names objective 5346 (type 5, Optional) of event 166 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
@@ -3621,6 +3786,15 @@
      ],
      "issue": "#242",
      "reason": "The Chain Store station of the SuperMall (event 679): objective 4540 is the loss rule that follows the five-minute goal; the script succeeds the count when it fires. The data gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "@escort_objective 662",
+     "ids": [
+      662
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 662 of event 166 by id: done at the end of Selene's walk. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
     }
    ],
    "next_experiment": "",
@@ -4346,15 +4520,6 @@
      "reason": "A dungeon or expedition script names objective 449 (type 9, Main) of event 161 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
     },
     {
-     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
-     "match": "_event, :advance, @event, 655",
-     "ids": [
-      655
-     ],
-     "issue": "#242",
-     "reason": "A dungeon or expedition script names objective 655 (type 9, Main) of event 166 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
-    },
-    {
      "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex",
      "match": "@vortex_objective %{alpha: 395, beta: 396, delta: 397}",
      "ids": [
@@ -4383,6 +4548,15 @@
      ],
      "issue": "#242",
      "reason": "A dungeon or expedition script names objective 2519 (type 9, Challenge) of event 157 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/sanctuary_of_the_swordmaiden.ex",
+     "match": "@ritual_objective 655",
+     "ids": [
+      655
+     ],
+     "issue": "#242",
+     "reason": "The dungeon's map script names objective 655 of event 166 by id: done with the Spiritual Revival. The data (type, count, TargetGroup) gives no way to know which objectives belong to which area of a run."
     }
    ],
    "next_experiment": "",

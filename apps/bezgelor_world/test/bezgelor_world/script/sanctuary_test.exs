@@ -165,7 +165,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
 
       count = fn ids -> Enum.count(spawns, &(&1.creature_id in ids)) end
 
-      for id <- [493, 494, 495, 496, 499, 500, 501, 502, 503, 504, 505, 627, 629, 630, 639, 641, 1366] do
+      for id <- [493, 494, 495, 496, 499, 500, 501, 503, 504, 505, 629, 630, 639, 641, 1366] do
         o = objectives[id]
         kill = get_in(credit, [id, :kill]) || []
         tg = if o.object_id && o.object_id > 0, do: BezgelorData.Paths.target_group_creatures(o.object_id), else: []
@@ -199,7 +199,27 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert Enum.find(doc()["spawns"], &(&1["id"] == "ssm-selene"))["phase"] == 1
       assert Instances.phase_spawns(doc(), :normal, 1) |> Enum.map(& &1.creature_id) == [@selene]
       assert Instances.phase_spawns(doc(), :veteran, 1) |> Enum.map(& &1.creature_id) == [@selene_vet]
-      assert Instances.spawns(doc(), :normal) |> Enum.count(&(&1.phase == 0 and &1.role == "boss")) == 4
+    end
+
+    test "each wing is a phase of its own: its boss, its three minibosses and its trash; the rest stands in every run" do
+      encounters = fn phase -> Instances.phase_spawns(doc(), :normal, phase) |> Enum.map(& &1.encounter) |> Enum.reject(&is_nil/1) |> Enum.sort() end
+      assert encounters.(0) == ~w(guardian ondu shallaos)
+      assert encounters.(2) == ~w(khalee ravager skash torian)
+      assert encounters.(3) == ~w(dareia demon moldjaw rayna)
+
+      # the wings lie on the two sides of the hub
+      assert Enum.all?(Instances.phase_spawns(doc(), :normal, 2), &(elem(&1.position, 0) < 3960.0))
+      assert Enum.all?(Instances.phase_spawns(doc(), :normal, 3), &(elem(&1.position, 0) > 4590.0))
+    end
+
+    test "the group starts at the south end of the Approach, an exit portal behind it, and looks north to Shallaos" do
+      start = Instances.start(doc())
+      assert start.position == {4259.66, -840.48, -4245.1}
+      # a unit's forward is (-sin yaw, -cos yaw)
+      assert -:math.cos(start.yaw) > 0.9
+      assert {:ok, %{direction: :exit}} = BezgelorWorld.Instances.portal(52_412)
+      portal = Enum.find(Instances.spawns(doc(), :normal), &(&1.creature_id == 52_412))
+      assert BezgelorWorld.Script.Context.distance(portal.position, start.position) < 30.0
     end
   end
 
@@ -256,35 +276,36 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       %{e | objectives: objectives}
     end
 
-    @bosses [479, 480, 483, 486, 492]
-    @optional [493, 494, 495, 496, 497, 499, 500, 501, 502, 503, 504, 505, 627, 629, 630, 639, 641, 1366]
-    @challenges [1503, 1504, 1506, 2211, 2212, 2383, 2384, 2385, 2386, 2387]
+    # what a Moldwood run offers (a temple run is worth the same)
+    @bosses [479, 483, 480, 492]
+    @optional [493, 505, 639, 641, 494, 629, 501]
+    @normal [1504, 2212]
+    @veteran [1504, 2212, 2383, 2384, 2385, 2387]
 
     defp done(ids), do: for(id <- ids, do: {id, :succeeded})
+    defp points(ids), do: PublicEvent.medal_points(event(done(ids)))
+    defp medal(ids), do: PublicEvent.medal_tier(event(done(ids)), 0)
 
-    test "the thresholds follow the launch rule: bronze bosses + optionals + Kill Enemies, silver + the 60-minute bonus, gold + the challenges" do
-      assert Definitions.get(166).thresholds == [9400, 11_600, 14_300]
-      assert PublicEvent.medal_points(event(done(@bosses))) == 2000
-      assert PublicEvent.medal_points(event(done(@bosses ++ @optional ++ [5346]))) == 9400
-      assert PublicEvent.medal_points(event(done(@bosses ++ @optional ++ [5346, 3204]))) == 11_600
-      assert PublicEvent.medal_points(event(done(@bosses ++ @optional ++ [5346, 3204] ++ @challenges))) == 14_300
+    test "a run offers 6500 points on normal, 7700 on veteran; in time is bronze, four optionals silver, nearly everything gold" do
+      assert Definitions.get(166).thresholds == [3800, 5000, 6200]
+      assert points(@bosses ++ @optional ++ [3204 | @normal]) == 6500
+      assert points(@bosses ++ @optional ++ [3204, 1506 | @veteran]) == 7700
 
-      assert PublicEvent.medal_tier(event(done(@bosses)), 0) == 0
-      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional)), 0) == 0
-      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional ++ [5346])), 0) == 1
-      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional ++ [5346, 3204])), 0) == 2
-      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional ++ [5346, 3204] ++ Enum.drop(@challenges, 1))), 0) == 2
-      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional ++ [5346, 3204] ++ @challenges)), 0) == 3
-      # the nine challenges with points (2700) are worth more than the timer bonus (2200): a late clear with all of them is silver
-      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional ++ [5346] ++ @challenges)), 0) == 2
-      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional ++ [5346, 1506, 2211, 2212, 2383, 2384])), 0) == 1
+      assert medal(@bosses) == 0
+      assert medal(@bosses ++ [3204]) == 1
+      assert medal(@bosses ++ [3204] ++ Enum.take(@optional, 3)) == 1
+      assert medal(@bosses ++ [3204] ++ Enum.take(@optional, 4)) == 2
+      assert medal(@bosses ++ [3204] ++ @optional) == 2
+      assert medal(@bosses ++ [3204] ++ @optional ++ [2212]) == 3
+      # too late for the bonus: everything else is still bronze
+      assert medal(@bosses ++ @optional ++ @normal) == 1
     end
 
-    test "the definition: the sequence, the challenges held unless failed, the Revival's own event" do
+    test "the definition: the steps every run has, what no recorded tracker showed is left out, the Revival's own event" do
       d = Definitions.get(166)
       assert d.medal == :points
-      assert d.hold_unless_failed == [1506, 2211, 2212, 2383, 2384, 2385, 2386, 2387, 1503]
-      assert d.sequence == [[479], [480, 483, 486, 481], [482], [655], [492]]
+      assert d.sequence == [[479], [481], [482], [655], [662], [492]]
+      assert d.omit == [502, 627, 628, 2211, 5346]
       assert Definitions.get(145).medal == :points and Definitions.get(161).medal == :points
       assert Definitions.get(202).sequence == [[678], [677]]
     end
@@ -419,9 +440,10 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     end
 
     test "a touched chime stacks Resonance on the player and the map script counts it; 25 stacks lose challenge 2383" do
-      zone = dungeon_zone()
+      zone = dungeon_zone(1)
       player = join(zone, position: {500.0, 0.0, 500.0})
-      assert eventually(fn -> public_events(zone)[166] end, 3_000)
+      Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => "shallaos"}})
+      assert eventually(fn -> status_of(zone, 2383) == :active end, 3_000)
 
       # a chime next to the player
       Instance.scripts(zone, {:signal_maps, :spawn, {40_382, {500.5, 0.0, 500.0}, 40}})
@@ -756,7 +778,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     end
   end
 
-  defp dungeon_zone(difficulty \\ 0) do
+  # (the wing is drawn when the zone starts: the test picks it as a GM does)
+  defp dungeon_zone(difficulty \\ 0, wing \\ :moldwood) do
     zone =
       start_zone(
         scripts: [
@@ -769,25 +792,129 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       )
 
     assert eventually(fn -> public_events(zone)[166] end, 3_000), "event 166 did not start: #{inspect(script_errors(zone), limit: 4)}"
+    Instance.scripts(zone, {:signal_maps, "wing_#{wing}", nil})
+    assert eventually(fn -> dungeon_state(zone).wing == wing end, 3_000)
     zone
   end
 
+  defp dungeon_state(zone), do: script_state(zone, "SanctuaryOfTheSwordmaiden")
+  defp down(zone, boss), do: Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => boss}})
+  defp all?(zone, ids, status), do: Enum.all?(ids, &(status_of(zone, &1) == status))
+
   describe "the map script: the flow" do
-    test "starts the event: Shallaos is the first step; the wings, the relics and the challenges are held" do
-      zone = dungeon_zone()
-      assert eventually(fn -> status_of(zone, 479) == :active end, 2_000)
-      assert status_of(zone, 480) == :inactive and status_of(zone, 492) == :inactive
-      assert status_of(zone, 3204) == :active and status_of(zone, 1506) == :active and status_of(zone, 495) == :active
+    @entry %{614 => {3820.9, -808.0, -3322.5}, 615 => {4666.1, -812.0, -3318.4}, 613 => {4229.3, -810.0, -2882.8}}
+
+    test "starts with Shallaos; one of the two wings stands, the other is empty; a GM may swap them until Shallaos dies" do
+      zone = dungeon_zone(0, :moldwood)
+      assert eventually(fn -> all?(zone, [479, 3204], :active) end, 2_000)
+      assert all?(zone, [480, 481, 483, 486, 492, 495, 614, 615, 1506], :inactive)
+      assert eventually(fn -> creature_count(zone, @skash, {3607.0, -728.0, -3484.0}, 30.0) == 1 end, 3_000), "Skash"
+      assert creature_count(zone, @rayna, {5040.0, -758.0, -3319.0}, 100.0) == 0, "no Rayna"
+
+      Instance.scripts(zone, {:signal_maps, "wing_temple", nil})
+      assert eventually(fn -> creature_count(zone, @rayna, {5040.0, -758.0, -3319.0}, 30.0) == 1 end, 3_000), "Rayna"
+      assert eventually(fn -> creature_count(zone, @skash, {3607.0, -728.0, -3484.0}, 100.0) == 0 end, 3_000), "no Skash"
+      assert status_of(zone, 495) == :active, "the Zealots are the temple run's"
+
+      down(zone, "shallaos")
+      assert eventually(fn -> status_of(zone, 615) == :active end, 3_000)
+      Instance.scripts(zone, {:signal_maps, "wing_moldwood", nil})
+      Process.sleep(200)
+      assert dungeon_state(zone).wing == :temple
+      assert script_errors(zone) == []
+    end
+
+    test "both wings are drawn" do
+      drawn = for _ <- 1..40, do: Enum.random(Dungeon.wings())
+      assert Enum.sort(Dungeon.wings()) == [:moldwood, :temple]
+      assert length(Enum.uniq(drawn)) == 2
+    end
+
+    for {wing, boss, entry, boss_objective, way, inside, one_of, terrace} <- [
+          {:moldwood, "skash", 614, 483, [493, 505], [639, 1504], [641, 497], 494},
+          {:temple, "rayna", 615, 486, [1366], [504, 1503], [499, 503], 500}
+        ] do
+      test "a #{wing} run: the objectives open area by area, on to the relics' placing" do
+        [wing, boss, entry, boss_objective, way, inside, one_of, terrace] =
+          unquote(Macro.escape([wing, boss, entry, boss_objective, way, inside, one_of, terrace]))
+
+        zone = dungeon_zone(0, wing)
+        down(zone, "shallaos")
+        assert eventually(fn -> all?(zone, [481, entry | way], :active) end, 3_000)
+        assert status_of(zone, 479) == :succeeded
+        assert all?(zone, [boss_objective, 613, 480, 482 | inside ++ one_of], :inactive), "nothing of the wing before its entry"
+
+        # one member at the entry is enough
+        player = join(zone, position: @entry[entry])
+        assert eventually(fn -> status_of(zone, entry) == :succeeded end, 4_000), "the entry"
+        assert eventually(fn -> all?(zone, [boss_objective | inside], :active) end, 3_000)
+        assert Enum.count(one_of, &(status_of(zone, &1) == :active)) == 1, "one of the wing's objectives"
+        assert all?(zone, [613, terrace], :inactive)
+
+        down(zone, boss)
+        assert eventually(fn -> all?(zone, [613, terrace], :active) end, 3_000)
+        assert status_of(zone, boss_objective) == :succeeded
+        assert status_of(zone, 480) == :inactive
+
+        Instance.player_moved(zone, player, @entry[613], {0.0, 0.0, 0.0})
+        assert eventually(fn -> all?(zone, [480, 629], :active) end, 4_000), "the terrace"
+        assert Enum.count([501, 630, 496], &(status_of(zone, &1) == :active)) == 1
+        down(zone, "ondu")
+        assert eventually(fn -> status_of(zone, 480) == :succeeded end, 3_000)
+        assert status_of(zone, 482) == :inactive, "the relics are not collected yet"
+
+        # what no recorded tracker showed is not on ours
+        assert Enum.all?([502, 627, 628, 2211, 5346], &(status_of(zone, &1) == nil))
+        # normal has no boss challenge
+        assert all?(zone, [1506, 2383, 2384, 2385, 2386, 2387], :inactive)
+        assert script_errors(zone) == []
+      end
+    end
+
+    test "bosses killed out of order: the run moves past their steps" do
+      zone = dungeon_zone(0, :moldwood)
+      down(zone, "ondu")
+      down(zone, "skash")
+      assert eventually(fn -> MapSet.equal?(dungeon_state(zone).downed, MapSet.new(["ondu", "skash"])) end, 3_000)
+      assert dungeon_state(zone).stage == :start
+      down(zone, "shallaos")
+      assert eventually(fn -> all?(zone, [479, 614, 483, 613, 480], :succeeded) end, 3_000)
+      assert dungeon_state(zone).stage == :ondu
+      assert status_of(zone, 481) == :active
+    end
+
+    test "a tester's start at a boss brings his wing and passes what is before him" do
+      zone = dungeon_zone(0, :moldwood)
+      # 4 is Rayna in the instance data's list
+      Instance.scripts(zone, {:signal_maps, "goto", %{boss: 4}})
+      assert eventually(fn -> all?(zone, [479, 615], :succeeded) and all?(zone, [486, 504, 481], :active) end, 3_000)
+      assert dungeon_state(zone).wing == :temple
+      assert eventually(fn -> creature_count(zone, @rayna, {5040.0, -758.0, -3319.0}, 30.0) == 1 end, 3_000)
+      # Ondu is before her in the list and not spawned: his step is passed once she is down, and the relics are complete with hers
+      down(zone, "rayna")
+      assert eventually(fn -> all?(zone, [486, 613, 480], :succeeded) end, 3_000)
+
+      zone = dungeon_zone(0, :temple)
+      Instance.scripts(zone, {:signal_maps, "goto", %{boss: 5}})
+      assert eventually(fn -> all?(zone, [479, 486, 480, 481, 482, 655, 662], :succeeded) and status_of(zone, 492) == :active end, 3_000)
+      assert eventually(fn -> creature_count(zone, @selene, {4248.0, -785.0, -3312.0}, 30.0) == 1 end, 3_000), "Selene"
+
+      for {n, boss} <- Enum.with_index(doc()["encounters"], 1) |> Enum.map(fn {e, n} -> {n, e["id"]} end) do
+        assert {{_, _, _}, yaw} = Dungeon.boss_start(n), boss
+        assert is_float(yaw)
+      end
+
+      assert Dungeon.boss_start(13) == nil
     end
 
     test "a boss that falls leaves its relic (Shallaos Blood, Ondu Body, Skash Spirit, Rayna Mind) and the wing bosses a teleporter pad" do
       zone = dungeon_zone()
       Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => "shallaos"}})
-      assert eventually(fn -> creature_count(zone, 28_652, {4259.0, -799.0, -3876.0}, 50.0) == 1 end, 3_000), "the Blood relic"
+      assert eventually(fn -> creature_count(zone, 28_652, {4250.17, -800.76, -3903.15}, 3.0) == 1 end, 3_000), "the Blood relic"
 
       Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => "ondu"}})
-      assert eventually(fn -> creature_count(zone, 28_638, {4033.0, -773.0, -2550.0}, 50.0) == 1 end, 3_000), "the Body relic"
-      assert eventually(fn -> creature_count(zone, 71_113, {4039.0, -773.0, -2550.0}, 50.0) == 1 end, 3_000), "the pad"
+      assert eventually(fn -> creature_count(zone, 28_638, {4022.12, -773.05, -2523.4}, 3.0) == 1 end, 3_000), "the Body relic"
+      assert eventually(fn -> creature_count(zone, 71_113, {4033.42, -772.88, -2521.22}, 3.0) == 1 end, 3_000), "the pad"
 
       player = join(zone, position: {4033.0, -773.0, -2550.0})
       pad = hd(creatures_of(zone, 71_113, {4039.0, -773.0, -2550.0}, 50.0)).entity.guid
@@ -798,17 +925,26 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> creatures_of(zone, 28_638, {4033.0, -773.0, -2550.0}, 50.0) == [] end, 3_000), "the relic is taken"
     end
 
-    test "Skash engaged starts challenge 1504 and puts his prisoner at WL32477; he down takes it away" do
+    test "Skash's prisoner stands at WL32477 with challenge 1504 from the moment the group is in the Moldwood; Skash down takes it away" do
       zone = dungeon_zone()
-      Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => "skash"}})
+      down(zone, "shallaos")
+      Instance.scripts(zone, {:signal_maps, "entered", 614})
       assert eventually(fn -> creature_count(zone, 52_539, {3584.0, -728.6, -3458.7}, 5.0) == 1 end, 3_000), "the prisoner"
       assert eventually(fn -> status_of(zone, 1504) == :active end, 2_000)
-      Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => "skash"}})
+      down(zone, "skash")
       assert eventually(fn -> creature_count(zone, 52_539, {3584.0, -728.6, -3458.7}, 5.0) == 0 end, 3_000)
     end
 
-    test "a Soul Spore destroys the nearest Gorger and advances objective 497" do
-      zone = dungeon_zone()
+    test "a Soul Spore destroys the nearest Gorger and advances objective 497 in the run that drew it" do
+      zone =
+        eventually(
+          fn ->
+            zone = dungeon_zone()
+            if dungeon_state(zone).picks.moldwood == 497, do: zone
+          end,
+          60_000
+        )
+
       player = join(zone, position: {10.0, 0.0, 10.0})
       Instance.scripts(zone, {:signal_maps, :spawn, {43_138, {20.0, 0.0, 10.0}, 40}})
       Instance.scripts(zone, {:signal_maps, :spawn, {70_947, {12.0, 0.0, 10.0}, 40}})
@@ -819,46 +955,59 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> creature_count(zone, 43_138, {20.0, 0.0, 10.0}, 5.0) == 0 end, 3_000), "the Gorger is destroyed"
     end
 
-    test "the challenges: a death (1506), a Molten Wave hit (2384), the Splatter's first pulse (2385), the Heartseeker (2386), a Totem of Flame (1503) are lost; a miss is not" do
-      zone = dungeon_zone()
+    test "the boss challenges (veteran) open with the pull, are lost to the spell they name and won by the kill; a miss is no loss" do
+      zone = dungeon_zone(1, :temple)
+      assert eventually(fn -> status_of(zone, 1506) == :active end, 3_000)
+      assert public_events(zone)[166].thresholds == [3800, 5000, 7100]
       player = join(zone, position: {0.0, 0.0, 0.0}, health: 50)
       Instance.scripts(zone, {:signal_maps, :spawn, {56_572, {5.0, 0.0, 0.0}, 40}})
       caster = eventually(fn -> with [c | _] <- creatures_of(zone, 56_572, {5.0, 0.0, 0.0}, 3.0), do: c.entity.guid end, 3_000)
-      refute lost?(zone, 2384)
+      cast = fn spell, hit -> trigger(zone, "SanctuaryOfTheSwordmaiden", :on_creature_spell, [%{guid: caster}, spell, hit]) end
 
-      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_creature_spell, [%{guid: caster}, 54_394, []])
-      refute lost?(zone, 2384), "a wall that hit nobody"
-      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_creature_spell, [%{guid: caster}, 54_394, [player]])
-      assert eventually(fn -> lost?(zone, 2384) end, 3_000)
-      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_creature_spell, [%{guid: caster}, 42_424, [player]])
-      assert eventually(fn -> lost?(zone, 2385) end, 3_000)
-      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_creature_spell, [%{guid: caster}, 42_151, [player]])
-      assert eventually(fn -> lost?(zone, 2386) end, 3_000)
-      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_creature_spell, [%{guid: caster}, 43_610, [player]])
+      # not open yet: nothing to lose
+      cast.(54_394, [player])
+      Process.sleep(200)
+      assert status_of(zone, 2384) == :inactive
+
+      for {boss, challenge, spell} <- [{"rayna", 2384, 54_394}, {"ondu", 2385, 42_424}, {"skash", 2386, 42_151}] do
+        Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => boss}})
+        assert eventually(fn -> status_of(zone, challenge) == :active end, 3_000), "#{challenge} opens"
+        cast.(spell, [])
+        refute lost?(zone, challenge), "a spell that hit nobody"
+        cast.(spell, [player])
+        assert eventually(fn -> lost?(zone, challenge) end, 3_000), "#{challenge} lost"
+      end
+
+      Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => "shallaos"}})
+      assert eventually(fn -> status_of(zone, 2383) == :active end, 3_000)
+      down(zone, "shallaos")
+      assert eventually(fn -> status_of(zone, 2383) == :succeeded end, 3_000), "won by the kill"
+
+      Instance.scripts(zone, {:signal_maps, "entered", 615})
+      assert eventually(fn -> status_of(zone, 1503) == :active end, 3_000)
+      cast.(43_610, [player])
       assert eventually(fn -> lost?(zone, 1503) end, 3_000), "burned by a Totem of Flame"
 
       refute lost?(zone, 1506)
       Instance.scripts(zone, {:signal_maps, :hurt, {5_000, nil}})
       assert eventually(fn -> lost?(zone, 1506) end, 3_000), "1506 lost"
-      assert eventually(fn -> script_state(zone, "SanctuaryOfTheSwordmaiden").deaths == 1 end, 2_000)
+      assert eventually(fn -> dungeon_state(zone).deaths == 1 end, 2_000)
     end
 
-    test "Kill Enemies (5346): a trash-pack creature's death counts; a boss's does not" do
-      zone = dungeon_zone()
-      _player = join(zone, position: {0.0, 0.0, 0.0})
-      trash = Enum.min(Dungeon.trash_ids())
-      count = fn -> Enum.find_value(public_events(zone)[166].objective_states, 0, &(&1.id == 5346 && &1.count)) end
-
-      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_unit_death, [%{type: :creature, guid: 0x4000_9999, creature_id: 28_600}, nil])
-      Process.sleep(200)
-      assert count.() == 0
-
-      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_unit_death, [%{type: :creature, guid: 0x4000_9998, creature_id: trash}, nil])
-      assert eventually(fn -> count.() == 1 end, 3_000)
+    test "normal has no boss challenge: a pull opens none, a death loses none" do
+      zone = dungeon_zone(0, :temple)
+      _player = join(zone, position: {0.0, 0.0, 0.0}, health: 50)
+      for boss <- ~w(shallaos rayna ondu selene), do: Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => boss}})
+      Instance.scripts(zone, {:signal_maps, :hurt, {5_000, nil}})
+      assert eventually(fn -> dungeon_state(zone).deaths == 1 end, 3_000)
+      assert all?(zone, [1506, 2383, 2384, 2385, 2387], :inactive)
     end
 
-    test "a Totem of Flame's Righteous Fire after Rayna is down does not lose 1503" do
-      zone = dungeon_zone()
+    test "1503 is won when Rayna falls: a Totem of Flame's Righteous Fire after that does not lose it" do
+      zone = dungeon_zone(0, :temple)
+      down(zone, "shallaos")
+      Instance.scripts(zone, {:signal_maps, "entered", 615})
+      assert eventually(fn -> status_of(zone, 1503) == :active end, 3_000)
       player = join(zone, position: {0.0, 0.0, 0.0}, health: 50)
       Instance.scripts(zone, {:signal_maps, :spawn, {56_572, {5.0, 0.0, 0.0}, 40}})
       caster = eventually(fn -> with [c | _] <- creatures_of(zone, 56_572, {5.0, 0.0, 0.0}, 3.0), do: c.entity.guid end, 3_000)
@@ -867,13 +1016,13 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> "rayna" in script_state(zone, "SanctuaryOfTheSwordmaiden").downed end, 3_000)
       trigger(zone, "SanctuaryOfTheSwordmaiden", :on_creature_spell, [%{guid: caster}, 43_610, [player]])
       Process.sleep(300)
-      refute lost?(zone, 1503)
+      assert status_of(zone, 1503) == :succeeded
     end
 
-    test "a fall from the hub loses 2211; Don't Blink (2387) is lost when Lights Out! ends with no Effigy answered, kept when one is" do
-      zone = dungeon_zone()
-      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_unit_death, [%{type: :player, position: {4165.0, -900.0, -3440.0}, guid: 1}, nil])
-      assert eventually(fn -> lost?(zone, 2211) end, 3_000), "2211 lost"
+    test "Don't Blink (2387) is lost when Lights Out! ends with no Effigy answered, kept when one is" do
+      zone = dungeon_zone(1)
+      Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => "selene"}})
+      assert eventually(fn -> status_of(zone, 2387) == :active end, 3_000)
 
       Instance.scripts(zone, {:signal_maps, "lights_out", %{"boss" => "selene"}})
       Instance.scripts(zone, {:signal_maps, "effigy_down", %{by: :kill}})
@@ -894,6 +1043,10 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       Bezgelor.Events.TestHelpers.subscribe([:instance_completed])
       zone = dungeon_zone()
       player = join(zone, position: {4170.0, -787.0, -3445.0})
+      # the steps before it: Shallaos, the relics taken and placed
+      down(zone, "shallaos")
+      for id <- [481, 482], do: activity(zone, {:advance, 166, id, 3})
+      assert eventually(fn -> all?(zone, [479, 481, 482], :succeeded) end, 3_000)
       Instance.scripts(zone, {:signal_maps, :spawn, {29_562, {4165.5, -786.6, -3427.7}, 40}})
       assert eventually(fn -> creature_count(zone, 29_562, {4165.5, -786.6, -3427.7}, 10.0) == 1 end, 3_000)
 
@@ -920,8 +1073,18 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:charge, 4}, nil])
       assert eventually(fn -> match?(%{status: :success}, public_events(zone)[202]) end, 3_000), "the ritual is done"
       assert eventually(fn -> status_of(zone, 655) == :succeeded end, 3_000), "objective 655"
-      assert eventually(fn -> creature_count(zone, @selene, {4241.0, -793.9, -3316.5}, 30.0) == 1 end, 4_000), "Selene arrives"
-      refute lost?(zone, 2212), "no wave was standing when its totem finished"
+      assert status_of(zone, 2212) == :succeeded, "no wave was standing when its totem finished"
+
+      # her escort: the freed Selene starts in the hub, her door opens, and at the end of the walk she is the corrupted one
+      assert eventually(fn -> status_of(zone, 662) == :active end, 3_000), "objective 662"
+      assert eventually(fn -> creature_count(zone, 29_479, {4229.0, -785.0, -3449.0}, 15.0) == 1 end, 3_000), "the freed Selene"
+      assert_action(zone, {:door, {:spawned, :sanctum_door}, :open})
+      assert creature_count(zone, @selene, {4248.0, -785.0, -3312.0}, 30.0) == 0
+      assert_action(zone, {:move_to, {:spawned, :spirit}, {4240.0, -785.5, -3425.0}, 3.0}, 5_000)
+      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:walk, 5}, nil])
+      assert eventually(fn -> status_of(zone, 662) == :succeeded and status_of(zone, 492) == :active end, 3_000)
+      assert eventually(fn -> creature_count(zone, @selene, {4248.0, -785.0, -3312.0}, 5.0) == 1 end, 4_000), "Selene arrives"
+      assert eventually(fn -> creature_count(zone, 29_479, {4240.0, -785.0, -3400.0}, 200.0) == 0 end, 3_000)
     end
 
     test "a wave still standing when its totem charges hurts the Echo, who cannot die, and loses 2212" do

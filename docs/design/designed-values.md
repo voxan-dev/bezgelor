@@ -17064,9 +17064,9 @@ spawn carries its own label and basis.
 
 ## Sanctuary of the Swordmaiden (dungeon, Level 1 and 2)
 
-Data and scripts: `sanctuary-of-the-swordmaiden.json` (written by
-`tools/research/sanctuary.py`), `public_event_dungeons.json` (events 166 and
-202), `Scripts.SanctuaryOfTheSwordmaiden` (+ `..._bosses.ex`), `Script.Encounter`.
+Data and scripts: `sanctuary-of-the-swordmaiden.json` (kits by
+`tools/research/sanctuary.py`, places by `tools/research/swordmaiden_jabbithole.py`),
+`public_event_dungeons.json` (events 166 and 202), `Scripts.SanctuaryOfTheSwordmaiden` (+ `..._bosses.ex`), `Script.Encounter`.
 Research: `docs/research/2026-10-12-sanctuary.md`,
 `docs/dungeons/sanctuary-of-the-swordmaiden.md`. The same rule as Kel Voreth: the
 client tables name a boss's spells and their casts, cooldowns, telegraphs and
@@ -17092,21 +17092,40 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   damage (0.12 / 1.5 as an absolute scale).** Basis: guess (no guide names an
   enrage here; the soft one keeps no fight endless). Where: `enrage` of each
   boss, the `damage_scale` action of `EncounterSpec`. Status: guess.
-- **Medals by points: bronze 7400, silver 9600, gold 12000.** Basis: derived
-  points (bosses 5 x 400, 18 optionals x 300, timer bonus 2200 for 60 minutes,
-  eight challenges x 300; 1506 Deathless has no points); the thresholds are the
-  launch rule in points (guess; [W]): bronze = every boss and optional, silver =
-  bronze + the timer bonus, gold = silver + the eight challenges with points. The
-  eight challenges (2400) outweigh the timer bonus (2200), so a late clear with
-  every challenge is silver. Not built: 1503 (the Totem of Flame spell is unknown),
-  5346 (Kill Enemies, 2000), 628 and 5180 (no points). Status: designed.
-- **The flow is the launch layout: Shallaos, then the three wings in any order,
-  the relics, the Spiritual Revival, Selene.** Basis: [W]; [RL] left one wing out
-  of a run (not built, GitHub issue). The four relics (Blood from Shallaos, Body
-  from Ondu, Spirit from Skash, Mind from Rayna) drop where their boss falls and are
-  collected by activating them; three are needed (derived, objective 481 count 3),
-  so one is spare. The holder takes three activations (482). Which relic goes
-  with which wing is a guess (open question 3 of the dungeon doc). Status: designed.
+- **Medals by points: bronze 3800, silver 5000, gold 6200 (veteran 7100).** Basis:
+  derived points (a run offers 4 bosses x 400, 7 optionals x 300, the timer bonus 2200
+  for 60 minutes, challenges x 300: two on normal, six on veteran; 1506 Deathless has
+  none), 6500 on normal and 7700 on veteran. The thresholds are guesses after two
+  recorded runs (normal in 42 minutes, a high bronze,
+  https://youtu.be/4IhmjnZMPHM?t=2185; veteran in 39 minutes, silver,
+  https://youtu.be/GraHN30eqZ8?t=2340): bronze is the bosses in time, silver four
+  optionals on top, gold all but one objective (veteran: all but two). A retail kill
+  gave points too; ours do not. Where: event 166, `@veteran_thresholds` of the map
+  script. Status: designed.
+- **The flow is the one after free-to-play: Shallaos, one of two wings (Moldwood with
+  Skash or the Temple with Rayna), the Lifeweaver Terrace with Ondu, three relics, the
+  Spiritual Revival, Selene's escort, Selene.** Basis: reference, the event tracker of
+  six recorded runs (docs/dungeons/sanctuary-of-the-swordmaiden.md, "The flow after
+  free-to-play"). The objectives of an area open when the group gets there. Guesses:
+  the wing is drawn with even odds on both difficulties (both normal runs had the
+  Moldwood); of the objectives of which a run had one (641 or 497; 499 or 503; 501, 630
+  or 496) one is drawn with even odds. The wing not drawn is empty. The four relics
+  (Blood from Shallaos, Body from Ondu, Spirit from Skash, Mind from Rayna) are
+  collected by activating them once Shallaos is down; which goes with which wing is a
+  guess. Left out: 502, 627, 628, 2211 (on no recorded tracker) and 5346 (hidden in the
+  client). Status: designed.
+- **Selene's escort (662): the freed Selene (29479) walks from the hub to her room at
+  3 m/s, about 48 s, and cannot be hurt; the corrupted Selene stands there when she
+  arrives.** Basis: the objective and the walk are reference
+  (https://youtu.be/GraHN30eqZ8?t=2030), the path is the unit's sightings in the
+  Jabbithole archive; the unit, the speed and that nothing attacks her are guesses. Her
+  door is unit 39856 on the map's prop 1294653 (the unit is a guess), shut until the
+  escort. Status: designed.
+- **Challenges: normal has the prisoner (1504), 2212 and, in the Temple, 1503; veteran also
+  Deathless (1506) from the start and each boss's own (2383, 2386, 2384, 2385, 2387)
+  from the pull; the boss's fall wins it.** Basis: reference (the same runs), except
+  Ondu's 2385, which no recorded tracker showed, and 1503 on normal (no normal Temple
+  run was found): guesses. Status: designed.
 - **Teleporter pads (71112 Skash, 71113 Ondu, 71114 Rayna) appear 6 m from a wing
   boss's relic and take the player to WL32019 in the hub.** Basis: [RL] (a
   teleporter spawns next to the Echo after each wing boss); the creatures and the
@@ -17151,29 +17170,31 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   (8, 22, 42, 62 s); eggs hatch a Gaze of the Moldwood after 12 s; the veteran
   Corrupting Revolver is used below 30% every 40 s.** Basis: the rotation [W]; the
   times, four Swarmlings, three eggs and the Revolver's use are guesses. His
-  prisoner (52539) stands at WL32477 while he is engaged; challenge 1504 is
-  activated by his engagement (its 1200 s limit is the objective's own).
+  prisoner (52539) stands at WL32477 from the moment the group reaches the Moldwood
+  until he is down; challenge 1504 opens then (its 1200 s limit is the objective's
+  own; https://youtu.be/5E-aCD8zy0k?t=600).
 - **Soul Spores (objective 497): activating one destroys the nearest Moldwood
   Gorger within 60 m.** Basis: the objective text (derived); the spells (pick up,
-  throw 80450, explosion 80475) are not modelled. Maulers (627) count by their
-  kill alone: the decoy splorg is not required (GitHub issue).
-- **Kill credit of the cluster objectives (501, 502, 503, 505, 630, 641) names its
+  throw 80450, explosion 80475) are not modelled. A Spore lies
+  5 m beside each Gorger (guess: they came with free-to-play, after the archive).
+- **Kill credit of the cluster objectives (501, 503, 505, 630, 641) names its
   creatures; 505 "Free the Spirits" also counts the Torine sisters (bosses and
   minibosses) and the Revival's holdout copies.** Basis: the cluster target
   groups (types 9 and 11) hold no creature ids we can read; the lists are
   derived from the objective texts and the creature names. Status: designed.
-- **A fall from the hub (y below -815 within 140 m of WL32019) loses 2211; a
-  "Lights Out!" that ends with no Darkness Effigy killed or interrupted loses
+- **A "Lights Out!" that ends with no Darkness Effigy killed or interrupted loses
   2387; the first pulse of Plague Splatter (42424 / 63324) hitting loses 2385, a
   Heartseeker hit (42149 / 42151) 2386, a Molten Wave hit 2384.** Basis: the
   challenge texts (derived); the way each is detected is ours. Status: designed.
-- **Entrance and exit.** Entrance portal 52411 in Wilderrun (derived, NF world
-  capture); the exit portal 41148 stands next to Selene's spot WL22128 (guess);
-  the start is 60 units south of the Approach's anchor (guess, as in the first
-  research pass). The Torine Route Door (39856) is not spawned: its place is unknown.
-- **Approach, wing and hub trash placement: clusters on the line from the start
-  to Shallaos and rings in each objective's area.** Basis: guess; the counts are
-  derived (each optional objective's count is reachable).
+- **Entrance and exits.** Entrance portal 52411 in Wilderrun (derived, NF world
+  capture); the start is WL16348 (derived; the recorded runs start there,
+  https://youtu.be/4IhmjnZMPHM?t=60) with the exit portal 52412 at its sighting behind it
+  (trigger 1.5 m, as Stormtalon's Lair's); the exit portal 41148 stands on WL44407 at
+  the far end of Selene's room (guess).
+- **Trash and objects stand at the retail sightings of the Jabbithole archive (whole
+  metres, before free-to-play).** Basis: reference for the places; guesses: how the sightings
+  group into packs, the sizes of the packs, the facing, and two of the eight Totems of
+  Flame. Where: `PACKS` of `tools/research/swordmaiden_jabbithole.py`.
 
 ## Protogames Academy (dungeon, Level 1 and 2)
 

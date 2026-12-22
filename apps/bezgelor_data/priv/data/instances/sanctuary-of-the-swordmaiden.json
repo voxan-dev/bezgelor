@@ -65,17 +65,17 @@
  },
  "entrances": [
   {
-   "position": [
-    4294.5,
-    -794.32,
-    -4000.11
-   ],
-   "yaw": 0.0,
-   "world_location_id": 22131,
-   "basis": "Sanctuary's Approach (zone 1553) is the southern area with Shallaos (WL22123) and the zealot objective (WL22131 r160); start placed 60 units further south. No start anchor was identified.; instance start (Sanctuary's Approach, south)",
    "kind": "start",
    "world_id": 1271,
-   "provenance": "guess"
+   "position": [
+    4259.66,
+    -840.48,
+    -4245.1
+   ],
+   "yaw": 176.5,
+   "world_location_id": 16348,
+   "provenance": "reference",
+   "basis": "WorldLocation2 16348 (derived), at the south end of Sanctuary's Approach. The recorded runs start here, with the exit portal behind the group: https://youtu.be/4IhmjnZMPHM?t=60"
   },
   {
    "kind": "open_world_portal",
@@ -99,13 +99,30 @@
    "creature_id": 41148,
    "instance_portal_id": 53,
    "position": [
-    4241.08,
-    -793.92,
-    -3296.56
+    4246.15,
+    -774.58,
+    -3250.54
    ],
-   "yaw": 0.0,
+   "yaw": -10.2,
    "provenance": "guess",
-   "basis": "Creature2 41148 \"e166 - Leave the Sanctuary of the Swordmaiden - Portal\" (InstancePortal 53, portal type 3 = exit); placed next to Selene's spot WL22128 (guess)"
+   "basis": "Creature2 41148 \"e166 - Leave the Sanctuary of the Swordmaiden - Portal\" (InstancePortal 53, portal type 3 = exit) on WorldLocation2 44407 (derived), the anchor at the far end of Selene's room; that this is its anchor is a guess",
+   "world_location_id": 44407
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Exit the Sanctuary of the Swordmaiden",
+   "world_id": 1271,
+   "creature_id": 52412,
+   "instance_portal_id": 51,
+   "position": [
+    4259.0,
+    -825.5,
+    -4264.0
+   ],
+   "yaw": 176.5,
+   "trigger_radius": 1.5,
+   "provenance": "reference",
+   "basis": "Creature2 52412 \"e166 - Exit the Sanctuary of the Swordmaiden - Portal\" (InstancePortal 51, derived); the place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). The trigger radius is Stormtalon's Lair's (23701, the same portal type 2, walked into)"
   }
  ],
  "objectives": [
@@ -3192,15 +3209,16 @@
   {
    "creature_id": 39856,
    "name": "Torine Route Door",
-   "opens_on_objective": null,
+   "opens_on_objective": 655,
    "position": [
-    4165.49,
-    -786.62,
-    -3387.74
+    4239.73,
+    -788.0,
+    -3433.11
    ],
    "yaw": 0,
-   "basis": "Creature2 39856 \"e166 - Torine Route Door\"; placement unknown, so it is not spawned (a door in the wrong place is a wall)",
-   "provenance": "guess"
+   "active_prop_id": 1294653,
+   "provenance": "guess",
+   "basis": "Creature2 39856 \"e166 - Torine Route Door\" (a Door with no model, derived) on the map prop 1294653, PRP_Door_TorineBoss_000 of Map/TorineDungeon (position and id, derived), as its ActivePropId. It is the only prop of that model and shuts Selene's room off from the hub; the recorded runs show it open for her escort (https://youtu.be/GraHN30eqZ8?t=2030). That 39856 is the unit of this door is a guess; the yaw is not drawn."
   }
  ],
  "spawns": [
@@ -3259,10 +3277,11 @@
    "yaw": 74.9,
    "encounter": "skash",
    "role": "boss",
-   "basis": "At the objective anchor WorldLocation2 22125 (derived).; Moldwood Overlord Skash",
+   "basis": "At the objective anchor WorldLocation2 22125 (derived).; Moldwood Overlord Skash Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "provenance": "guess",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "phase": 2
   },
   {
    "id": "ssm-rayna",
@@ -3279,10 +3298,11 @@
    "yaw": 91.9,
    "encounter": "rayna",
    "role": "boss",
-   "basis": "At the objective anchor WorldLocation2 22126 (derived).; Rayna Darkspeaker",
+   "basis": "At the objective anchor WorldLocation2 22126 (derived).; Rayna Darkspeaker Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "provenance": "guess",
    "faction1": 1306,
-   "faction2": 1306
+   "faction2": 1306,
+   "phase": 3
   },
   {
    "id": "ssm-selene",
@@ -3292,15 +3312,15 @@
    },
    "name": "Spiritmother Selene the Corrupted",
    "position": [
-    4241.08,
-    -793.92,
-    -3316.56
+    4248.0,
+    -785.21,
+    -3312.0
    ],
    "yaw": 0.0,
    "encounter": "selene",
    "role": "boss",
-   "basis": "At the objective anchor WorldLocation2 22128 (derived).; Spiritmother Selene the Corrupted Selene arrives when the Spiritual Revival ritual is done (the map script starts the event's phase 1).",
-   "provenance": "guess",
+   "basis": "The place she was seen at in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation); the height is WorldLocation2 44541's, 11 m from it (derived). The objective's own anchor, WorldLocation2 22128, lies 9 m under this floor. She arrives when her escort ends (the map script starts the event's phase 1).",
+   "provenance": "reference",
    "faction1": 1306,
    "faction2": 1306,
    "phase": 1
@@ -3320,10 +3340,11 @@
    "yaw": 45.5,
    "encounter": "torian",
    "role": "miniboss",
-   "basis": "At the objective anchor WorldLocation2 22129 (derived).; Corrupted Edgesmith Torian (miniboss)",
+   "basis": "At the objective anchor WorldLocation2 22129 (derived).; Corrupted Edgesmith Torian (miniboss) Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "provenance": "guess",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "phase": 2
   },
   {
    "id": "ssm-khalee",
@@ -3340,10 +3361,11 @@
    "yaw": 131.6,
    "encounter": "khalee",
    "role": "miniboss",
-   "basis": "At the objective anchor WorldLocation2 22130 (derived).; Corrupted Lifecaller Khalee (miniboss)",
+   "basis": "At the objective anchor WorldLocation2 22130 (derived).; Corrupted Lifecaller Khalee (miniboss) Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "provenance": "guess",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "phase": 2
   },
   {
    "id": "ssm-dareia",
@@ -3360,10 +3382,11 @@
    "yaw": 112.4,
    "encounter": "dareia",
    "role": "miniboss",
-   "basis": "At the objective anchor WorldLocation2 22135 (derived).; Corrupted Deathbringer Dareia (miniboss)",
+   "basis": "At the objective anchor WorldLocation2 22135 (derived).; Corrupted Deathbringer Dareia (miniboss) Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "provenance": "guess",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "phase": 3
   },
   {
    "id": "ssm-moldjaw",
@@ -3380,10 +3403,11 @@
    "yaw": 116.4,
    "encounter": "moldjaw",
    "role": "miniboss",
-   "basis": "At the objective anchor WorldLocation2 32024 (derived).; Hammerfist Moldjaw (miniboss)",
+   "basis": "At the objective anchor WorldLocation2 32024 (derived).; Hammerfist Moldjaw (miniboss) Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "provenance": "guess",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "phase": 3
   },
   {
    "id": "ssm-ravager",
@@ -3400,10 +3424,11 @@
    "yaw": 180.0,
    "encounter": "ravager",
    "role": "miniboss",
-   "basis": "At the objective anchor WorldLocation2 23254 (derived).; Elder Moldwood Ravager (miniboss)",
+   "basis": "At the objective anchor WorldLocation2 23254 (derived).; Elder Moldwood Ravager (miniboss) Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "provenance": "guess",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "phase": 2
   },
   {
    "id": "ssm-demon",
@@ -3420,10 +3445,11 @@
    "yaw": 91.6,
    "encounter": "demon",
    "role": "miniboss",
-   "basis": "Objective 504 anchor WorldLocation2 23256 (derived).; Flame-Crazed Demon (miniboss)",
+   "basis": "Objective 504 anchor WorldLocation2 23256 (derived).; Flame-Crazed Demon (miniboss) Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "provenance": "guess",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "phase": 3
   },
   {
    "id": "ssm-guardian",
@@ -3488,14 +3514,34 @@
    },
    "name": "Leave the Sanctuary of the Swordmaiden",
    "position": [
-    4241.08,
-    -793.92,
-    -3296.56
+    4246.15,
+    -774.58,
+    -3250.54
    ],
-   "yaw": 0.0,
+   "yaw": -10.2,
    "role": "portal",
-   "basis": "Creature2 41148 (InstancePortal 53); placed by the final boss.; Leave the Sanctuary of the Swordmaiden Entity type 14 (portal) with the display of the entrance portal (guess).",
+   "basis": "Creature2 41148 (InstancePortal 53) on WorldLocation2 44407, the anchor at the far end of Selene's room (guess). Entity type 14 (portal) with the display of the entrance portal (guess).",
    "provenance": "guess",
+   "faction1": 219,
+   "faction2": 219,
+   "entity_type": 14,
+   "display_info": 22237
+  },
+  {
+   "id": "ssm-exit-start",
+   "creature_id": {
+    "normal": 52412
+   },
+   "name": "Exit the Sanctuary of the Swordmaiden",
+   "position": [
+    4259.0,
+    -825.5,
+    -4264.0
+   ],
+   "yaw": 176.5,
+   "role": "portal",
+   "basis": "Creature2 52412 (InstancePortal 51); the place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). Entity type 14 (portal) with the display of the entrance portal (guess).",
+   "provenance": "reference",
    "faction1": 219,
    "faction2": 219,
    "entity_type": 14,
@@ -3504,49 +3550,40 @@
   {
    "id": "ssm-approach-1-1",
    "creature_id": {
-    "normal": 28580,
-    "veteran": 28585
+    "normal": 28660,
+    "veteran": 28661
    },
-   "name": "Zealous Battlemaiden",
+   "name": "Silent Predator",
    "position": [
-    4267.5,
-    -800.87,
-    -3920.11
+    4260.0,
+    -841.5,
+    -4175.0
    ],
-   "yaw": 0,
+   "yaw": 0.0,
    "pack": "ssm-approach-1",
-   "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Battlemaiden + Lifesinger",
-   "provenance": "guess",
    "faction1": 1306,
    "faction2": 1306,
-   "height": {
-    "was": -794.32,
-    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.55 m above the floor; the terrain height under it: 5 of 8 markers and captured units within 50 m stand on the terrain.",
-    "provenance": "derived"
-   }
+   "provenance": "reference",
+   "basis": "Pack at (4258, -4184), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4306. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
    "id": "ssm-approach-1-2",
    "creature_id": {
-    "normal": 28646
+    "normal": 28612,
+    "veteran": 28613
    },
-   "name": "Zealous Lifesinger",
+   "name": "Zealous Clawsister",
    "position": [
-    4261.5,
-    -800.79,
-    -3920.11
+    4262.0,
+    -840.5,
+    -4192.0
    ],
-   "yaw": 0,
+   "yaw": 0.0,
    "pack": "ssm-approach-1",
-   "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Battlemaiden + Lifesinger",
-   "provenance": "guess",
    "faction1": 1306,
    "faction2": 1306,
-   "height": {
-    "was": -794.32,
-    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.47 m above the floor; the terrain height under it: 5 of 8 markers and captured units within 50 m stand on the terrain.",
-    "provenance": "derived"
-   }
+   "provenance": "reference",
+   "basis": "Pack at (4258, -4184), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6805. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
    "id": "ssm-approach-2-1",
@@ -3556,1708 +3593,2419 @@
    },
    "name": "Zealous Clawsister",
    "position": [
-    4324.5,
-    -794.32,
-    -3900.11
+    4246.0,
+    -840.5,
+    -4163.0
    ],
-   "yaw": 0,
+   "yaw": 0.0,
    "pack": "ssm-approach-2",
-   "basis": "See ssm-approach-1. Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Clawsister",
-   "provenance": "guess",
    "faction1": 1306,
-   "faction2": 1306
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4234, -4155), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6805. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-2-2",
+   "creature_id": {
+    "normal": 28612,
+    "veteran": 28613
+   },
+   "name": "Zealous Clawsister",
+   "position": [
+    4233.0,
+    -841.5,
+    -4161.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-2",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4234, -4155), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4309. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-2-3",
+   "creature_id": {
+    "normal": 28660,
+    "veteran": 28661
+   },
+   "name": "Silent Predator",
+   "position": [
+    4237.0,
+    -841.5,
+    -4158.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-2",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4234, -4155), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4306. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-3-1",
+   "creature_id": {
+    "normal": 28612,
+    "veteran": 28613
+   },
+   "name": "Zealous Clawsister",
+   "position": [
+    4201.0,
+    -841.5,
+    -4128.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-3",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4201, -4125), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4309. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-3-2",
+   "creature_id": {
+    "normal": 28660,
+    "veteran": 28661
+   },
+   "name": "Silent Predator",
+   "position": [
+    4196.0,
+    -841.5,
+    -4124.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-3",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4201, -4125), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4306. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-4-1",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4238.0,
+    -841.5,
+    -4088.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-4",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4244, -4092), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6778. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-4-2",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4245.0,
+    -840.5,
+    -4091.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-4",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4244, -4092), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6778. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-4-3",
+   "creature_id": {
+    "normal": 28646,
+    "veteran": 28647
+   },
+   "name": "Zealous Lifesinger",
+   "position": [
+    4240.0,
+    -841.5,
+    -4091.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-4",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4244, -4092), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 7 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4308. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-5-1",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4164.0,
+    -824.5,
+    -4035.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-5",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4162, -4035), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6778. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-5-2",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4173.0,
+    -824.5,
+    -4031.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-5",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4162, -4035), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6778. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-5-3",
+   "creature_id": {
+    "normal": 28646,
+    "veteran": 28647
+   },
+   "name": "Zealous Lifesinger",
+   "position": [
+    4158.0,
+    -824.5,
+    -4035.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-5",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4162, -4035), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6736. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-6-1",
+   "creature_id": {
+    "normal": 28612,
+    "veteran": 28613
+   },
+   "name": "Zealous Clawsister",
+   "position": [
+    4098.0,
+    -814.5,
+    -3992.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-6",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4100, -3990), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 8 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6805. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-6-2",
+   "creature_id": {
+    "normal": 28660,
+    "veteran": 28661
+   },
+   "name": "Silent Predator",
+   "position": [
+    4101.0,
+    -814.5,
+    -3992.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-6",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4100, -3990), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6740. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-7-1",
+   "creature_id": {
+    "normal": 28660,
+    "veteran": 28661
+   },
+   "name": "Silent Predator",
+   "position": [
+    4132.0,
+    -813.5,
+    -3982.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-7",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4132, -3977), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 10 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6740. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-7-2",
+   "creature_id": {
+    "normal": 28612,
+    "veteran": 28613
+   },
+   "name": "Zealous Clawsister",
+   "position": [
+    4128.0,
+    -812.5,
+    -3981.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-7",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4132, -3977), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4309. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-8-1",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4175.0,
+    -793.5,
+    -3883.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-8",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4178, -3876), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6778. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-8-2",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4175.0,
+    -794.5,
+    -3873.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-8",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4178, -3876), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4302. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-8-3",
+   "creature_id": {
+    "normal": 28646,
+    "veteran": 28647
+   },
+   "name": "Zealous Lifesinger",
+   "position": [
+    4179.0,
+    -793.5,
+    -3877.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-8",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4178, -3876), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6736. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-9-1",
+   "creature_id": {
+    "normal": 28646,
+    "veteran": 28647
+   },
+   "name": "Zealous Lifesinger",
+   "position": [
+    4248.0,
+    -812.5,
+    -3772.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-9",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4250, -3771), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 7 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6736. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-9-2",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4246.0,
+    -813.5,
+    -3769.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-9",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4250, -3771), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 7 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6778. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-approach-9-3",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4264.0,
+    -811.5,
+    -3772.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-9",
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "reference",
+   "basis": "Pack at (4250, -3771), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6778. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-1-1",
+   "creature_id": {
+    "normal": 29310,
+    "veteran": 29311
+   },
+   "name": "Moldwood Mauler",
+   "position": [
+    4360.0,
+    -807.5,
+    -3478.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-1",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4361, -3480), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15677. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-2-1",
+   "creature_id": {
+    "normal": 29310,
+    "veteran": 29311
+   },
+   "name": "Moldwood Mauler",
+   "position": [
+    4462.0,
+    -803.5,
+    -3427.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-2",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4465, -3423), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6841. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-3-1",
+   "creature_id": {
+    "normal": 29310,
+    "veteran": 29311
+   },
+   "name": "Moldwood Mauler",
+   "position": [
+    4082.0,
+    -811.5,
+    -3195.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-3",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4085, -3197), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15677. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-4-1",
+   "creature_id": {
+    "normal": 29310,
+    "veteran": 29311
+   },
+   "name": "Moldwood Mauler",
+   "position": [
+    4154.0,
+    -818.5,
+    -3154.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-4",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4156, -3155), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6841. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-5-1",
+   "creature_id": {
+    "normal": 29310,
+    "veteran": 29311
+   },
+   "name": "Moldwood Mauler",
+   "position": [
+    4018.0,
+    -803.5,
+    -3465.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-5",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4018, -3462), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6841. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-6-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    3963.0,
+    -816.5,
+    -3291.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-6",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3963, -3292), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15658. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-6-2",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    3969.0,
+    -817.5,
+    -3301.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-6",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3963, -3292), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-7-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4247.0,
+    -822.5,
+    -3033.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-7",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4247, -3033), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15658. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-7-2",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4247.0,
+    -822.5,
+    -3023.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-7",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4247, -3033), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-8-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4510.0,
+    -809.5,
+    -3314.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-8",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4510, -3311), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-8-2",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4516.0,
+    -810.5,
+    -3315.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-8",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4510, -3311), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15658. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-9-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4278.0,
+    -822.5,
+    -3574.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-9",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4278, -3574), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-9-2",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4270.0,
+    -822.5,
+    -3582.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-9",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4278, -3574), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-10-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4058.0,
+    -814.5,
+    -3523.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-10",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4052, -3517), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-hub-11-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4375.0,
+    -814.5,
+    -3545.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-11",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4376, -3544), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
    "id": "ssm-moldwood-1-1",
+   "creature_id": {
+    "normal": 29303,
+    "veteran": 29304
+   },
+   "name": "Corrupted Deathbringer",
+   "position": [
+    3895.0,
+    -784.5,
+    -3657.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-1",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3896, -3656), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15656. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-1-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    3896.0,
+    -784.5,
+    -3665.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-1",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3896, -3656), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15687. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-2-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3924.0,
+    -797.5,
+    -3752.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-2",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3938, -3750), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15666. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-3-1",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3866.0,
+    -797.5,
+    -3271.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-3",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3867, -3264), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15683. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-3-2",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3865.0,
+    -799.5,
+    -3262.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-3",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3867, -3264), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6862. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-4-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3779.0,
+    -808.5,
+    -3294.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-4",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3783, -3289), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15666. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-4-2",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3782.0,
+    -808.5,
+    -3292.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-4",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3783, -3289), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15666. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-5-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3811.0,
+    -808.5,
+    -3347.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-5",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3813, -3333), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15666. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-6-1",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3765.0,
+    -803.5,
+    -3350.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-6",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3772, -3351), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15683. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-6-2",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3772.0,
+    -805.5,
+    -3354.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-6",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3772, -3351), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6862. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-7-1",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3747.0,
+    -802.5,
+    -3180.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-7",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3751, -3181), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6862. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-8-1",
    "creature_id": {
     "normal": 28878,
     "veteran": 28892
    },
    "name": "Moldwood Skurge Tactician",
    "position": [
-    3601.02,
-    -786.39,
-    -3269.51
+    3712.0,
+    -806.5,
+    -3235.0
    ],
-   "yaw": 0,
-   "pack": "ssm-moldwood-1",
-   "basis": "Objective 502 (Skurge and Crawlers) in WL22137 r160 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Skurge Tactician + Slasher",
-   "provenance": "guess",
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-8",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3713, -3230), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15654. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm-moldwood-1-2",
+   "id": "ssm-moldwood-8-2",
    "creature_id": {
     "normal": 28929,
     "veteran": 28930
    },
    "name": "Moldwood Skurge Slasher",
    "position": [
-    3595.02,
-    -786.39,
-    -3269.51
+    3719.0,
+    -803.5,
+    -3222.0
    ],
-   "yaw": 0,
-   "pack": "ssm-moldwood-1",
-   "basis": "Objective 502 (Skurge and Crawlers) in WL22137 r160 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Skurge Tactician + Slasher",
-   "provenance": "guess",
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-8",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3713, -3230), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15655. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm-moldwood-2-1",
+   "id": "ssm-moldwood-9-1",
+   "creature_id": {
+    "normal": 28878,
+    "veteran": 28892
+   },
+   "name": "Moldwood Skurge Tactician",
+   "position": [
+    3643.0,
+    -805.5,
+    -3143.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-9",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3642, -3140), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6851. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-9-2",
+   "creature_id": {
+    "normal": 28929,
+    "veteran": 28930
+   },
+   "name": "Moldwood Skurge Slasher",
+   "position": [
+    3642.0,
+    -805.5,
+    -3141.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-9",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3642, -3140), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6850. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-10-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3613.0,
+    -806.5,
+    -3171.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-10",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3608, -3161), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15666. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-11-1",
+   "creature_id": {
+    "normal": 28878,
+    "veteran": 28892
+   },
+   "name": "Moldwood Skurge Tactician",
+   "position": [
+    3572.0,
+    -807.5,
+    -3197.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-11",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3572, -3196), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6851. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-11-2",
+   "creature_id": {
+    "normal": 28929,
+    "veteran": 28930
+   },
+   "name": "Moldwood Skurge Slasher",
+   "position": [
+    3577.0,
+    -806.5,
+    -3207.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-11",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3572, -3196), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6850. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-12-1",
    "creature_id": {
     "normal": 30208,
     "veteran": 30209
    },
    "name": "Moldwood Corruptor",
    "position": [
-    3562.02,
-    -786.39,
-    -3229.51
+    3585.0,
+    -806.5,
+    -3272.0
    ],
-   "yaw": 0,
-   "pack": "ssm-moldwood-2",
-   "basis": "Objective 641 counts 4 Corruptors in WL22137 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Corruptors",
-   "provenance": "guess",
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-12",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3580, -3259), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15683. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm-moldwood-2-2",
+   "id": "ssm-moldwood-12-2",
    "creature_id": {
     "normal": 30208,
     "veteran": 30209
    },
    "name": "Moldwood Corruptor",
    "position": [
-    3554.02,
-    -786.39,
-    -3229.51
+    3590.0,
+    -804.5,
+    -3259.0
    ],
-   "yaw": 0,
-   "pack": "ssm-moldwood-2",
-   "basis": "Objective 641 counts 4 Corruptors in WL22137 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Corruptors",
-   "provenance": "guess",
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-12",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3580, -3259), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15683. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm-moldwood-3-1",
+   "id": "ssm-moldwood-13-1",
    "creature_id": {
-    "normal": 29310,
-    "veteran": 29311
+    "normal": 29804,
+    "veteran": 29805
    },
-   "name": "Moldwood Mauler",
+   "name": "Moldwood Peep",
    "position": [
-    4253.57,
-    -772.85,
-    -3302.3
+    3365.0,
+    -771.5,
+    -3339.0
    ],
-   "yaw": 0,
-   "pack": "ssm-moldwood-3",
-   "basis": "Objective 627 counts 5 Maulers in WL23186 r240 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Maulers",
-   "provenance": "guess",
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-13",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3368, -3335), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19188. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm-moldwood-3-2",
+   "id": "ssm-moldwood-13-2",
    "creature_id": {
-    "normal": 29310,
-    "veteran": 29311
+    "normal": 29804,
+    "veteran": 29805
    },
-   "name": "Moldwood Mauler",
+   "name": "Moldwood Peep",
    "position": [
-    4241.57,
-    -772.85,
-    -3302.3
+    3368.0,
+    -770.5,
+    -3335.0
    ],
-   "yaw": 0,
-   "pack": "ssm-moldwood-3",
-   "basis": "Objective 627 counts 5 Maulers in WL23186 r240 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Maulers",
-   "provenance": "guess",
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-13",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3368, -3335), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16157. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zbm-1",
+   "id": "ssm-moldwood-14-1",
    "creature_id": {
-    "normal": 28580,
-    "veteran": 28585
+    "normal": 28878,
+    "veteran": 28892
    },
-   "name": "Zealous Battlemaiden",
+   "name": "Moldwood Skurge Tactician",
    "position": [
-    4287.55,
-    -794.3,
-    -3962.4
+    3389.0,
+    -770.5,
+    -3412.0
    ],
-   "yaw": 180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28580, \"veteran\": 28585} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 1 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-1"
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-14",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3391, -3407), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6851. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zcs-1",
+   "id": "ssm-moldwood-14-2",
    "creature_id": {
-    "normal": 28612,
-    "veteran": 28613
+    "normal": 28929,
+    "veteran": 28930
    },
-   "name": "Zealous Clawsister",
+   "name": "Moldwood Skurge Slasher",
    "position": [
-    4280.48,
-    -794.3,
-    -3962.4
+    3391.0,
+    -770.5,
+    -3410.0
    ],
-   "yaw": 90,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28612, \"veteran\": 28613} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 1 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-1"
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-14",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3391, -3407), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6850. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zls-1",
+   "id": "ssm-moldwood-15-1",
    "creature_id": {
-    "normal": 28646,
-    "veteran": 28647
+    "normal": 29804,
+    "veteran": 29805
    },
-   "name": "Zealous Lifesinger",
+   "name": "Moldwood Peep",
    "position": [
-    4280.48,
-    -794.3,
-    -3969.47
+    3366.0,
+    -735.5,
+    -3528.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28646, \"veteran\": 28647} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 1 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-1"
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-15",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3370, -3530), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 11 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16157. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zsp-1",
+   "id": "ssm-moldwood-15-2",
    "creature_id": {
-    "normal": 28660,
-    "veteran": 28661
+    "normal": 29804,
+    "veteran": 29805
    },
-   "name": "Silent Predator",
+   "name": "Moldwood Peep",
    "position": [
-    4287.55,
-    -794.3,
-    -3969.47
+    3367.0,
+    -737.5,
+    -3533.0
    ],
-   "yaw": -90,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28660, \"veteran\": 28661} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 1 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-1"
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-15",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3370, -3530), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19188. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zbm-2",
+   "id": "ssm-moldwood-16-1",
    "creature_id": {
-    "normal": 28580,
-    "veteran": 28585
+    "normal": 29804,
+    "veteran": 29805
    },
-   "name": "Zealous Battlemaiden",
+   "name": "Moldwood Peep",
    "position": [
-    4278.81,
-    -794.3,
-    -3933.92
+    3460.0,
+    -736.5,
+    -3466.0
    ],
-   "yaw": 180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28580, \"veteran\": 28585} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 2 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-2"
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-16",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3460, -3465), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19188. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zcs-2",
+   "id": "ssm-moldwood-16-2",
    "creature_id": {
-    "normal": 28612,
-    "veteran": 28613
+    "normal": 29804,
+    "veteran": 29805
    },
-   "name": "Zealous Clawsister",
+   "name": "Moldwood Peep",
    "position": [
-    4271.74,
-    -794.3,
-    -3933.92
+    3466.0,
+    -734.5,
+    -3460.0
    ],
-   "yaw": 90,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28612, \"veteran\": 28613} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 2 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-2"
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-16",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3460, -3465), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16157. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zls-2",
+   "id": "ssm-moldwood-17-1",
    "creature_id": {
-    "normal": 28646,
-    "veteran": 28647
+    "normal": 30208,
+    "veteran": 30209
    },
-   "name": "Zealous Lifesinger",
+   "name": "Moldwood Corruptor",
    "position": [
-    4271.74,
-    -794.3,
-    -3940.99
+    3481.0,
+    -735.5,
+    -3558.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28646, \"veteran\": 28647} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 2 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-2"
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-17",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3482, -3557), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15683. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zsp-2",
+   "id": "ssm-moldwood-18-1",
    "creature_id": {
-    "normal": 28660,
-    "veteran": 28661
+    "normal": 43138,
+    "veteran": 43139
    },
-   "name": "Silent Predator",
+   "name": "Moldwood Gorger",
    "position": [
-    4278.81,
-    -794.3,
-    -3940.99
+    3350.0,
+    -769.5,
+    -3343.0
    ],
-   "yaw": -90,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28660, \"veteran\": 28661} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 2 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-2"
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-18",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3350, -3343), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zbm-3",
+   "id": "ssm-moldwood-18-2",
    "creature_id": {
-    "normal": 28580,
-    "veteran": 28585
+    "normal": 43138,
+    "veteran": 43139
    },
-   "name": "Zealous Battlemaiden",
+   "name": "Moldwood Gorger",
    "position": [
-    4270.77,
-    -800.88,
-    -3907.72
+    3353.0,
+    -769.5,
+    -3343.0
    ],
-   "yaw": 180,
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-18",
+   "faction1": 978,
+   "faction2": 978,
    "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28580, \"veteran\": 28585} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 3 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-3",
-   "height": {
-    "was": -794.3,
-    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.58 m above the floor; the terrain height under it: 6 of 9 markers and captured units within 50 m stand on the terrain.",
-    "provenance": "derived"
-   }
+   "basis": "Pack at (3350, -3343), a dense spot of the sightings; too few sightings of its kind at the site: a ring point of 3 m around the leader (guess). The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zcs-3",
+   "id": "ssm-moldwood-19-1",
    "creature_id": {
-    "normal": 28612,
-    "veteran": 28613
+    "normal": 43138,
+    "veteran": 43139
    },
-   "name": "Zealous Clawsister",
+   "name": "Moldwood Gorger",
    "position": [
-    4263.7,
-    -800.85,
-    -3907.72
+    3383.0,
+    -741.5,
+    -3531.0
    ],
-   "yaw": 90,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28612, \"veteran\": 28613} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 3 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-3",
-   "height": {
-    "was": -794.3,
-    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.55 m above the floor; the terrain height under it: 6 of 9 markers and captured units within 50 m stand on the terrain.",
-    "provenance": "derived"
-   }
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-19",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3383, -3531), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zls-3",
+   "id": "ssm-moldwood-20-1",
    "creature_id": {
-    "normal": 28646,
-    "veteran": 28647
+    "normal": 43138,
+    "veteran": 43139
    },
-   "name": "Zealous Lifesinger",
+   "name": "Moldwood Gorger",
    "position": [
-    4263.7,
-    -800.88,
-    -3914.79
+    3460.0,
+    -739.5,
+    -3478.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28646, \"veteran\": 28647} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 3 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-3",
-   "height": {
-    "was": -794.3,
-    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.58 m above the floor; the terrain height under it: 5 of 8 markers and captured units within 50 m stand on the terrain.",
-    "provenance": "derived"
-   }
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-20",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (3460, -3478), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-zsp-3",
+   "id": "ssm-temple-1-1",
    "creature_id": {
-    "normal": 28660,
-    "veteran": 28661
+    "normal": 29303,
+    "veteran": 29304
    },
-   "name": "Silent Predator",
+   "name": "Corrupted Deathbringer",
    "position": [
-    4270.77,
-    -800.88,
-    -3914.79
+    4710.0,
+    -812.5,
+    -3321.0
    ],
-   "yaw": -90,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28660, \"veteran\": 28661} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 3 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-   "faction1": 1306,
-   "faction2": 1306,
-   "pack": "ssm2-approach-3",
-   "height": {
-    "was": -794.3,
-    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.58 m above the floor; the terrain height under it: 5 of 8 markers and captured units within 50 m stand on the terrain.",
-    "provenance": "derived"
-   }
+   "yaw": 0.0,
+   "pack": "ssm-temple-1",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4714, -3322), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 10 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6756. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
   },
   {
-   "id": "ssm2-pell-bind-1",
+   "id": "ssm-temple-1-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4719.0,
+    -812.5,
+    -3322.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-1",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4714, -3322), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6803. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-2-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4676.0,
+    -812.5,
+    -3245.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-2",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4671, -3247), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15691. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-2-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4671.0,
+    -812.5,
+    -3253.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-2",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4671, -3247), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-3-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4686.0,
+    -808.5,
+    -3540.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-3",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4678, -3536), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6758. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-3-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4673.0,
+    -808.5,
+    -3543.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-3",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4678, -3536), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-3-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4680.0,
+    -808.5,
+    -3535.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-3",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4678, -3536), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-4-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4772.0,
+    -797.5,
+    -3310.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-4",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4772, -3307), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15691. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-4-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4766.0,
+    -797.5,
+    -3310.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-4",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4772, -3307), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-4-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4772.0,
+    -796.5,
+    -3303.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-4",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4772, -3307), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15653. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-5-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4850.0,
+    -787.5,
+    -3203.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-5",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4840, -3208), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15691. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-5-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4840.0,
+    -789.5,
+    -3210.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-5",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4840, -3208), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 9 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-5-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4839.0,
+    -789.5,
+    -3207.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-5",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4840, -3208), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-6-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4905.0,
+    -779.5,
+    -3198.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-6",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4905, -3197), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6758. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-6-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4904.0,
+    -778.5,
+    -3203.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-6",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4905, -3197), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15653. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-7-1",
+   "creature_id": {
+    "normal": 29222,
+    "veteran": 29223
+   },
+   "name": "Corrupted Elder Priestess",
+   "position": [
+    4819.0,
+    -797.5,
+    -3320.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-7",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4818, -3322), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 14 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6872. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-7-2",
+   "creature_id": {
+    "normal": 29222,
+    "veteran": 29223
+   },
+   "name": "Corrupted Elder Priestess",
+   "position": [
+    4808.0,
+    -797.5,
+    -3316.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-7",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4818, -3322), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6872. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-8-1",
+   "creature_id": {
+    "normal": 29303,
+    "veteran": 29304
+   },
+   "name": "Corrupted Deathbringer",
+   "position": [
+    4954.0,
+    -780.5,
+    -3193.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-8",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4951, -3186), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6756. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-8-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4943.0,
+    -780.5,
+    -3185.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-8",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4951, -3186), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6803. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-8-3",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4950.0,
+    -780.5,
+    -3197.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-8",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4951, -3186), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15687. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-9-1",
+   "creature_id": {
+    "normal": 29222,
+    "veteran": 29223
+   },
+   "name": "Corrupted Elder Priestess",
+   "position": [
+    4973.0,
+    -762.5,
+    -3315.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-9",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4973, -3313), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 8 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6872. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-terrace-1-1",
+   "creature_id": {
+    "normal": 28665,
+    "veteran": 28666
+   },
+   "name": "Lifeweaver Initiate",
+   "position": [
+    4212.0,
+    -809.5,
+    -2866.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-1",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4219, -2867), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 7 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15662. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-terrace-1-2",
    "creature_id": {
     "normal": 28795,
     "veteran": 28796
    },
    "name": "Lifeweaver Soulbinder",
    "position": [
-    4338.8,
-    -794.3,
-    -2668.5
+    4217.0,
+    -808.5,
+    -2868.0
    ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28795, \"veteran\": 28796} (derived). Counts for objective 501, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
+   "yaw": 0.0,
+   "pack": "ssm-terrace-1",
    "faction1": 978,
    "faction2": 978,
-   "pack": "ssm2-pell-bind-1"
+   "provenance": "reference",
+   "basis": "Pack at (4219, -2867), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 7 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15665. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm2-pell-init-1",
+   "id": "ssm-terrace-2-1",
+   "creature_id": {
+    "normal": 28795,
+    "veteran": 28796
+   },
+   "name": "Lifeweaver Soulbinder",
+   "position": [
+    4096.0,
+    -790.5,
+    -2765.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-2",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4097, -2765), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6853. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-terrace-2-2",
    "creature_id": {
     "normal": 28665,
     "veteran": 28666
    },
    "name": "Lifeweaver Initiate",
    "position": [
-    4329.36,
-    -794.3,
-    -2626.08
+    4091.0,
+    -790.5,
+    -2766.0
    ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28665, \"veteran\": 28666} (derived). Counts for objective 501, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
+   "yaw": 0.0,
+   "pack": "ssm-terrace-2",
    "faction1": 978,
    "faction2": 978,
-   "pack": "ssm2-pell-init-1"
+   "provenance": "reference",
+   "basis": "Pack at (4097, -2765), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15662. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm2-pell-init-2",
+   "id": "ssm-terrace-3-1",
+   "creature_id": {
+    "normal": 28780,
+    "veteran": 28781
+   },
+   "name": "Lifeweaver Warcaller",
+   "position": [
+    4184.0,
+    -795.5,
+    -2784.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-3",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4184, -2791), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6852. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-terrace-4-1",
+   "creature_id": {
+    "normal": 28795,
+    "veteran": 28796
+   },
+   "name": "Lifeweaver Soulbinder",
+   "position": [
+    4245.0,
+    -795.5,
+    -2665.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-4",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4248, -2663), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6853. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-terrace-4-2",
    "creature_id": {
     "normal": 28665,
     "veteran": 28666
    },
    "name": "Lifeweaver Initiate",
    "position": [
-    4228.24,
-    -794.3,
-    -2710.92
+    4243.0,
+    -796.5,
+    -2676.0
    ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28665, \"veteran\": 28666} (derived). Counts for objective 501, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
+   "yaw": 0.0,
+   "pack": "ssm-terrace-4",
    "faction1": 978,
    "faction2": 978,
-   "pack": "ssm2-pell-init-2"
+   "provenance": "reference",
+   "basis": "Pack at (4248, -2663), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6835. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm2-pell-war-1",
+   "id": "ssm-terrace-5-1",
    "creature_id": {
     "normal": 28780,
     "veteran": 28781
    },
    "name": "Lifeweaver Warcaller",
    "position": [
-    4233.8,
-    -794.3,
-    -2590.56
+    4338.0,
+    -777.5,
+    -2685.0
    ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28780, \"veteran\": 28781} (derived). Counts for objective 501, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
+   "yaw": 0.0,
+   "pack": "ssm-terrace-5",
    "faction1": 978,
    "faction2": 978,
-   "pack": "ssm2-pell-war-1"
+   "provenance": "reference",
+   "basis": "Pack at (4340, -2678), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6852. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm2-pell-war-2",
+   "id": "ssm-terrace-6-1",
+   "creature_id": {
+    "normal": 28795,
+    "veteran": 28796
+   },
+   "name": "Lifeweaver Soulbinder",
+   "position": [
+    4123.0,
+    -781.5,
+    -2574.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-6",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4125, -2572), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 9 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15665. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-terrace-6-2",
+   "creature_id": {
+    "normal": 28665,
+    "veteran": 28666
+   },
+   "name": "Lifeweaver Initiate",
+   "position": [
+    4121.0,
+    -781.5,
+    -2577.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-6",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4125, -2572), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15662. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-terrace-7-1",
    "creature_id": {
     "normal": 28780,
     "veteran": 28781
    },
    "name": "Lifeweaver Warcaller",
    "position": [
-    4323.8,
-    -794.3,
-    -2746.44
+    4238.0,
+    -779.5,
+    -2582.0
    ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28780, \"veteran\": 28781} (derived). Counts for objective 501, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
+   "yaw": 0.0,
+   "pack": "ssm-terrace-7",
    "faction1": 978,
    "faction2": 978,
-   "pack": "ssm2-pell-war-2"
+   "provenance": "reference",
+   "basis": "Pack at (4238, -2582), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 7 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6852. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm2-spider-1",
+   "id": "ssm-terrace-8-1",
+   "creature_id": {
+    "normal": 28795,
+    "veteran": 28796
+   },
+   "name": "Lifeweaver Soulbinder",
+   "position": [
+    4309.0,
+    -782.5,
+    -2547.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-8",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4305, -2550), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 12 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15665. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-terrace-8-2",
+   "creature_id": {
+    "normal": 28665,
+    "veteran": 28666
+   },
+   "name": "Lifeweaver Initiate",
+   "position": [
+    4306.0,
+    -783.5,
+    -2557.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-8",
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "Pack at (4305, -2550), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15662. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-terrace-9-1",
    "creature_id": {
     "normal": 28801,
     "veteran": 28829
    },
    "name": "Corrupted Terrorantula",
    "position": [
-    4175.43,
-    -794.3,
-    -2706.12
+    4355.0,
+    -806.5,
+    -2864.0
    ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28801, \"veteran\": 28829} (derived). Counts for objective 630, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
+   "yaw": 0.0,
+   "pack": "ssm-terrace-9",
    "faction1": 978,
    "faction2": 978,
-   "pack": "ssm2-spider-1"
+   "provenance": "reference",
+   "basis": "Pack at (4361, -2859), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15664. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm2-spider-2",
+   "id": "ssm-terrace-10-1",
    "creature_id": {
     "normal": 28801,
     "veteran": 28829
    },
    "name": "Corrupted Terrorantula",
    "position": [
-    4259.7,
-    -794.3,
-    -2776.83
+    4293.0,
+    -803.5,
+    -2843.0
    ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28801, \"veteran\": 28829} (derived). Counts for objective 630, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
+   "yaw": 0.0,
+   "pack": "ssm-terrace-10",
    "faction1": 978,
    "faction2": 978,
-   "pack": "ssm2-spider-2"
+   "provenance": "reference",
+   "basis": "Pack at (4296, -2843), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15664. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm2-spider-3",
+   "id": "ssm-terrace-11-1",
    "creature_id": {
     "normal": 28801,
     "veteran": 28829
    },
    "name": "Corrupted Terrorantula",
    "position": [
-    4363.06,
-    -794.3,
-    -2739.21
+    4198.0,
+    -792.5,
+    -2709.0
    ],
-   "yaw": -86,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28801, \"veteran\": 28829} (derived). Counts for objective 630, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
+   "yaw": 0.0,
+   "pack": "ssm-terrace-11",
    "faction1": 978,
    "faction2": 978,
-   "pack": "ssm2-spider-3"
+   "provenance": "reference",
+   "basis": "Pack at (4198, -2709), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15664. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm2-spider-4",
+   "id": "ssm-terrace-12-1",
    "creature_id": {
     "normal": 28801,
     "veteran": 28829
    },
    "name": "Corrupted Terrorantula",
    "position": [
-    4382.17,
-    -794.3,
-    -2630.88
+    4340.0,
+    -786.5,
+    -2613.0
    ],
-   "yaw": -39,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28801, \"veteran\": 28829} (derived). Counts for objective 630, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
+   "yaw": 0.0,
+   "pack": "ssm-terrace-12",
    "faction1": 978,
    "faction2": 978,
-   "pack": "ssm2-spider-4"
+   "provenance": "reference",
+   "basis": "Pack at (4335, -2613), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6919. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm2-spider-5",
+   "id": "ssm-terrace-13-1",
    "creature_id": {
     "normal": 28801,
     "veteran": 28829
    },
    "name": "Corrupted Terrorantula",
    "position": [
-    4297.9,
-    -794.3,
-    -2560.17
+    4250.0,
+    -779.5,
+    -2530.0
    ],
-   "yaw": 8,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28801, \"veteran\": 28829} (derived). Counts for objective 630, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
+   "yaw": 0.0,
+   "pack": "ssm-terrace-13",
    "faction1": 978,
    "faction2": 978,
-   "pack": "ssm2-spider-5"
+   "provenance": "reference",
+   "basis": "Pack at (4244, -2534), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6919. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm2-spider-6",
+   "id": "ssm-terrace-14-1",
    "creature_id": {
     "normal": 28801,
     "veteran": 28829
    },
    "name": "Corrupted Terrorantula",
    "position": [
-    4194.54,
-    -794.3,
-    -2597.79
+    4435.0,
+    -808.5,
+    -2873.0
    ],
-   "yaw": 55,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28801, \"veteran\": 28829} (derived). Counts for objective 630, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
+   "yaw": 0.0,
+   "pack": "ssm-terrace-14",
    "faction1": 978,
    "faction2": 978,
-   "pack": "ssm2-spider-6"
+   "provenance": "reference",
+   "basis": "Pack at (4438, -2878), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6919. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm2-skurge-tac-1",
-   "creature_id": {
-    "normal": 28878,
-    "veteran": 28892
-   },
-   "name": "Moldwood Skurge Tactician",
-   "position": [
-    3628.0,
-    -786.4,
-    -3269.5
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28878, \"veteran\": 28892} (derived). Counts for objective 502, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-skurge-tac-1"
-  },
-  {
-   "id": "ssm2-skurge-tac-2",
-   "creature_id": {
-    "normal": 28878,
-    "veteran": 28892
-   },
-   "name": "Moldwood Skurge Tactician",
-   "position": [
-    3528.0,
-    -786.4,
-    -3269.5
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28878, \"veteran\": 28892} (derived). Counts for objective 502, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-skurge-tac-2"
-  },
-  {
-   "id": "ssm2-skurge-sla-1",
-   "creature_id": {
-    "normal": 28929,
-    "veteran": 28930
-   },
-   "name": "Moldwood Skurge Slasher",
-   "position": [
-    3578.0,
-    -786.4,
-    -3207.5
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28929, \"veteran\": 28930} (derived). Counts for objective 502, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-skurge-sla-1"
-  },
-  {
-   "id": "ssm2-skurge-sla-2",
-   "creature_id": {
-    "normal": 28929,
-    "veteran": 28930
-   },
-   "name": "Moldwood Skurge Slasher",
-   "position": [
-    3578.0,
-    -786.4,
-    -3331.5
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 28929, \"veteran\": 28930} (derived). Counts for objective 502, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-skurge-sla-2"
-  },
-  {
-   "id": "ssm2-crawler-1",
-   "creature_id": {
-    "normal": 41203,
-    "veteran": 41204
-   },
-   "name": "Blighted Moldwood Crawler",
-   "position": [
-    3503.0,
-    -786.4,
-    -3269.5
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 41203, \"veteran\": 41204} (derived). Counts for objective 502, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-crawler-1"
-  },
-  {
-   "id": "ssm2-crawler-2",
-   "creature_id": {
-    "normal": 41203,
-    "veteran": 41204
-   },
-   "name": "Blighted Moldwood Crawler",
-   "position": [
-    3578.0,
-    -786.4,
-    -3344.5
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 41203, \"veteran\": 41204} (derived). Counts for objective 502, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-crawler-2"
-  },
-  {
-   "id": "ssm2-crawler-3",
-   "creature_id": {
-    "normal": 41203,
-    "veteran": 41204
-   },
-   "name": "Blighted Moldwood Crawler",
-   "position": [
-    3653.0,
-    -786.4,
-    -3269.5
-   ],
-   "yaw": -86,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 41203, \"veteran\": 41204} (derived). Counts for objective 502, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-crawler-3"
-  },
-  {
-   "id": "ssm2-crawler-4",
-   "creature_id": {
-    "normal": 41203,
-    "veteran": 41204
-   },
-   "name": "Blighted Moldwood Crawler",
-   "position": [
-    3578.0,
-    -786.4,
-    -3194.5
-   ],
-   "yaw": -39,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 41203, \"veteran\": 41204} (derived). Counts for objective 502, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-crawler-4"
-  },
-  {
-   "id": "ssm2-corruptor-1",
-   "creature_id": {
-    "normal": 30208,
-    "veteran": 30209
-   },
-   "name": "Moldwood Corruptor",
-   "position": [
-    3664.6,
-    -786.4,
-    -3219.5
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 30208, \"veteran\": 30209} (derived). Counts for objective 641, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-corruptor-1"
-  },
-  {
-   "id": "ssm2-corruptor-2",
-   "creature_id": {
-    "normal": 30208,
-    "veteran": 30209
-   },
-   "name": "Moldwood Corruptor",
-   "position": [
-    3491.4,
-    -786.4,
-    -3319.5
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 30208, \"veteran\": 30209} (derived). Counts for objective 641, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-corruptor-2"
-  },
-  {
-   "id": "ssm2-gorger-1",
-   "creature_id": {
-    "normal": 43138,
-    "veteran": 43139
-   },
-   "name": "Moldwood Gorger",
-   "position": [
-    3631.7,
-    -806.2,
-    -3248.0
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 43138, \"veteran\": 43139} (derived). Counts for objective 497, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-gorger-1"
-  },
-  {
-   "id": "ssm2-gorger-2",
-   "creature_id": {
-    "normal": 43138,
-    "veteran": 43139
-   },
-   "name": "Moldwood Gorger",
-   "position": [
-    3591.7,
-    -806.2,
-    -3208.0
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 43138, \"veteran\": 43139} (derived). Counts for objective 497, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-gorger-2"
-  },
-  {
-   "id": "ssm2-gorger-3",
-   "creature_id": {
-    "normal": 43138,
-    "veteran": 43139
-   },
-   "name": "Moldwood Gorger",
-   "position": [
-    3551.7,
-    -806.2,
-    -3248.0
-   ],
-   "yaw": -86,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 43138, \"veteran\": 43139} (derived). Counts for objective 497, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-gorger-3"
-  },
-  {
-   "id": "ssm2-gorger-4",
-   "creature_id": {
-    "normal": 43138,
-    "veteran": 43139
-   },
-   "name": "Moldwood Gorger",
-   "position": [
-    3591.7,
-    -806.2,
-    -3288.0
-   ],
-   "yaw": -39,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 43138, \"veteran\": 43139} (derived). Counts for objective 497, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-gorger-4"
-  },
-  {
-   "id": "ssm2-peep-1",
-   "creature_id": {
-    "normal": 29804,
-    "veteran": 29805
-   },
-   "name": "Moldwood Peep",
-   "position": [
-    3638.0,
-    -786.4,
-    -3165.58
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29804, \"veteran\": 29805} (derived). Flavour trash of the area (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-peep-1"
-  },
-  {
-   "id": "ssm2-peep-2",
-   "creature_id": {
-    "normal": 29804,
-    "veteran": 29805
-   },
-   "name": "Moldwood Peep",
-   "position": [
-    3474.08,
-    -786.4,
-    -3209.5
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29804, \"veteran\": 29805} (derived). Flavour trash of the area (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-peep-2"
-  },
-  {
-   "id": "ssm2-peep-3",
-   "creature_id": {
-    "normal": 29804,
-    "veteran": 29805
-   },
-   "name": "Moldwood Peep",
-   "position": [
-    3518.0,
-    -786.4,
-    -3373.42
-   ],
-   "yaw": -86,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29804, \"veteran\": 29805} (derived). Flavour trash of the area (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-peep-3"
-  },
-  {
-   "id": "ssm2-peep-4",
-   "creature_id": {
-    "normal": 29804,
-    "veteran": 29805
-   },
-   "name": "Moldwood Peep",
-   "position": [
-    3681.92,
-    -786.4,
-    -3329.5
-   ],
-   "yaw": -39,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29804, \"veteran\": 29805} (derived). Flavour trash of the area (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-peep-4"
-  },
-  {
-   "id": "ssm2-defender-1",
-   "creature_id": {
-    "normal": 29251,
-    "veteran": 29252
-   },
-   "name": "Corrupted Deathsting Hive Defender",
-   "position": [
-    4933.7,
-    -798.0,
-    -3319.8
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29251, \"veteran\": 29252} (derived). Counts for objective 503, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-defender-1"
-  },
-  {
-   "id": "ssm2-defender-2",
-   "creature_id": {
-    "normal": 29251,
-    "veteran": 29252
-   },
-   "name": "Corrupted Deathsting Hive Defender",
-   "position": [
-    4793.7,
-    -798.0,
-    -3319.8
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29251, \"veteran\": 29252} (derived). Counts for objective 503, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-defender-2"
-  },
-  {
-   "id": "ssm2-swarmer-1",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4921.68,
-    -798.0,
-    -3261.82
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29248, \"veteran\": 29249} (derived). Counts for objective 503, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swarmer-1"
-  },
-  {
-   "id": "ssm2-swarmer-2",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4826.47,
-    -798.0,
-    -3246.74
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29248, \"veteran\": 29249} (derived). Counts for objective 503, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swarmer-2"
-  },
-  {
-   "id": "ssm2-swarmer-3",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4782.71,
-    -798.0,
-    -3332.63
-   ],
-   "yaw": -86,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29248, \"veteran\": 29249} (derived). Counts for objective 503, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swarmer-3"
-  },
-  {
-   "id": "ssm2-swarmer-4",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4850.87,
-    -798.0,
-    -3400.79
-   ],
-   "yaw": -39,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29248, \"veteran\": 29249} (derived). Counts for objective 503, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swarmer-4"
-  },
-  {
-   "id": "ssm2-swarmer-5",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4936.76,
-    -798.0,
-    -3357.03
-   ],
-   "yaw": 8,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29248, \"veteran\": 29249} (derived). Counts for objective 503, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swarmer-5"
-  },
-  {
-   "id": "ssm2-cpred-1",
-   "creature_id": {
-    "normal": 41214,
-    "veteran": 41215
-   },
-   "name": "Corrupted Predator",
-   "position": [
-    4769.73,
-    -798.0,
-    -3354.0
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 41214, \"veteran\": 41215} (derived). Flavour trash of the area (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-cpred-1"
-  },
-  {
-   "id": "ssm2-cpred-2",
-   "creature_id": {
-    "normal": 41214,
-    "veteran": 41215
-   },
-   "name": "Corrupted Predator",
-   "position": [
-    4940.3,
-    -798.0,
-    -3384.08
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 41214, \"veteran\": 41215} (derived). Flavour trash of the area (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-cpred-2"
-  },
-  {
-   "id": "ssm2-cpred-3",
-   "creature_id": {
-    "normal": 41214,
-    "veteran": 41215
-   },
-   "name": "Corrupted Predator",
-   "position": [
-    4881.06,
-    -798.0,
-    -3221.32
-   ],
-   "yaw": -86,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 41214, \"veteran\": 41215} (derived). Flavour trash of the area (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-cpred-3"
-  },
-  {
-   "id": "ssm2-swordmaiden-1",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4302.6,
-    -772.8,
-    -3302.3
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29266, \"veteran\": 29267} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swordmaiden-1"
-  },
-  {
-   "id": "ssm2-swordmaiden-2",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4286.49,
-    -772.8,
-    -3263.41
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29266, \"veteran\": 29267} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swordmaiden-2"
-  },
-  {
-   "id": "ssm2-swordmaiden-3",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4247.6,
-    -772.8,
-    -3247.3
-   ],
-   "yaw": -86,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29266, \"veteran\": 29267} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swordmaiden-3"
-  },
-  {
-   "id": "ssm2-swordmaiden-4",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4208.71,
-    -772.8,
-    -3263.41
-   ],
-   "yaw": -39,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29266, \"veteran\": 29267} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swordmaiden-4"
-  },
-  {
-   "id": "ssm2-swordmaiden-5",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4192.6,
-    -772.8,
-    -3302.3
-   ],
-   "yaw": 8,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29266, \"veteran\": 29267} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swordmaiden-5"
-  },
-  {
-   "id": "ssm2-swordmaiden-6",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4208.71,
-    -772.8,
-    -3341.19
-   ],
-   "yaw": 55,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29266, \"veteran\": 29267} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swordmaiden-6"
-  },
-  {
-   "id": "ssm2-swordmaiden-7",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4247.6,
-    -772.8,
-    -3357.3
-   ],
-   "yaw": 102,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29266, \"veteran\": 29267} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swordmaiden-7"
-  },
-  {
-   "id": "ssm2-swordmaiden-8",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4286.49,
-    -772.8,
-    -3341.19
-   ],
-   "yaw": 149,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29266, \"veteran\": 29267} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-swordmaiden-8"
-  },
-  {
-   "id": "ssm2-deathbringer-1",
-   "creature_id": {
-    "normal": 29303,
-    "veteran": 29304
-   },
-   "name": "Corrupted Deathbringer",
-   "position": [
-    4322.78,
-    -772.8,
-    -3274.94
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29303, \"veteran\": 29304} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-deathbringer-1"
-  },
-  {
-   "id": "ssm2-deathbringer-2",
-   "creature_id": {
-    "normal": 29303,
-    "veteran": 29304
-   },
-   "name": "Corrupted Deathbringer",
-   "position": [
-    4186.32,
-    -772.8,
-    -3250.88
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29303, \"veteran\": 29304} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-deathbringer-2"
-  },
-  {
-   "id": "ssm2-deathbringer-3",
-   "creature_id": {
-    "normal": 29303,
-    "veteran": 29304
-   },
-   "name": "Corrupted Deathbringer",
-   "position": [
-    4233.71,
-    -772.8,
-    -3381.08
-   ],
-   "yaw": -86,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29303, \"veteran\": 29304} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-deathbringer-3"
-  },
-  {
-   "id": "ssm2-priestess-1",
-   "creature_id": {
-    "normal": 29222,
-    "veteran": 29223
-   },
-   "name": "Corrupted Elder Priestess",
-   "position": [
-    4295.1,
-    -772.8,
-    -3220.03
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29222, \"veteran\": 29223} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-priestess-1"
-  },
-  {
-   "id": "ssm2-priestess-2",
-   "creature_id": {
-    "normal": 29222,
-    "veteran": 29223
-   },
-   "name": "Corrupted Elder Priestess",
-   "position": [
-    4200.1,
-    -772.8,
-    -3384.57
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29222, \"veteran\": 29223} (derived). Counts for objective 505, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-priestess-2"
-  },
-  {
-   "id": "ssm2-mauler-hub-1",
-   "creature_id": {
-    "normal": 29310,
-    "veteran": 29311
-   },
-   "name": "Moldwood Mauler",
-   "position": [
-    4212.96,
-    -772.8,
-    -3282.3
-   ],
-   "yaw": -180,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29310, \"veteran\": 29311} (derived). Counts for objective 627, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-mauler-hub-1"
-  },
-  {
-   "id": "ssm2-mauler-hub-2",
-   "creature_id": {
-    "normal": 29310,
-    "veteran": 29311
-   },
-   "name": "Moldwood Mauler",
-   "position": [
-    4247.6,
-    -772.8,
-    -3342.3
-   ],
-   "yaw": -133,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29310, \"veteran\": 29311} (derived). Counts for objective 627, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-mauler-hub-2"
-  },
-  {
-   "id": "ssm2-mauler-hub-3",
-   "creature_id": {
-    "normal": 29310,
-    "veteran": 29311
-   },
-   "name": "Moldwood Mauler",
-   "position": [
-    4282.24,
-    -772.8,
-    -3282.3
-   ],
-   "yaw": -86,
-   "provenance": "guess",
-   "basis": "Creature2 {\"normal\": 29310, \"veteran\": 29311} (derived). Counts for objective 627, whose count the first research pass could not reach (derived, PublicEventObjective). Ring point in the area (guess); the area is derived (WorldLocation2 of the objective)",
-   "faction1": 978,
-   "faction2": 978,
-   "pack": "ssm2-mauler-hub-3"
-  },
-  {
-   "id": "ssm2-tech-1",
+   "id": "ssm-tech-1",
    "creature_id": {
     "normal": 43171
    },
    "name": "Lifeweaver Tech Cluster",
    "position": [
-    4358.67,
-    -794.3,
-    -2639.43
+    4081.0,
+    -790.5,
+    -2765.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 43171, objective 496 e496 \"Sabotage Lifeweaver Tech Clusters\" (TG5755): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 496,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 43171, objective 496 e496 \"Sabotage Lifeweaver Tech Clusters\" (TG5755) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/18040."
   },
   {
-   "id": "ssm2-tech-2",
+   "id": "ssm-tech-2",
    "creature_id": {
     "normal": 43171
    },
    "name": "Lifeweaver Tech Cluster",
    "position": [
-    4213.69,
-    -794.3,
-    -2613.86
+    4371.0,
+    -777.5,
+    -2664.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 43171, objective 496 e496 \"Sabotage Lifeweaver Tech Clusters\" (TG5755): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 496,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 43171, objective 496 e496 \"Sabotage Lifeweaver Tech Clusters\" (TG5755) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/18040."
   },
   {
-   "id": "ssm2-tech-3",
+   "id": "ssm-tech-3",
    "creature_id": {
     "normal": 43171
    },
    "name": "Lifeweaver Tech Cluster",
    "position": [
-    4264.04,
-    -794.3,
-    -2752.21
+    4315.0,
+    -781.5,
+    -2533.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 43171, objective 496 e496 \"Sabotage Lifeweaver Tech Clusters\" (TG5755): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 496,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 43171, objective 496 e496 \"Sabotage Lifeweaver Tech Clusters\" (TG5755) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/18040."
   },
   {
-   "id": "ssm2-totem-1",
+   "id": "ssm-totem-1",
    "creature_id": {
     "normal": 43173
    },
    "name": "Torine Totem of Flame",
    "position": [
-    4918.85,
-    -798.0,
-    -3310.08
+    4980.0,
+    -780.5,
+    -3469.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 499,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16127. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
   },
   {
-   "id": "ssm2-totem-2",
+   "id": "ssm-totem-2",
    "creature_id": {
     "normal": 43173
    },
    "name": "Torine Totem of Flame",
    "position": [
-    4895.82,
-    -798.0,
-    -3273.93
+    4839.0,
+    -785.5,
+    -3443.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 499,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16127. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
   },
   {
-   "id": "ssm2-totem-3",
+   "id": "ssm-totem-3",
    "creature_id": {
     "normal": 43173
    },
    "name": "Torine Totem of Flame",
    "position": [
-    4853.98,
-    -798.0,
-    -3264.65
+    4938.0,
+    -763.5,
+    -3338.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 499,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16127. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
   },
   {
-   "id": "ssm2-totem-4",
+   "id": "ssm-totem-4",
    "creature_id": {
     "normal": 43173
    },
    "name": "Torine Totem of Flame",
    "position": [
-    4817.83,
-    -798.0,
-    -3287.68
+    4779.0,
+    -796.5,
+    -3297.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 499,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16127. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
   },
   {
-   "id": "ssm2-totem-5",
+   "id": "ssm-totem-5",
    "creature_id": {
     "normal": 43173
    },
    "name": "Torine Totem of Flame",
    "position": [
-    4808.55,
-    -798.0,
-    -3329.52
+    4798.0,
+    -788.5,
+    -3194.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 499,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16127. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
   },
   {
-   "id": "ssm2-totem-6",
+   "id": "ssm-totem-6",
    "creature_id": {
     "normal": 43173
    },
    "name": "Torine Totem of Flame",
    "position": [
-    4831.58,
-    -798.0,
-    -3365.67
+    4932.0,
+    -782.5,
+    -3163.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 499,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756) (derived); the place is one of the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16127. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
   },
   {
-   "id": "ssm2-totem-7",
+   "id": "ssm-totem-7",
    "creature_id": {
     "normal": 43173
    },
    "name": "Torine Totem of Flame",
    "position": [
-    4873.42,
-    -798.0,
-    -3374.95
+    4817.0,
+    -785.5,
+    -3460.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 499,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "guess",
+   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756) (derived); the archive saw fewer than the objective needs; a Corrupted Elder Priestess was seen here, so it is floor (guess). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
   },
   {
-   "id": "ssm2-totem-8",
+   "id": "ssm-totem-8",
    "creature_id": {
     "normal": 43173
    },
    "name": "Torine Totem of Flame",
    "position": [
-    4909.57,
-    -798.0,
-    -3351.92
+    4960.0,
+    -780.5,
+    -3446.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 499,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "guess",
+   "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756) (derived); the archive saw fewer than the objective needs; a Corrupted Elder Priestess was seen here, so it is floor (guess). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
   },
   {
-   "id": "ssm2-spore-1",
+   "id": "ssm-spore-1",
    "creature_id": {
     "normal": 70947
    },
    "name": "Soul Spore",
    "position": [
-    3641.2,
-    -806.2,
-    -3198.5
+    3355.0,
+    -769.5,
+    -3343.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (activatable unit): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 497,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "guess",
+   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: 5 m beside the Gorger ssm-moldwood-18-1 (guess). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-spore-2",
+   "id": "ssm-spore-2",
    "creature_id": {
     "normal": 70947
    },
    "name": "Soul Spore",
    "position": [
-    3542.2,
-    -806.2,
-    -3198.5
+    3358.0,
+    -769.5,
+    -3343.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (activatable unit): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 497,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "guess",
+   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: 5 m beside the Gorger ssm-moldwood-18-2 (guess). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-spore-3",
+   "id": "ssm-spore-3",
    "creature_id": {
     "normal": 70947
    },
    "name": "Soul Spore",
    "position": [
-    3542.2,
-    -806.2,
-    -3297.5
+    3388.0,
+    -741.5,
+    -3531.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (activatable unit): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 497,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "guess",
+   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: 5 m beside the Gorger ssm-moldwood-19-1 (guess). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   },
   {
-   "id": "ssm2-spore-4",
+   "id": "ssm-spore-4",
    "creature_id": {
     "normal": 70947
    },
    "name": "Soul Spore",
    "position": [
-    3641.2,
-    -806.2,
-    -3297.5
+    3465.0,
+    -739.5,
+    -3478.0
    ],
-   "yaw": 0,
-   "provenance": "guess",
-   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (activatable unit): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "yaw": 0.0,
    "role": "object",
    "objective": 497,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "guess",
+   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: 5 m beside the Gorger ssm-moldwood-20-1 (guess). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
   }
  ],
  "encounters": [
@@ -14577,9 +15325,9 @@
  ],
  "medals": {
   "event_id": 166,
-  "provenance": "reference",
   "timer_minutes": 60,
-  "basis": "Launch medals (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden): bronze = clear plus all optional objectives; silver = the same within 75 minutes at launch, the 60 minute timer bonus objective 3204 in the points era (derived); gold = silver plus all challenges and no deaths. Implemented as medal \"points\" in public_event_dungeons.json."
+  "provenance": "guess",
+  "basis": "Medal \"points\" of event 166 in public_event_dungeons.json (thresholds and their evidence there): bronze a clear within the 60 minutes of the timer bonus 3204 (derived), silver with four optional objectives, gold with nearly every objective and challenge of the run"
  },
  "notes": [
   "Level 2 (docs/research/2026-10-12-sanctuary.md): encounter scripts, trash kits, objects, events 166 and 202: tools/research/sanctuary.py"

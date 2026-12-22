@@ -47,8 +47,9 @@ https://www.youtube.com/watch?v=SF4oT_wzO_I.
   (world 22, area 2818), rotation -1.74 rad (derived: NF world DB capture,
   `nf-worlddb/repo/Olyssia/Wilderrun.sql` line 30814). North-west Wilderrun
   (reference, [W]).
-- Instance start: not identified; guessed 60 units south of the Approach
-  objective area (WL22131).
+- Instance start: WL16348 (4259.7, -840.5, -4245.1), at the south end of the Approach
+  (derived anchor; the recorded runs start there, reference,
+  https://youtu.be/4IhmjnZMPHM?t=60).
 - Expected time 45 minutes (derived, InstancePortal 52); timer bonus 60 minutes
   (derived, objective 3204); silver within 75 minutes at launch (reference, [W]).
 
@@ -88,6 +89,41 @@ Flow (reference, [W], [RL]; matching the objectives, derived):
    Benevolence and Selene's Tenacity (derived, Spell4 54578-54583).
 4. Escort Selene into the Sanctum (662) and kill Spiritmother Selene the Corrupted
    (492).
+
+### The flow after free-to-play
+
+Read off the event tracker of six recorded runs (reference). Still frames were read, so an
+objective shown for a moment may be missing.
+
+| Run | Difficulty | Date | Wing |
+|---|---|---|---|
+| [A](https://www.youtube.com/watch?v=4IhmjnZMPHM) | normal | 2016-06-26 | Moldwood |
+| [B](https://www.youtube.com/watch?v=0FZhfBwTlug) (starts after Shallaos) | normal | 2016-07-18 | Moldwood |
+| [C](https://www.youtube.com/watch?v=GraHN30eqZ8) | veteran | 2016-08-30 | Temple |
+| [D](https://www.youtube.com/watch?v=nH_xsLjS108) | veteran | 2015-11-10 | Temple |
+| [E](https://www.youtube.com/watch?v=5E-aCD8zy0k) | veteran | 2015-11-28 | Moldwood |
+| [F](https://www.youtube.com/watch?v=QKUUOZbeyQ0) | veteran | 2015-10-27 | Temple |
+
+| Step | Main | Optional | Seen |
+|---|---|---|---|
+| Start | 479 Shallaos, 3204 timer | Temple run: 495 | [A 1:00](https://youtu.be/4IhmjnZMPHM?t=60), [C 0:40](https://youtu.be/GraHN30eqZ8?t=40) |
+| Way to the Moldwood | 614, 481 relics | 505, 493 | [A 4:00](https://youtu.be/4IhmjnZMPHM?t=240), [E 5:30](https://youtu.be/5E-aCD8zy0k?t=330) |
+| Way to the Temple | 615, 481 relics | 1366 | [C 3:40](https://youtu.be/GraHN30eqZ8?t=220), [D 5:15](https://youtu.be/nH_xsLjS108?t=315) |
+| Moldwood | 483 Skash | 639 and one of 641 (A), 497 (B, E) | [A 7:35](https://youtu.be/4IhmjnZMPHM?t=455), [E 10:00](https://youtu.be/5E-aCD8zy0k?t=600) |
+| Temple | 486 Rayna | 504 and one of 499 (C), 503 (D, F) | [C 8:40](https://youtu.be/GraHN30eqZ8?t=520), [D 7:00](https://youtu.be/nH_xsLjS108?t=420) |
+| Way to the terrace | 613 | after the Moldwood 494, after the Temple 500 | [A 13:55](https://youtu.be/4IhmjnZMPHM?t=835), [C 17:20](https://youtu.be/GraHN30eqZ8?t=1040) |
+| Lifeweaver Terrace | 480 Ondu | 629 and one of 501 (A), 630 (C), 496 (B, D, E, F) | [A 17:10](https://youtu.be/4IhmjnZMPHM?t=1030), [C 19:40](https://youtu.be/GraHN30eqZ8?t=1180), [D 14:40](https://youtu.be/nH_xsLjS108?t=880) |
+| Inner Sanctum | 482 | | [C 30:40](https://youtu.be/GraHN30eqZ8?t=1840), [D 23:05](https://youtu.be/nH_xsLjS108?t=1385) |
+| Spiritual Revival | event 202 | challenge 2212 | [C 30:50](https://youtu.be/GraHN30eqZ8?t=1850), [D 24:40](https://youtu.be/nH_xsLjS108?t=1480) |
+| Escort | 662 | | [C 33:50](https://youtu.be/GraHN30eqZ8?t=2030), [D 26:20](https://youtu.be/nH_xsLjS108?t=1580) |
+| Finale | 492 Selene | | [C 35:00](https://youtu.be/GraHN30eqZ8?t=2100), [D 27:20](https://youtu.be/nH_xsLjS108?t=1640) |
+
+Challenges: 1504 (the prisoner) on both difficulties from the entry of the Moldwood
+([E 10:00](https://youtu.be/5E-aCD8zy0k?t=600)), 1503 from the entry of the Temple (veteran runs only
+have it on film), 2212 with the Revival on both; on veteran also 1506 from the start and 2383, 2386,
+2384 and 2387 from their boss's pull ([C 1:40](https://youtu.be/GraHN30eqZ8?t=100),
+[E 20:00](https://youtu.be/5E-aCD8zy0k?t=1200), [C 16:00](https://youtu.be/GraHN30eqZ8?t=960),
+[C 36:40](https://youtu.be/GraHN30eqZ8?t=2200)). On no tracker: 502, 627, 628, 2211, 2385, 5346.
 
 **Public event objectives (derived, PublicEvent / PublicEventObjective / TargetGroup):**
 
@@ -434,7 +470,8 @@ The derived tables for these are in the appendix ("Minibosses").
 
 ## Trash
 
-Composition **derived**, abilities **reference** ([W], [RL]), placement **guess**.
+Composition **derived**, abilities **reference** ([W], [RL]), placement **reference** (the retail sightings of the
+Jabbithole archive; how they group into packs is a guess).
 
 | Mob | Notes |
 |---|---|
@@ -698,16 +735,17 @@ IA; spawns reduced (reference, [RL]).
   (reference, https://wildstar.fandom.com/wiki/Patch_03/03/2015,
   https://wildstar.fandom.com/wiki/Patch_11/04/2015).
 
-## Implementation status (2026-10-12)
+## Implementation status (2026-12-22)
 
-Built to **Level 2** (`docs/research/2026-10-12-sanctuary.md`; data and
-generator: `sanctuary-of-the-swordmaiden.json`, `tools/research/sanctuary.py`; the
+Built to **Level 2** (`docs/research/2026-10-12-sanctuary.md`; data:
+`sanctuary-of-the-swordmaiden.json`, its kits by `tools/research/sanctuary.py`, its places by
+`tools/research/swordmaiden_jabbithole.py`; the
 choices: `docs/design/designed-values.md`, "Sanctuary of the Swordmaiden").
 
 | Part | Built as |
 |---|---|
-| Entry and exit | portal 52411 (Wilderrun) and `!instance enter 1271 [veteran]`; exit portal 41148 beside Selene's spot; no lockout (reference) |
-| Event 166 | `public_event_dungeons.json`: sequence 479 -> the wings (480, 483, 486, relics 481) -> 482 -> 655 (the ritual) -> 492; optionals credited by kills and activations; medals by points (thresholds 9400 / 11600 / 14300, guess: bronze bosses + optionals + Kill Enemies, silver + the 60-minute timer bonus, gold + the nine challenges with points) |
+| Entry and exit | portal 52411 (Wilderrun) and `!instance enter 1271 [veteran]`; start WL16348 with the exit portal 52412 behind it; exit portal 41148 at the far end of Selene's room (WL44407); no lockout (reference) |
+| Event 166 | the flow after free-to-play (above): `public_event_dungeons.json` has the steps every run has (479, 481, 482, 655, 662, 492), the map script opens the drawn wing's, the terrace's and the optional objectives as the group gets there; medals by points (3800 / 5000 / 6200, veteran gold 7100, guess) |
 | Shallaos | 75/50/25% shrine phases (immune, Sonic Barrier, Reverberation cones, an Echo that detonates the chimes unless interrupted), roaming chimes with Resonance (challenge 2383), cleave; interrupt armor 3 |
 | Ondu | Plague Smash, Plague Splatter clover (challenge 2385), root phases at 66% / 33% with one Radiating player and walking Blight Bombs; veteran totems of Life, Fury and Resilience |
 | Skash | Tentacle Wrath, 16 s Heartseeker (challenge 2386), Swarm, Siphon eggs that hatch Gazes with Death Gaze; veteran Revolver below 30%; the prisoner and challenge 1504 |
@@ -715,22 +753,20 @@ choices: `docs/design/designed-values.md`, "Sanctuary of the Swordmaiden").
 | Selene | Ripple, Hack and Slash, Whirlwind, Shadow Meld with the dark and the light zones, Effigies and "Lights Out!" (challenge 2387), Shade Prison, Blackout; Moment of Opportunity 42494 |
 | Minibosses | 7 kits with their objectives (493, 494, 500, 504, 629, 639, 1366) |
 | Trash | 28 kits plus 9 Spiritual Revival copies, interrupt armor from the guides, optional-objective creatures added to reach the counts |
-| Spiritual Revival | event 202: the Echo, four waves, the buffs, the totems; challenge 2212; Selene arrives when it ends |
-| Challenges | 1504 Skash's prisoner, 1506 deaths, 2211 a fall, 2212 the Echo, 2383 Resonance, 2384 Molten Wave, 2385 Splatter, 2386 Heartseeker, 2387 Lights Out!; timer bonus 3204 |
+| Spiritual Revival | event 202: the Echo, four waves, the buffs, the totems; challenge 2212; when it ends her door opens and Selene walks to her room (662) |
+| Challenges | 1503 Totems of Flame, 1504 Skash's prisoner, 1506 deaths, 2212 the Echo, 2383 Resonance, 2384 Molten Wave, 2385 Splatter, 2386 Heartseeker, 2387 Lights Out!; timer bonus 3204 |
 
-Not built (labelled in the data, filed as enhancement issues): the Reloaded
-"one wing less" run, the decoy splorg of objective 627, the Phonic Concordance pull and Shallaos' targeting by
-Resonance, per-spell interrupt armor (Tentacle Wrath), the Torine Route Door, the
-hub's air orbs, and any position that is not an anchor of the tables (rings and
-lines in the areas are guesses).
+Not built (labelled in the data, filed as enhancement issues): the Phonic Concordance pull
+and Shallaos' targeting by Resonance, per-spell interrupt armor (Tentacle Wrath), the hub's air
+orbs, the twelve vine doors of the map (their purpose is not known).
 
 ## Open questions
 
-1. The instance start anchor and the hub geometry (air orbs, platforms).
-2. How the excluded wing is chosen (random per run after Reloaded?).
+1. The hub geometry (air orbs, platforms).
+2. How the excluded wing is chosen (we draw it; both recorded normal runs had the Moldwood).
 3. Which relic goes with which wing (objective 481 lists four relic creatures:
    28638 Body, 28643 Spirit, 28652 Blood, 28644 Mind).
-4. Trash placement in every wing; Spiritual Revival wave spawn points.
+4. The size of the trash packs after free-to-play; Spiritual Revival wave spawn points.
 5. Veteran HP and timings for all bosses.
 
 ## Appendix: other derived abilities

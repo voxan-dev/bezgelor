@@ -10,12 +10,18 @@ in `docs/design/designed-values.md` ("Sanctuary of the Swordmaiden").
 Thanks to the NexusForever community for the world capture that places the
 entrance portal in Wilderrun.
 
+**Changed on 2026-12-22:** the flow is the one after free-to-play (one of two wings, objectives area by
+area, Selene's escort), the start, portals, relics, trash and objects stand at their retail places, and the
+medal thresholds are new. What holds now is in `docs/dungeons/sanctuary-of-the-swordmaiden.md` ("The flow
+after free-to-play", "Implementation status") and `docs/design/designed-values.md`; the table and the
+checklist below are brought up to it, the rest is the first pass.
+
 ## Level reached
 
 | Part | Level | What stops it there |
 |---|---|---|
-| Entry (portal 52411 in Wilderrun, `!instance enter 1271`), start, exit portal 41148, no lockout, group instances | 1 | the start and the exit portal are guessed places |
-| Spawns and trash (37 kits, 106 spawns; every optional objective reaches its count) | 2 for kits, 1 for places | places are clusters/rings in the derived areas (guess); no capture of the dungeon exists |
+| Entry (portal 52411 in Wilderrun, `!instance enter 1271`), start, exit portal 41148, no lockout, group instances | 1 | that the exit portal 41148 stands on WL44407 is a guess |
+| Spawns and trash (37 kits, 142 spawns; every optional objective of a run reaches its count) | 2 | places are retail sightings; pack sizes and facing are guesses |
 | Deadringer Shallaos | 2 | the shrine places, chime roaming and the Phonic Concordance pull are guesses/not built; no hard numbers for health |
 | Ondu Lifeweaver | 2 | the bombs' role and the totem pedestal places are ours; Blighted Ground is the Splatter clover |
 | Moldwood Overlord Skash | 2 | Tentacle Wrath's infinite armor is not modelled (one armor value); the veteran Revolver's use is a guess |
@@ -24,8 +30,8 @@ entrance portal in Wilderrun.
 | Seven minibosses (Torian, Khalee, Dareia, Moldjaw, Guardian, Demon, Ravager) | 2 | Blade Dance's blade auras, the Demon's summon (c32199) and Khalee's Tainted Radiance armor are not modelled |
 | The Spiritual Revival (event 202) | 2 | wave places, 50 s cadence and the Echo's damage are guesses |
 | Loot (F5, Group Prime / Superior tiers) | 1 | no dungeon tables exist in the client; the creatures have no model, so a ranked creature without one is a humanoid for loot (designed) |
-| Medals (points: bronze 9400 / silver 11600 / gold 14300, 10 challenges, timer bonus, Kill Enemies) | 2 | thresholds are a guess; Kill Enemies (5346) counts trash-pack kills (designed) |
-| Adventure branches | n/a | the dungeon has none; the wing order is free, the Reloaded "one wing less" is not built |
+| Medals (points: bronze 3800 / silver 5000 / gold 6200, veteran gold 7100) | 2 | thresholds are a guess after two recorded runs |
+| Adventure branches | n/a | the dungeon has none; the wing of a run is drawn |
 
 ## What the tables gave, and what they did not
 
@@ -56,8 +62,8 @@ profile got a humanoid fallback (see Engine additions).
 `Scripts.SanctuaryOfTheSwordmaiden` (map script, once per instance): starts public
 event 166, drops the relics and the teleporter pads when a boss falls, handles
 activations (relics, pads, Soul Spores), runs the **Spiritual Revival** waves, the
-nine challenges and the finish (Selene's death: objective, timer bonus,
-`instance.completed`). `...Event` (event 166): Selene arrives with phase 1; the third
+wing and the stages of a run, Selene's escort, the challenges and the finish (Selene's death: objective, timer bonus,
+`instance.completed`). `...Event` (event 166): the entry of an area (613, 614, 615) moves the run on; the third
 relic placed (482) starts the ritual. `...RevivalEvent` (event 202): speaking to the
 Echo starts the waves. Encounter modules: `Shallaos` (the Echo finale), `Ondu`
 (the root phase and totems), `Rayna` (the geysers), `Selene` (the dark and the light
@@ -73,7 +79,7 @@ existing `instance.entered` / `instance.left`.
 
 ## Tests
 
-* `apps/bezgelor_world/test/bezgelor_world/script/sanctuary_test.exs` (41): the data
+* `apps/bezgelor_world/test/bezgelor_world/script/sanctuary_test.exs` (50): the data
   (labels, spells belong to their encounter, creatures exist, difficulty
   resolution, tuning, every optional objective reachable, Level 1 facts incl. loot),
   the medal rule, and zone tests with the client oracle on every packet: Shallaos
@@ -86,7 +92,7 @@ existing `instance.entered` / `instance.left`.
   the Echo hurt, the end).
 * `apps/bezgelor_world/test/e2e/sanctuary_session_test.exs`: a headless client
   enters, Shallaos is pulled (chimes, Echo), goes through the three shrine phases and
-  dies: objective 479, the wings open, the Blood relic lies there, loot on the floor,
+  dies: objective 479, the way to one wing opens, the Blood relic lies there, loot on the floor,
   no lockout, game events.
 
 ## Open questions (need the client)
@@ -111,8 +117,9 @@ existing `instance.entered` / `instance.left`.
 Tester: Exile Warrior (a group of any size; GM commands on).
 
 1. `!character level 40`, `!instance enter 1271`. Expect the Sanctuary's Approach, the
-   public event tracker ("The Sanctuary Defiled") with "Defeat Deadringer Shallaos"
-   and the optionals (zealots, tech clusters, totems and so on).
+   public event tracker ("The Sanctuary Defiled") with "Defeat Deadringer Shallaos" and the
+   timer bonus (in a Temple run also the zealots). `!script signal wing_moldwood` or
+   `wing_temple` picks the wing until Shallaos dies.
 2. Kill the zealots on the way (Battlemaidens: a Sonic Slash cone; Clawsisters: a line;
    Lifesingers: interrupt Vitara's Will). The optional "Eliminate the Zealous Torine"
    counts to 8.
@@ -120,31 +127,30 @@ Tester: Exile Warrior (a group of any size; GM commands on).
    `!script damage 25` three times (75, 50, 25%): she is immune, Sonic Barrier,
    cone waves from the shrines, an Echo at the end of each. Interrupt it or the
    chimes detonate. Touch a chime: Resonance. Kill her: the Torine Spirit-Relic of
-   Blood appears; activate it (objective "Collect Torine Spirit-Relics"). The three
-   wings open.
-4. Ondu (4033, -773, -2560): Plague Smash (lines), Splatter (clover under a player).
+   Blood appears; activate it (objective "Collect Torine Spirit-Relics"). The way
+   to the run's wing opens.
+4. Ondu (after the wing; the terrace opens when its boss is down; 4033, -773, -2560): Plague Smash (lines), Splatter (clover under a player).
    `!script damage 35` (66%): the root phase: one player is "Radiating", the others
    rooted; the radiant player runs into the bombs. Veteran: kill the totems.
-5. Skash (3607, -728, -3484): Tentacle Wrath, Heartseeker (16 s), the Swarm, the Siphon's
+5. Skash (Moldwood run; 3607, -728, -3484): Tentacle Wrath, Heartseeker (16 s), the Swarm, the Siphon's
    eggs (kill them or they hatch Gazes). His prisoner stands at (3584, -728, -3458);
    challenge "Defeat Skash or he'll corrupt the prisoner" has 20 minutes.
-6. Rayna (5040, -758, -3319): lava pools, Flame Leash, Raging Lava. `!script damage 36`
+6. Rayna (Temple run; 5040, -758, -3319): lava pools, Flame Leash, Raging Lava. `!script damage 36`
    (64%): she is immune, the Molten Wave, everyone at 10%, then the walls.
-7. After three bosses (the fourth relic is spare): activate the relic holder (4164, -787, -3433)
+7. After three bosses: activate the relic holder (4164, -787, -3433)
    three times (or `!script` the objective); the Spiritual Revival event starts;
    speak to Selene's Echo; four waves, each cleared wave gives a buff.
-8. Selene (4241, -794, -3316) appears at the end of the ritual: Ripple; at 80% Shadow
+8. The freed Selene walks from the hub into her room (4248, -785, -3312), where the corrupted one stands at the end: Ripple; at 80% Shadow
    Meld and the dark (stand in the lights); Effigies (kill or interrupt one per "Lights
-   Out!"); Shade Prison; Blackout below 20%. Kill her: the exit portal at her spot, loot,
-   the medal window (bronze with all optionals, silver in 60 minutes, gold with the
-   challenges).
+   Out!"); Shade Prison; Blackout below 20%. Kill her: the exit portal at the far end of the room, loot,
+   the medal window (bronze in 60 minutes, silver with four optionals, gold with nearly
+   everything).
 9. Portal `/admin/scripts`: the SanctuaryOfTheSwordmaiden map script, the events and the
    encounters per instance; `/admin/instances`.
 
 ## Leftover issues (enhancement)
 
-Filed with the final report: the Reloaded one-wing-less variant, the decoy splorg and
-Mauler objective (627), the
+Filed with the final report: the
 Phonic Concordance pull and Shallaos' targeting by Resonance, Tentacle Wrath's
-infinite armor and per-spell armor, the Torine Route Door and hub geometry (air orbs),
+infinite armor and per-spell armor, the hub geometry (air orbs),
 positions and health from video (Level 3), and the client-test issue.

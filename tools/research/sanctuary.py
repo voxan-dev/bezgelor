@@ -19,6 +19,10 @@ but the objective anchors, and the cadence are not in any table (reference or gu
 
     python3 tools/research/sanctuary.py
 
+Not to be run again as it is: the places, the two wings' phases, the pack ids and the medals of the file
+have moved on (tools/research/swordmaiden_jabbithole.py, and event 166 in public_event_dungeons.json), and a run
+would put the first pass back. The kits below are still the source of what they say.
+
 Needs nothing but the instance file; the Creature2 factions of the new spawns are in FACTION
 below (read from Creature2.tbl when the research cache exists: tools/research/q.py).
 """

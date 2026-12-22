@@ -6,10 +6,15 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   value: `docs/research/2026-10-12-sanctuary.md`,
   `docs/dungeons/sanctuary-of-the-swordmaiden.md`.
 
-    * starts public event 166 "The Sanctuary Defiled" (medals by points);
+    * starts public event 166 "The Sanctuary Defiled" (medals by points) and runs it as retail did after free-to-play:
+      Shallaos, **one of two wings** (the Moldwood Corruption with Skash or the Temple of the Life-Speaker with Rayna,
+      drawn when the instance is made), the Lifeweaver Terrace with Ondu, the three relics, the Spiritual Revival,
+      Selene's escort, Selene. The wing that was not drawn is empty. The objectives of an area open when the group gets
+      there (`stage/3`): its miniboss, one of its gather or kill objectives, drawn too. A GM picks the wing with
+      `!script signal wing_moldwood` or `wing_temple` before Shallaos dies;
     * the **relics**: a boss that falls leaves its Torine Spirit-Relic (Shallaos
       Blood, Ondu Body, Skash Spirit, Rayna Mind); activating one is objective 481
-      (three of the four are needed), the holder in the hub takes them (482);
+      (a run has three), the holder in the hub takes them (482);
       a teleporter pad (71112..71114) appears where a wing boss fell and takes
       the player back to the hub;
     * the **Spiritual Revival** (event 202): placing the relics starts it; speaking
@@ -17,18 +22,21 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       every 50 s while a totem charges; a wave not cleared when its totem
       finishes hurts the Echo (she cannot die); each cleared wave gives the
       group a buff; with all four totems charged and the last wave down the
-      ritual is done, objective 655 completes and Selene arrives (event phase 1);
-    * Skash's **prisoner** (objective 1504) stands while he is engaged;
+      ritual is done and objective 655 completes;
+    * the **escort** (662): the freed Selene walks from the hub through the door of her room, which opens for her; at the
+      end of the walk she is the corrupted one (event phase 1);
+    * Skash's **prisoner** (objective 1504) stands from the moment the group reaches the Moldwood until Skash is down;
     * the **Soul Spores** (objective 497): activating one destroys the nearest
       Moldwood Gorger;
-    * the **challenges**: a death fails 1506 (a fall from the hub, 2211), Resonance
+    * the **challenges**: a death fails 1506, Resonance
       stacks over 24 fail 2383, a Molten Wave that hits fails 2384, the first pulse of
       Plague Splatter 2385, a Corruption Heartseeker hit 2386, a Totem of Flame's
       Righteous Fire that hits before Rayna is down 1503, a "Lights Out!" with no
       Darkness Effigy interrupted or killed 2387, the Echo being hurt 2212; each loss
-      is an `encounter.mechanic` game event;
-    * **Kill Enemies** (5346, designed as in Stormtalon's Lair and Skullcano): every kill of a
-      trash pack's creature counts;
+      is an `encounter.mechanic` game event. A boss's own challenge opens when he is pulled and is won when he falls,
+      on veteran only, as 1506; a challenge that is not open cannot be lost;
+    * a tester who starts at a boss (`!instance boss <n> 1271`, `boss_start/1`, the signal `"goto"`) gets that boss's
+      wing and the stage of the run the boss belongs to;
     * **Selene's death** completes her objective, earns the timer bonus 3204 when
       within 60 minutes of the zone loading and completes the event;
       `instance.completed` is emitted per player when the event ends (medal by
@@ -36,18 +44,62 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   """
   use BezgelorWorld.Script, map: 1271
 
+  alias BezgelorWorld.Instances.BossStart
   alias BezgelorWorld.Script.{Context, Encounter}
+  alias BezgelorWorld.Scripts.Expedition
 
   require Logger
 
+  @world 1271
   @event 166
   @ritual 202
   @timer_bonus 3204
   @bonus_minutes 60
   @selene_objective 492
 
+  # The wing a run has: its boss, its entry objective, the phase of its spawns in the instance data, what opens before
+  # its entry (with the wing) and what opens at the entry; `one_of` of them, drawn (the recorded runs, reference).
+  @wings %{
+    moldwood: %{boss: "skash", boss_objective: 483, enter: 614, phase: 2, start: [], way: [493, 505], inside: [639], one_of: [641, 497], terrace: [494]},
+    temple: %{boss: "rayna", boss_objective: 486, enter: 615, phase: 3, start: [495], way: [1366], inside: [504], one_of: [499, 503], terrace: [500]}
+  }
+  @terrace %{boss_objective: 480, enter: 613, inside: [629], one_of: [501, 630, 496]}
+  # Every encounter's objective, and the wing it belongs to (nil: every run has it).
+  @objectives %{
+    "shallaos" => 479,
+    "skash" => 483,
+    "rayna" => 486,
+    "ondu" => 480,
+    "selene" => 492,
+    "torian" => 493,
+    "ravager" => 639,
+    "khalee" => 494,
+    "moldjaw" => 1366,
+    "demon" => 504,
+    "dareia" => 500,
+    "guardian" => 629
+  }
+  @wing_of %{
+    "skash" => :moldwood,
+    "torian" => :moldwood,
+    "ravager" => :moldwood,
+    "khalee" => :moldwood,
+    "rayna" => :temple,
+    "moldjaw" => :temple,
+    "demon" => :temple,
+    "dareia" => :temple
+  }
+  @wing_names %{moldwood: "Moldwood Corruption", temple: "Temple of the Life-Speaker"}
+
+  @relics_objective 481
+  @place_objective 482
+  @ritual_objective 655
+  @escort_objective 662
+
+  # Gold on veteran, which offers four more challenges than normal (the event definition has normal's thresholds).
+  @veteran_thresholds [3800, 5000, 7100]
+
   @deathless 1506
-  @no_falling 2211
   @full_health 2212
   @resonance 2383
   @molten 2384
@@ -56,28 +108,43 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   @blink 2387
   @prisoner_objective 1504
   @spores_objective 497
-  # "Kill Enemies within the Sanctuary of the Swordmaiden" (20 kills, 2000 points): every trash kill.
-  @kill_enemies 5346
   @no_burn 1503
-  @challenges [1503, 1504, 1506, 2211, 2212, 2383, 2384, 2385, 2386, 2387]
+  # A boss's own challenge: opened by his pull, won by his fall (veteran). Ondu's was never on a recorded tracker (guess).
+  @boss_challenges %{"shallaos" => @resonance, "skash" => @heartseeker, "rayna" => @molten, "ondu" => @splatter, "selene" => @blink}
+  @challenges [1503, 1504, 1506, 2212, 2383, 2384, 2385, 2386, 2387]
 
   @resonance_limit 25
-  @fall_y -815.0
-  @hub {4165.2, -787.3, -3441.2}
   @hub_location 32_019
-  @hub_radius 140.0
+
+  # Selene's escort: "Spirit-Mother Selene" (Creature2 29479) from the hub to the middle of her room, at the places the
+  # archive saw her (Jabbithole, reference); the pace is about the recorded runs' (guess).
+  @spirit 29_479
+  @walk [
+    {4229.0, -785.5, -3449.0},
+    {4240.0, -785.5, -3425.0},
+    {4242.0, -785.5, -3392.0},
+    {4244.0, -785.5, -3367.0},
+    {4247.0, -785.5, -3338.0},
+    {4250.0, -785.5, -3313.0}
+  ]
+  @walk_speed 3.0
+  @door_tag :sanctum_door
 
   @relics %{"shallaos" => 28_652, "ondu" => 28_638, "skash" => 28_643, "rayna" => 28_644}
   @relic_items Map.values(@relics)
+  # WorldLocation2 22116, 22113, 22114 and 22115: one unnamed anchor beside each boss (derived; that they are the relics' is
+  # the archive's: it saw the relics there).
   @relic_at %{
-    "shallaos" => {4259.54, -799.45, -3876.0},
-    "ondu" => {4033.02, -773.21, -2550.0},
-    "skash" => {3607.26, -728.58, -3474.0},
-    "rayna" => {5040.48, -758.07, -3309.0}
+    "shallaos" => {4250.17, -800.76, -3903.15},
+    "ondu" => {4022.12, -773.05, -2523.4},
+    "skash" => {3581.77, -727.21, -3552.24},
+    "rayna" => {5042.46, -758.09, -3286.36}
   }
   # Teleportation Pads: Creature2 71112..71114 "Wing 02..04" (derived); which wing each is, is a guess.
   @pads %{"skash" => 71_112, "ondu" => 71_113, "rayna" => 71_114}
   @pad_ids Map.values(@pads)
+  # WorldLocation2 23360, 23361 and 23362, the other unnamed anchor beside each wing boss (derived; that they are the pads' is a guess).
+  @pad_at %{"ondu" => {4033.42, -772.88, -2521.22}, "skash" => {3590.63, -727.37, -3545.5}, "rayna" => {5037.46, -757.99, -3282.43}}
 
   @prisoner 52_539
   @prison {3584.0, -728.6, -3458.7}
@@ -125,14 +192,35 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   @doc "The Spiritual Revival's waves: `%{wave => [{normal id, veteran id, count}]}`."
   def waves, do: @waves
 
+  @doc "The two wings a run may have."
+  def wings, do: Map.keys(@wings)
+
+  @doc """
+  Where a tester who starts at boss `n` stands: at the boss's spawn, as `BossStart.place/3` puts it. That this is
+  exported tells `BezgelorWorld.Instances.BossStart` that the script moves its own run there (the signal `"goto"`):
+  half of the bosses stand only in a run that has their wing.
+  """
+  @spec boss_start(term()) :: BossStart.place() | nil
+  def boss_start(n) do
+    case is_integer(n) and n > 0 and Enum.at(BossStart.encounters(@world), n - 1) do
+      %{} = encounter -> BossStart.place(BezgelorData.Instances.for_world(@world), encounter)
+      _ -> nil
+    end
+  end
+
   @impl true
   def on_load(ctx) do
     instance = Context.instance(ctx)
     difficulty = (instance && instance[:difficulty]) || 0
+    wing = Enum.random(Map.keys(@wings))
 
     state = %{
       difficulty: difficulty,
       started_at: Context.now(ctx),
+      wing: wing,
+      stage: :start,
+      picks: Map.new(Map.put(@wings, :terrace, @terrace), fn {area, %{one_of: ids}} -> {area, Enum.random(ids)} end),
+      open: MapSet.new(),
       lost: MapSet.new(),
       deaths: 0,
       complete: false,
@@ -146,10 +234,129 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       echo_hurt: false
     }
 
+    {challenge, state} = if veteran?(state), do: open(state, @deathless), else: {[], state}
+    thresholds = if veteran?(state), do: [{:public_event, :thresholds, @event, @veteran_thresholds}], else: []
+
     {[
        {:public_event, :start, @event},
-       {:log, :info, "Sanctuary of the Swordmaiden started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})"}
-     ], state}
+       {:log, :info,
+        "Sanctuary of the Swordmaiden started (difficulty #{difficulty}, #{@wing_names[wing]}, #{inspect(instance && instance.owner)})"}
+     ] ++ thresholds ++ challenge ++ door() ++ enter_wing(state), state}
+  end
+
+  # The unit of the door to Selene's room, shut until her escort.
+  defp door do
+    for %{"active_prop_id" => prop, "creature_id" => id, "position" => [x, y, z]} <- BezgelorData.Instances.for_world(@world)["doors"] || [] do
+      {:spawn, id, {x / 1, y / 1, z / 1}, door: true, tag: @door_tag, active_prop_id: prop, far_view: true}
+    end
+  end
+
+  # -- the wing ------------------------------------------------------------------------------------
+
+  # The run's wing comes in: its creatures (the instance data's spawns of its phase) and what it opens from the start.
+  defp enter_wing(state) do
+    %{phase: phase, start: start} = @wings[state.wing]
+    Expedition.phase_actions(@world, phase, if(veteran?(state), do: :veteran, else: :normal)) ++ activate(start)
+  end
+
+  defp leave_wing(state) do
+    %{phase: phase, start: start} = @wings[state.wing]
+    [{:despawn, {:spawned, :"phase_#{phase}"}} | Enum.map(start, &{:public_event, :deactivate, @event, &1})]
+  end
+
+  # A GM picks the wing: only while nothing of a wing is open.
+  defp force_wing(%{stage: :start, wing: wing} = state, wing), do: {[], state}
+
+  defp force_wing(%{stage: :start} = state, wing) do
+    Logger.info("[Dungeon] Sanctuary of the Swordmaiden: the wing will be the #{@wing_names[wing]} (GM)", zone_id: @world)
+    swapped = %{state | wing: wing}
+    {leave_wing(state) ++ enter_wing(swapped), swapped}
+  end
+
+  defp force_wing(state, _wing), do: {[{:log, :info, "The wing of this run is open: its wing stays the #{@wing_names[state.wing]}"}], state}
+
+  # -- the stages of a run ---------------------------------------------------------------------------
+
+  # What a stage opens. The shared steps (Shallaos, the relics, their placing, the ritual, the escort, Selene) are the
+  # event definition's `sequence`; these stand beside it.
+  #   :way     Shallaos is down: the way to the run's wing
+  #   :wing    the group is in the wing
+  #   :terrace the wing's boss is down: the way to the Lifeweaver Terrace
+  #   :ondu    the group is on the terrace
+  @stages [:start, :way, :wing, :terrace, :ondu]
+
+  defp stage(state, stage, ctx) do
+    if index(stage) == index(state.stage) + 1 do
+      Logger.info("[Dungeon] Sanctuary of the Swordmaiden: #{stage} (#{@wing_names[state.wing]})", zone_id: @world)
+      {actions, state} = opens(%{state | stage: stage}, stage)
+      # A boss who fell before the group was where the event wants it (a tester, an odd route): his step is passed.
+      {next, state} = catch_up(state, stage, ctx)
+      {actions ++ next, state}
+    else
+      {[], state}
+    end
+  end
+
+  defp index(stage), do: Enum.find_index(@stages, &(&1 == stage))
+
+  defp opens(state, :way) do
+    wing = @wings[state.wing]
+    {activate([wing.enter | wing.way]), state}
+  end
+
+  defp opens(%{wing: :moldwood} = state, :wing) do
+    wing = @wings.moldwood
+    {challenge, state} = open(state, @prisoner_objective)
+
+    prisoner = [
+      {:spawn, @prisoner, @prison, tag: :prisoner, faction: @neutral, level: level(state)},
+      {:set_flags, {:spawned, :prisoner}, %{passive: true, stationary: true}},
+      {:auto_attack, {:spawned, :prisoner}, false}
+    ]
+
+    {activate([wing.boss_objective, state.picks.moldwood | wing.inside]) ++ challenge ++ prisoner, state}
+  end
+
+  defp opens(state, :wing) do
+    wing = @wings.temple
+    {challenge, state} = open(state, @no_burn)
+    {activate([wing.boss_objective, state.picks.temple | wing.inside]) ++ challenge, state}
+  end
+
+  defp opens(state, :terrace), do: {activate([@terrace.enter | @wings[state.wing].terrace]), state}
+  defp opens(state, :ondu), do: {activate([@terrace.boss_objective, state.picks.terrace | @terrace.inside]), state}
+
+  defp catch_up(state, :way, ctx), do: passed(state, @wings[state.wing].boss, @wings[state.wing].enter, :wing, ctx)
+  defp catch_up(state, :wing, ctx), do: passed(state, @wings[state.wing].boss, nil, :terrace, ctx)
+  defp catch_up(state, :terrace, ctx), do: passed(state, "ondu", @terrace.enter, :ondu, ctx)
+  defp catch_up(state, _stage, _ctx), do: {[], state}
+
+  defp passed(state, boss, enter, next, ctx) do
+    if boss in state.downed do
+      done = if enter, do: succeed(enter), else: succeed(@objectives[boss])
+      {actions, state} = stage(state, next, ctx)
+      {done ++ actions ++ if(boss == "ondu", do: succeed(@objectives["ondu"]), else: []), state}
+    else
+      {[], state}
+    end
+  end
+
+  defp activate(objectives), do: Enum.map(objectives, &{:public_event, :activate, @event, &1})
+  # (activated first: the client hears of an objective before its success)
+  defp succeed(objective), do: activate([objective]) ++ [{:public_event, :succeed, @event, objective}]
+
+  defp veteran?(state), do: state.difficulty == 1
+
+  # A challenge opens: only an open one can be lost.
+  defp open(state, objective) do
+    if objective in state.open,
+      do: {[], state},
+      else: {activate([objective]), %{state | open: MapSet.put(state.open, objective)}}
+  end
+
+  # An open challenge that was not lost is won.
+  defp win(state, objective) do
+    if objective in state.open and objective not in state.lost, do: [{:public_event, :succeed, @event, objective}], else: []
   end
 
   # -- signals from the encounters, the event scripts and the sub-scripts ----------------------
@@ -161,26 +368,28 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   defp boss(%{boss: boss}), do: to_string(boss)
   defp boss(_), do: nil
 
-  defp signal("boss_engaged", data, state, ctx) do
-    case boss(data) do
-      "skash" ->
-        mechanic(ctx, "prisoner", "skash", "fired")
+  defp signal("wing_moldwood", _data, state, _ctx), do: force_wing(state, :moldwood)
+  defp signal("wing_temple", _data, state, _ctx), do: force_wing(state, :temple)
 
-        {[
-           {:public_event, :activate, @event, @prisoner_objective},
-           {:spawn, @prisoner, @prison, tag: :prisoner, faction: @neutral, level: level(state)},
-           {:set_flags, {:spawned, :prisoner}, %{passive: true, stationary: true}},
-           {:auto_attack, {:spawned, :prisoner}, false}
-         ], state}
+  # The event script: the group is at a wing's entry.
+  defp signal("entered", objective, state, ctx) do
+    cond do
+      objective == @wings[state.wing].enter -> stage(state, :wing, ctx)
+      objective == @terrace.enter -> stage(state, :ondu, ctx)
+      true -> :ok
+    end
+  end
 
-      _ ->
-        :ok
+  defp signal("boss_engaged", data, state, _ctx) do
+    case @boss_challenges[boss(data)] do
+      challenge when is_integer(challenge) -> if veteran?(state), do: open(state, challenge), else: :ok
+      nil -> :ok
     end
   end
 
   defp signal("boss_reset", data, state, _ctx) do
     case boss(data) do
-      "skash" -> {[{:despawn, {:spawned, :prisoner}}, {:despawn, {:creature_id, @gazes}}], state}
+      "skash" -> {[{:despawn, {:creature_id, @gazes}}], state}
       "selene" -> {[{:despawn, {:creature_id, @effigies}}], %{state | lights_out: nil}}
       _ -> :ok
     end
@@ -189,17 +398,43 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   defp signal("boss_down", data, state, ctx) do
     boss = boss(data)
     state = %{state | downed: MapSet.put(state.downed, boss)}
+    won = if challenge = @boss_challenges[boss], do: win(state, challenge), else: []
 
     case boss do
       "selene" ->
-        finish(state, ctx)
+        {actions, state} = finish(state, ctx)
+        {won ++ actions, state}
 
       b when b in ["shallaos", "ondu", "skash", "rayna"] ->
         mechanic(ctx, "relic", b, "dropped")
-        {relic_actions(b, state) ++ cleanup(b), state}
+        won = if b == "rayna", do: won ++ win(state, @no_burn), else: won
+        {next, state} = stage_after(b, state, ctx)
+        {done(b) ++ won ++ relic_actions(b, state) ++ cleanup(b) ++ next, state}
+
+      b when is_map_key(@objectives, b) ->
+        {done(b), state}
 
       _ ->
         :ok
+    end
+  end
+
+  # A tester starts at boss `n` (`!instance boss <n>`): the run gets his wing and is moved to where he stands in it.
+  # The bosses before him in the instance data's list are not spawned, so they count as down.
+  defp signal("goto", data, %{stage: :start} = state, ctx) do
+    list = Enum.map(BossStart.encounters(@world), & &1["id"])
+
+    case Integer.parse(to_string(boss(data) || "")) do
+      {n, ""} when n >= 1 and n <= length(list) ->
+        boss = Enum.at(list, n - 1)
+        {wing, state} = force_wing(state, @wing_of[boss] || state.wing)
+        before = list |> Enum.take(n - 1) |> Enum.filter(&((@wing_of[&1] || state.wing) == state.wing))
+        {passed, state} = go_to(boss, before, state, ctx)
+        Logger.info("[Dungeon] Sanctuary of the Swordmaiden: a tester starts at #{boss} (boss #{n})", zone_id: @world)
+        {wing ++ passed, state}
+
+      _ ->
+        {[{:log, :info, "Usage: !script signal goto <1-#{length(list)}>"}], state}
     end
   end
 
@@ -223,7 +458,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   # Event 166 objective 482 done (three relics placed): the ritual can begin.
   defp signal("relics_placed", _data, %{ritual: :idle} = state, ctx) do
     mechanic(ctx, "revival", "selene", "ready")
-    {[{:public_event, :start, @ritual}], %{state | ritual: :ready}}
+    {challenge, state} = open(state, @full_health)
+    {[{:public_event, :start, @ritual}] ++ challenge, %{state | ritual: :ready}}
   end
 
   defp signal("echo_spoken", _data, %{ritual: :ready} = state, ctx) do
@@ -232,6 +468,69 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   end
 
   defp signal(_name, _data, _state, _ctx), do: :ok
+
+  # The step of a boss: his objective, whether it was open or not (the kill's own credit may have come first).
+  defp done(boss), do: succeed(@objectives[boss])
+
+  defp stage_after("shallaos", state, ctx), do: stage(state, :way, ctx)
+
+  defp stage_after("ondu", %{stage: :terrace} = state, ctx) do
+    {actions, state} = stage(state, :ondu, ctx)
+    {succeed(@terrace.enter) ++ actions, state}
+  end
+
+  defp stage_after("ondu", state, _ctx), do: {[], state}
+
+  # (killed on the way in, before the entry objective: the wing's stage opens and is passed)
+  defp stage_after(_wing_boss, %{stage: :way} = state, ctx) do
+    {actions, state} = stage(state, :wing, ctx)
+    {succeed(@wings[state.wing].enter) ++ actions, state}
+  end
+
+  defp stage_after(_wing_boss, state, ctx), do: stage(state, :terrace, ctx)
+
+  # The stage a tester's boss stands in, everything before it passed: `{actions, state}`.
+  defp go_to("shallaos", _before, state, _ctx), do: {[], state}
+
+  defp go_to(boss, before, state, ctx) do
+    wing = @wings[state.wing]
+
+    stages =
+      case boss do
+        b when b in ["torian", "moldjaw"] -> [:way]
+        b when b in ["skash", "ravager", "rayna", "demon"] -> [:way, :wing]
+        b when b in ["khalee", "dareia"] -> [:way, :wing, :terrace]
+        _ -> [:way, :wing, :terrace, :ondu]
+      end
+
+    # (the wing's boss counts as down wherever the terrace is open, also where the list has him later than Ondu)
+    downed = MapSet.new(before) |> MapSet.delete("selene") |> MapSet.union(MapSet.new(if :terrace in stages, do: [wing.boss], else: []))
+    state = %{state | downed: downed}
+    relics = Enum.count(downed, &is_map_key(@relics, &1))
+
+    {actions, state} =
+      Enum.reduce(stages, {[], state}, fn stage, {actions, state} ->
+        step =
+          case stage do
+            :way -> done("shallaos")
+            :wing -> succeed(wing.enter)
+            :terrace -> done(wing.boss)
+            :ondu -> succeed(@terrace.enter)
+          end
+
+        {more, state} = stage(state, stage, ctx)
+        {actions ++ step ++ more, state}
+      end)
+
+    carried = if relics >= 3, do: succeed(@relics_objective), else: [{:public_event, :advance, @event, @relics_objective, relics}]
+    actions = actions ++ Enum.flat_map(downed, &done/1) ++ carried
+    if boss == "selene", do: to_selene(actions, state), else: {actions, state}
+  end
+
+  defp to_selene(actions, state) do
+    skipped = Enum.flat_map([@place_objective, @ritual_objective, @escort_objective], &succeed/1)
+    {actions ++ done("ondu") ++ skipped ++ [{:door, {:spawned, @door_tag}, :open}, {:public_event, :phase, @event, 1}], %{state | ritual: :done}}
+  end
 
   defp level(%{difficulty: 1}), do: 50
   defp level(_), do: 40
@@ -257,7 +556,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
         id ->
           [
-            {:spawn, id, {x + 6.0, y, z}, tag: {:pad, id}, faction: @neutral, level: level(state)},
+            {:spawn, id, @pad_at[boss], tag: {:pad, id}, faction: @neutral, level: level(state)},
             {:set_flags, {:spawned, {:pad, id}}, %{passive: true, stationary: true}},
             {:auto_attack, {:spawned, {:pad, id}}, false}
           ]
@@ -310,6 +609,21 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     end
   end
 
+  # The escort: Selene is at a point of her walk and goes on to the next; at the last she is the corrupted one.
+  def on_timer({:walk, n}, _data, ctx) do
+    from = Enum.at(@walk, n)
+
+    case Enum.at(@walk, n + 1) do
+      nil ->
+        mechanic(ctx, "escort", "selene", "completed")
+
+        succeed(@escort_objective) ++ [{:despawn, {:spawned, :spirit}}, {:public_event, :phase, @event, 1}]
+
+      to ->
+        [{:move_to, {:spawned, :spirit}, to, @walk_speed}, {:timer, {:walk, n + 1}, round(Context.distance(from, to) / @walk_speed * 1000)}]
+    end
+  end
+
   def on_timer(_name, _data, _ctx), do: :ok
 
   defp standing(ctx, n) do
@@ -339,46 +653,17 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   # -- unit deaths: the waves, the players -------------------------------------------------------------
 
   @impl true
-  def on_unit_death(%{type: :player} = unit, _killer, ctx) do
+  def on_unit_death(%{type: :player}, _killer, ctx) do
     state = %{state(ctx) | deaths: state(ctx).deaths + 1}
-    {lost, state} = fail(state, @deathless, "a player died", ctx)
-
-    {fell, state} =
-      case unit.position do
-        {x, y, z} when y < @fall_y ->
-          if Context.distance({x, elem(@hub, 1), z}, @hub) <= @hub_radius, do: fail(state, @no_falling, "a player fell from the hub", ctx), else: {[], state}
-
-        _ ->
-          {[], state}
-      end
-
-    {lost ++ fell, state}
+    fail(state, @deathless, "a player died", ctx)
   end
 
-  def on_unit_death(%{type: :creature, guid: guid} = unit, _killer, ctx) do
+  def on_unit_death(%{type: :creature, guid: guid}, _killer, ctx) do
     state = state(ctx)
-    killed = if trash?(Map.get(unit, :creature_id)), do: [{:public_event, :advance, @event, @kill_enemies, 1}], else: []
-
-    case if(state.ritual == :running, do: wave_cleared(state, guid, ctx), else: :ok) do
-      {actions, state} -> {killed ++ actions, state}
-      :ok when killed == [] -> :ok
-      :ok -> killed
-    end
+    if state.ritual == :running, do: wave_cleared(state, guid, ctx), else: :ok
   end
 
   def on_unit_death(_unit, _killer, _ctx), do: :ok
-
-  # The Sanctuary's trash: the research's trash packs (spawns with a `pack`), both difficulties.
-  @doc "Creature2 ids of the trash packs (the research JSON's spawns with a `pack`)."
-  def trash_ids do
-    for %{"pack" => _, "creature_id" => ids} <- BezgelorData.Instances.for_world(1271)["spawns"] || [],
-        id <- if(is_map(ids), do: Map.values(ids), else: [ids]),
-        into: MapSet.new(),
-        do: id
-  end
-
-  defp trash?(creature_id) when is_integer(creature_id), do: MapSet.member?(trash_ids(), creature_id)
-  defp trash?(_creature_id), do: false
 
   defp wave_cleared(state, dying, ctx) do
     found = Enum.find(1..4, fn n -> dying in Context.spawned(ctx, {:wave, n}) end)
@@ -410,19 +695,28 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     end)
   end
 
-  # All four totems charged and every wave cleared: the ritual is done and Selene arrives.
+  # All four totems charged and every wave cleared: the ritual is done, her door opens and Selene walks in.
   defp done_check(state, ctx) do
     if state.charged >= 4 and MapSet.size(state.cleared) >= 4 and state.ritual == :running do
       mechanic(ctx, "revival", "selene", "completed")
 
       {[
          {:public_event, :complete, @ritual, :success},
-         {:public_event, :advance, @event, 655, 1},
-         {:public_event, :phase, @event, 1}
-       ], %{state | ritual: :done}}
+         {:public_event, :advance, @event, @ritual_objective, 1}
+       ] ++ win(state, @full_health) ++ escort(state), %{state | ritual: :done}}
     else
       {[], state}
     end
+  end
+
+  defp escort(state) do
+    [
+      {:door, {:spawned, @door_tag}, :open},
+      {:spawn, @spirit, hd(@walk), tag: :spirit, faction: @neutral, level: level(state)},
+      {:set_flags, {:spawned, :spirit}, %{passive: true, invulnerable: true}},
+      {:auto_attack, {:spawned, :spirit}, false},
+      {:timer, {:walk, 0}, 2_000}
+    ]
   end
 
   # -- challenges from the spells creatures cast -------------------------------------------------------
@@ -450,8 +744,13 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
     cond do
       unit.creature_id in @relic_items ->
-        mechanic(ctx, "relic", to_string(unit.creature_id), "collected")
-        {[{:despawn, unit.guid}], %{state | relics: MapSet.put(state.relics, unit.creature_id)}}
+        # (before Shallaos is down nobody asks for relics: a relic taken then would be lost to the run)
+        if "shallaos" in state.downed do
+          mechanic(ctx, "relic", to_string(unit.creature_id), "collected")
+          {[{:despawn, unit.guid}], %{state | relics: MapSet.put(state.relics, unit.creature_id)}}
+        else
+          :ok
+        end
 
       unit.creature_id in @pad_ids ->
         [{:teleport, player.guid, {:world_location, @hub_location}}]
@@ -474,7 +773,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     case Enum.sort_by(gorgers, &Context.distance(&1.position, unit.position)) do
       [gorger | _] ->
         mechanic(ctx, "soul_spore", player.name || "player", "used")
-        [{:despawn, unit.guid}, {:kill, gorger.guid}, {:public_event, :advance, @event, @spores_objective, 1}]
+        # (a run whose Moldwood objective is another one has spores all the same: they do not open this one)
+        counted = if state(ctx).picks.moldwood == @spores_objective, do: [{:public_event, :advance, @event, @spores_objective, 1}], else: []
+        [{:despawn, unit.guid}, {:kill, gorger.guid}] ++ counted
 
       [] ->
         [{:log, :debug, "#{player.name} used a Soul Spore with no Gorger in reach"}]
@@ -493,27 +794,11 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     )
 
     actions =
-      ensure(ctx, @selene_objective) ++
+      succeed(@selene_objective) ++
         if(in_time?, do: [{:public_event, :advance, @event, @timer_bonus, 1}], else: []) ++
         [{:public_event, :complete, @event, :success}, {:cancel_timers}]
 
     {actions, %{state | complete: true}}
-  end
-
-  # A main objective done whatever the order the group took: activated if it wasn't, then completed.
-  defp ensure(ctx, objective) do
-    case objective_status(ctx, objective) do
-      :succeeded -> []
-      :active -> [{:public_event, :advance, @event, objective, 1}]
-      _ -> [{:public_event, :activate, @event, objective}, {:public_event, :advance, @event, objective, 1}]
-    end
-  end
-
-  defp objective_status(ctx, objective) do
-    with %{} = event <- BezgelorWorld.Zone.PublicEvents.get(ctx.z).events[@event],
-         %{status: status} <- event.objectives[objective],
-         do: status,
-         else: (_ -> nil)
   end
 
   @impl true
@@ -523,7 +808,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     event = BezgelorWorld.Zone.PublicEvents.get(ctx.z).events[@event]
     points = if event, do: BezgelorWorld.PublicEvent.medal_points(event), else: 0
     medal = if event && result == :success, do: BezgelorWorld.PublicEvent.medal_tier(event, 0), else: 0
-    won = MapSet.difference(MapSet.new(@challenges), s.lost) |> MapSet.size()
+    won = if event, do: Enum.count(@challenges, &match?(%{status: :succeeded}, event.objectives[&1])), else: 0
 
     for p <- Context.players(ctx) do
       Bezgelor.Events.emit(:instance_completed, %{
@@ -545,9 +830,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   def on_public_event_finish(_event, _result, _ctx), do: :ok
 
-  # A medal objective lost (once): the event fails the objective, the stream hears of it.
+  # An open medal objective lost (once): the event fails the objective, the stream hears of it.
   defp fail(state, objective, reason, ctx) do
-    if MapSet.member?(state.lost, objective) or state.complete do
+    if objective not in state.open or objective in state.lost or state.complete do
       {[], state}
     else
       {world, _} = Context.zone(ctx)

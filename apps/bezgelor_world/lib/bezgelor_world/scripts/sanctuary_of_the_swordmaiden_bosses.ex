@@ -1,8 +1,9 @@
 defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Event do
   @moduledoc """
   Public event 166 of the Sanctuary of the Swordmaiden: Selene arrives (phase 1,
-  `Scripts.Expedition.phase_actions/3`) when the Spiritual Revival is done; the
-  placing of the third relic (objective 482) lets the map script begin the ritual.
+  `Scripts.Expedition.phase_actions/3`) when her escort ends; the
+  placing of the third relic (objective 482) lets the map script begin the ritual, and
+  reaching an area (613, 614, 615) lets it open the objectives there.
   """
   use BezgelorWorld.Script, public_event: 166
 
@@ -19,6 +20,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Event do
 
   @impl true
   def on_objective_status(482, 3, _ctx), do: [{:signal, :map, "relics_placed", nil}]
+  def on_objective_status(objective, 1, _ctx) when objective in [613, 614, 615], do: [{:signal, :map, "entered", objective}]
   def on_objective_status(_objective, _count, _ctx), do: :ok
 end
 

@@ -5,14 +5,14 @@ defmodule BezgelorWorld.E2E.SanctuarySessionTest do
   client's parser:
 
     * enters with `!instance enter 1271` (the dungeon: the instance's spawns, public event
-      166 with the Approach's zealots, the wings' bosses and Selene's Echo, Selene herself
+      166 with the Approach's zealots and Selene's Echo, Selene herself
       not yet);
     * targets Deadringer Shallaos and pulls him: his script wakes (phase 1), five Torine
       Chimes roam, Echo goes through the spell pipeline (ServerSpellStart);
     * at 75%, 50% and 25% he retreats to the shrine (immune, phases `r1`, `r2`, `r3`),
       the shrine phase ends by itself and the fight resumes (`p2`, `p3`, `p4`);
-    * he dies: objective 479 succeeds, the wings (480, 483, 486) and the relics (481)
-      open, his Torine Spirit-Relic of Blood lies where he fell, the loot (group boss
+    * he dies: objective 479 succeeds, the relics (481) and the way to the one wing this
+      run drew (614 or 615) open, Ondu (480) not yet, his Torine Spirit-Relic of Blood lies where he fell, the loot (group boss
       tier) is on the floor for the client, and **no lockout** is saved (dungeons have
       none);
     * the game events `instance.entered`, `encounter.phase` and `encounter.defeated`
@@ -30,7 +30,7 @@ defmodule BezgelorWorld.E2E.SanctuarySessionTest do
 
   @northern_wilds {4150.8, -724.1, -5382.8}
   @world 1271
-  @approach {4294.5, -794.32, -3940.11}
+  @approach {4240.0, -841.0, -4120.0}
   @shallaos_at {4259.54, -799.45, -3886.19}
   @shallaos 28_600
   @chime 40_382
@@ -195,7 +195,7 @@ defmodule BezgelorWorld.E2E.SanctuarySessionTest do
     boss_guid = boss.entity.guid
     assert Instance.get_creature(key, boss_guid).spawn_def.faction1 == 1306
 
-    # The group walks up to him (the instance starts about 120 m away).
+    # The group walks up to him (the instance starts about 360 m away).
     {gx, gy, gz} = boss.entity.position
     Instance.player_moved(key, guid, {gx + 8.0, gy, gz}, {0.0, 0.0, 0.0})
 
@@ -224,7 +224,10 @@ defmodule BezgelorWorld.E2E.SanctuarySessionTest do
     assert eventually(fn -> status(key, 479) == :succeeded end), "objective 479 (Defeat Deadringer Shallaos)"
     assert_receive {:encounter_event, :defeated, %{name: "Deadringer Shallaos", creature_id: @shallaos, fight_ms: ms}}, 5_000
     assert is_integer(ms)
-    assert eventually(fn -> status(key, 480) == :active and status(key, 483) == :active and status(key, 486) == :active end), "the wings open"
+    assert eventually(fn -> status(key, 481) == :active and Enum.sort([status(key, 614), status(key, 615)]) == [:active, :inactive] end),
+           "the relics and the way to one wing open"
+
+    assert status(key, 480) == :inactive
     assert eventually(fn -> creatures(key, @relic_blood) != [] end), "the Torine Spirit-Relic of Blood"
     assert eventually(fn -> creatures(key, @chime) |> Enum.all?(&(&1.entity.health <= 0)) end), "the chimes are gone"
 

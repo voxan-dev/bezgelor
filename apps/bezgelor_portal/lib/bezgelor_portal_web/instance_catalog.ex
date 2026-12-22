@@ -19,7 +19,7 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
     {"stormtalons-lair", "3", "Blade-Wind the Invoker, Aethros and Stormtalon, with minibosses."},
     {"ruins-of-kel-voreth", "2", "Grond, Gurka, Drokk and Trogun."},
     {"skullcano", "2", "Tugga, Thunderfoot, Bosun Octog, Gruh'ar and Mordechai, with two gauntlets."},
-    {"sanctuary-of-the-swordmaiden", "2", "Shallaos, Ondu, Skash, Rayna and Selene, with minibosses and relics."},
+    {"sanctuary-of-the-swordmaiden", "2", "Shallaos, one of two wings (Skash or Rayna), Ondu and Selene, with minibosses and relics."},
     {"protogames-academy", "2", "A gauntlet, medals and challenges."},
     {"ultimate-protogames", "2", "A six-room run, with medals and challenge rules."}
   ]
