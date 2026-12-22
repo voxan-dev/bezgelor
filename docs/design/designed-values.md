@@ -17192,6 +17192,13 @@ archived Jabbithole gives health, ability lists and sightings. **Counts the rows
 - **The sieges (412, 414): four prisoners every 20 s; one who stands within 8 m of the controls and fights no player takes 1 % off
   every two seconds.** Basis: guess; the client gives the 180 s and the controls to protect. Where: `routes.stages`, `siege` in
   `Scripts.RiotInTheVoid`. Status: guess.
+- **The gate at the start opens when the hologram before it has been heard (objective 2074); ten more doors stand open from the start.**
+  Basis: the props and their places are the client's (derived), when retail opened them is in no source; no door may lock a group in.
+  Where: `spawns` (`riot-door-1` to `riot-door-11`), `routes.gate`. Status: guess.
+- **Maximum Security is sent as plug world 1442 in socket 1749, with the flags of a housing plug (63).** Basis: the plug's floor fits
+  every position of the wing (derived); the flags are not known. Where: `plugs`, `BezgelorWorld.WorldPlugs`. Status: derived, flags guess.
+- **The intro's seven prisoners stand on sightings of prisoners between the gate and the prison entrance.** Basis: no source places them.
+  Where: `routes.stages.178`. Status: guess.
 - **A failed stage starts again after 8 s.** Basis: guess, no source shows a failure. Where: `@retry_ms`. Status: guess.
 - **Counts without a figure in the client:** eight Weapons Caches (sightings), eight armed prisoners after them, four prisoners at each
   console and generator, two at each beaten guard, twenty pieces of lab equipment (sightings) and four Guardbots after them, six Guardbots

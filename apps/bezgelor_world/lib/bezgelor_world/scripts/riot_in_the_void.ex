@@ -195,7 +195,8 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
   defp begin_main(%{main?: true} = s), do: {[], s}
 
   defp begin_main(s) do
-    {[{:public_event, :start, @main}] ++
+    # (the gate before the Yard is open by now, unless a game master skipped the intro)
+    {[{:public_event, :start, @main}, open(Run.routes()["gate"]["creature_id"])] ++
        spawn_units(Run.routes()["riot"], "riot") ++ [{:timer, :next, @pause_ms}],
      %{s | main?: true}}
   end
@@ -301,6 +302,8 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
   defp verb(%{"spawn" => name}, s),
     do: {spawn_units(Run.group(s.event, name), Run.tag(s.event, name)), s}
 
+  defp verb(%{"open" => door}, s), do: {[open(door)], s}
+
   defp verb(%{"fight" => name, "faction" => faction}, s) do
     ref = {:spawned, Run.tag(s.event, name)}
 
@@ -341,6 +344,9 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
      %{s | siege: siege}}
   end
 
+  # The doors of a Creature2 row: the client keeps the map's own door shut until its unit says open.
+  defp open(creature_id), do: {:door, {:creature_id, creature_id}, :open}
+
   defp spawn_units(group, tag, flags \\ %{}) do
     flags =
       for key <- ~w(passive stationary invulnerable),
@@ -357,8 +363,13 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
           faction: group["faction"] || 219
         }
 
-        {:spawn, unit["id"], Run.position(unit["at"]),
-         if(group["aggro"], do: Map.put(opts, :aggro, true), else: opts)}
+        opts = if group["aggro"], do: Map.put(opts, :aggro, true), else: opts
+
+        # A device of a checklist objective has its own index: without one the client takes them all for the first.
+        opts =
+          if index = unit["checklist"], do: Map.put(opts, :quest_checklist_idx, index), else: opts
+
+        {:spawn, unit["id"], Run.position(unit["at"]), opts}
       end
 
     if flags == %{}, do: spawns, else: spawns ++ [{:set_flags, {:spawned, tag}, flags}]

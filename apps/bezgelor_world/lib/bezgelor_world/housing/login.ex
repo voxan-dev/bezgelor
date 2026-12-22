@@ -54,6 +54,7 @@ defmodule BezgelorWorld.Housing.Login do
       }
   end
 
+  # A world that is no residence can have plugs of its own (`BezgelorWorld.WorldPlugs`): they go with the map entry too.
   defp residence_packets(character, %{world_id: world_id} = spawn) do
     instance_id = Map.get(spawn, :instance_id) || 1
 
@@ -74,7 +75,7 @@ defmodule BezgelorWorld.Housing.Login do
           []
       end
     else
-      []
+      BezgelorWorld.WorldPlugs.packets(world_id)
     end
   catch
     :exit, reason ->

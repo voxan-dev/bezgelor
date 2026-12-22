@@ -86,6 +86,24 @@ is a guess). A stage that fails (404 out of time, controls broken in 412 or 414)
 no player takes 1 % off every two seconds; at zero the event fails. All of these numbers are guesses. No video of 414
 was found.
 
+## The map
+
+Read from the client's area files with the tools named; positions are derived.
+
+- **Doors.** The client draws a door prop shut until a door unit bound to it (ActivePropId) says open. The gate at the start is prop
+  3551653, `PRP_Fence_ImperiumMilitary_004` across Void's Gate; the "Entrance Gate" 28242 stands on it and opens when the group has
+  heard the hologram before it (objective 2074; guess). Ten more on the ways of the stages stand open from the start (designed): two
+  energy fences, the Warden's Office door and the seven doors of the main facility. The doors at the ends of Maximum Security and of
+  the Master Control Room lead out of the map and stay shut. Tools: `tools/research/expedition_door_props.py`.
+- **Maximum Security is a plug.** The map has no walls and no floor there. The wing is World 1442 of `Map/AdvAstroVoidPrisonPlugMap`,
+  which the server puts into WorldSocket 1749 (derived: set down by the two rows' heights, its floor lies under all eleven
+  WorldLocation2 rows of the wing and 87 of the 88 sightings of its inmates (within a metre)). It is sent with the map entry
+  (`plugs` of the instance file, `BezgelorWorld.WorldPlugs`).
+- **Floors.** [JH] rounds to whole metres and the arrival spots hang 5.4 m over the ground (retail had a platform there that is not
+  in the map). Every unit is set down on the client's floor by `tools/research/riot_in_the_void_floors.py`.
+- **Checklist devices.** Objectives 652, 605, 1739 and 1766 are bitmasks on the client, one bit for each QuestChecklistIdx. Each of
+  their units has its own index; without one the client takes all of them as done after the first.
+
 ## Encounters
 
 | Boss | Creature2 | Health [JH] | Abilities used |
@@ -111,7 +129,7 @@ Not built:
 
 - **The mini-games decide nothing.** The Weapons Caches, the mining equipment and the turret consoles count when the
   device is used, not when its mini-game is won.
-- The intro's disguise and snipers, the meteors of 404, and the doors.
+- The intro's disguise and snipers, and the meteors of 404.
 - Boss phases, interrupt armor timing, and the shield of Goldbough's first fight.
 - Medals: a finished run is bronze. [LF] gives gold under 30 minutes without a wipe and silver under 35 (reference).
 - Achievements 3354-3360 and 4681-4683, loot, announcements, and the opening cinematic.

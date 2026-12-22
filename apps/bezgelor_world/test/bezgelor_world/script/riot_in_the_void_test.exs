@@ -5,10 +5,11 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  alias BezgelorProtocol.Packets.World.ServerEntityCreate
   alias BezgelorWorld.Scripts.RiotInTheVoid, as: Adventure
   alias BezgelorWorld.Scripts.RiotInTheVoid.Run
 
-  @pad {-133.3, -512.9, -478.0}
+  @pad {-133.3, -518.3, -477.9}
   @dominion 166
   @sturdy 1_000_000_000
   @stages Enum.to_list(403..417)
@@ -191,6 +192,38 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
              "the first vote did not open: #{inspect(script_errors(zone), limit: 3)}"
 
       assert live(zone, 27_535) == []
+    end
+
+    # A tester (2026-12-22): "one intel collected, the others give none any more". The client keeps a checklist objective as one
+    # bit for each index, so seven prisoners without an index of their own were all done after the first.
+    test "each of the seven prisoners of the intro tells his own part" do
+      zone = adventure_zone()
+      player = join(zone)
+
+      for step <- [2073, 610, 2074] do
+        active!(zone, 178, step)
+        activity(zone, {:advance, 178, step, 1})
+      end
+
+      active!(zone, 178, 652)
+      jokers = live(zone, 29_527) ++ live(zone, 29_528)
+
+      assert Enum.sort(
+               Enum.map(jokers, &ServerEntityCreate.from_creature(&1).quest_checklist_idx)
+             ) ==
+               Enum.to_list(0..6)
+
+      for {joker, told} <- Enum.with_index(jokers, 1) do
+        go_to(zone, player, joker.entity.position)
+        Instance.entity_interact(zone, player, joker.entity.guid)
+
+        if told < 7 do
+          assert eventually(fn -> objective(zone, 178, 652).count == told end, 2_000),
+                 "prisoner #{told} told nothing: #{inspect(objective(zone, 178, 652))}"
+        end
+      end
+
+      assert eventually(fn -> status(zone, 178, 652) == :succeeded end, 3_000)
     end
 
     test "a whole run by its votes: Arms Race, Yard Time, Goldbough, Demented Demolition, Jarak" do
@@ -512,6 +545,81 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
                "the controls are broken and the stage goes on"
 
         assert state_of(zone).event == nil and length(state_of(zone).path) == 3
+      end
+    end
+  end
+
+  describe "the map" do
+    # The document's own spawns come with the real world's instance.
+    defp real_zone do
+      start_zone(
+        world_id: 1437,
+        instance_id: 893_000 + System.unique_integer([:positive]),
+        instance: %{kind: :adventure, owner: {:solo, 1}, difficulty: 0, defeated: []},
+        scripts: [{:map, :all, Adventure, nil}]
+      )
+    end
+
+    defp door(zone, creature, {x, y, z}) do
+      [door] = creatures_of(zone, creature, {x, y, z}, 1.0)
+      ServerEntityCreate.from_creature(door)
+    end
+
+    defp open?(door), do: {12, 2, 4} in door.stats
+
+    test "the gate at the start opens once the group has heard the hologram; the doors on the way stand open" do
+      zone = real_zone()
+      join(zone)
+      gate = fn -> door(zone, 28_242, {-156.56, -525.2, -299.14}) end
+
+      assert %{active_prop_id: 3_551_653, entity_type: 4} = gate.()
+      refute open?(gate.())
+
+      for {creature, at} <- [
+            {27_494, {-252.72, -495.75, 75.02}},
+            {50_233, {-205.76, -498.43, -19.8}},
+            {28_242, {-367.74, -465.52, -200.87}}
+          ],
+          do: assert(open?(door(zone, creature, at)), "#{creature} at #{inspect(at)} is shut")
+
+      for step <- [2073, 610, 2074] do
+        active!(zone, 178, step)
+        activity(zone, {:advance, 178, step, 1})
+      end
+
+      assert eventually(fn -> open?(gate.()) end, 3_000)
+    end
+
+    test "the gate is open too when a game master starts a stage" do
+      zone = real_zone()
+      join(zone)
+      signal(zone, "stage_403")
+      assert eventually(fn -> open?(door(zone, 28_242, {-156.56, -525.2, -299.14})) end, 3_000)
+    end
+
+    test "Maximum Security, which the map does not have, is sent as a plug with the map entry" do
+      assert [%ServerEntityCreate{entity_type: 15, socket_id: 1749, plug_id: 1442} = plug] =
+               BezgelorWorld.WorldPlugs.packets(1437)
+
+      assert %{residence: [{:server_entity_create, payload}]} =
+               BezgelorWorld.Housing.Login.packets(%{id: 7_703, name: "Riot"}, %{
+                 world_id: 1437,
+                 instance_id: 5
+               })
+
+      assert {:server_entity_create, payload} == BezgelorWorld.Housing.encode(plug)
+      assert BezgelorWorld.WorldPlugs.packets(1149) == []
+    end
+
+    test "every device of a checklist objective has its own index" do
+      for {event, group, count} <- [
+            {178, "jokers", 7},
+            {404, "generators", 4},
+            {406, "consoles", 4},
+            {407, "equipment", 6}
+          ] do
+        assert Enum.map(Run.group(event, group)["units"], & &1["checklist"]) ==
+                 Enum.to_list(0..(count - 1))
       end
     end
   end

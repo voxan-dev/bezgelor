@@ -4402,6 +4402,7 @@
   "28225": {"guesses":[{"what":"drops"}]},
   "28226": {"guesses":[{"what":"drops"}]},
   "28234": {"guesses":[{"what":"drops"}]},
+  "28242": {"instance":"riot-in-the-void","guesses":[{"what":"the fight as a whole","basis":"Creature2 28242 \"Entrance Gate - AstrovoidAdv\": opened when objective 2074 (the hologram before it) is done, and by the main event if it is still shut"}],"placed":[3,3],"name":{"text_id":244187}},
   "28256": {"guesses":[{"what":"drops"}]},
   "28301": {"guesses":[{"what":"drops"}]},
   "28312": {"guesses":[{"what":"drops"}]},

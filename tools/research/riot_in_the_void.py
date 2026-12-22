@@ -26,6 +26,7 @@ sys.path.insert(0, HERE)
 from canon import canonicalise  # noqa: E402
 from q import row  # noqa: E402
 from riot_in_the_void_spots import SIGHTINGS  # noqa: E402
+from riot_in_the_void_floors import floor  # noqa: E402
 
 DATA = os.path.join(HERE, '..', '..', 'apps', 'bezgelor_data', 'priv', 'data')
 DOC_PATH = os.path.join(DATA, 'instances', 'riot-in-the-void.json')
@@ -67,8 +68,15 @@ def away(p, c):
     return round(math.degrees(math.atan2(-(p[0] - c[0]), -(p[2] - c[2]))), 1)
 
 
-def unit(cid, pos, yaw=0.0):
-    return {'id': cid, 'at': [round(float(v), 2) for v in pos], 'yaw': yaw}
+def unit(cid, pos, yaw=0.0, mounted=False):
+    """A unit of a stage, set down on the floor of the client's map (riot_in_the_void_floors.py) unless it hangs on something."""
+    return {'id': cid, 'at': [round(float(v), 2) for v in pos] if mounted else floor(pos), 'yaw': yaw}
+
+
+def numbered(units):
+    """Devices of one checklist objective (PublicEventObjective type 4 or 18), each with its own QuestChecklistIdx: the client
+    keeps the objective's progress as one bit for each index, and takes a device whose bit is set as used."""
+    return [dict(u, checklist=i) for i, u in enumerate(units)]
 
 
 def group(units, basis, provenance='guess', **kw):
@@ -139,14 +147,14 @@ def define(event, name, sequence, basis, **kw):
 
 
 # 178 Intro -----------------------------------------------------------------------------------------------------------------------
-JOKERS = [(-176, -519, -262), (-150, -524, -262), (-181, -521, -225), (-140, -525, -228), (-196, -517, -172), (-165, -525, -165), (-205, -512, -118)]
+JOKERS = [(-161, -523, -275), (-148, -525, -262), (-151, -525, -242), (-139, -525, -211), (-171, -527, -179), (-146, -526, -162), (-193, -523, -102)]
 stage(178, 'Intro', {
     'triphon': group([unit(27535, [-128, -514, -473], 90.0)], 'Creature2 27535 "Agent Triphon - Intro"; the place is %s\'s only sighting (reference); the facing is a guess' % JH, 'reference', **STILL),
     'hologram': group([unit(HOLOGRAM, wl(39717), wl_yaw(39717))], 'Objective 2074 is anchored at WorldLocation2 39717; Creature2 49990 "Holoprojector Image" is in its TargetGroup 7071', 'derived', **STILL),
-    'jokers': group([unit(29527 + i % 2, p, 180.0) for i, p in enumerate(JOKERS)],
-                    'Objective 652 asks for seven of TargetGroup 3294 (Creature2 29527, 29528, "Jarak\'s Joker") (derived); no source places them: they stand along the way from the gate to the prison entrance (guess)', **STILL),
+    'jokers': group(numbered([unit(29527 + i % 2, p, 180.0) for i, p in enumerate(JOKERS)]),
+                    'Objective 652 asks for seven of TargetGroup 3294 (Creature2 29527, 29528, "Jarak\'s Joker") (derived); no source places them: they stand on sightings of prisoners along the way from the gate to the prison entrance (guess)', **STILL),
     'warden': group([unit(HOLOGRAM, wl(39185), wl_yaw(39185))], 'Objectives 608 and 646 are anchored at WorldLocation2 39185, the Warden\'s Office (derived); that her image stands on it is a guess', **STILL),
-}, [on('start', {'spawn': 'triphon'}, {'spawn': 'hologram'}, {'spawn': 'jokers'}, {'spawn': 'warden'})])
+}, [on('start', {'spawn': 'triphon'}, {'spawn': 'hologram'}, {'spawn': 'jokers'}, {'spawn': 'warden'}), on('done:2074', {'open': 28242})])
 define(178, 'Intro', [[2073], [610], [2074], [652], [654], [608], [646]],
        'The order of objectives 2073 (flag 0x01 initial), 610 (a 20 s TimedWin), 2074, 652, 654, 608 and 646 (a 40 s TimedWin, flag 0x10 completes the event) follows their texts and the retail videos. '
        'The disguise and the snipers of the retail intro are not built: the prisoners of the intro do not attack', counts={'652': 7})
@@ -177,14 +185,14 @@ define(405, 'Cold Storage', [[1723], [1863]],
        locations={'1723': 39896}, radii={'1723': 25}, credit={'1863': {'kill': INMATES}})
 
 stage(407, 'Felony Geology', {
-    'equipment': group([unit(28059, wl(i), wl_yaw(i)) for i in MINING], 'WorldLocation2 39912-39917 are within two metres of the six sightings of the Mining Equipment in %s' % JH, 'derived', **STILL),
+    'equipment': group(numbered([unit(28059, wl(i), wl_yaw(i)) for i in MINING]), 'WorldLocation2 39912-39917 are within two metres of the six sightings of the Mining Equipment in %s' % JH, 'derived', **STILL),
     'guards': group([u for i in MINING for u in pack(wl(i), 2)], UNSEEN),
 }, [on('start', {'spawn': 'equipment'}, {'spawn': 'guards'})])
 define(407, 'Felony Geology', [[605]], 'Objective 605 (secure six pieces of Mining Equipment, TargetGroup 7133) is the whole event: flags 0x01 and 0x10 (derived)')
 
 # Stage 2 -------------------------------------------------------------------------------------------------------------------------
 stage(406, 'Shooting Gallery', {
-    'consoles': group([unit(28482, wl(i), wl_yaw(i)) for i in TURRETS], 'WorldLocation2 21748-21751 are within a metre of the sightings of the Turret Controls in %s' % JH, 'derived', **STILL),
+    'consoles': group(numbered([unit(28482, wl(i), wl_yaw(i)) for i in TURRETS]), 'WorldLocation2 21748-21751 are within a metre of the sightings of the Turret Controls in %s' % JH, 'derived', **STILL),
     'guns': group([unit(28150, p) for p in SIGHTINGS['guns']], 'The four sightings of the Prison Defense Gun in %s' % JH, 'reference', stationary=True, invulnerable=True),
     'guards': group([u for i in TURRETS for u in pack(wl(i), 4)], SEEN),
 }, [on('start', {'spawn': 'consoles'}, {'spawn': 'guns'}, {'spawn': 'guards'}),
@@ -251,7 +259,7 @@ def gate_wave(i):
 
 
 def room_wave(i):
-    a, b = wl(38953), wl(39895)
+    a, b = wl(38953), wl(39627)
     spots = [a, [a[0] + 2.0, a[1], a[2] + 2.0], b, [b[0] - 2.0, b[1], b[2] + 2.0]]
     return [unit(PRISONERS[(i + k) % 4], p, 180.0) for k, p in enumerate(spots)]
 
@@ -262,13 +270,13 @@ stage(412, 'Demented Demolition', _g, _t)
 define(412, 'Demented Demolition', [[600], [1836, 1838]],
        'Objective 600 gathers the group at Void\'s Gate, then 1836 (hold it for 180 s, a TimedWin with flag 0x10) and 1838 (protect the Gate Controls 49719) run together (derived). ' + SIEGE, counts={'1838': 100})
 _g, _t = siege(group([unit(49691, [-222.0, -595.0, 128.0], 180.0)], 'The one sighting of the Cloaking Controls in %s' % JH, 'reference', passive=True, stationary=True), 1987, 1886, room_wave,
-               'WorldLocation2 38953 and 39895 are the entrance of the Master Control Room (WorldZone 2727\'s exit); that the waves come from there, four prisoners every 20 s, is a guess')
+               'WorldLocation2 38953 and 39627 are the entrance of the Master Control Room, by its elevator; that the waves come from there, four prisoners every 20 s, is a guess')
 stage(414, 'Hidden Agendas', _g, _t, floor='control_room')
 define(414, 'Hidden Agendas', [[1719], [1886, 1987]],
        'Objective 1719 gathers the group in the Master Control Room, then 1886 (hold it for 180 s, flag 0x10) and 1987 (protect the Cloaking Controls 49691) run together (derived); 1719 has no WorldLocation2: its area is WorldLocation2 39110, the middle of the room (guess). ' + SIEGE,
        counts={'1987': 100}, locations={'1719': ROOM}, radii={'1719': 14})
 stage(404, 'The Sky Is Falling', {
-    'generators': group([unit(48275, wl(i), wl_yaw(i)) for i in GENERATORS], 'WorldLocation2 22529-22532 are within two metres of the sightings of the Shield Generator in %s' % JH, 'derived', **STILL),
+    'generators': group(numbered([unit(48275, wl(i), wl_yaw(i), mounted=True) for i in GENERATORS]), 'WorldLocation2 22529-22532 are within two metres of the sightings of the Shield Generator in %s' % JH, 'derived', **STILL),
     'guards': group([u for i in GENERATORS for u in pack(wl(i), 4)], SEEN),
 }, [on('start', {'spawn': 'generators'}, {'spawn': 'guards'})])
 define(404, 'The Sky Is Falling', [[603, 1739]],
@@ -375,7 +383,9 @@ def bosses():
 # -- what stands from the start -----------------------------------------------------------------------------------------------------------
 PAD = wl(39688)
 UP = wl(39905)
-FLOORS = {'max_security': (39896, 27525), 'control_room': (39895, 27525)}
+# floor: (the console's WorldLocation2, the arrival's WorldLocation2, the console's prop yaw)
+ELEVATORS = {'max_security': (39896, 39628, 59.3), 'control_room': (39895, 39627, -118.5)}
+MAIN_ARRIVAL = 20975
 
 
 def spawn_entry(sid, creature, name, pos, yaw, basis, **extra):
@@ -386,13 +396,38 @@ def spawn_entry(sid, creature, name, pos, yaw, basis, **extra):
 EXIT_BASIS = 'Creature2 36869 "Exit Simulation" (the exit the adventures share) on a sighting in %s (reference); entity type 14 (portal) and its display as in the other adventures (guess)' % JH
 
 
+# The doors. The client draws a door prop of its map shut until a door unit bound to it (ServerEntityCreate's ActivePropId) says
+# open. (prop, creature, display, name, position, yaw, open from the start, where): read from Map/AdventureAstrovoidPrison and the
+# layout STR_ShipHand_003 it places as prop 5540203 with tools/research/expedition_door_props.py's readers.
+FACILITY = 5540203
+DOORS = [
+    (3551653, 28242, 33127, 'Entrance Gate', [-156.56, -525.2, -299.14], 172.6, False, "PRP_Fence_ImperiumMilitary_004 across Void's Gate, between the arrival pad and the Yard"),
+    (5543946, 28242, 24641, 'Entrance Gate', [-243.51, -506.36, -133.28], 1.6, True, 'PRP_Fence_ImperiumMilitaryQuest_000 between the Yard and its western part'),
+    (5543683, 28242, 24641, 'Entrance Gate', [-367.74, -465.52, -200.87], 154.6, True, 'PRP_Fence_ImperiumMilitaryQuest_000 in the gate to the shield generators and the lab'),
+    (5681212, 27494, 24764, "Warden's Office Door", [-252.72, -495.75, 75.02], 153.7, True, "PRP_Shiphand_Door_000, 9 m from the Warden's Office (WorldLocation2 39185)"),
+    ((11714 << 32) | FACILITY, 50233, 24764, 'Prisoner Entrance Door', [-205.76, -498.43, -19.8], 153.7, True, "PRP_Shiphand_Door_000 of the main facility, the one nearest the Yard"),
+] + [((prop << 32) | FACILITY, 50232, 24764, 'Gen Pop Door', pos, yaw, True, 'PRP_Shiphand_Door_000 of the main facility') for prop, pos, yaw in (
+    (3925, [-261.32, -498.43, -3.49], -116.3), (3851, [-185.19, -498.43, 34.17], -116.3), (3850, [-312.9, -506.45, 69.47], -161.3),
+    (11718, [-234.14, -503.31, 120.75], -116.3), (3852, [-207.58, -503.75, 134.01], -116.3), (11720, [-332.17, -503.24, 157.35], 153.7))]
+
+
+def doors():
+    out = []
+    for i, (prop, creature, display, name, pos, yaw, is_open, where) in enumerate(DOORS):
+        when = 'open from the start (designed: no door locks a group in)' if is_open else 'shut until the group has heard the Warden\'s hologram before it (guess)'
+        out.append(spawn_entry('riot-door-%d' % (i + 1), creature, name, pos, yaw,
+                               '%s: the door unit is bound to the map prop by ActivePropId %d and stands on it (derived). That Creature2 %d is this door\'s is a guess; %s' % (where, prop, creature, when),
+                               role='door', phase=0, entity_type=4, display_info=display, active_prop_id=prop, **({'open': True} if is_open else {})))
+    return out
+
+
 def spawns():
     out = [spawn_entry('riot-exit', 36869, 'Exit Simulation', [-187.0, -518.0, -464.0], 0.0, EXIT_BASIS, role='portal', phase=0, entity_type=14, display_info=22237),
-           spawn_entry('riot-elevator', 27501, 'Elevator', UP, wl_yaw(39905), 'Creature2 27501 at WorldLocation2 39905, within a metre of its sighting in %s (derived)' % JH, role='door', phase=0)]
-    for floor, (w, cid) in FLOORS.items():
-        p = wl(w)
-        out.append(spawn_entry('riot-elevator-%s' % floor.replace('_', '-'), cid, 'Elevator to Main Facility', [round(p[0] + 2.5, 2), p[1], p[2]], 0.0,
-                               'Creature2 27525 beside WorldLocation2 %d, where the elevator lets the group out (guess)' % w, role='door', phase=0))
+           spawn_entry('riot-elevator', 27501, 'Elevator', UP, 50.2, 'Creature2 27501 at WorldLocation2 39905, within a metre of its sighting in %s (derived)' % JH, role='door', phase=0)]
+    for name, (console, _arrival, yaw) in ELEVATORS.items():
+        out.append(spawn_entry('riot-elevator-%s' % name.replace('_', '-'), 27525, 'Elevator to Main Facility', wl(console), yaw,
+                               'Creature2 27525 at WorldLocation2 %d, on the wall monitor the map draws there (its model; position and yaw derived)' % console, role='door', phase=0))
+    out += doors()
     where = {'vadim': 38776, 'goldbough': 38930, 'jarak': 39102, 'vadim_final': 38944, 'goldbough_final': 39860}
     for i, b in enumerate(bosses()):
         out.append(spawn_entry('riot-%s' % b['id'].replace('_', '-'), b['creature_id'][N], b['name'].split(' (')[0], wl(where[b['id']]), wl_yaw(where[b['id']]),
@@ -417,8 +452,9 @@ def routes():
         'weapons': {'auras': {str(c): s for c, s in WEAPONS.items()}, 'provenance': 'guess',
                     'basis': 'Spell4 32566, 32567 and 32571 "Weapon Display" put the weapon in hand and change the name (derived); which prisoner carries which is a guess'},
         'riot': group([unit(ROAMERS[i % 2], p) for i, p in enumerate(riot)], 'Twenty-four places in the Yard, spread over the sightings of prisoners in %s (reference); how many stood there at a time is a guess. They count for no objective' % JH),
-        'elevators': {'main': {'creature_id': 27501, 'at': UP}, 'back': 27525, 'floors': {f: {'at': wl(w)} for f, (w, _c) in FLOORS.items()}, 'provenance': 'guess',
-                      'basis': 'Spell4 59773 and 59774 name the elevator\'s two destinations, Maximum Security and the Master Control Room (derived); WorldLocation2 39896 and 39895 are the exits of their WorldZones (derived), and the group is let out there (guess)'},
+        'elevators': {'main': {'creature_id': 27501, 'at': wl(MAIN_ARRIVAL)}, 'back': 27525, 'floors': {f: {'at': wl(a)} for f, (_c, a, _y) in ELEVATORS.items()}, 'provenance': 'guess',
+                      'basis': 'Spell4 59773 and 59774 name the elevator\'s two destinations, Maximum Security and the Master Control Room (derived). WorldLocation2 39628, 39627 and 20975, all of radius 1, lie on the floor in front of the three consoles and no table names their use: the group is let out there (guess)'},
+        'gate': {'creature_id': 28242, 'provenance': 'guess', 'basis': 'Creature2 28242 "Entrance Gate - AstrovoidAdv": opened when objective 2074 (the hologram before it) is done, and by the main event if it is still shut'},
         'main': {'event': 179, 'objective': 1714, 'provenance': 'derived', 'basis': 'Objective 1714 of event 179 has flags 0x01 and 0x10: it is open from the start and completes the adventure'},
         'exit': {'creature_id': 36869, 'entity_type': 14, 'display_info': 22237, 'at': {'415': [-182.0, -520.0, -374.0], '416': [-120.0, -525.0, -190.0], '417': [-120.0, -525.0, -190.0]}, 'provenance': 'guess', 'basis': EXIT_BASIS + '; in the Yard it stands near the finale (guess)'},
     }
@@ -435,6 +471,12 @@ def main():
     doc['trash'] = kits()
     doc['routes'] = routes()
     doc['faction'] = 'Dominion'
+    # Maximum Security is not in the map itself: it is a plug the server puts in one of the map's sockets.
+    doc['plugs'] = [{'socket': 1749, 'world': 1442, 'provenance': 'derived',
+                     'basis': 'World 1442 (Map/AdvAstroVoidPrisonPlugMap, 14 x 14 cells) in WorldSocket 1749 (14 x 14 cells, x -480 to -32, z 672 to 1120): set down there by the two rows\' heights (plugAverageHeight, averageHeight) its floor lies under all eleven WorldLocation2 rows of Maximum Security and 87 of the 88 sightings of its inmates (within a metre), and the map itself has no floor there'}]
+    for e in doc['entrances']:
+        if e['kind'] == 'start':
+            e['position'] = floor(e['position'])
     doc['entrances'] = [e for e in doc['entrances'] if e.get('kind') != 'exit_portal'] + [
         {'kind': 'exit_portal', 'label': 'Exit Simulation (portal)', 'world_id': WORLD, 'creature_id': 36869, 'position': [-187.0, -518.0, -464.0], 'yaw': 0.0, 'provenance': 'guess', 'basis': EXIT_BASIS}]
     doc['lockout'] = {'period': 'none', 'provenance': 'reference', 'basis': 'Adventures had no lockout'}
