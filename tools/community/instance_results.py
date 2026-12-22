@@ -78,6 +78,9 @@ LEVELS = [
     dict(slug='hycrest-insurrection', title='The Hycrest Insurrection (adventure, level 15, Exile)', group='Adventures',
          doc='docs/dungeons/hycrest-insurrection.md', phrase='Level 2', level=2, sim=None,
          client_test=268, issues=[(269, 'Level 3'), (270, 'achievements'), (271, 'stand-in mechanics'), (272, 'open questions')]),
+    dict(slug='riot-in-the-void', title='Riot in the Void (adventure, level 15, Dominion)', group='Adventures',
+         doc='docs/dungeons/riot-in-the-void.md', phrase='Level 1', level=1, sim=None,
+         client_test=None, issues=[(1619, 'Level 2: mini-games, boss mechanics, medals, loot')]),
     dict(slug='malgrave-trail', title='The Malgrave Trail (adventure, level 45)', group='Adventures',
          doc='docs/dungeons/malgrave-trail.md', phrase='Level 2', level=2, sim=None,
          client_test=281, issues=[(285, 'Level 3'), (282, 'Path actions and carrying'), (283, 'boss mechanics'), (284, 'mine, resource bar, achievements')]),
@@ -299,7 +302,7 @@ def role_of(enc):
 
 
 def issues_text(entry):
-    return ', '.join('#%d' % n for n in [entry['client_test']] + [n for n, _ in entry['issues']])
+    return ', '.join('#%d' % n for n in [entry['client_test']] + [n for n, _ in entry['issues']] if n)
 
 
 def md_escape(s):
@@ -326,9 +329,11 @@ def check_level(entry):
 
 
 def issue_cell(entry):
+    rest = ', '.join('#%d %s' % (n, t) for n, t in entry['issues'])
+    if not entry['client_test']:
+        return rest
     return '[#%d](https://github.com/jrimmer/bezgelor/issues/%d) (client test); %s' % (
-        entry['client_test'], entry['client_test'],
-        ', '.join('#%d %s' % (n, t) for n, t in entry['issues']))
+        entry['client_test'], entry['client_test'], rest)
 
 
 def instance_section(entry, sims, w):

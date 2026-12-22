@@ -1569,6 +1569,13 @@
                 "kind": "instance",
                 "slug": "bay-of-betrayal"
               }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "riot-in-the-void"
+              }
             }
           ]
         },

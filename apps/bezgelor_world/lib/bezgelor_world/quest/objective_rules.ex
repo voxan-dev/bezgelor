@@ -2560,7 +2560,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   #     task at a marker of the quest's world: Dark Moodie Magic (level 8, Deradune) names the Skullcano dungeon and
   #     Recognition of Faith (level 6) a step of the Crimelords of Whitevale adventure; In Too Deep (7670, level 46,
   #     Grimvault) "Defend the Locked Cryo Pod" names Leveling the Field (422), a step of the Hycrest Insurrection
-  #     (world 1149), while its Exile twin 8127 names an event the server does not run (451), so its marker did the
+  #     (world 1149), while its Exile twin 8127 names 451, a report of Riot in the Void (world 1437), so its marker did the
   #     step. The 2015-05-05 patch notes call 7670 an open-world holdout ("the number of holdout waves for the quest
   #     'In Too Deep' in Southern Grimvault has been reduced from five to three"); no source names its attackers, so
   #     none spawn. 13 quests had waited for such a run (5724, 6919, 7068, 7069, 7095, 7426, 7464, 7670, 7753, 8075,

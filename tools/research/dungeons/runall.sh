@@ -10,6 +10,7 @@ EXCLUDE="$X" python3 "$HERE"/dump.py sanctuary-of-the-swordmaiden 1271 '\[TS\]|S
 EXCLUDE="$X" python3 "$HERE"/dump.py ultimate-protogames 2980 '\[UP\]|Ultimate Protogames'
 EXCLUDE="$X" python3 "$HERE"/dump.py protogames-academy 3173 '\[UPJ\]|Protogames Academy'
 NO_ENNN=1 EXCLUDE="$X" python3 "$HERE"/dump.py hycrest-insurrection 1149 'Hycrest\s*Adv|HycrestAdv'
+NO_ENNN=1 EXCLUDE="$X" python3 "$HERE"/dump.py riot-in-the-void 1437 'Astrovoid'
 NO_ENNN=1 EXCLUDE="$X" python3 "$HERE"/dump.py war-of-the-wilds 1393 'NWADV|NWAdv|Northern Wilds Adventure'
 NO_ENNN=1 EXCLUDE="$X" python3 "$HERE"/dump.py siege-of-tempest-refuge 1233 'Galeras Adventure|GalerasAdv'
 NO_ENNN=1 EXCLUDE="$X" python3 "$HERE"/dump.py crimelords-of-whitevale 1323 'Whitevale Adv|AdvWhitevale|WhitevaleAdv|WV-A-CBC'

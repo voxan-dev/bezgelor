@@ -210,7 +210,7 @@ defmodule BezgelorPortalWeb.FeaturePagesTest do
       assert css =~ ".site .fx .roles .st,\n.site .fx .roles .role { box-sizing: border-box; height: 1.7rem;"
     end
 
-    test "dungeons: every built instance has a badge and a picture slot; Riot in the Void is not built", %{conn: conn} do
+    test "dungeons: every built instance has a badge and a picture slot", %{conn: conn} do
       html = conn |> get("/features/dungeons") |> html_response(200)
 
       for inst <- InstanceCatalog.dungeons() ++ InstanceCatalog.adventures() ++ InstanceCatalog.expeditions() ++ InstanceCatalog.raids() do
@@ -220,6 +220,7 @@ defmodule BezgelorPortalWeb.FeaturePagesTest do
 
       assert badge_in(html, "#not-built") == ["none"]
       assert badge_in(html, "#instance-rage-logic") == ["partial"]
+      assert badge_in(html, "#instance-riot-in-the-void") == ["partial"]
     end
   end
 end

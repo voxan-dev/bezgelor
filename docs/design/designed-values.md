@@ -6011,7 +6011,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   9494) all have a marker in the open world and an objective text that describes an open-world task ("Defend
   the Locked Cryo Pod", "Survive the attacking Probes", "Destroy the Eldan Defense Constructs guarding Stealth
   Generator Epsilon"). In Too Deep (7670) names Leveling the Field (422), a step of the Hycrest Insurrection,
-  while its Exile twin 8127 names an event the server does not run, so its marker already did the step; the
+  while its Exile twin 8127 names a report of Riot in the Void (451), so its marker does the step; the
   2015-05-05 patch notes call it an open-world holdout of five, then three, waves. No source names the
   attackers, so being at the marker does the step and no wave spawns. Since 2026-12-20 the same holds for an
   open-world event of another world: Breaking and Entering (5078, Whitevale) names 100, which is Deradune's Bloodfire
@@ -17176,6 +17176,31 @@ cadences, the thresholds and the rule that picks the next event are ours.** [WOA
   world data, michaeln23; until 2026-12 the start was 32286 itself). Status: guess.
 - **The city's base population: three packs of three of each gang near its scouting anchor, eight citizens at the Null Point.**
   Basis: guess. Status: guess.
+
+## Riot in the Void (adventure, Level 1)
+
+Data and scripts: `riot-in-the-void.json` and events 178, 179, 403-417 and 449-456 of `public_event_dungeons.json` (written by
+`tools/research/riot_in_the_void.py`), `Scripts.RiotInTheVoid` (the director), `Scripts.RiotInTheVoid.Run` (the branch rules).
+Sources and the table of videos: `docs/dungeons/riot-in-the-void.md`. The client gives every event, objective, vote and creature;
+archived Jabbithole gives health, ability lists and sightings. **Counts the rows leave open, waves, cadences and facings are ours.**
+
+- **The boss of stage 3 is of a plot the group chose in neither of its first two votes; the finale is of the plot not chosen in the
+  fourth.** Basis: six retail videos, which all fit; votes 44, 50 and 51 are the three pairs this needs (derived). Where:
+  `routes.rule`, `Run.next/2`. Status: reference.
+- **Two choices of the same plot: the boss is drawn from the other two.** Basis: both videos of that case show Jarak, too few to tell
+  a rule from chance. Where: `Run.next/2`; `Application` env `:riot_in_the_void_boss` fixes it. Status: guess.
+- **The sieges (412, 414): four prisoners every 20 s; one who stands within 8 m of the controls and fights no player takes 1 % off
+  every two seconds.** Basis: guess; the client gives the 180 s and the controls to protect. Where: `routes.stages`, `siege` in
+  `Scripts.RiotInTheVoid`. Status: guess.
+- **A failed stage starts again after 8 s.** Basis: guess, no source shows a failure. Where: `@retry_ms`. Status: guess.
+- **Counts without a figure in the client:** eight Weapons Caches (sightings), eight armed prisoners after them, four prisoners at each
+  console and generator, two at each beaten guard, twenty pieces of lab equipment (sightings) and four Guardbots after them, six Guardbots
+  in the finale, two mercenaries at each of five drop pods. Where: `routes.stages`, `counts` in the events. Status: guess.
+- **Ability cadences of every boss and kit, damage scale 1.0.** Basis: the ability lists are archived Jabbithole (reference), casts and
+  damage the spells' own (derived), cadences guesses. Where: `script.encounter`. Status: guess.
+- **The caches, the mining equipment and the turret consoles count when they are used, not when their mini-game is won.** Basis: a
+  stand-in; the units' activation spell has no Activate effect, and the engine credits such a unit at the first cast. Status: designed.
+- **A finished run is bronze.** Basis: a stand-in; a guide gives gold under 30 minutes without a wipe and silver under 35. Status: designed.
 
 ## The Hycrest Insurrection (adventure, Level 1 and 2)
 

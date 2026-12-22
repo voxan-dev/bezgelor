@@ -75,6 +75,7 @@ are only listed).
 | Ultimate Protogames | [ultimate-protogames.md](ultimate-protogames.md) | 2980 | dungeon 50 (Prime queues only) | **C** | Jabbithole objectives and NPC pages; rooms documented, rotations not |
 | Protogames Academy | [protogames-academy.md](protogames-academy.md) | 3173 | dungeon 10 / vet 50 | **B** | partial wsguides guide, patch notes |
 | The Hycrest Insurrection | [hycrest-insurrection.md](hycrest-insurrection.md) | 1149 | adventure 15, Exile only | **B** | Jabbithole sub-events, GameSkinny branch map |
+| Riot in the Void | [riot-in-the-void.md](riot-in-the-void.md) | 1437 | adventure 15, Dominion only | **B**, built to Level 1 (2026-12-22) | six retail videos, Jabbithole sightings |
 | War of the Wilds | [war-of-the-wilds.md](war-of-the-wilds.md) | 1393 | adventure 25 / vet 50 | **B**, built to Level 2 (2026-10-13) | archive wiki, OwnedCore veteran guide |
 | The Siege of Tempest Refuge | [siege-of-tempest-refuge.md](siege-of-tempest-refuge.md) | 1233 | adventure 30 / vet 50 | **B** | mmorpg-life guide, Jabbithole divisions |
 | Crimelords of Whitevale | [crimelords-of-whitevale.md](crimelords-of-whitevale.md) | 1323 | adventure 40 / vet 50 | **B** | archive wiki, Jabbithole sub-events |

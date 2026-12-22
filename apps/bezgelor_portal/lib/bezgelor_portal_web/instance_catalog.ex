@@ -26,6 +26,7 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
 
   @adventures [
     {"hycrest-insurrection", "2", "An Exile adventure with an intro vote, branch votes and a stage restart."},
+    {"riot-in-the-void", "1", "A Dominion adventure: a prison riot with branch votes, three ringleaders and a finale that follows from your choices."},
     {"siege-of-tempest-refuge", "2", "Troop placement, divisions, turrets and bombs, with a version for each faction."},
     {"crimelords-of-whitevale", "2", "Six rounds against the gangs of Whitevale, with votes and a finale."},
     {"malgrave-trail", "2", "A caravan with water, feed and crew, and route votes."},
@@ -72,10 +73,6 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
     {"sulak", "2"}
   ]
 
-  @not_built [
-    "Riot in the Void"
-  ]
-
   def dungeons, do: build(@dungeons)
   def adventures, do: build(@adventures)
   def expeditions, do: build(@expeditions)
@@ -87,9 +84,6 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
       %{slug: slug, name: instance(slug)["name"], level: level}
     end
   end
-
-  @doc "Instances in the data that are not built yet, by name."
-  def not_built, do: @not_built
 
   @doc "Every `{slug, level}` listed, for the test that checks them against the instance page."
   def all_levels do

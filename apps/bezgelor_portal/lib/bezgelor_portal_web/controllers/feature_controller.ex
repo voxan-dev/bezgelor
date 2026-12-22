@@ -90,8 +90,7 @@ defmodule BezgelorPortalWeb.FeatureController do
       adventures: InstanceCatalog.adventures(),
       expeditions: InstanceCatalog.expeditions(),
       raids: InstanceCatalog.raids(),
-      world_bosses: InstanceCatalog.world_bosses(),
-      not_built: InstanceCatalog.not_built()
+      world_bosses: InstanceCatalog.world_bosses()
     )
   end
 

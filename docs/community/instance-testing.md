@@ -286,6 +286,20 @@ Fidelity level 2. **Not simulated yet.**
 
 Issues: [#268](https://github.com/jrimmer/bezgelor/issues/268) (client test); #269 Level 3, #270 achievements, #271 stand-in mechanics, #272 open questions.
 
+### Riot in the Void (adventure, level 15, Dominion)
+
+Fidelity level 1. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Agent Vadim (Mind Games) | 1 | client formula | 1.0 | not simulated yet |  | none recorded | #1619 |
+| Professor Goldbough (Intro to Mad Science) | 1 | client formula | 1.0 | not simulated yet |  | none recorded | #1619 |
+| Jarak | 1 | client formula | 1.0 | not simulated yet |  | none recorded | #1619 |
+| Agent Vadim (Catching a Ride) | 1 | client formula | 1.0 | not simulated yet |  | none recorded | #1619 |
+| Professor Goldbough (Final Exam) | 1 | client formula | 1.0 | not simulated yet |  | none recorded | #1619 |
+
+Issues: #1619 Level 2: mini-games, boss mechanics, medals, loot.
+
 ### The Malgrave Trail (adventure, level 45)
 
 Fidelity level 2. **Not simulated yet.**

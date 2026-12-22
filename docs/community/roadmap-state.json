@@ -2441,10 +2441,10 @@
       ],
       "progress": {
         "untested": 5,
-        "in progress": 0,
+        "in progress": 1,
         "simulated": 19,
         "validated": 0,
-        "total": 24
+        "total": 25
       },
       "components": [
         {
@@ -2495,6 +2495,13 @@
               "state": "simulated",
               "state_label": "Simulated",
               "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "title": "Riot in the Void (adventure, level 15, Dominion)",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Rated 1 (Working): Runs start to finish: spawns and trash, bosses with their real abilities, phases, an enrage where there is one, loot, entry and exit, lockouts. Partly tested so far.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -2682,7 +2689,7 @@
         },
         {
           "name": "Dungeons and adventures",
-          "state": "simulated",
+          "state": "in progress",
           "items": [
             {
               "label": "Ultimate Protogames",
@@ -2697,6 +2704,13 @@
               "state": "simulated",
               "link": "/community/docs/fidelity-map#instances",
               "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
+            },
+            {
+              "label": "Riot in the Void",
+              "title": "Riot in the Void (adventure, level 15, Dominion)",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 1 (Working): Runs start to finish: spawns and trash, bosses with their real abilities, phases, an enrage where there is one, loot, entry and exit, lockouts. Partly tested so far."
             }
           ]
         },

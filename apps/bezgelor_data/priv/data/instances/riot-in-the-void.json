@@ -1,0 +1,9146 @@
+{
+ "schema": "bezgelor.instance.v2",
+ "generated_by": "tools/research/riot_in_the_void.py over tools/research/dungeons/gen_json.py",
+ "slug": "riot-in-the-void",
+ "name": "Riot in the Void",
+ "kind": "adventure",
+ "level": {
+  "creature_level": 15,
+  "queue_min": 15
+ },
+ "difficulties": {
+  "normal": {
+   "note": "Dominion only; no veteran version in the client tables"
+  }
+ },
+ "faction": "Dominion",
+ "votes": [
+  42,
+  43,
+  44,
+  50,
+  51
+ ],
+ "world_id": 1437,
+ "world_asset": "Map/AdventureAstrovoidPrison",
+ "zone_ids": [
+  0,
+  1184,
+  1582,
+  2012,
+  2621,
+  2722,
+  2723,
+  2724,
+  2725,
+  2726,
+  2727,
+  2730,
+  2731,
+  2732,
+  2733,
+  2741,
+  2743,
+  2744
+ ],
+ "public_event_ids": [
+  178,
+  179,
+  180,
+  182,
+  184,
+  403,
+  404,
+  405,
+  406,
+  407,
+  408,
+  409,
+  410,
+  411,
+  412,
+  413,
+  414,
+  415,
+  416,
+  417,
+  449,
+  450,
+  451,
+  453,
+  454,
+  456,
+  495,
+  496
+ ],
+ "matching_game_map_ids": [
+  58
+ ],
+ "coordinate_note": "position = [x, y, z] with y up (WorldLocation2 position0..2); yaw in degrees about +y from the WorldLocation2 facing quaternion",
+ "labels": {
+  "derived": "from client tables (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "extrapolated (reasoning in basis)"
+ },
+ "entrances": [
+  {
+   "position": [
+    -2746.39,
+    -952.59,
+    -1193.14
+   ],
+   "yaw": -180,
+   "basis": "NF world DB capture tools/spawn_importer/nexusforever_sql/Olyssia/Illium.sql: creature 53446 \"Simulation Entrance\" (InstancePortal 99 \"Riot in the Void\"), world 22.; Sim Core entrance (Illium)",
+   "kind": "open_world_portal",
+   "world_id": 22,
+   "creature_id": 53446,
+   "instance_portal_id": 99,
+   "provenance": "guess"
+  },
+  {
+   "position": [
+    -133.32,
+    -512.87,
+    -477.94
+   ],
+   "yaw": 229.9,
+   "world_location_id": 39688,
+   "basis": "WorldLocation2 39686-39690 are five arrival spots around WorldLocation2 20720, where objectives 2073 and 610 (Agent Triphon, the briefing) are anchored (derived); that the group arrives there is a guess.; start: the landing pad (the Perch)",
+   "kind": "start",
+   "world_id": 1437,
+   "provenance": "guess"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Exit Simulation (portal)",
+   "world_id": 1437,
+   "creature_id": 36869,
+   "position": [
+    -187.0,
+    -518.0,
+    -464.0
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Creature2 36869 \"Exit Simulation\" (the exit the adventures share) on a sighting in the archived Jabbithole database (2014-2016) (reference); entity type 14 (portal) and its display as in the other adventures (guess)"
+  }
+ ],
+ "objectives": [
+  {
+   "event_id": 178,
+   "objective_id": 608,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 3383,
+   "creature_ids": [],
+   "world_location_id": 39185,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Reach Warden Rhadman",
+   "position": [
+    -256.99,
+    -495.71,
+    83.16
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 178,
+   "objective_id": 610,
+   "type": 13,
+   "count": 1,
+   "target_group_id": 7069,
+   "creature_ids": [],
+   "world_location_id": 20720,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 20000,
+   "text": "Receive the Mission Briefing",
+   "position": [
+    -133.33,
+    -512.88,
+    -477.96
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 178,
+   "objective_id": 646,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 39185,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 40000,
+   "text": "Receive the Situation Briefing",
+   "position": [
+    -256.99,
+    -495.71,
+    83.16
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 178,
+   "objective_id": 652,
+   "type": 18,
+   "count": 7,
+   "target_group_id": 3294,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Collect Intel about Jarak's Plan",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 178,
+   "objective_id": 653,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 178,
+   "objective_id": 654,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 3482,
+   "creature_ids": [
+    30332,
+    30333,
+    30334,
+    30600,
+    30601,
+    31820,
+    52935
+   ],
+   "world_location_id": 22758,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Approach the Prison entrance",
+   "position": [
+    -202.61,
+    -499.04,
+    -25.62
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 178,
+   "objective_id": 2073,
+   "type": 17,
+   "count": 1,
+   "target_group_id": 7069,
+   "creature_ids": [],
+   "world_location_id": 20720,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Report to $(creature=27535)",
+   "position": [
+    -133.33,
+    -512.88,
+    -477.96
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 178,
+   "objective_id": 2074,
+   "type": 17,
+   "count": 1,
+   "target_group_id": 7071,
+   "creature_ids": [],
+   "world_location_id": 39717,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Report to $(creature=27444)",
+   "position": [
+    -166.24,
+    -523.32,
+    -313.32
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 606,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 20953,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 480000,
+   "text": "Save Warden Rhadman",
+   "position": [
+    -248.56,
+    -498.76,
+    66.79
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 607,
+   "type": 5,
+   "count": 5,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 21398,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 480000,
+   "text": "Secure the Oxygen Generators",
+   "position": [
+    -31971.65,
+    -967.97,
+    -32626.71
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 1714,
+   "type": 5,
+   "count": 0,
+   "target_group_id": 3346,
+   "creature_ids": [
+    29744,
+    29745
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Quell the riot in Astrovoid Prison",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2029,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5973,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2030,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5975,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2031,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5767,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2032,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5976,
+   "creature_ids": [
+    28108
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2033,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5977,
+   "creature_ids": [
+    28790
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2034,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5976,
+   "creature_ids": [
+    28108
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2035,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5978,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2036,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5978,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2037,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5978,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2038,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5747,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2039,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5979,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2040,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5775,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2041,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5980,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2042,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5976,
+   "creature_ids": [
+    28108
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2043,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5976,
+   "creature_ids": [
+    28108
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2291,
+   "type": 5,
+   "count": 1,
+   "target_group_id": 3346,
+   "creature_ids": [
+    29744,
+    29745
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Enable the $m(creature=27550)",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 2527,
+   "type": 9,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 1,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 5184,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "text": "Guide the rookie through the adventure",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 5240,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 5241,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 179,
+   "objective_id": 5242,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 180,
+   "objective_id": 611,
+   "type": 5,
+   "count": 0,
+   "target_group_id": 3249,
+   "creature_ids": [
+    27364
+   ],
+   "world_location_id": 20975,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Gather in the Maximum Security Wing",
+   "position": [
+    -232.47,
+    -503.81,
+    158.34
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 180,
+   "objective_id": 616,
+   "type": 5,
+   "count": 0,
+   "target_group_id": 3287,
+   "creature_ids": [
+    26798
+   ],
+   "world_location_id": 21192,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Enter the Maximum Security Wing and secure it",
+   "position": [
+    -31514.32,
+    -1067.49,
+    -32478.15
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 182,
+   "objective_id": 612,
+   "type": 5,
+   "count": 0,
+   "target_group_id": 3249,
+   "creature_ids": [
+    27364
+   ],
+   "world_location_id": 20975,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Gather in the Maximum Security Wing",
+   "position": [
+    -232.47,
+    -503.81,
+    158.34
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 182,
+   "objective_id": 618,
+   "type": 5,
+   "count": 0,
+   "target_group_id": 3287,
+   "creature_ids": [
+    26798
+   ],
+   "world_location_id": 21192,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Enter the Maximum Security Wing and secure it",
+   "position": [
+    -31514.32,
+    -1067.49,
+    -32478.15
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 184,
+   "objective_id": 619,
+   "type": 5,
+   "count": 0,
+   "target_group_id": 3338,
+   "creature_ids": [
+    29690,
+    29712,
+    44599,
+    49194
+   ],
+   "world_location_id": 20720,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Reach the Exile Ship",
+   "position": [
+    -133.33,
+    -512.88,
+    -477.96
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 184,
+   "objective_id": 716,
+   "type": 5,
+   "count": 0,
+   "target_group_id": 3346,
+   "creature_ids": [
+    29744,
+    29745
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Kill the Exiles defending the ship",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 403,
+   "objective_id": 602,
+   "type": 20,
+   "count": 0,
+   "target_group_id": 6713,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Detonate $m(creature=27409)",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 403,
+   "objective_id": 1738,
+   "type": 20,
+   "count": 0,
+   "target_group_id": 6713,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Kill Armed Prisoners",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 404,
+   "objective_id": 603,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Secure Meteor Shield Generators",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 404,
+   "objective_id": 1739,
+   "type": 4,
+   "count": 4,
+   "target_group_id": 6750,
+   "creature_ids": [
+    48275
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Reboot the $m(creature=48275)",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 405,
+   "objective_id": 1723,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5767,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Get to the Maximum Security Wing",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 405,
+   "objective_id": 1863,
+   "type": 5,
+   "count": 20,
+   "target_group_id": 3346,
+   "creature_ids": [
+    29744,
+    29745
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Stop the Max-Sec Inmates from escaping",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 406,
+   "objective_id": 604,
+   "type": 20,
+   "count": 0,
+   "target_group_id": 3171,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Eliminate Rioting Prisoners",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 406,
+   "objective_id": 1766,
+   "type": 4,
+   "count": 4,
+   "target_group_id": 3171,
+   "creature_ids": [
+    28482
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Reprogram $m(creature=28482)",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 407,
+   "objective_id": 605,
+   "type": 4,
+   "count": 6,
+   "target_group_id": 7133,
+   "creature_ids": [
+    28059
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Secure Mining Equipment",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 408,
+   "objective_id": 601,
+   "type": 5,
+   "count": 9,
+   "target_group_id": 3127,
+   "creature_ids": [
+    28135,
+    28136
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Save Overwhelmed Guards",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 409,
+   "objective_id": 1718,
+   "type": 20,
+   "count": 0,
+   "target_group_id": 3346,
+   "creature_ids": [],
+   "world_location_id": 38776,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Kill $(creature=27446)",
+   "position": [
+    -302.91,
+    -506.41,
+    98.67
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 410,
+   "objective_id": 1717,
+   "type": 17,
+   "count": 1,
+   "target_group_id": 6822,
+   "creature_ids": [],
+   "world_location_id": 38930,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Talk to Professor Goldbough",
+   "position": [
+    -303.26,
+    -506.28,
+    99.15
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 410,
+   "objective_id": 1825,
+   "type": 14,
+   "count": 1,
+   "target_group_id": 6822,
+   "creature_ids": [],
+   "world_location_id": 38930,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Kill Professor Goldbough",
+   "position": [
+    -303.26,
+    -506.28,
+    99.15
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 411,
+   "objective_id": 1716,
+   "type": 20,
+   "count": 0,
+   "target_group_id": 3346,
+   "creature_ids": [],
+   "world_location_id": 39102,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Kill Jarak",
+   "position": [
+    -302.22,
+    -506.41,
+    98.68
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 412,
+   "objective_id": 600,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5747,
+   "creature_ids": [],
+   "world_location_id": 38972,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Gather at Void's Gate",
+   "position": [
+    -156.62,
+    -524.68,
+    -287.5
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 412,
+   "objective_id": 1836,
+   "type": 13,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 38972,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 180001,
+   "text": "Hold Void's Gate",
+   "position": [
+    -156.62,
+    -524.68,
+    -287.5
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 412,
+   "objective_id": 1838,
+   "type": 12,
+   "count": 100,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 38982,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Protect the $(creature=49719)",
+   "position": [
+    -137.88,
+    -523.46,
+    -288.07
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 413,
+   "objective_id": 1730,
+   "type": 20,
+   "count": 0,
+   "target_group_id": 3346,
+   "creature_ids": [],
+   "world_location_id": 39002,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Destroy lab Equipment",
+   "position": [
+    -599.89,
+    -457.83,
+    3.69
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 413,
+   "objective_id": 2188,
+   "type": 20,
+   "count": 0,
+   "target_group_id": 3346,
+   "creature_ids": [],
+   "world_location_id": 39002,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Destroy Guardbots",
+   "position": [
+    -599.89,
+    -457.83,
+    3.69
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 414,
+   "objective_id": 1719,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5775,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Gather in the Master Control Room",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 414,
+   "objective_id": 1886,
+   "type": 13,
+   "count": 0,
+   "target_group_id": 5775,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 180001,
+   "text": "Hold the Master Control Room",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 414,
+   "objective_id": 1987,
+   "type": 12,
+   "count": 0,
+   "target_group_id": 5775,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Protect the $(creature=49691)",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 415,
+   "objective_id": 1720,
+   "type": 20,
+   "count": 0,
+   "target_group_id": 3346,
+   "creature_ids": [],
+   "world_location_id": 38944,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Kill Esper Protectors",
+   "position": [
+    -143.61,
+    -518.31,
+    -504.41
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 415,
+   "objective_id": 1897,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 6900,
+   "creature_ids": [
+    27446,
+    50752
+   ],
+   "world_location_id": 38944,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Kill $(creature=50752)",
+   "position": [
+    -143.61,
+    -518.31,
+    -504.41
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 416,
+   "objective_id": 1721,
+   "type": 6,
+   "count": 1,
+   "target_group_id": 6030,
+   "creature_ids": [],
+   "world_location_id": 39860,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Stop $(creature=48846)",
+   "position": [
+    -143.65,
+    -526.18,
+    -191.4
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 416,
+   "objective_id": 1867,
+   "type": 20,
+   "count": 0,
+   "target_group_id": 3346,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Defeat Goldbough and her bots",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 416,
+   "objective_id": 2107,
+   "type": 5,
+   "count": 5,
+   "target_group_id": 7123,
+   "creature_ids": [
+    50156
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Cut Cryo Pod Tethers",
+   "provenance": "derived"
+  },
+  {
+   "event_id": 417,
+   "objective_id": 1722,
+   "type": 20,
+   "count": 0,
+   "target_group_id": 3346,
+   "creature_ids": [],
+   "world_location_id": 39325,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Kill Jarak",
+   "position": [
+    -141.66,
+    -525.33,
+    -199.37
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 417,
+   "objective_id": 1891,
+   "type": 20,
+   "count": 0,
+   "target_group_id": 3346,
+   "creature_ids": [],
+   "world_location_id": 39325,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Kill Exile Mercenaries",
+   "position": [
+    -141.66,
+    -525.33,
+    -199.37
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 449,
+   "objective_id": 1916,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5806,
+   "creature_ids": [],
+   "world_location_id": 39185,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Rendezvous with $(creature=27444)",
+   "position": [
+    -256.99,
+    -495.71,
+    83.16
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 450,
+   "objective_id": 1917,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5807,
+   "creature_ids": [
+    43392
+   ],
+   "world_location_id": 39186,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Rendezvous with $(creature=27444)",
+   "position": [
+    -413.79,
+    -516.71,
+    209.16
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 451,
+   "objective_id": 1918,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5809,
+   "creature_ids": [],
+   "world_location_id": 39187,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Rendezvous with $(creature=27444)",
+   "position": [
+    -282.07,
+    -956.02,
+    975.05
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 453,
+   "objective_id": 1920,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5806,
+   "creature_ids": [],
+   "world_location_id": 39185,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Rendezvous with $(creature=27444)",
+   "position": [
+    -256.99,
+    -495.71,
+    83.16
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 454,
+   "objective_id": 1921,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5806,
+   "creature_ids": [],
+   "world_location_id": 39185,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Rendezvous with $(creature=27444)",
+   "position": [
+    -256.99,
+    -495.71,
+    83.16
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 456,
+   "objective_id": 1922,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 5806,
+   "creature_ids": [],
+   "world_location_id": 39185,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Rendezvous with $(creature=27444)",
+   "position": [
+    -256.99,
+    -495.71,
+    83.16
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 495,
+   "objective_id": 2192,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 3383,
+   "creature_ids": [],
+   "world_location_id": 20953,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Report to $(creature=27444)",
+   "position": [
+    -248.56,
+    -498.76,
+    66.79
+   ],
+   "provenance": "derived"
+  },
+  {
+   "event_id": 496,
+   "objective_id": 2194,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 6555,
+   "creature_ids": [
+    21556,
+    21557,
+    21732,
+    21733,
+    22231,
+    22247
+   ],
+   "world_location_id": 39188,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "text": "Report to $(creature=27444)",
+   "position": [
+    -59.16,
+    -516.94,
+    -183.68
+   ],
+   "provenance": "derived"
+  }
+ ],
+ "anchors": [
+  {
+   "world_location_id": 20720,
+   "position": [
+    -133.33,
+    -512.88,
+    -477.96
+   ],
+   "yaw": 229.9,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": "PublicEventObjective610.worldLocation2Id'Receive the Mission Briefing';PublicEventObjective619.worldLocation2Id'Get to the Exile ship on the landing pad before it takes off';PublicEventObjective2073.worldLocation2Id'Report to $(creature=27535)'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 20725,
+   "position": [
+    -281.4,
+    -956.05,
+    968.75
+   ],
+   "yaw": -2.6,
+   "radius": 1.0,
+   "zone_id": 1184,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 20953,
+   "position": [
+    -248.56,
+    -498.76,
+    66.79
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2731,
+   "referenced_by": "PublicEvent184.worldLocation2Id'Prevent Agent Vadim from Escaping';PublicEventObjective606.worldLocation2Id'Save Warden Rhadman';PublicEventObjective2192.worldLocation2Id'Report to $(creature=27444) in her office'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 20975,
+   "position": [
+    -232.47,
+    -503.81,
+    158.34
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1184,
+   "referenced_by": "PublicEvent180.worldLocation2Id'Stop Jarak in the Maximum Security Wing';PublicEvent182.worldLocation2Id'Reenter the Maximum Security Wing';PublicEventObjective611.worldLocation2Id'Take the elevator to the Maximum Security Wing';PublicEventObjective612.worldLocation2Id'Take the elevator to the Maximum Security Wing'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 21000,
+   "position": [
+    -180.55,
+    -520.99,
+    -384.9
+   ],
+   "yaw": -88.7,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 21533,
+   "position": [
+    -257.3,
+    -495.67,
+    82.75
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2732,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 21720,
+   "position": [
+    -154.68,
+    -521.2,
+    -452.97
+   ],
+   "yaw": 180.0,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 21748,
+   "position": [
+    -101.91,
+    -524.83,
+    -203.12
+   ],
+   "yaw": 206.5,
+   "radius": 3.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 21749,
+   "position": [
+    -97.99,
+    -484.93,
+    -43.91
+   ],
+   "yaw": 139.8,
+   "radius": 3.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 21750,
+   "position": [
+    -269.22,
+    -502.58,
+    -111.47
+   ],
+   "yaw": -0.0,
+   "radius": 3.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 21751,
+   "position": [
+    -200.5,
+    -522.79,
+    -73.96
+   ],
+   "yaw": -21.8,
+   "radius": 3.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 22529,
+   "position": [
+    -469.62,
+    -471.83,
+    -40.58
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2725,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 22530,
+   "position": [
+    -407.15,
+    -474.58,
+    65.82
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2725,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 22531,
+   "position": [
+    -484.14,
+    -459.12,
+    119.6
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2725,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 22532,
+   "position": [
+    -532.15,
+    -462.83,
+    82.13
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2725,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 22758,
+   "position": [
+    -202.61,
+    -499.04,
+    -25.62
+   ],
+   "yaw": 0.0,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": "PublicEventObjective654.worldLocation2Id'Approach the Prison entrance'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 22982,
+   "position": [
+    -289.96,
+    -502.2,
+    -123.13
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 22983,
+   "position": [
+    -472.17,
+    -471.83,
+    -41.14
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2725,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 22984,
+   "position": [
+    -434.25,
+    -468.98,
+    -139.27
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2726,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 22994,
+   "position": [
+    -376.2,
+    -539.01,
+    372.67
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2621,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 22998,
+   "position": [
+    -193.43,
+    -516.65,
+    -507.81
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38701,
+   "position": [
+    -226.25,
+    -498.56,
+    0.68
+   ],
+   "yaw": 154.7,
+   "radius": 3.0,
+   "zone_id": 2730,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38702,
+   "position": [
+    -190.55,
+    -498.56,
+    27.48
+   ],
+   "yaw": 156.8,
+   "radius": 3.0,
+   "zone_id": 2730,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38703,
+   "position": [
+    -252.96,
+    -498.46,
+    -1.94
+   ],
+   "yaw": 222.2,
+   "radius": 3.0,
+   "zone_id": 2730,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38704,
+   "position": [
+    -252.72,
+    -498.63,
+    60.38
+   ],
+   "yaw": -110.7,
+   "radius": 3.0,
+   "zone_id": 2731,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38705,
+   "position": [
+    -204.69,
+    -498.65,
+    68.97
+   ],
+   "yaw": 147.9,
+   "radius": 3.0,
+   "zone_id": 2731,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38706,
+   "position": [
+    -211.0,
+    -498.65,
+    90.06
+   ],
+   "yaw": -113.4,
+   "radius": 3.0,
+   "zone_id": 2731,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38707,
+   "position": [
+    -217.56,
+    -503.67,
+    141.98
+   ],
+   "yaw": 65.9,
+   "radius": 3.0,
+   "zone_id": 2731,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38708,
+   "position": [
+    -233.94,
+    -503.68,
+    133.95
+   ],
+   "yaw": -113.7,
+   "radius": 3.0,
+   "zone_id": 2731,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38730,
+   "position": [
+    -256.89,
+    -495.71,
+    83.28
+   ],
+   "yaw": 156.4,
+   "radius": 1.0,
+   "zone_id": 2012,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38776,
+   "position": [
+    -302.91,
+    -506.41,
+    98.67
+   ],
+   "yaw": -106.9,
+   "radius": 8.0,
+   "zone_id": 2733,
+   "referenced_by": "PublicEventObjective1718.worldLocation2Id'Kill $(creature=27446)'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38930,
+   "position": [
+    -303.26,
+    -506.28,
+    99.15
+   ],
+   "yaw": -26.3,
+   "radius": 1.0,
+   "zone_id": 2733,
+   "referenced_by": "PublicEventObjective1717.worldLocation2Id'Find out what Professor Goldbough is doing';PublicEventObjective1825.worldLocation2Id'Stop Professor Goldbough from carrying out her plan'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38944,
+   "position": [
+    -143.61,
+    -518.31,
+    -504.41
+   ],
+   "yaw": 0.9,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": "PublicEventObjective1720.worldLocation2Id'Kill Esper Protectors guarding Agent Vadim at the perch';PublicEventObjective1897.worldLocation2Id'Kill $(creature=50752) at the perch'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38953,
+   "position": [
+    -231.36,
+    -595.11,
+    83.33
+   ],
+   "yaw": 180.0,
+   "radius": 1.0,
+   "zone_id": 2727,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38972,
+   "position": [
+    -156.62,
+    -524.68,
+    -287.5
+   ],
+   "yaw": 0.0,
+   "radius": 10.0,
+   "zone_id": 2741,
+   "referenced_by": "PublicEventObjective600.worldLocation2Id'Gather at Void's Gate';PublicEventObjective1836.worldLocation2Id'Hold Void's Gate against Rioting Prisoners'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38973,
+   "position": [
+    -147.4,
+    -525.99,
+    -245.02
+   ],
+   "yaw": 11.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 38982,
+   "position": [
+    -137.88,
+    -523.46,
+    -288.07
+   ],
+   "yaw": 164.8,
+   "radius": 4.0,
+   "zone_id": 2741,
+   "referenced_by": "PublicEventObjective1838.worldLocation2Id'Protect the $(creature=49719) at Void's Gate'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39002,
+   "position": [
+    -599.89,
+    -457.83,
+    3.69
+   ],
+   "yaw": 60.0,
+   "radius": 16.0,
+   "zone_id": 2725,
+   "referenced_by": "PublicEventObjective1730.worldLocation2Id'Destroy the Equipment in Professor Goldbough's lab';PublicEventObjective2188.worldLocation2Id'Destroy the Reprogrammed Guardbots at Goldbough's lab'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39100,
+   "position": [
+    -280.61,
+    -953.28,
+    892.65
+   ],
+   "yaw": 180.0,
+   "radius": 19.0,
+   "zone_id": 1184,
+   "referenced_by": "QuestDirectionEntry1378.worldLocation2Id''",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39101,
+   "position": [
+    -282.21,
+    -955.87,
+    933.26
+   ],
+   "yaw": 0.0,
+   "radius": 24.0,
+   "zone_id": 1184,
+   "referenced_by": "QuestDirectionEntry1379.worldLocation2Id''",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39102,
+   "position": [
+    -302.22,
+    -506.41,
+    98.68
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2733,
+   "referenced_by": "PublicEventObjective1716.worldLocation2Id'Kill Jarak'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39110,
+   "position": [
+    -232.12,
+    -597.91,
+    119.4
+   ],
+   "yaw": 0.0,
+   "radius": 12.0,
+   "zone_id": 2727,
+   "referenced_by": "QuestDirectionEntry1380.worldLocation2Id''",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39129,
+   "position": [
+    -224.2,
+    -506.01,
+    -47.59
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39137,
+   "position": [
+    -136.98,
+    -525.91,
+    -237.34
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39138,
+   "position": [
+    -160.81,
+    -525.1,
+    -222.54
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39139,
+   "position": [
+    -113.79,
+    -525.82,
+    -188.74
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39140,
+   "position": [
+    -160.26,
+    -526.72,
+    -191.01
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39141,
+   "position": [
+    -107.61,
+    -525.79,
+    -163.31
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39142,
+   "position": [
+    -139.7,
+    -526.08,
+    -165.64
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39143,
+   "position": [
+    -186.9,
+    -528.11,
+    -181.1
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39144,
+   "position": [
+    -90.9,
+    -516.65,
+    -130.09
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39145,
+   "position": [
+    -162.93,
+    -525.97,
+    -146.55
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39146,
+   "position": [
+    -152.49,
+    -523.92,
+    -123.16
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39185,
+   "position": [
+    -256.99,
+    -495.71,
+    83.16
+   ],
+   "yaw": -22.7,
+   "radius": 4.0,
+   "zone_id": 2732,
+   "referenced_by": "PublicEventObjective608.worldLocation2Id'Cross the riot and reach the Warden's Office';PublicEventObjective646.worldLocation2Id'Receive the Situation Briefing from Warden Rhadman';PublicEventObjective1916.worldLocation2Id'Rendezvous with $(creature=27444) in the Overlook';PublicEventObjective1920.worldLocation2Id'Rendezvous with $(creature=27444) in the Overlook';PublicEventObjective1921.worldLocation2Id'Rendezvous with $(creature=27444) in the Overlook';PublicEventObjective1922.worldLocation2Id'Rendezvous with $(creature=27444) in the Overlook'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39186,
+   "position": [
+    -413.79,
+    -516.71,
+    209.16
+   ],
+   "yaw": -106.6,
+   "radius": 4.0,
+   "zone_id": 2722,
+   "referenced_by": "PublicEventObjective1917.worldLocation2Id'Rendezvous with $(creature=27444) at the mine entrance'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39187,
+   "position": [
+    -282.07,
+    -956.02,
+    975.05
+   ],
+   "yaw": 0.0,
+   "radius": 4.0,
+   "zone_id": 1184,
+   "referenced_by": "PublicEventObjective1918.worldLocation2Id'Rendezvous with $(creature=27444) in maximum security'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39188,
+   "position": [
+    -59.16,
+    -516.94,
+    -183.68
+   ],
+   "yaw": 100.7,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": "PublicEventObjective2194.worldLocation2Id'Report to $(creature=27444) in The Yard'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39189,
+   "position": [
+    -180.55,
+    -520.99,
+    -384.9
+   ],
+   "yaw": -88.7,
+   "radius": 4.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39190,
+   "position": [
+    -320.65,
+    -506.38,
+    89.81
+   ],
+   "yaw": -115.0,
+   "radius": 4.0,
+   "zone_id": 2733,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39325,
+   "position": [
+    -141.66,
+    -525.33,
+    -199.37
+   ],
+   "yaw": 180.0,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": "PublicEventObjective1722.worldLocation2Id'Kill Jarak in The Yard';PublicEventObjective1891.worldLocation2Id'Kill Exile Mercenaries in The Yard'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39373,
+   "position": [
+    -558.14,
+    -449.71,
+    -21.05
+   ],
+   "yaw": 132.2,
+   "radius": 4.0,
+   "zone_id": 2725,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39374,
+   "position": [
+    -217.78,
+    -586.28,
+    118.81
+   ],
+   "yaw": 90.0,
+   "radius": 1.0,
+   "zone_id": 2727,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39554,
+   "position": [
+    -147.79,
+    -522.13,
+    -373.69
+   ],
+   "yaw": 132.3,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39555,
+   "position": [
+    -151.07,
+    -522.38,
+    -375.79
+   ],
+   "yaw": 154.7,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39556,
+   "position": [
+    -155.74,
+    -522.68,
+    -376.07
+   ],
+   "yaw": 179.7,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39557,
+   "position": [
+    -160.01,
+    -522.32,
+    -376.31
+   ],
+   "yaw": 199.9,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39558,
+   "position": [
+    -163.87,
+    -521.26,
+    -374.52
+   ],
+   "yaw": 216.4,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39560,
+   "position": [
+    -155.35,
+    -522.93,
+    -364.61
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39568,
+   "position": [
+    -228.23,
+    -597.91,
+    128.78
+   ],
+   "yaw": 29.0,
+   "radius": 1.0,
+   "zone_id": 2727,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39627,
+   "position": [
+    -236.19,
+    -595.3,
+    83.27
+   ],
+   "yaw": -90.0,
+   "radius": 1.0,
+   "zone_id": 2727,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39628,
+   "position": [
+    -268.91,
+    -955.97,
+    966.93
+   ],
+   "yaw": 90.0,
+   "radius": 1.0,
+   "zone_id": 0,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39686,
+   "position": [
+    -129.37,
+    -512.68,
+    -478.54
+   ],
+   "yaw": 188.0,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39687,
+   "position": [
+    -133.43,
+    -512.66,
+    -473.94
+   ],
+   "yaw": -88.6,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39688,
+   "position": [
+    -133.32,
+    -512.87,
+    -477.94
+   ],
+   "yaw": 229.9,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39689,
+   "position": [
+    -134.67,
+    -511.99,
+    -481.8
+   ],
+   "yaw": 221.7,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39690,
+   "position": [
+    -137.02,
+    -512.03,
+    -478.78
+   ],
+   "yaw": -116.3,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39717,
+   "position": [
+    -166.24,
+    -523.32,
+    -313.32
+   ],
+   "yaw": -20.7,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": "PublicEventObjective2074.worldLocation2Id'Report to $(creature=27444) via the Holostation'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39822,
+   "position": [
+    -114.47,
+    -525.58,
+    -154.5
+   ],
+   "yaw": -21.8,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39823,
+   "position": [
+    -136.37,
+    -525.9,
+    -211.17
+   ],
+   "yaw": 147.3,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39824,
+   "position": [
+    -213.1,
+    -523.79,
+    -177.16
+   ],
+   "yaw": 211.8,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39825,
+   "position": [
+    -83.05,
+    -512.4,
+    -114.24
+   ],
+   "yaw": 23.9,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39826,
+   "position": [
+    -181.1,
+    -523.51,
+    -113.27
+   ],
+   "yaw": 144.2,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39827,
+   "position": [
+    -279.47,
+    -502.36,
+    -124.02
+   ],
+   "yaw": -51.3,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39828,
+   "position": [
+    -224.4,
+    -952.74,
+    926.16
+   ],
+   "yaw": 93.7,
+   "radius": 1.0,
+   "zone_id": 1184,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39829,
+   "position": [
+    -337.29,
+    -952.74,
+    926.01
+   ],
+   "yaw": -90.0,
+   "radius": 1.0,
+   "zone_id": 1184,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39860,
+   "position": [
+    -143.65,
+    -526.18,
+    -191.4
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": "PublicEventObjective1721.worldLocation2Id'Stop $(creature=48846) in The Yard'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39864,
+   "position": [
+    -145.35,
+    -526.03,
+    -227.11
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39895,
+   "position": [
+    -239.2,
+    -593.37,
+    81.01
+   ],
+   "yaw": 0.0,
+   "radius": 3.0,
+   "zone_id": 2727,
+   "referenced_by": "WorldZone2727.worldLocation2IdExit'Master Control Room'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39896,
+   "position": [
+    -267.58,
+    -953.88,
+    969.47
+   ],
+   "yaw": 0.0,
+   "radius": 3.0,
+   "zone_id": 1184,
+   "referenced_by": "WorldZone2737.worldLocation2IdExit'Maximum Security'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39897,
+   "position": [
+    -282.21,
+    -955.82,
+    947.19
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 1184,
+   "referenced_by": "QuestDirectionEntry1377.worldLocation2Id'';WorldZone2740.worldLocation2IdExit'Maximum Security'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39898,
+   "position": [
+    -333.81,
+    -952.53,
+    926.06
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 1184,
+   "referenced_by": "WorldZone2738.worldLocation2IdExit'Maximum Security'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39899,
+   "position": [
+    -230.62,
+    -952.53,
+    926.03
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 1184,
+   "referenced_by": "WorldZone2739.worldLocation2IdExit'Maximum Security'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39905,
+   "position": [
+    -228.24,
+    -499.12,
+    163.8
+   ],
+   "yaw": 50.2,
+   "radius": 3.0,
+   "zone_id": 2731,
+   "referenced_by": "QuestDirectionEntry1376.worldLocation2Id''",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39908,
+   "position": [
+    -390.76,
+    -522.47,
+    260.49
+   ],
+   "yaw": 0.0,
+   "radius": 12.0,
+   "zone_id": 2722,
+   "referenced_by": "QuestDirectionEntry1383.worldLocation2Id'';WorldZone2742.worldLocation2IdExit'Rockbreaker Mine'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39910,
+   "position": [
+    -356.62,
+    -540.73,
+    337.39
+   ],
+   "yaw": 0.0,
+   "radius": 12.0,
+   "zone_id": 2621,
+   "referenced_by": "QuestDirectionEntry1384.worldLocation2Id'';WorldZone2743.worldLocation2IdExit'Rockbreaker Mine'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39911,
+   "position": [
+    -442.78,
+    -504.56,
+    407.53
+   ],
+   "yaw": 0.0,
+   "radius": 12.0,
+   "zone_id": 2744,
+   "referenced_by": "WorldZone2744.worldLocation2IdExit'Rockbreaker Mine'",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39912,
+   "position": [
+    -338.46,
+    -538.72,
+    354.69
+   ],
+   "yaw": 49.0,
+   "radius": 5.0,
+   "zone_id": 2743,
+   "referenced_by": "QuestDirectionEntry1385.worldLocation2Id''",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39913,
+   "position": [
+    -333.32,
+    -541.25,
+    403.7
+   ],
+   "yaw": 180.0,
+   "radius": 5.0,
+   "zone_id": 2743,
+   "referenced_by": "QuestDirectionEntry1386.worldLocation2Id''",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39914,
+   "position": [
+    -338.61,
+    -540.58,
+    446.44
+   ],
+   "yaw": -78.2,
+   "radius": 5.0,
+   "zone_id": 2621,
+   "referenced_by": "QuestDirectionEntry1387.worldLocation2Id''",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39915,
+   "position": [
+    -360.55,
+    -540.71,
+    439.55
+   ],
+   "yaw": -108.7,
+   "radius": 5.0,
+   "zone_id": 2743,
+   "referenced_by": "QuestDirectionEntry1388.worldLocation2Id''",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39916,
+   "position": [
+    -372.04,
+    -540.03,
+    406.27
+   ],
+   "yaw": 180.0,
+   "radius": 5.0,
+   "zone_id": 2743,
+   "referenced_by": "QuestDirectionEntry1389.worldLocation2Id''",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 39917,
+   "position": [
+    -356.4,
+    -540.73,
+    382.94
+   ],
+   "yaw": 210.1,
+   "radius": 5.0,
+   "zone_id": 2621,
+   "referenced_by": "QuestDirectionEntry1390.worldLocation2Id''",
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 40795,
+   "position": [
+    -168.4,
+    -527.35,
+    -182.18
+   ],
+   "yaw": 180.0,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 40796,
+   "position": [
+    -240.86,
+    -505.91,
+    -119.02
+   ],
+   "yaw": 87.4,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 40797,
+   "position": [
+    -84.35,
+    -485.15,
+    -32.57
+   ],
+   "yaw": 180.0,
+   "radius": 4.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 40921,
+   "position": [
+    -589.69,
+    -457.85,
+    28.81
+   ],
+   "yaw": 13.3,
+   "radius": 1.0,
+   "zone_id": 2725,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 40922,
+   "position": [
+    -608.88,
+    -458.26,
+    -30.86
+   ],
+   "yaw": 200.5,
+   "radius": 1.0,
+   "zone_id": 2725,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 40923,
+   "position": [
+    -635.03,
+    -457.03,
+    17.85
+   ],
+   "yaw": -58.4,
+   "radius": 1.0,
+   "zone_id": 2725,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 40924,
+   "position": [
+    -575.16,
+    -457.03,
+    1.22
+   ],
+   "yaw": 85.1,
+   "radius": 1.0,
+   "zone_id": 2725,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 43839,
+   "position": [
+    -141.33,
+    -521.2,
+    -445.76
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 45211,
+   "position": [
+    -172.76,
+    -522.24,
+    -275.19
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 45212,
+   "position": [
+    -124.22,
+    -524.24,
+    -232.53
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 45213,
+   "position": [
+    -160.93,
+    -526.2,
+    -206.07
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 45214,
+   "position": [
+    -160.9,
+    -526.47,
+    -175.42
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 45215,
+   "position": [
+    -126.13,
+    -526.08,
+    -154.88
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 45216,
+   "position": [
+    -172.84,
+    -521.66,
+    -97.47
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 45217,
+   "position": [
+    -222.65,
+    -505.73,
+    -46.92
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 45796,
+   "position": [
+    -158.8,
+    -524.99,
+    -308.37
+   ],
+   "yaw": 175.6,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 45925,
+   "position": [
+    -256.92,
+    -495.77,
+    83.56
+   ],
+   "yaw": -30.6,
+   "radius": 1.0,
+   "zone_id": 2732,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 45929,
+   "position": [
+    -181.0,
+    -521.2,
+    -385.24
+   ],
+   "yaw": -91.1,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 45930,
+   "position": [
+    -59.18,
+    -516.86,
+    -183.63
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50192,
+   "position": [
+    -118.52,
+    -513.01,
+    -507.12
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50193,
+   "position": [
+    -118.52,
+    -513.01,
+    -507.12
+   ],
+   "yaw": 27.3,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50256,
+   "position": [
+    -142.3,
+    -524.29,
+    -304.18
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50257,
+   "position": [
+    -167.97,
+    -524.33,
+    -302.71
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50258,
+   "position": [
+    -145.62,
+    -523.6,
+    -331.59
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50259,
+   "position": [
+    -166.12,
+    -522.95,
+    -332.75
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50260,
+   "position": [
+    -143.22,
+    -521.09,
+    -362.62
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50261,
+   "position": [
+    -169.38,
+    -522.12,
+    -359.73
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50262,
+   "position": [
+    -138.93,
+    -521.2,
+    -421.83
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50263,
+   "position": [
+    -137.01,
+    -521.29,
+    -427.61
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 2723,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50264,
+   "position": [
+    -177.38,
+    -520.97,
+    -388.53
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50265,
+   "position": [
+    -166.24,
+    -522.31,
+    -313.32
+   ],
+   "yaw": -8.2,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50266,
+   "position": [
+    -166.24,
+    -523.88,
+    -313.32
+   ],
+   "yaw": 180.0,
+   "radius": 1.0,
+   "zone_id": 2741,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50269,
+   "position": [
+    -199.77,
+    -498.98,
+    -22.25
+   ],
+   "yaw": -10.0,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50270,
+   "position": [
+    -207.04,
+    -498.97,
+    -26.07
+   ],
+   "yaw": -25.4,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  },
+  {
+   "world_location_id": 50271,
+   "position": [
+    -194.01,
+    -497.67,
+    -75.85
+   ],
+   "yaw": -39.3,
+   "radius": 1.0,
+   "zone_id": 2724,
+   "referenced_by": null,
+   "use": null,
+   "provenance": "derived"
+  }
+ ],
+ "doors": [],
+ "spawns": [
+  {
+   "id": "riot-exit",
+   "creature_id": {
+    "normal": 36869
+   },
+   "name": "Exit Simulation",
+   "position": [
+    -187.0,
+    -518.0,
+    -464.0
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Creature2 36869 \"Exit Simulation\" (the exit the adventures share) on a sighting in the archived Jabbithole database (2014-2016) (reference); entity type 14 (portal) and its display as in the other adventures (guess)",
+   "faction1": 219,
+   "faction2": 219,
+   "role": "portal",
+   "phase": 0,
+   "entity_type": 14,
+   "display_info": 22237
+  },
+  {
+   "id": "riot-elevator",
+   "creature_id": {
+    "normal": 27501
+   },
+   "name": "Elevator",
+   "position": [
+    -228.24,
+    -499.12,
+    163.8
+   ],
+   "yaw": 50.2,
+   "provenance": "guess",
+   "basis": "Creature2 27501 at WorldLocation2 39905, within a metre of its sighting in the archived Jabbithole database (2014-2016) (derived)",
+   "faction1": 219,
+   "faction2": 219,
+   "role": "door",
+   "phase": 0
+  },
+  {
+   "id": "riot-elevator-max-security",
+   "creature_id": {
+    "normal": 27525
+   },
+   "name": "Elevator to Main Facility",
+   "position": [
+    -265.08,
+    -953.88,
+    969.47
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Creature2 27525 beside WorldLocation2 39896, where the elevator lets the group out (guess)",
+   "faction1": 219,
+   "faction2": 219,
+   "role": "door",
+   "phase": 0
+  },
+  {
+   "id": "riot-elevator-control-room",
+   "creature_id": {
+    "normal": 27525
+   },
+   "name": "Elevator to Main Facility",
+   "position": [
+    -236.7,
+    -593.37,
+    81.01
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Creature2 27525 beside WorldLocation2 39895, where the elevator lets the group out (guess)",
+   "faction1": 219,
+   "faction2": 219,
+   "role": "door",
+   "phase": 0
+  },
+  {
+   "id": "riot-vadim",
+   "creature_id": {
+    "normal": 27446
+   },
+   "name": "Agent Vadim",
+   "position": [
+    -302.91,
+    -506.41,
+    98.67
+   ],
+   "yaw": -106.9,
+   "provenance": "guess",
+   "basis": "WorldLocation2 38776 anchors the boss's objective (derived); the stage spawns the boss",
+   "faction1": 1450,
+   "faction2": 1450,
+   "role": "boss",
+   "encounter": "vadim",
+   "phase": 3
+  },
+  {
+   "id": "riot-goldbough",
+   "creature_id": {
+    "normal": 48517
+   },
+   "name": "Professor Goldbough",
+   "position": [
+    -303.26,
+    -506.28,
+    99.15
+   ],
+   "yaw": -26.3,
+   "provenance": "guess",
+   "basis": "WorldLocation2 38930 anchors the boss's objective (derived); the stage spawns the boss",
+   "faction1": 219,
+   "faction2": 219,
+   "role": "boss",
+   "encounter": "goldbough",
+   "phase": 3
+  },
+  {
+   "id": "riot-jarak",
+   "creature_id": {
+    "normal": 27445
+   },
+   "name": "Jarak",
+   "position": [
+    -302.22,
+    -506.41,
+    98.68
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "WorldLocation2 39102 anchors the boss's objective (derived); the stage spawns the boss",
+   "faction1": 1450,
+   "faction2": 1450,
+   "role": "boss",
+   "encounter": "jarak",
+   "phase": 3
+  },
+  {
+   "id": "riot-vadim-final",
+   "creature_id": {
+    "normal": 50752
+   },
+   "name": "Agent Vadim",
+   "position": [
+    -143.61,
+    -518.31,
+    -504.41
+   ],
+   "yaw": 0.9,
+   "provenance": "guess",
+   "basis": "WorldLocation2 38944 anchors the boss's objective (derived); the stage spawns the boss",
+   "faction1": 1450,
+   "faction2": 1450,
+   "role": "boss",
+   "encounter": "vadim_final",
+   "phase": 5
+  },
+  {
+   "id": "riot-goldbough-final",
+   "creature_id": {
+    "normal": 48846
+   },
+   "name": "Professor Goldbough",
+   "position": [
+    -143.65,
+    -526.18,
+    -191.4
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "WorldLocation2 39860 anchors the boss's objective (derived); the stage spawns the boss",
+   "faction1": 1450,
+   "faction2": 1450,
+   "role": "boss",
+   "encounter": "goldbough_final",
+   "phase": 5
+  }
+ ],
+ "encounters": [
+  {
+   "id": "vadim",
+   "name": "Agent Vadim (Mind Games)",
+   "creature_id": {
+    "normal": 27446
+   },
+   "role": "boss",
+   "notes": "Agent Vadim (Mind Games), 78,180 health in the archived Jabbithole database (2014-2016)",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": false,
+     "abilities": [
+      {
+       "name": "Telekinetic Strike",
+       "spell4_id": 51591,
+       "first_ms": 4000,
+       "every_ms": 7000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 51591 (derived); the cadence is a guess"
+      },
+      {
+       "name": "Shockwave",
+       "spell4_id": 32630,
+       "first_ms": 9000,
+       "every_ms": 18000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "provenance": "guess",
+       "basis": "Spell4 32630 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ]
+    }
+   },
+   "sources": [
+    "http://wildstar.mmorpg-life.com/guides/riot-void-adventure-guide/"
+   ],
+   "provenance": "reference",
+   "basis": "the archived Jabbithole database (2014-2016) lists the health and the abilities"
+  },
+  {
+   "id": "goldbough",
+   "name": "Professor Goldbough (Intro to Mad Science)",
+   "creature_id": {
+    "normal": 48517
+   },
+   "role": "boss",
+   "notes": "Professor Goldbough (Intro to Mad Science), 55,000 health in the archived Jabbithole database (2014-2016)",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": [
+      65717
+     ],
+     "abilities": [
+      {
+       "name": "Loftice Cannon",
+       "spell4_id": 47731,
+       "first_ms": 5000,
+       "every_ms": 9000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 47731 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ]
+    }
+   },
+   "sources": [
+    "http://wildstar.mmorpg-life.com/guides/riot-void-adventure-guide/"
+   ],
+   "provenance": "reference",
+   "basis": "the archived Jabbithole database (2014-2016) lists the health and the abilities"
+  },
+  {
+   "id": "jarak",
+   "name": "Jarak",
+   "creature_id": {
+    "normal": 27445
+   },
+   "role": "boss",
+   "notes": "Jarak, 101,880 health in the archived Jabbithole database (2014-2016)",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": [
+      32510,
+      47835
+     ],
+     "abilities": [
+      {
+       "name": "Shockwave",
+       "spell4_id": 65991,
+       "first_ms": 5000,
+       "every_ms": 13000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 65991 (derived); the cadence is a guess"
+      },
+      {
+       "name": "Wild Swing",
+       "spell4_id": 32563,
+       "first_ms": 9000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 32563 (derived); the cadence is a guess"
+      },
+      {
+       "name": "Smiting Blow",
+       "spell4_id": 32513,
+       "first_ms": 13000,
+       "every_ms": 17000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 32513 (derived); the cadence is a guess"
+      },
+      {
+       "name": "Whirlwind",
+       "spell4_id": 46400,
+       "first_ms": 17000,
+       "every_ms": 19000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "provenance": "guess",
+       "basis": "Spell4 46400 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "interrupt_armor": 1
+    }
+   },
+   "sources": [
+    "http://wildstar.mmorpg-life.com/guides/riot-void-adventure-guide/"
+   ],
+   "provenance": "reference",
+   "basis": "the archived Jabbithole database (2014-2016) lists the health and the abilities"
+  },
+  {
+   "id": "vadim_final",
+   "name": "Agent Vadim (Catching a Ride)",
+   "creature_id": {
+    "normal": 50752
+   },
+   "role": "boss",
+   "notes": "Agent Vadim (Catching a Ride), 77,000 health in the archived Jabbithole database (2014-2016)",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": false,
+     "abilities": [
+      {
+       "name": "Telekinetic Strike",
+       "spell4_id": 51591,
+       "first_ms": 4000,
+       "every_ms": 7000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 51591 (derived); the cadence is a guess"
+      },
+      {
+       "name": "Shockwave",
+       "spell4_id": 32630,
+       "first_ms": 9000,
+       "every_ms": 18000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "provenance": "guess",
+       "basis": "Spell4 32630 (derived); the cadence is a guess"
+      },
+      {
+       "name": "No One Can Hear You",
+       "spell4_id": 48162,
+       "first_ms": 14000,
+       "every_ms": 21000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "provenance": "guess",
+       "basis": "Spell4 48162 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ]
+    }
+   },
+   "sources": [
+    "http://wildstar.mmorpg-life.com/guides/riot-void-adventure-guide/"
+   ],
+   "provenance": "reference",
+   "basis": "the archived Jabbithole database (2014-2016) lists the health and the abilities"
+  },
+  {
+   "id": "goldbough_final",
+   "name": "Professor Goldbough (Final Exam)",
+   "creature_id": {
+    "normal": 48846
+   },
+   "role": "boss",
+   "notes": "Professor Goldbough (Final Exam), 55,000 health in the archived Jabbithole database (2014-2016)",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": [
+      65717
+     ],
+     "abilities": [
+      {
+       "name": "Loftice Cannon",
+       "spell4_id": 47731,
+       "first_ms": 5000,
+       "every_ms": 9000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 47731 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ]
+    }
+   },
+   "sources": [
+    "http://wildstar.mmorpg-life.com/guides/riot-void-adventure-guide/"
+   ],
+   "provenance": "reference",
+   "basis": "the archived Jabbithole database (2014-2016) lists the health and the abilities"
+  }
+ ],
+ "sources": [
+  "http://wildstar.mmorpg-life.com/guides/riot-void-adventure-guide/",
+  "https://www.youtube.com/watch?v=P25yjE79--g"
+ ],
+ "group_size": {
+  "max": 5,
+  "basis": "Adventures were five-player group content.",
+  "provenance": "reference"
+ },
+ "lockout": {
+  "period": "none",
+  "provenance": "reference",
+  "basis": "Adventures had no lockout"
+ },
+ "trash": [
+  {
+   "id": "prisoner-27253",
+   "name": "Rioting Prisoner",
+   "role": "trash",
+   "creature_id": {
+    "normal": 27253
+   },
+   "provenance": "derived",
+   "basis": "Creature2 27253",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      46389,
+      46390
+     ],
+     "abilities": [
+      {
+       "name": "Flourishing Combo",
+       "spell4_id": 46398,
+       "first_ms": 5000,
+       "every_ms": 11000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 46398 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "prisoner-27255",
+   "name": "Shovel-Wielding Prisoner",
+   "role": "trash",
+   "creature_id": {
+    "normal": 27255
+   },
+   "provenance": "derived",
+   "basis": "Creature2 27255",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      46391,
+      46392
+     ],
+     "abilities": [
+      {
+       "name": "Whirlwind",
+       "spell4_id": 46400,
+       "first_ms": 6000,
+       "every_ms": 13000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "provenance": "guess",
+       "basis": "Spell4 46400 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "prisoner-27260",
+   "name": "Gun-Wielding Prisoner",
+   "role": "trash",
+   "creature_id": {
+    "normal": 27260
+   },
+   "provenance": "derived",
+   "basis": "Creature2 27260",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      46393
+     ],
+     "abilities": [
+      {
+       "name": "Longshot",
+       "spell4_id": 46402,
+       "first_ms": 6000,
+       "every_ms": 13000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 46402 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "prisoner-27256",
+   "name": "Wrench-Wielding Prisoner",
+   "role": "trash",
+   "creature_id": {
+    "normal": 27256
+   },
+   "provenance": "derived",
+   "basis": "Creature2 27256",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      46391,
+      46392
+     ],
+     "abilities": [
+      {
+       "name": "Whirlwind",
+       "spell4_id": 46400,
+       "first_ms": 6000,
+       "every_ms": 13000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "provenance": "guess",
+       "basis": "Spell4 46400 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "prisoner-27254",
+   "name": "Rioting Prisoner",
+   "role": "trash",
+   "creature_id": {
+    "normal": 27254
+   },
+   "provenance": "derived",
+   "basis": "Creature2 27254",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      46389,
+      46390
+     ],
+     "abilities": [
+      {
+       "name": "Flourishing Combo",
+       "spell4_id": 46398,
+       "first_ms": 5000,
+       "every_ms": 11000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 46398 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "prisoner-54052",
+   "name": "Rioting Prisoner",
+   "role": "trash",
+   "creature_id": {
+    "normal": 54052
+   },
+   "provenance": "derived",
+   "basis": "Creature2 54052",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      46389,
+      46390
+     ],
+     "abilities": [
+      {
+       "name": "Flourishing Combo",
+       "spell4_id": 46398,
+       "first_ms": 5000,
+       "every_ms": 11000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 46398 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "inmate-27257",
+   "name": "Max-Sec Inmate",
+   "role": "trash",
+   "creature_id": {
+    "normal": 27257
+   },
+   "provenance": "derived",
+   "basis": "Creature2 27257",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "abilities": [
+      {
+       "name": "Telekinetic Strike",
+       "spell4_id": 32829,
+       "first_ms": 1000,
+       "every_ms": 4000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 32829 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "inmate-27258",
+   "name": "Max-Sec Inmate",
+   "role": "trash",
+   "creature_id": {
+    "normal": 27258
+   },
+   "provenance": "derived",
+   "basis": "Creature2 27258",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "abilities": [
+      {
+       "name": "Telekinetic Strike",
+       "spell4_id": 32829,
+       "first_ms": 1000,
+       "every_ms": 4000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 32829 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "esper-channeler",
+   "name": "Esper Channeler",
+   "role": "trash",
+   "creature_id": {
+    "normal": 50079
+   },
+   "provenance": "derived",
+   "basis": "Creature2 50079",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "abilities": [
+      {
+       "name": "Telekinetic Strike",
+       "spell4_id": 32829,
+       "first_ms": 1500,
+       "every_ms": 5000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 32829 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "prison-defense-gun",
+   "name": "Prison Defense Gun",
+   "role": "trash",
+   "creature_id": {
+    "normal": 28150
+   },
+   "provenance": "derived",
+   "basis": "Creature2 28150",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 200.0,
+     "auto_attack": false,
+     "abilities": [
+      {
+       "name": "Defense Gun Blast",
+       "spell4_id": 46693,
+       "first_ms": 4000,
+       "every_ms": 9000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "provenance": "guess",
+       "basis": "Spell4 46693 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false,
+     "stationary": true
+    }
+   }
+  },
+  {
+   "id": "guardbot-48715",
+   "name": "Reprogrammed Guardbot",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48715
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48715",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      65735
+     ],
+     "abilities": [
+      {
+       "name": "Chain Gun",
+       "spell4_id": 66148,
+       "first_ms": 5000,
+       "every_ms": 11000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66148 (derived); the cadence is a guess"
+      },
+      {
+       "name": "Default Attack Sequence",
+       "spell4_id": 66352,
+       "first_ms": 9000,
+       "every_ms": 15000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66352 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "guardbot-52426",
+   "name": "Reprogrammed Guardbot",
+   "role": "trash",
+   "creature_id": {
+    "normal": 52426
+   },
+   "provenance": "derived",
+   "basis": "Creature2 52426",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      65735
+     ],
+     "abilities": [
+      {
+       "name": "Chain Gun",
+       "spell4_id": 66148,
+       "first_ms": 5000,
+       "every_ms": 11000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66148 (derived); the cadence is a guess"
+      },
+      {
+       "name": "Default Attack Sequence",
+       "spell4_id": 66352,
+       "first_ms": 9000,
+       "every_ms": 15000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66352 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "guardbot-50184",
+   "name": "Reprogrammed Guardbot",
+   "role": "trash",
+   "creature_id": {
+    "normal": 50184
+   },
+   "provenance": "derived",
+   "basis": "Creature2 50184",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      65735
+     ],
+     "abilities": [
+      {
+       "name": "Chain Gun",
+       "spell4_id": 66148,
+       "first_ms": 5000,
+       "every_ms": 11000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66148 (derived); the cadence is a guess"
+      },
+      {
+       "name": "Default Attack Sequence",
+       "spell4_id": 66352,
+       "first_ms": 9000,
+       "every_ms": 15000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66352 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "guardbot-68274",
+   "name": "Enhanced Guardbot",
+   "role": "trash",
+   "creature_id": {
+    "normal": 68274
+   },
+   "provenance": "derived",
+   "basis": "Creature2 68274",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      65735
+     ],
+     "abilities": [
+      {
+       "name": "Chain Gun",
+       "spell4_id": 66148,
+       "first_ms": 5000,
+       "every_ms": 11000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66148 (derived); the cadence is a guess"
+      },
+      {
+       "name": "Default Attack Sequence",
+       "spell4_id": 66352,
+       "first_ms": 9000,
+       "every_ms": 15000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66352 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "mercenary-48940",
+   "name": "Exile Mercenary",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48940
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48940",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      65717
+     ],
+     "abilities": [
+      {
+       "name": "Shell Storm",
+       "spell4_id": 66281,
+       "first_ms": 5000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66281 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "mercenary-48942",
+   "name": "Exile Mercenary",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48942
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48942",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      65950,
+      65951
+     ],
+     "abilities": [
+      {
+       "name": "Triple Threat",
+       "spell4_id": 66275,
+       "first_ms": 5000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66275 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "mercenary-48946",
+   "name": "Exile Mercenary",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48946
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48946",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      65717
+     ],
+     "abilities": [
+      {
+       "name": "Shell Storm",
+       "spell4_id": 66281,
+       "first_ms": 5000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66281 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "mercenary-48941",
+   "name": "Exile Mercenary",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48941
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48941",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      65950,
+      65951
+     ],
+     "abilities": [
+      {
+       "name": "Triple Threat",
+       "spell4_id": 66275,
+       "first_ms": 5000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66275 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "mercenary-48943",
+   "name": "Exile Mercenary",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48943
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48943",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      65717
+     ],
+     "abilities": [
+      {
+       "name": "Shell Storm",
+       "spell4_id": 66281,
+       "first_ms": 5000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66281 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  },
+  {
+   "id": "mercenary-48947",
+   "name": "Exile Mercenary",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48947
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48947",
+   "script": {
+    "provenance": "guess",
+    "basis": "The abilities are those the archived Jabbithole database (2014-2016) lists for the creature; casts, telegraphs and damage are the spells' own (derived); when they come is a guess",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 1.0
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": [
+      65950,
+      65951
+     ],
+     "abilities": [
+      {
+       "name": "Triple Threat",
+       "spell4_id": 66275,
+       "first_ms": 5000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 66275 (derived); the cadence is a guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "guess",
+       "basis": "One phase: the thresholds of the retail fight are not known"
+      }
+     ],
+     "events": false
+    }
+   }
+  }
+ ],
+ "routes": {
+  "votes": {
+   "42": {
+    "options": [
+     403,
+     407,
+     405
+    ],
+    "provenance": "derived",
+    "basis": "PublicEventVote 42: its option texts name the missions in this order"
+   },
+   "43": {
+    "options": [
+     406,
+     413,
+     408
+    ],
+    "provenance": "derived",
+    "basis": "PublicEventVote 43: its option texts name the missions in this order"
+   },
+   "44": {
+    "options": [
+     404,
+     414
+    ],
+    "provenance": "derived",
+    "basis": "PublicEventVote 44: its option texts name the missions in this order"
+   },
+   "50": {
+    "options": [
+     412,
+     414
+    ],
+    "provenance": "derived",
+    "basis": "PublicEventVote 50: its option texts name the missions in this order"
+   },
+   "51": {
+    "options": [
+     412,
+     404
+    ],
+    "provenance": "derived",
+    "basis": "PublicEventVote 51: its option texts name the missions in this order"
+   }
+  },
+  "plots": {
+   "vadim": {
+    "stages": [
+     403,
+     406,
+     409,
+     412,
+     415
+    ]
+   },
+   "goldbough": {
+    "stages": [
+     407,
+     413,
+     410,
+     404,
+     416
+    ]
+   },
+   "jarak": {
+    "stages": [
+     405,
+     408,
+     411,
+     414,
+     417
+    ]
+   },
+   "provenance": "derived",
+   "basis": "The Creature2 rows tag each event with its plot: \"Transport\" 1-5 (Agent Vadim), \"Nexus\" 1-5 (Professor Goldbough), \"Arkship\" 1-5 (Jarak)"
+  },
+  "rule": {
+   "same_plot": "random",
+   "provenance": "reference",
+   "basis": "The boss of the third stage is of a plot chosen in neither of the first two; the fourth vote offers the other two plots (PublicEventVote 44, 50 and 51 are these three pairs, derived), and the finale is the plot not chosen there. Read off six retail videos, which all fit: https://www.youtube.com/watch?v=P25yjE79--g&t=720s, https://www.youtube.com/watch?v=_0QZNhVlFNA&t=1190s, https://www.youtube.com/watch?v=n3G66VElQdg&t=780s, https://www.youtube.com/watch?v=gMYoZ0YZ1JI&t=530s, https://www.youtube.com/watch?v=DhBFLQIba7s&t=745s, https://www.youtube.com/watch?v=iqwU_dC28vM&t=960s. When the first two stages are of one plot two bosses remain; both videos of that case show Jarak, too few to tell a fixed choice from chance: it is drawn (guess)"
+  },
+  "final_vote": {
+   "vadim": 44,
+   "goldbough": 50,
+   "jarak": 51
+  },
+  "reports": {
+   "449": {
+    "after": [
+     403
+    ],
+    "units": [
+     {
+      "id": 49990,
+      "at": [
+       -256.99,
+       -495.71,
+       83.16
+      ],
+      "yaw": -22.7
+     }
+    ],
+    "provenance": "guess",
+    "basis": "Objective 1916 meets Warden Rhadman at WorldLocation2 39185, the Warden's Office (derived); the reports of the places follow the stage played there and the rest follow the stages in order (guess)"
+   },
+   "450": {
+    "after": [
+     407
+    ],
+    "units": [
+     {
+      "id": 49990,
+      "at": [
+       -413.79,
+       -516.71,
+       209.16
+      ],
+      "yaw": -106.6
+     }
+    ],
+    "provenance": "guess",
+    "basis": "Objective 1917 meets Warden Rhadman at WorldLocation2 39186, the entrance of Rockbreaker Mine (derived); the reports of the places follow the stage played there and the rest follow the stages in order (guess)"
+   },
+   "451": {
+    "after": [
+     405
+    ],
+    "units": [
+     {
+      "id": 49990,
+      "at": [
+       -282.07,
+       -956.02,
+       975.05
+      ],
+      "yaw": 0.0
+     }
+    ],
+    "provenance": "guess",
+    "basis": "Objective 1918 meets Warden Rhadman at WorldLocation2 39187, Maximum Security (derived); the reports of the places follow the stage played there and the rest follow the stages in order (guess)"
+   },
+   "453": {
+    "after": [
+     406,
+     408,
+     413
+    ],
+    "units": [
+     {
+      "id": 49990,
+      "at": [
+       -256.99,
+       -495.71,
+       83.16
+      ],
+      "yaw": -22.7
+     }
+    ],
+    "provenance": "guess",
+    "basis": "Objective 1920 meets Warden Rhadman at WorldLocation2 39185, the Warden's Office (derived); the reports of the places follow the stage played there and the rest follow the stages in order (guess)"
+   },
+   "454": {
+    "after": [
+     409,
+     410,
+     411
+    ],
+    "units": [
+     {
+      "id": 49990,
+      "at": [
+       -256.99,
+       -495.71,
+       83.16
+      ],
+      "yaw": -22.7
+     }
+    ],
+    "provenance": "guess",
+    "basis": "Objective 1921 meets Warden Rhadman at WorldLocation2 39185, the Warden's Office (derived); the reports of the places follow the stage played there and the rest follow the stages in order (guess)"
+   },
+   "456": {
+    "after": [
+     404,
+     412,
+     414
+    ],
+    "units": [
+     {
+      "id": 49990,
+      "at": [
+       -256.99,
+       -495.71,
+       83.16
+      ],
+      "yaw": -22.7
+     }
+    ],
+    "provenance": "guess",
+    "basis": "Objective 1922 meets Warden Rhadman at WorldLocation2 39185 (derived); it is the last of the reports, so it follows the fourth stage (guess)"
+   }
+  },
+  "stages": {
+   "178": {
+    "name": "Intro",
+    "groups": {
+     "triphon": {
+      "units": [
+       {
+        "id": 27535,
+        "at": [
+         -128.0,
+         -514.0,
+         -473.0
+        ],
+        "yaw": 90.0
+       }
+      ],
+      "faction": 1449,
+      "provenance": "reference",
+      "basis": "Creature2 27535 \"Agent Triphon - Intro\"; the place is the archived Jabbithole database (2014-2016)'s only sighting (reference); the facing is a guess",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "hologram": {
+      "units": [
+       {
+        "id": 49990,
+        "at": [
+         -166.24,
+         -523.32,
+         -313.32
+        ],
+        "yaw": -20.7
+       }
+      ],
+      "faction": 219,
+      "provenance": "derived",
+      "basis": "Objective 2074 is anchored at WorldLocation2 39717; Creature2 49990 \"Holoprojector Image\" is in its TargetGroup 7071",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "jokers": {
+      "units": [
+       {
+        "id": 29527,
+        "at": [
+         -176.0,
+         -519.0,
+         -262.0
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 29528,
+        "at": [
+         -150.0,
+         -524.0,
+         -262.0
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 29527,
+        "at": [
+         -181.0,
+         -521.0,
+         -225.0
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 29528,
+        "at": [
+         -140.0,
+         -525.0,
+         -228.0
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 29527,
+        "at": [
+         -196.0,
+         -517.0,
+         -172.0
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 29528,
+        "at": [
+         -165.0,
+         -525.0,
+         -165.0
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 29527,
+        "at": [
+         -205.0,
+         -512.0,
+         -118.0
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 958,
+      "provenance": "guess",
+      "basis": "Objective 652 asks for seven of TargetGroup 3294 (Creature2 29527, 29528, \"Jarak's Joker\") (derived); no source places them: they stand along the way from the gate to the prison entrance (guess)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "warden": {
+      "units": [
+       {
+        "id": 49990,
+        "at": [
+         -256.99,
+         -495.71,
+         83.16
+        ],
+        "yaw": -22.7
+       }
+      ],
+      "faction": 219,
+      "provenance": "guess",
+      "basis": "Objectives 608 and 646 are anchored at WorldLocation2 39185, the Warden's Office (derived); that her image stands on it is a guess",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "triphon"
+       },
+       {
+        "spawn": "hologram"
+       },
+       {
+        "spawn": "jokers"
+       },
+       {
+        "spawn": "warden"
+       }
+      ]
+     }
+    ]
+   },
+   "403": {
+    "name": "Arms Race",
+    "groups": {
+     "caches": {
+      "units": [
+       {
+        "id": 27409,
+        "at": [
+         -226.25,
+         -498.56,
+         0.68
+        ],
+        "yaw": 154.7
+       },
+       {
+        "id": 27409,
+        "at": [
+         -190.55,
+         -498.56,
+         27.48
+        ],
+        "yaw": 156.8
+       },
+       {
+        "id": 27409,
+        "at": [
+         -252.96,
+         -498.46,
+         -1.94
+        ],
+        "yaw": 222.2
+       },
+       {
+        "id": 27409,
+        "at": [
+         -252.72,
+         -498.63,
+         60.38
+        ],
+        "yaw": -110.7
+       },
+       {
+        "id": 27409,
+        "at": [
+         -204.69,
+         -498.65,
+         68.97
+        ],
+        "yaw": 147.9
+       },
+       {
+        "id": 27409,
+        "at": [
+         -211.0,
+         -498.65,
+         90.06
+        ],
+        "yaw": -113.4
+       },
+       {
+        "id": 27409,
+        "at": [
+         -217.56,
+         -503.67,
+         141.98
+        ],
+        "yaw": 65.9
+       },
+       {
+        "id": 27409,
+        "at": [
+         -233.94,
+         -503.68,
+         133.95
+        ],
+        "yaw": -113.7
+       }
+      ],
+      "faction": 1132,
+      "provenance": "derived",
+      "basis": "WorldLocation2 38701-38708 are within a metre of the eight sightings of the Weapons Cache in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "guards": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -228.0,
+         -498.0,
+         2.0
+        ],
+        "yaw": 127.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -224.0,
+         -497.0,
+         0.0
+        ],
+        "yaw": -73.2
+       },
+       {
+        "id": 27253,
+        "at": [
+         -192.0,
+         -498.0,
+         29.0
+        ],
+        "yaw": 136.4
+       },
+       {
+        "id": 27255,
+        "at": [
+         -195.0,
+         -498.0,
+         28.0
+        ],
+        "yaw": 96.7
+       },
+       {
+        "id": 27253,
+        "at": [
+         -252.0,
+         -498.0,
+         0.0
+        ],
+        "yaw": -153.7
+       },
+       {
+        "id": 27255,
+        "at": [
+         -249.0,
+         -498.0,
+         1.0
+        ],
+        "yaw": -126.6
+       },
+       {
+        "id": 27253,
+        "at": [
+         -249.0,
+         -498.0,
+         61.0
+        ],
+        "yaw": -99.5
+       },
+       {
+        "id": 27255,
+        "at": [
+         -248.0,
+         -498.0,
+         64.0
+        ],
+        "yaw": -127.5
+       },
+       {
+        "id": 27253,
+        "at": [
+         -204.0,
+         -498.0,
+         71.0
+        ],
+        "yaw": -161.2
+       },
+       {
+        "id": 27255,
+        "at": [
+         -207.0,
+         -498.0,
+         69.0
+        ],
+        "yaw": 90.7
+       },
+       {
+        "id": 27253,
+        "at": [
+         -210.0,
+         -498.0,
+         92.0
+        ],
+        "yaw": -152.7
+       },
+       {
+        "id": 27255,
+        "at": [
+         -212.0,
+         -497.0,
+         88.0
+        ],
+        "yaw": 25.9
+       },
+       {
+        "id": 27253,
+        "at": [
+         -218.0,
+         -503.0,
+         140.0
+        ],
+        "yaw": 12.5
+       },
+       {
+        "id": 27255,
+        "at": [
+         -217.0,
+         -503.0,
+         144.0
+        ],
+        "yaw": -164.5
+       },
+       {
+        "id": 27253,
+        "at": [
+         -232.0,
+         -503.0,
+         135.0
+        ],
+        "yaw": -118.4
+       },
+       {
+        "id": 27255,
+        "at": [
+         -232.0,
+         -503.0,
+         132.0
+        ],
+        "yaw": -44.9
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "The prisoners stand where the archived Jabbithole database (2014-2016) saw prisoners nearest each device; how many guard it is a guess"
+     },
+     "armed": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -228.0,
+         -498.0,
+         65.0
+        ],
+        "yaw": 90.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -222.0,
+         -498.0,
+         66.0
+        ],
+        "yaw": -104.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -225.0,
+         -498.0,
+         74.0
+        ],
+        "yaw": -173.7
+       },
+       {
+        "id": 27256,
+        "at": [
+         -218.0,
+         -498.0,
+         71.0
+        ],
+        "yaw": -126.9
+       },
+       {
+        "id": 27253,
+        "at": [
+         -227.0,
+         -498.0,
+         55.0
+        ],
+        "yaw": 5.7
+       },
+       {
+        "id": 27255,
+        "at": [
+         -216.0,
+         -498.0,
+         63.0
+        ],
+        "yaw": -78.7
+       },
+       {
+        "id": 27260,
+        "at": [
+         -236.0,
+         -498.0,
+         60.0
+        ],
+        "yaw": 63.4
+       },
+       {
+        "id": 27256,
+        "at": [
+         -239.0,
+         -498.0,
+         66.0
+        ],
+        "yaw": 94.4
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Eight more armed prisoners in the middle of the caches when the last one is set off (guess)",
+      "aggro": true
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "caches"
+       },
+       {
+        "spawn": "guards"
+       }
+      ]
+     },
+     {
+      "on": "activated:27409",
+      "do": [],
+      "repeat": true,
+      "unit": {
+       "cast": 46410,
+       "gone_ms": 3400
+      }
+     },
+     {
+      "on": "done:602",
+      "do": [
+       {
+        "spawn": "armed"
+       }
+      ]
+     }
+    ]
+   },
+   "405": {
+    "name": "Cold Storage",
+    "groups": {
+     "inmates_1": {
+      "units": [
+       {
+        "id": 27257,
+        "at": [
+         -316.0,
+         -952.0,
+         927.0
+        ],
+        "yaw": -88.5
+       },
+       {
+        "id": 27258,
+        "at": [
+         -304.0,
+         -952.0,
+         902.0
+        ],
+        "yaw": -133.8
+       },
+       {
+        "id": 27257,
+        "at": [
+         -304.0,
+         -952.0,
+         927.0
+        ],
+        "yaw": -87.7
+       },
+       {
+        "id": 27258,
+        "at": [
+         -297.0,
+         -954.0,
+         928.0
+        ],
+        "yaw": -83.7
+       },
+       {
+        "id": 27257,
+        "at": [
+         -303.0,
+         -952.0,
+         937.0
+        ],
+        "yaw": -65.4
+       },
+       {
+        "id": 27258,
+        "at": [
+         -244.0,
+         -952.0,
+         929.0
+        ],
+        "yaw": 85.1
+       },
+       {
+        "id": 27257,
+        "at": [
+         -313.0,
+         -952.0,
+         929.0
+        ],
+        "yaw": -85.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Twenty places where the archived Jabbithole database (2014-2016) saw the inmates in Maximum Security (reference); that they come in three waves is a guess"
+     },
+     "inmates_2": {
+      "units": [
+       {
+        "id": 27257,
+        "at": [
+         -240.0,
+         -952.0,
+         925.0
+        ],
+        "yaw": 91.5
+       },
+       {
+        "id": 27258,
+        "at": [
+         -297.0,
+         -954.0,
+         936.0
+        ],
+        "yaw": -60.9
+       },
+       {
+        "id": 27257,
+        "at": [
+         -288.0,
+         -955.0,
+         932.0
+        ],
+        "yaw": -56.3
+       },
+       {
+        "id": 27258,
+        "at": [
+         -270.0,
+         -955.0,
+         927.0
+        ],
+        "yaw": 83.7
+       },
+       {
+        "id": 27257,
+        "at": [
+         -310.0,
+         -952.0,
+         928.0
+        ],
+        "yaw": -86.3
+       },
+       {
+        "id": 27258,
+        "at": [
+         -244.0,
+         -952.0,
+         925.0
+        ],
+        "yaw": 91.6
+       },
+       {
+        "id": 27257,
+        "at": [
+         -240.0,
+         -952.0,
+         928.0
+        ],
+        "yaw": 87.1
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Twenty places where the archived Jabbithole database (2014-2016) saw the inmates in Maximum Security (reference); that they come in three waves is a guess",
+      "aggro": true
+     },
+     "inmates_3": {
+      "units": [
+       {
+        "id": 27257,
+        "at": [
+         -277.0,
+         -956.0,
+         926.0
+        ],
+        "yaw": 90.0
+       },
+       {
+        "id": 27258,
+        "at": [
+         -257.0,
+         -952.0,
+         924.0
+        ],
+        "yaw": 95.2
+       },
+       {
+        "id": 27257,
+        "at": [
+         -248.0,
+         -952.0,
+         926.0
+        ],
+        "yaw": 90.0
+       },
+       {
+        "id": 27258,
+        "at": [
+         -264.0,
+         -952.0,
+         925.0
+        ],
+        "yaw": 93.8
+       },
+       {
+        "id": 27257,
+        "at": [
+         -253.0,
+         -952.0,
+         928.0
+        ],
+        "yaw": 85.6
+       },
+       {
+        "id": 27258,
+        "at": [
+         -301.0,
+         -953.0,
+         928.0
+        ],
+        "yaw": -84.8
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Twenty places where the archived Jabbithole database (2014-2016) saw the inmates in Maximum Security (reference); that they come in three waves is a guess",
+      "aggro": true
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "inmates_1"
+       }
+      ]
+     },
+     {
+      "on": "cleared:inmates_1",
+      "do": [
+       {
+        "spawn": "inmates_2"
+       }
+      ]
+     },
+     {
+      "on": "cleared:inmates_2",
+      "do": [
+       {
+        "spawn": "inmates_3"
+       }
+      ]
+     }
+    ],
+    "floor": "max_security"
+   },
+   "407": {
+    "name": "Felony Geology",
+    "groups": {
+     "equipment": {
+      "units": [
+       {
+        "id": 28059,
+        "at": [
+         -338.46,
+         -538.72,
+         354.69
+        ],
+        "yaw": 49.0
+       },
+       {
+        "id": 28059,
+        "at": [
+         -333.32,
+         -541.25,
+         403.7
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 28059,
+        "at": [
+         -338.61,
+         -540.58,
+         446.44
+        ],
+        "yaw": -78.2
+       },
+       {
+        "id": 28059,
+        "at": [
+         -360.55,
+         -540.71,
+         439.55
+        ],
+        "yaw": -108.7
+       },
+       {
+        "id": 28059,
+        "at": [
+         -372.04,
+         -540.03,
+         406.27
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 28059,
+        "at": [
+         -356.4,
+         -540.73,
+         382.94
+        ],
+        "yaw": 210.1
+       }
+      ],
+      "faction": 219,
+      "provenance": "derived",
+      "basis": "WorldLocation2 39912-39917 are within two metres of the six sightings of the Mining Equipment in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "guards": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -344.0,
+         -540.0,
+         353.0
+        ],
+        "yaw": 73.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -333.85,
+         -538.72,
+         356.64
+        ],
+        "yaw": -112.9
+       },
+       {
+        "id": 27253,
+        "at": [
+         -328.71,
+         -541.25,
+         405.65
+        ],
+        "yaw": -112.9
+       },
+       {
+        "id": 27255,
+        "at": [
+         -337.93,
+         -541.25,
+         401.75
+        ],
+        "yaw": 67.1
+       },
+       {
+        "id": 27253,
+        "at": [
+         -334.0,
+         -540.58,
+         448.39
+        ],
+        "yaw": -112.9
+       },
+       {
+        "id": 27255,
+        "at": [
+         -343.22,
+         -540.58,
+         444.49
+        ],
+        "yaw": 67.1
+       },
+       {
+        "id": 27253,
+        "at": [
+         -355.94,
+         -540.71,
+         441.5
+        ],
+        "yaw": -112.9
+       },
+       {
+        "id": 27255,
+        "at": [
+         -365.16,
+         -540.71,
+         437.6
+        ],
+        "yaw": 67.1
+       },
+       {
+        "id": 27253,
+        "at": [
+         -367.43,
+         -540.03,
+         408.22
+        ],
+        "yaw": -112.9
+       },
+       {
+        "id": 27255,
+        "at": [
+         -376.65,
+         -540.03,
+         404.32
+        ],
+        "yaw": 67.1
+       },
+       {
+        "id": 27253,
+        "at": [
+         -351.79,
+         -540.73,
+         384.89
+        ],
+        "yaw": -112.9
+       },
+       {
+        "id": 27255,
+        "at": [
+         -361.01,
+         -540.73,
+         380.99
+        ],
+        "yaw": 67.1
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "No sighting names a place here, so the prisoners stand on a ring of 5 m round each device (guess)"
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "equipment"
+       },
+       {
+        "spawn": "guards"
+       }
+      ]
+     }
+    ]
+   },
+   "406": {
+    "name": "Shooting Gallery",
+    "groups": {
+     "consoles": {
+      "units": [
+       {
+        "id": 28482,
+        "at": [
+         -101.91,
+         -524.83,
+         -203.12
+        ],
+        "yaw": 206.5
+       },
+       {
+        "id": 28482,
+        "at": [
+         -97.99,
+         -484.93,
+         -43.91
+        ],
+        "yaw": 139.8
+       },
+       {
+        "id": 28482,
+        "at": [
+         -269.22,
+         -502.58,
+         -111.47
+        ],
+        "yaw": -0.0
+       },
+       {
+        "id": 28482,
+        "at": [
+         -200.5,
+         -522.79,
+         -73.96
+        ],
+        "yaw": -21.8
+       }
+      ],
+      "faction": 219,
+      "provenance": "derived",
+      "basis": "WorldLocation2 21748-21751 are within a metre of the sightings of the Turret Controls in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "guns": {
+      "units": [
+       {
+        "id": 28150,
+        "at": [
+         -264.0,
+         -477.0,
+         -105.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 28150,
+        "at": [
+         -193.0,
+         -497.0,
+         -75.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 28150,
+        "at": [
+         -108.0,
+         -499.0,
+         -204.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 28150,
+        "at": [
+         -99.0,
+         -460.0,
+         -49.0
+        ],
+        "yaw": 0.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "reference",
+      "basis": "The four sightings of the Prison Defense Gun in the archived Jabbithole database (2014-2016)",
+      "stationary": true,
+      "invulnerable": true
+     },
+     "guards": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -100.0,
+         -524.0,
+         -199.0
+        ],
+        "yaw": -155.1
+       },
+       {
+        "id": 27255,
+        "at": [
+         -104.0,
+         -524.0,
+         -194.0
+        ],
+        "yaw": 167.1
+       },
+       {
+        "id": 27260,
+        "at": [
+         -105.0,
+         -525.0,
+         -188.0
+        ],
+        "yaw": 168.4
+       },
+       {
+        "id": 27256,
+        "at": [
+         -97.3,
+         -524.83,
+         -201.17
+        ],
+        "yaw": -112.9
+       },
+       {
+        "id": 27253,
+        "at": [
+         -93.0,
+         -485.0,
+         -40.0
+        ],
+        "yaw": -128.1
+       },
+       {
+        "id": 27255,
+        "at": [
+         -92.0,
+         -485.0,
+         -37.0
+        ],
+        "yaw": -139.1
+       },
+       {
+        "id": 27260,
+        "at": [
+         -89.0,
+         -486.0,
+         -40.0
+        ],
+        "yaw": -113.5
+       },
+       {
+        "id": 27256,
+        "at": [
+         -86.0,
+         -485.0,
+         -36.0
+        ],
+        "yaw": -123.4
+       },
+       {
+        "id": 27253,
+        "at": [
+         -269.0,
+         -502.0,
+         -114.0
+        ],
+        "yaw": -5.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -267.0,
+         -503.0,
+         -119.0
+        ],
+        "yaw": -16.4
+       },
+       {
+        "id": 27260,
+        "at": [
+         -258.0,
+         -503.0,
+         -108.0
+        ],
+        "yaw": -107.2
+       },
+       {
+        "id": 27256,
+        "at": [
+         -276.0,
+         -502.0,
+         -122.0
+        ],
+        "yaw": 32.8
+       },
+       {
+        "id": 27253,
+        "at": [
+         -203.0,
+         -522.0,
+         -77.0
+        ],
+        "yaw": 39.4
+       },
+       {
+        "id": 27255,
+        "at": [
+         -207.0,
+         -523.0,
+         -87.0
+        ],
+        "yaw": 26.5
+       },
+       {
+        "id": 27260,
+        "at": [
+         -210.0,
+         -523.0,
+         -86.0
+        ],
+        "yaw": 38.3
+       },
+       {
+        "id": 27256,
+        "at": [
+         -216.0,
+         -519.0,
+         -77.0
+        ],
+        "yaw": 78.9
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "The prisoners stand where the archived Jabbithole database (2014-2016) saw prisoners nearest each device; how many guard it is a guess"
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "consoles"
+       },
+       {
+        "spawn": "guns"
+       },
+       {
+        "spawn": "guards"
+       }
+      ]
+     },
+     {
+      "on": "done:604",
+      "do": [
+       {
+        "calm": "guns"
+       }
+      ]
+     }
+    ]
+   },
+   "408": {
+    "name": "Yard Time",
+    "groups": {
+     "guard_1": {
+      "units": [
+       {
+        "id": 28135,
+        "at": [
+         -114.47,
+         -525.58,
+         -154.5
+        ],
+        "yaw": -21.8
+       }
+      ],
+      "faction": 1449,
+      "provenance": "derived",
+      "basis": "WorldLocation2 39822 is within two metres of a sighting of an Overwhelmed Guard in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "attackers_1": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -111.97,
+         -525.58,
+         -154.5
+        ],
+        "yaw": -90.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -116.97,
+         -525.58,
+         -154.5
+        ],
+        "yaw": 90.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+     },
+     "guard_2": {
+      "units": [
+       {
+        "id": 28136,
+        "at": [
+         -136.37,
+         -525.9,
+         -211.17
+        ],
+        "yaw": 147.3
+       }
+      ],
+      "faction": 1449,
+      "provenance": "derived",
+      "basis": "WorldLocation2 39823 is within two metres of a sighting of an Overwhelmed Guard in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "attackers_2": {
+      "units": [
+       {
+        "id": 27255,
+        "at": [
+         -133.87,
+         -525.9,
+         -211.17
+        ],
+        "yaw": -90.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -138.87,
+         -525.9,
+         -211.17
+        ],
+        "yaw": 90.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+     },
+     "guard_3": {
+      "units": [
+       {
+        "id": 28135,
+        "at": [
+         -213.1,
+         -523.79,
+         -177.16
+        ],
+        "yaw": 211.8
+       }
+      ],
+      "faction": 1449,
+      "provenance": "derived",
+      "basis": "WorldLocation2 39824 is within two metres of a sighting of an Overwhelmed Guard in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "attackers_3": {
+      "units": [
+       {
+        "id": 27260,
+        "at": [
+         -210.6,
+         -523.79,
+         -177.16
+        ],
+        "yaw": -90.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -215.6,
+         -523.79,
+         -177.16
+        ],
+        "yaw": 90.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+     },
+     "guard_4": {
+      "units": [
+       {
+        "id": 28136,
+        "at": [
+         -83.05,
+         -512.4,
+         -114.24
+        ],
+        "yaw": 23.9
+       }
+      ],
+      "faction": 1449,
+      "provenance": "derived",
+      "basis": "WorldLocation2 39825 is within two metres of a sighting of an Overwhelmed Guard in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "attackers_4": {
+      "units": [
+       {
+        "id": 27256,
+        "at": [
+         -80.55,
+         -512.4,
+         -114.24
+        ],
+        "yaw": -90.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -85.55,
+         -512.4,
+         -114.24
+        ],
+        "yaw": 90.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+     },
+     "guard_5": {
+      "units": [
+       {
+        "id": 28135,
+        "at": [
+         -181.1,
+         -523.51,
+         -113.27
+        ],
+        "yaw": 144.2
+       }
+      ],
+      "faction": 1449,
+      "provenance": "derived",
+      "basis": "WorldLocation2 39826 is within two metres of a sighting of an Overwhelmed Guard in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "attackers_5": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -178.6,
+         -523.51,
+         -113.27
+        ],
+        "yaw": -90.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -183.6,
+         -523.51,
+         -113.27
+        ],
+        "yaw": 90.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+     },
+     "guard_6": {
+      "units": [
+       {
+        "id": 28136,
+        "at": [
+         -279.47,
+         -502.36,
+         -124.02
+        ],
+        "yaw": -51.3
+       }
+      ],
+      "faction": 1449,
+      "provenance": "derived",
+      "basis": "WorldLocation2 39827 is within two metres of a sighting of an Overwhelmed Guard in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "attackers_6": {
+      "units": [
+       {
+        "id": 27255,
+        "at": [
+         -276.97,
+         -502.36,
+         -124.02
+        ],
+        "yaw": -90.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -281.97,
+         -502.36,
+         -124.02
+        ],
+        "yaw": 90.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+     },
+     "guard_7": {
+      "units": [
+       {
+        "id": 28135,
+        "at": [
+         -168.4,
+         -527.35,
+         -182.18
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1449,
+      "provenance": "derived",
+      "basis": "WorldLocation2 40795 is within two metres of a sighting of an Overwhelmed Guard in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "attackers_7": {
+      "units": [
+       {
+        "id": 27260,
+        "at": [
+         -165.9,
+         -527.35,
+         -182.18
+        ],
+        "yaw": -90.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -170.9,
+         -527.35,
+         -182.18
+        ],
+        "yaw": 90.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+     },
+     "guard_8": {
+      "units": [
+       {
+        "id": 28136,
+        "at": [
+         -240.86,
+         -505.91,
+         -119.02
+        ],
+        "yaw": 87.4
+       }
+      ],
+      "faction": 1449,
+      "provenance": "derived",
+      "basis": "WorldLocation2 40796 is within two metres of a sighting of an Overwhelmed Guard in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "attackers_8": {
+      "units": [
+       {
+        "id": 27256,
+        "at": [
+         -238.36,
+         -505.91,
+         -119.02
+        ],
+        "yaw": -90.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -243.36,
+         -505.91,
+         -119.02
+        ],
+        "yaw": 90.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+     },
+     "guard_9": {
+      "units": [
+       {
+        "id": 28135,
+        "at": [
+         -84.35,
+         -485.15,
+         -32.57
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1449,
+      "provenance": "derived",
+      "basis": "WorldLocation2 40797 is within two metres of a sighting of an Overwhelmed Guard in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "attackers_9": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -81.85,
+         -485.15,
+         -32.57
+        ],
+        "yaw": -90.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -86.85,
+         -485.15,
+         -32.57
+        ],
+        "yaw": 90.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "guard_1"
+       },
+       {
+        "spawn": "attackers_1"
+       },
+       {
+        "spawn": "guard_2"
+       },
+       {
+        "spawn": "attackers_2"
+       },
+       {
+        "spawn": "guard_3"
+       },
+       {
+        "spawn": "attackers_3"
+       },
+       {
+        "spawn": "guard_4"
+       },
+       {
+        "spawn": "attackers_4"
+       },
+       {
+        "spawn": "guard_5"
+       },
+       {
+        "spawn": "attackers_5"
+       },
+       {
+        "spawn": "guard_6"
+       },
+       {
+        "spawn": "attackers_6"
+       },
+       {
+        "spawn": "guard_7"
+       },
+       {
+        "spawn": "attackers_7"
+       },
+       {
+        "spawn": "guard_8"
+       },
+       {
+        "spawn": "attackers_8"
+       },
+       {
+        "spawn": "guard_9"
+       },
+       {
+        "spawn": "attackers_9"
+       }
+      ]
+     },
+     {
+      "on": "cleared:attackers_1",
+      "do": [
+       {
+        "advance": 601
+       }
+      ]
+     },
+     {
+      "on": "cleared:attackers_2",
+      "do": [
+       {
+        "advance": 601
+       }
+      ]
+     },
+     {
+      "on": "cleared:attackers_3",
+      "do": [
+       {
+        "advance": 601
+       }
+      ]
+     },
+     {
+      "on": "cleared:attackers_4",
+      "do": [
+       {
+        "advance": 601
+       }
+      ]
+     },
+     {
+      "on": "cleared:attackers_5",
+      "do": [
+       {
+        "advance": 601
+       }
+      ]
+     },
+     {
+      "on": "cleared:attackers_6",
+      "do": [
+       {
+        "advance": 601
+       }
+      ]
+     },
+     {
+      "on": "cleared:attackers_7",
+      "do": [
+       {
+        "advance": 601
+       }
+      ]
+     },
+     {
+      "on": "cleared:attackers_8",
+      "do": [
+       {
+        "advance": 601
+       }
+      ]
+     },
+     {
+      "on": "cleared:attackers_9",
+      "do": [
+       {
+        "advance": 601
+       }
+      ]
+     }
+    ]
+   },
+   "413": {
+    "name": "Breaking Beakers",
+    "groups": {
+     "equipment": {
+      "units": [
+       {
+        "id": 50029,
+        "at": [
+         -633.0,
+         -457.0,
+         3.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50029,
+        "at": [
+         -615.0,
+         -458.0,
+         11.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50029,
+        "at": [
+         -598.0,
+         -459.0,
+         -7.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50029,
+        "at": [
+         -596.0,
+         -460.0,
+         21.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50029,
+        "at": [
+         -586.0,
+         -459.0,
+         2.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50027,
+        "at": [
+         -615.0,
+         -458.0,
+         19.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50027,
+        "at": [
+         -607.0,
+         -458.0,
+         -22.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50027,
+        "at": [
+         -607.0,
+         -458.0,
+         -2.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50027,
+        "at": [
+         -590.0,
+         -460.0,
+         11.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50027,
+        "at": [
+         -581.0,
+         -458.0,
+         -13.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50026,
+        "at": [
+         -624.0,
+         -458.0,
+         21.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50026,
+        "at": [
+         -618.0,
+         -457.0,
+         -12.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50026,
+        "at": [
+         -609.0,
+         -458.0,
+         5.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50026,
+        "at": [
+         -600.0,
+         -460.0,
+         31.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50026,
+        "at": [
+         -581.0,
+         -459.0,
+         -2.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48690,
+        "at": [
+         -639.0,
+         -457.0,
+         9.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48690,
+        "at": [
+         -626.0,
+         -457.0,
+         1.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48690,
+        "at": [
+         -619.0,
+         -459.0,
+         29.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48690,
+        "at": [
+         -615.0,
+         -458.0,
+         -27.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48690,
+        "at": [
+         -593.0,
+         -458.0,
+         -16.0
+        ],
+        "yaw": 0.0
+       }
+      ],
+      "faction": 988,
+      "provenance": "reference",
+      "basis": "The five sightings each of the four kinds of lab equipment in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true
+     },
+     "bots": {
+      "units": [
+       {
+        "id": 48715,
+        "at": [
+         -600.0,
+         -459.0,
+         -1.0
+        ],
+        "yaw": 1.3
+       },
+       {
+        "id": 48715,
+        "at": [
+         -595.0,
+         -459.0,
+         6.0
+        ],
+        "yaw": -115.3
+       },
+       {
+        "id": 48715,
+        "at": [
+         -603.0,
+         -459.0,
+         9.0
+        ],
+        "yaw": 149.6
+       },
+       {
+        "id": 48715,
+        "at": [
+         -607.0,
+         -458.0,
+         -5.0
+        ],
+        "yaw": 39.3
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Sightings of the Reprogrammed Guardbot in the lab (reference); four of them is a guess"
+     },
+     "teleported": {
+      "units": [
+       {
+        "id": 52426,
+        "at": [
+         -589.69,
+         -457.85,
+         28.81
+        ],
+        "yaw": 13.3
+       },
+       {
+        "id": 52426,
+        "at": [
+         -608.88,
+         -458.26,
+         -30.86
+        ],
+        "yaw": 200.5
+       },
+       {
+        "id": 52426,
+        "at": [
+         -635.03,
+         -457.03,
+         17.85
+        ],
+        "yaw": -58.4
+       },
+       {
+        "id": 52426,
+        "at": [
+         -575.16,
+         -457.03,
+         1.22
+        ],
+        "yaw": 85.1
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 40921-40924 stand round the lab and no table names their use; the \"(Teleported)\" Guardbot 52426 is put on them (guess)",
+      "aggro": true
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "equipment"
+       },
+       {
+        "spawn": "bots"
+       }
+      ]
+     },
+     {
+      "on": "done:1730",
+      "do": [
+       {
+        "spawn": "teleported"
+       }
+      ]
+     }
+    ]
+   },
+   "409": {
+    "name": "Mind Games",
+    "groups": {
+     "boss": {
+      "units": [
+       {
+        "id": 27446,
+        "at": [
+         -302.91,
+         -506.41,
+         98.67
+        ],
+        "yaw": -106.9
+       }
+      ],
+      "faction": 1450,
+      "provenance": "derived",
+      "basis": "Creature2 27446 \"PE409 Transport 3\"; the objective is anchored in the Sigma Block at WorldLocation2 38776 (derived)"
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "boss"
+       }
+      ]
+     }
+    ]
+   },
+   "410": {
+    "name": "Intro to Mad Science",
+    "groups": {
+     "boss": {
+      "units": [
+       {
+        "id": 48517,
+        "at": [
+         -303.26,
+         -506.28,
+         99.15
+        ],
+        "yaw": -26.3
+       }
+      ],
+      "faction": 219,
+      "provenance": "derived",
+      "basis": "Creature2 48517 \"Nexus 3\"; the objective is anchored in the Sigma Block at WorldLocation2 38930 (derived)",
+      "passive": true,
+      "invulnerable": true
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "boss"
+       }
+      ]
+     },
+     {
+      "on": "done:1717",
+      "do": [
+       {
+        "fight": "boss",
+        "faction": 1450
+       }
+      ]
+     }
+    ]
+   },
+   "411": {
+    "name": "Hardened Criminal",
+    "groups": {
+     "boss": {
+      "units": [
+       {
+        "id": 27445,
+        "at": [
+         -302.22,
+         -506.41,
+         98.68
+        ],
+        "yaw": 0.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "derived",
+      "basis": "Creature2 27445 \"PE411 Arkship 3\"; the objective is anchored in the Sigma Block at WorldLocation2 39102 (derived)"
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "boss"
+       }
+      ]
+     }
+    ]
+   },
+   "412": {
+    "name": "Demented Demolition",
+    "groups": {
+     "controls": {
+      "units": [
+       {
+        "id": 49719,
+        "at": [
+         -137.88,
+         -523.46,
+         -288.07
+        ],
+        "yaw": 164.8
+       }
+      ],
+      "faction": 1449,
+      "provenance": "derived",
+      "basis": "Creature2 49719 at the anchor of objective 1838, WorldLocation2 38982",
+      "passive": true,
+      "stationary": true
+     },
+     "wave_1": {
+      "units": [
+       {
+        "id": 27255,
+        "at": [
+         -145.62,
+         -523.6,
+         -331.59
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -166.12,
+         -522.95,
+         -332.75
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -143.22,
+         -521.09,
+         -362.62
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -169.38,
+         -522.12,
+         -359.73
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_2": {
+      "units": [
+       {
+        "id": 27260,
+        "at": [
+         -147.79,
+         -522.13,
+         -373.69
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -155.74,
+         -522.68,
+         -376.07
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -160.01,
+         -522.32,
+         -376.31
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -163.87,
+         -521.26,
+         -374.52
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_3": {
+      "units": [
+       {
+        "id": 27256,
+        "at": [
+         -145.62,
+         -523.6,
+         -331.59
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -166.12,
+         -522.95,
+         -332.75
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -143.22,
+         -521.09,
+         -362.62
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -169.38,
+         -522.12,
+         -359.73
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_4": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -147.79,
+         -522.13,
+         -373.69
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -155.74,
+         -522.68,
+         -376.07
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -160.01,
+         -522.32,
+         -376.31
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -163.87,
+         -521.26,
+         -374.52
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_5": {
+      "units": [
+       {
+        "id": 27255,
+        "at": [
+         -145.62,
+         -523.6,
+         -331.59
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -166.12,
+         -522.95,
+         -332.75
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -143.22,
+         -521.09,
+         -362.62
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -169.38,
+         -522.12,
+         -359.73
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_6": {
+      "units": [
+       {
+        "id": 27260,
+        "at": [
+         -147.79,
+         -522.13,
+         -373.69
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -155.74,
+         -522.68,
+         -376.07
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -160.01,
+         -522.32,
+         -376.31
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -163.87,
+         -521.26,
+         -374.52
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_7": {
+      "units": [
+       {
+        "id": 27256,
+        "at": [
+         -145.62,
+         -523.6,
+         -331.59
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -166.12,
+         -522.95,
+         -332.75
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -143.22,
+         -521.09,
+         -362.62
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -169.38,
+         -522.12,
+         -359.73
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_8": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -147.79,
+         -522.13,
+         -373.69
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -155.74,
+         -522.68,
+         -376.07
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -160.01,
+         -522.32,
+         -376.31
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -163.87,
+         -521.26,
+         -374.52
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess",
+      "march": true
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "controls"
+       }
+      ]
+     },
+     {
+      "on": "active:1836",
+      "do": [
+       {
+        "siege": "controls",
+        "objective": 1838,
+        "by": [
+         27253,
+         27255,
+         27260,
+         27256
+        ],
+        "radius": 8.0,
+        "percent": 1
+       },
+       {
+        "timer": "wave_1",
+        "ms": 3000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_1",
+      "do": [
+       {
+        "spawn": "wave_1"
+       },
+       {
+        "timer": "wave_2",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_2",
+      "do": [
+       {
+        "spawn": "wave_2"
+       },
+       {
+        "timer": "wave_3",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_3",
+      "do": [
+       {
+        "spawn": "wave_3"
+       },
+       {
+        "timer": "wave_4",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_4",
+      "do": [
+       {
+        "spawn": "wave_4"
+       },
+       {
+        "timer": "wave_5",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_5",
+      "do": [
+       {
+        "spawn": "wave_5"
+       },
+       {
+        "timer": "wave_6",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_6",
+      "do": [
+       {
+        "spawn": "wave_6"
+       },
+       {
+        "timer": "wave_7",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_7",
+      "do": [
+       {
+        "spawn": "wave_7"
+       },
+       {
+        "timer": "wave_8",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_8",
+      "do": [
+       {
+        "spawn": "wave_8"
+       }
+      ]
+     }
+    ]
+   },
+   "414": {
+    "name": "Hidden Agendas",
+    "groups": {
+     "controls": {
+      "units": [
+       {
+        "id": 49691,
+        "at": [
+         -222.0,
+         -595.0,
+         128.0
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1449,
+      "provenance": "reference",
+      "basis": "The one sighting of the Cloaking Controls in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true
+     },
+     "wave_1": {
+      "units": [
+       {
+        "id": 27255,
+        "at": [
+         -231.36,
+         -595.11,
+         83.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -229.36,
+         -595.11,
+         85.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -239.2,
+         -593.37,
+         81.01
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -241.2,
+         -593.37,
+         83.01
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 38953 and 39895 are the entrance of the Master Control Room (WorldZone 2727's exit); that the waves come from there, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_2": {
+      "units": [
+       {
+        "id": 27260,
+        "at": [
+         -231.36,
+         -595.11,
+         83.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -229.36,
+         -595.11,
+         85.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -239.2,
+         -593.37,
+         81.01
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -241.2,
+         -593.37,
+         83.01
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 38953 and 39895 are the entrance of the Master Control Room (WorldZone 2727's exit); that the waves come from there, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_3": {
+      "units": [
+       {
+        "id": 27256,
+        "at": [
+         -231.36,
+         -595.11,
+         83.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -229.36,
+         -595.11,
+         85.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -239.2,
+         -593.37,
+         81.01
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -241.2,
+         -593.37,
+         83.01
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 38953 and 39895 are the entrance of the Master Control Room (WorldZone 2727's exit); that the waves come from there, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_4": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -231.36,
+         -595.11,
+         83.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -229.36,
+         -595.11,
+         85.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -239.2,
+         -593.37,
+         81.01
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -241.2,
+         -593.37,
+         83.01
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 38953 and 39895 are the entrance of the Master Control Room (WorldZone 2727's exit); that the waves come from there, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_5": {
+      "units": [
+       {
+        "id": 27255,
+        "at": [
+         -231.36,
+         -595.11,
+         83.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -229.36,
+         -595.11,
+         85.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -239.2,
+         -593.37,
+         81.01
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -241.2,
+         -593.37,
+         83.01
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 38953 and 39895 are the entrance of the Master Control Room (WorldZone 2727's exit); that the waves come from there, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_6": {
+      "units": [
+       {
+        "id": 27260,
+        "at": [
+         -231.36,
+         -595.11,
+         83.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -229.36,
+         -595.11,
+         85.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -239.2,
+         -593.37,
+         81.01
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -241.2,
+         -593.37,
+         83.01
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 38953 and 39895 are the entrance of the Master Control Room (WorldZone 2727's exit); that the waves come from there, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_7": {
+      "units": [
+       {
+        "id": 27256,
+        "at": [
+         -231.36,
+         -595.11,
+         83.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -229.36,
+         -595.11,
+         85.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -239.2,
+         -593.37,
+         81.01
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -241.2,
+         -593.37,
+         83.01
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 38953 and 39895 are the entrance of the Master Control Room (WorldZone 2727's exit); that the waves come from there, four prisoners every 20 s, is a guess",
+      "march": true
+     },
+     "wave_8": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -231.36,
+         -595.11,
+         83.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27255,
+        "at": [
+         -229.36,
+         -595.11,
+         85.33
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27260,
+        "at": [
+         -239.2,
+         -593.37,
+         81.01
+        ],
+        "yaw": 180.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -241.2,
+         -593.37,
+         83.01
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "WorldLocation2 38953 and 39895 are the entrance of the Master Control Room (WorldZone 2727's exit); that the waves come from there, four prisoners every 20 s, is a guess",
+      "march": true
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "controls"
+       }
+      ]
+     },
+     {
+      "on": "active:1886",
+      "do": [
+       {
+        "siege": "controls",
+        "objective": 1987,
+        "by": [
+         27253,
+         27255,
+         27260,
+         27256
+        ],
+        "radius": 8.0,
+        "percent": 1
+       },
+       {
+        "timer": "wave_1",
+        "ms": 3000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_1",
+      "do": [
+       {
+        "spawn": "wave_1"
+       },
+       {
+        "timer": "wave_2",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_2",
+      "do": [
+       {
+        "spawn": "wave_2"
+       },
+       {
+        "timer": "wave_3",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_3",
+      "do": [
+       {
+        "spawn": "wave_3"
+       },
+       {
+        "timer": "wave_4",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_4",
+      "do": [
+       {
+        "spawn": "wave_4"
+       },
+       {
+        "timer": "wave_5",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_5",
+      "do": [
+       {
+        "spawn": "wave_5"
+       },
+       {
+        "timer": "wave_6",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_6",
+      "do": [
+       {
+        "spawn": "wave_6"
+       },
+       {
+        "timer": "wave_7",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_7",
+      "do": [
+       {
+        "spawn": "wave_7"
+       },
+       {
+        "timer": "wave_8",
+        "ms": 20000
+       }
+      ]
+     },
+     {
+      "on": "timer:wave_8",
+      "do": [
+       {
+        "spawn": "wave_8"
+       }
+      ]
+     }
+    ],
+    "floor": "control_room"
+   },
+   "404": {
+    "name": "The Sky Is Falling",
+    "groups": {
+     "generators": {
+      "units": [
+       {
+        "id": 48275,
+        "at": [
+         -469.62,
+         -471.83,
+         -40.58
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48275,
+        "at": [
+         -407.15,
+         -474.58,
+         65.82
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48275,
+        "at": [
+         -484.14,
+         -459.12,
+         119.6
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48275,
+        "at": [
+         -532.15,
+         -462.83,
+         82.13
+        ],
+        "yaw": 0.0
+       }
+      ],
+      "faction": 219,
+      "provenance": "derived",
+      "basis": "WorldLocation2 22529-22532 are within two metres of the sightings of the Shield Generator in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "guards": {
+      "units": [
+       {
+        "id": 27253,
+        "at": [
+         -477.0,
+         -471.0,
+         -42.0
+        ],
+        "yaw": 79.1
+       },
+       {
+        "id": 27255,
+        "at": [
+         -481.0,
+         -471.0,
+         -46.0
+        ],
+        "yaw": 64.5
+       },
+       {
+        "id": 27260,
+        "at": [
+         -486.0,
+         -471.0,
+         -37.0
+        ],
+        "yaw": 102.3
+       },
+       {
+        "id": 27256,
+        "at": [
+         -490.0,
+         -471.0,
+         -34.0
+        ],
+        "yaw": 107.9
+       },
+       {
+        "id": 27253,
+        "at": [
+         -412.0,
+         -474.0,
+         70.0
+        ],
+        "yaw": 130.8
+       },
+       {
+        "id": 27255,
+        "at": [
+         -411.0,
+         -474.0,
+         73.0
+        ],
+        "yaw": 151.8
+       },
+       {
+        "id": 27260,
+        "at": [
+         -415.0,
+         -474.0,
+         62.0
+        ],
+        "yaw": 64.1
+       },
+       {
+        "id": 27256,
+        "at": [
+         -415.0,
+         -474.0,
+         70.0
+        ],
+        "yaw": 118.0
+       },
+       {
+        "id": 27253,
+        "at": [
+         -475.0,
+         -466.0,
+         117.0
+        ],
+        "yaw": -74.1
+       },
+       {
+        "id": 27255,
+        "at": [
+         -477.0,
+         -466.0,
+         113.0
+        ],
+        "yaw": -47.3
+       },
+       {
+        "id": 27260,
+        "at": [
+         -469.0,
+         -465.0,
+         122.0
+        ],
+        "yaw": -99.0
+       },
+       {
+        "id": 27256,
+        "at": [
+         -479.53,
+         -459.12,
+         121.55
+        ],
+        "yaw": -112.9
+       },
+       {
+        "id": 27253,
+        "at": [
+         -537.0,
+         -462.0,
+         81.0
+        ],
+        "yaw": 76.9
+       },
+       {
+        "id": 27255,
+        "at": [
+         -529.0,
+         -462.0,
+         77.0
+        ],
+        "yaw": -31.6
+       },
+       {
+        "id": 27260,
+        "at": [
+         -534.0,
+         -461.0,
+         76.0
+        ],
+        "yaw": 16.8
+       },
+       {
+        "id": 27256,
+        "at": [
+         -525.0,
+         -462.0,
+         80.0
+        ],
+        "yaw": -73.4
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "The prisoners stand where the archived Jabbithole database (2014-2016) saw prisoners nearest each device; how many guard it is a guess"
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "generators"
+       },
+       {
+        "spawn": "guards"
+       }
+      ]
+     }
+    ]
+   },
+   "415": {
+    "name": "Catching a Ride",
+    "groups": {
+     "channelers": {
+      "units": [
+       {
+        "id": 50079,
+        "at": [
+         -152.0,
+         -518.0,
+         -501.0
+        ],
+        "yaw": 112.1
+       },
+       {
+        "id": 50079,
+        "at": [
+         -146.0,
+         -518.0,
+         -494.0
+        ],
+        "yaw": 167.1
+       },
+       {
+        "id": 50079,
+        "at": [
+         -145.0,
+         -518.0,
+         -500.0
+        ],
+        "yaw": 162.5
+       },
+       {
+        "id": 50079,
+        "at": [
+         -143.0,
+         -518.0,
+         -498.0
+        ],
+        "yaw": -174.6
+       },
+       {
+        "id": 50079,
+        "at": [
+         -138.0,
+         -518.0,
+         -495.0
+        ],
+        "yaw": -149.2
+       },
+       {
+        "id": 50079,
+        "at": [
+         -134.0,
+         -518.0,
+         -501.0
+        ],
+        "yaw": -109.5
+       }
+      ],
+      "faction": 1450,
+      "provenance": "reference",
+      "basis": "The six sightings of the Esper Channeler in the archived Jabbithole database (2014-2016)"
+     },
+     "vadim": {
+      "units": [
+       {
+        "id": 50752,
+        "at": [
+         -143.61,
+         -518.31,
+         -504.41
+        ],
+        "yaw": 0.9
+       }
+      ],
+      "faction": 1450,
+      "provenance": "derived",
+      "basis": "Creature2 50752 \"Agent Vadim - Transport 5\" at the anchor of objective 1897, WorldLocation2 38944",
+      "passive": true,
+      "invulnerable": true,
+      "stationary": true
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "channelers"
+       },
+       {
+        "spawn": "vadim"
+       }
+      ]
+     },
+     {
+      "on": "done:1720",
+      "do": [
+       {
+        "fight": "vadim",
+        "faction": 1450
+       }
+      ]
+     }
+    ]
+   },
+   "416": {
+    "name": "Final Exam",
+    "groups": {
+     "goldbough": {
+      "units": [
+       {
+        "id": 48846,
+        "at": [
+         -143.65,
+         -526.18,
+         -191.4
+        ],
+        "yaw": 0.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "derived",
+      "basis": "Creature2 48846 \"Professor Goldbough - Nexus 5\" at the anchor of objective 1721, WorldLocation2 39860",
+      "passive": true,
+      "invulnerable": true,
+      "stationary": true
+     },
+     "bots": {
+      "units": [
+       {
+        "id": 68274,
+        "at": [
+         -143.0,
+         -525.0,
+         -197.0
+        ],
+        "yaw": 150.5
+       },
+       {
+        "id": 68274,
+        "at": [
+         -139.0,
+         -525.0,
+         -203.0
+        ],
+        "yaw": -36.2
+       },
+       {
+        "id": 50184,
+        "at": [
+         -145.0,
+         -525.0,
+         -203.0
+        ],
+        "yaw": 42.6
+       },
+       {
+        "id": 50184,
+        "at": [
+         -136.0,
+         -525.0,
+         -195.0
+        ],
+        "yaw": -127.7
+       },
+       {
+        "id": 50184,
+        "at": [
+         -133.0,
+         -525.0,
+         -201.0
+        ],
+        "yaw": -79.3
+       },
+       {
+        "id": 50184,
+        "at": [
+         -142.0,
+         -525.0,
+         -209.0
+        ],
+        "yaw": 2.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Sightings of the Guardbots in the Yard (reference); two Enhanced (68274) and four Reprogrammed (50184) are a guess",
+      "passive": true,
+      "invulnerable": true
+     },
+     "anchors": {
+      "units": [
+       {
+        "id": 50156,
+        "at": [
+         -155.0,
+         -526.0,
+         -214.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50156,
+        "at": [
+         -155.0,
+         -526.0,
+         -192.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50156,
+        "at": [
+         -147.0,
+         -525.0,
+         -207.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50156,
+        "at": [
+         -142.0,
+         -526.0,
+         -175.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50156,
+        "at": [
+         -129.0,
+         -525.0,
+         -203.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 50156,
+        "at": [
+         -126.0,
+         -525.0,
+         -186.0
+        ],
+        "yaw": 0.0
+       }
+      ],
+      "faction": 988,
+      "provenance": "reference",
+      "basis": "The six sightings of the Cryo Pod Anchor in the archived Jabbithole database (2014-2016); Creature2 50156 is neutral and takes the faction of the lab equipment (988) so that it can be hit (guess)",
+      "passive": true,
+      "stationary": true
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "goldbough"
+       },
+       {
+        "spawn": "bots"
+       }
+      ]
+     },
+     {
+      "on": "done:1721",
+      "do": [
+       {
+        "fight": "goldbough",
+        "faction": 1450
+       },
+       {
+        "fight": "bots",
+        "faction": 1450
+       },
+       {
+        "spawn": "anchors"
+       },
+       {
+        "activate": 2107
+       }
+      ]
+     }
+    ]
+   },
+   "417": {
+    "name": "This Guy's a Riot!",
+    "groups": {
+     "jarak": {
+      "units": [
+       {
+        "id": 27445,
+        "at": [
+         -141.66,
+         -525.33,
+         -199.37
+        ],
+        "yaw": 180.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "derived",
+      "basis": "Creature2 27445 \"PE417 Arkship 5\" at the anchor of objective 1722, WorldLocation2 39325"
+     },
+     "pods": {
+      "units": [
+       {
+        "id": 48937,
+        "at": [
+         -160.0,
+         -526.0,
+         -191.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48937,
+        "at": [
+         -160.0,
+         -525.0,
+         -222.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48937,
+        "at": [
+         -139.0,
+         -526.0,
+         -165.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48937,
+        "at": [
+         -113.0,
+         -525.0,
+         -188.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48937,
+        "at": [
+         -107.0,
+         -525.0,
+         -163.0
+        ],
+        "yaw": 0.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "reference",
+      "basis": "The five sightings of the Gambler's Ruin Drop Pod in the archived Jabbithole database (2014-2016)",
+      "passive": true,
+      "stationary": true,
+      "invulnerable": true
+     },
+     "mercenaries": {
+      "units": [
+       {
+        "id": 48940,
+        "at": [
+         -157.5,
+         -526.0,
+         -191.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48942,
+        "at": [
+         -162.5,
+         -526.0,
+         -191.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48946,
+        "at": [
+         -157.5,
+         -525.0,
+         -222.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48941,
+        "at": [
+         -162.5,
+         -525.0,
+         -222.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48943,
+        "at": [
+         -136.5,
+         -526.0,
+         -165.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48947,
+        "at": [
+         -141.5,
+         -526.0,
+         -165.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48940,
+        "at": [
+         -110.5,
+         -525.0,
+         -188.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48942,
+        "at": [
+         -115.5,
+         -525.0,
+         -188.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48946,
+        "at": [
+         -104.5,
+         -525.0,
+         -163.0
+        ],
+        "yaw": 0.0
+       },
+       {
+        "id": 48941,
+        "at": [
+         -109.5,
+         -525.0,
+         -163.0
+        ],
+        "yaw": 0.0
+       }
+      ],
+      "faction": 1450,
+      "provenance": "guess",
+      "basis": "Two Exile Mercenaries at each drop pod (guess); the pods are sightings",
+      "aggro": true
+     }
+    },
+    "triggers": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "spawn": "jarak"
+       }
+      ]
+     },
+     {
+      "on": "done:1722",
+      "do": [
+       {
+        "spawn": "pods"
+       },
+       {
+        "spawn": "mercenaries"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "weapons": {
+   "auras": {
+    "27255": 32566,
+    "27256": 32567,
+    "27260": 32571
+   },
+   "provenance": "guess",
+   "basis": "Spell4 32566, 32567 and 32571 \"Weapon Display\" put the weapon in hand and change the name (derived); which prisoner carries which is a guess"
+  },
+  "riot": {
+   "units": [
+    {
+     "id": 27254,
+     "at": [
+      -213.0,
+      -523.0,
+      -177.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -85.0,
+      -513.0,
+      -116.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 27254,
+     "at": [
+      -141.0,
+      -525.0,
+      -258.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -170.0,
+      -519.0,
+      -93.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 27254,
+     "at": [
+      -105.0,
+      -525.0,
+      -188.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -162.0,
+      -526.0,
+      -185.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 27254,
+     "at": [
+      -154.0,
+      -525.0,
+      -139.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -211.0,
+      -524.0,
+      -92.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 27254,
+     "at": [
+      -114.0,
+      -524.0,
+      -146.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -136.0,
+      -525.0,
+      -208.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 27254,
+     "at": [
+      -127.0,
+      -526.0,
+      -172.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -86.0,
+      -517.0,
+      -172.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 27254,
+     "at": [
+      -183.0,
+      -523.0,
+      -113.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -154.0,
+      -521.0,
+      -109.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 27254,
+     "at": [
+      -146.0,
+      -526.0,
+      -162.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -95.0,
+      -517.0,
+      -132.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 27254,
+     "at": [
+      -151.0,
+      -525.0,
+      -242.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -146.0,
+      -526.0,
+      -178.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 27254,
+     "at": [
+      -167.0,
+      -523.0,
+      -116.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -193.0,
+      -523.0,
+      -102.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 27254,
+     "at": [
+      -158.0,
+      -524.0,
+      -254.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -116.0,
+      -525.0,
+      -180.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 27254,
+     "at": [
+      -127.0,
+      -526.0,
+      -149.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "id": 54052,
+     "at": [
+      -150.0,
+      -525.0,
+      -191.0
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "faction": 1450,
+   "provenance": "guess",
+   "basis": "Twenty-four places in the Yard, spread over the sightings of prisoners in the archived Jabbithole database (2014-2016) (reference); how many stood there at a time is a guess. They count for no objective"
+  },
+  "elevators": {
+   "main": {
+    "creature_id": 27501,
+    "at": [
+     -228.24,
+     -499.12,
+     163.8
+    ]
+   },
+   "back": 27525,
+   "floors": {
+    "max_security": {
+     "at": [
+      -267.58,
+      -953.88,
+      969.47
+     ]
+    },
+    "control_room": {
+     "at": [
+      -239.2,
+      -593.37,
+      81.01
+     ]
+    }
+   },
+   "provenance": "guess",
+   "basis": "Spell4 59773 and 59774 name the elevator's two destinations, Maximum Security and the Master Control Room (derived); WorldLocation2 39896 and 39895 are the exits of their WorldZones (derived), and the group is let out there (guess)"
+  },
+  "main": {
+   "event": 179,
+   "objective": 1714,
+   "provenance": "derived",
+   "basis": "Objective 1714 of event 179 has flags 0x01 and 0x10: it is open from the start and completes the adventure"
+  },
+  "exit": {
+   "creature_id": 36869,
+   "entity_type": 14,
+   "display_info": 22237,
+   "at": {
+    "415": [
+     -182.0,
+     -520.0,
+     -374.0
+    ],
+    "416": [
+     -120.0,
+     -525.0,
+     -190.0
+    ],
+    "417": [
+     -120.0,
+     -525.0,
+     -190.0
+    ]
+   },
+   "provenance": "guess",
+   "basis": "Creature2 36869 \"Exit Simulation\" (the exit the adventures share) on a sighting in the archived Jabbithole database (2014-2016) (reference); entity type 14 (portal) and its display as in the other adventures (guess); in the Yard it stands near the finale (guess)"
+  }
+ },
+ "medals": {
+  "event_id": 179,
+  "provenance": "guess",
+  "basis": "See event 179 in public_event_dungeons.json: a finished run is bronze"
+ }
+}

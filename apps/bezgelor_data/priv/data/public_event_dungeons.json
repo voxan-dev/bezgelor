@@ -6651,6 +6651,703 @@
       ],
       "provenance": "guess",
       "basis": "designed. Objectives, texts, counts and anchors are the client tables (derived, PublicEvent 595 / PublicEventObjective 2681-2684, 4633, 4636, 4637). The order is the public record's (reference, https://wildstar.fandom.com/wiki/Initialization_Core_Y-83 and the 2015-05-05 patch notes: \"this new single-boss 20-player raid\"): kill the Freebots (4633) and activate six Control Panels (2681) to unlock the Quarantine Door, open it (2682), then the Prime Evolutionary Operants (2683). Immortal (2684) and Evolutionary Revolutions (4636, the Organic Incinerator active) are bonus objectives held by the map script (InitializationCoreY83); \"Challenge 2\" (4637) has no text or mechanic in the tables and is never advanced. The three Operants are three units of Creature2 50472: the map script advances 2683 when the third dies (a creditless objective: the event's kill credit counts each unit). No medal: raids had none."
+    },
+    {
+      "id": 178,
+      "name": "Intro (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          2073
+        ],
+        [
+          610
+        ],
+        [
+          2074
+        ],
+        [
+          652
+        ],
+        [
+          654
+        ],
+        [
+          608
+        ],
+        [
+          646
+        ]
+      ],
+      "counts": {
+        "652": 7
+      },
+      "provenance": "guess",
+      "basis": "designed. The order of objectives 2073 (flag 0x01 initial), 610 (a 20 s TimedWin), 2074, 652, 654, 608 and 646 (a 40 s TimedWin, flag 0x10 completes the event) follows their texts and the retail videos. The disguise and the snipers of the retail intro are not built: the prisoners of the intro do not attack"
+    },
+    {
+      "id": 179,
+      "name": "Riot in the Void (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        5000,
+        7500,
+        10000
+      ],
+      "sequence": [
+        [
+          1714
+        ]
+      ],
+      "omit": [
+        606,
+        607
+      ],
+      "medal": "points",
+      "points": {
+        "1714": 5000
+      },
+      "counts": {
+        "1714": 1
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 1714 completes the adventure (derived). The timed objectives 606 and 607 belong to an older intro and are not built. Every medalPointValue is 0: a finished run is bronze (5000 points); the silver and gold clocks are not built"
+    },
+    {
+      "id": 403,
+      "name": "Arms Race (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          602
+        ],
+        [
+          1738
+        ]
+      ],
+      "counts": {
+        "602": 8,
+        "1738": 8
+      },
+      "credit": {
+        "602": {
+          "activate": [
+            27409
+          ]
+        },
+        "1738": {
+          "kill": [
+            27253,
+            27255,
+            27260,
+            27256
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 602 (set off the Weapons Caches 27409) is initial, 1738 (kill armed prisoners) opens after it as in the retail videos. Neither row has a count: eight caches stand, and eight prisoners come (guess)"
+    },
+    {
+      "id": 404,
+      "name": "The Sky Is Falling (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          603,
+          1739
+        ]
+      ],
+      "counts": {
+        "603": 16
+      },
+      "credit": {
+        "603": {
+          "kill": [
+            27253,
+            27255,
+            27260,
+            27256
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objectives 603 (the prisoners at the generators) and 1739 (reboot four Shield Generators 48275) are both initial and the event fails after 209 s (derived). 603 has no count: four prisoners at each generator (guess). The meteors are not built"
+    },
+    {
+      "id": 405,
+      "name": "Cold Storage (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1723
+        ],
+        [
+          1863
+        ]
+      ],
+      "locations": {
+        "1723": 39896
+      },
+      "radii": {
+        "1723": 25
+      },
+      "credit": {
+        "1863": {
+          "kill": [
+            27257,
+            27258
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 1723 (get to the Maximum Security Wing) is a gather objective with no WorldLocation2: its area is the wing's arrival WorldLocation2 39896 (guess). 1863 counts 20 inmates (derived) and completes the event (flag 0x10)"
+    },
+    {
+      "id": 406,
+      "name": "Shooting Gallery (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          604
+        ],
+        [
+          1766
+        ]
+      ],
+      "counts": {
+        "604": 16
+      },
+      "credit": {
+        "604": {
+          "kill": [
+            27253,
+            27255,
+            27260,
+            27256
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 604 (eliminate the prisoners who control the turrets) is initial, 1766 (reprogram the four Turret Controls 28482) completes the event (flag 0x10) (derived). 604 has no count: four prisoners at each console (guess)"
+    },
+    {
+      "id": 407,
+      "name": "Felony Geology (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          605
+        ]
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objective 605 (secure six pieces of Mining Equipment, TargetGroup 7133) is the whole event: flags 0x01 and 0x10 (derived)"
+    },
+    {
+      "id": 408,
+      "name": "Yard Time (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          601
+        ]
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objective 601 counts nine Overwhelmed Guards (Script type, derived); a guard is saved when the prisoners at him are dead (guess)"
+    },
+    {
+      "id": 409,
+      "name": "Mind Games (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1718
+        ]
+      ],
+      "counts": {
+        "1718": 1
+      },
+      "credit": {
+        "1718": {
+          "kill": [
+            27446
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 1718 \"Kill Agent Vadim\" is the whole event (derived)"
+    },
+    {
+      "id": 410,
+      "name": "Intro to Mad Science (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1717
+        ],
+        [
+          1825
+        ]
+      ],
+      "credit": {
+        "1825": {
+          "kill": [
+            48517
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 1717 (talk to Professor Goldbough, TargetGroup 6822) comes first, 1825 (stop her) completes the event (derived); she turns on the group when she has been spoken to (guess)"
+    },
+    {
+      "id": 411,
+      "name": "Hardened Criminal (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1716
+        ]
+      ],
+      "counts": {
+        "1716": 1
+      },
+      "credit": {
+        "1716": {
+          "kill": [
+            27445
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 1716 \"Kill Jarak\" is the whole event (derived)"
+    },
+    {
+      "id": 412,
+      "name": "Demented Demolition (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          600
+        ],
+        [
+          1836,
+          1838
+        ]
+      ],
+      "counts": {
+        "1838": 100
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 600 gathers the group at Void's Gate, then 1836 (hold it for 180 s, a TimedWin with flag 0x10) and 1838 (protect the Gate Controls 49719) run together (derived). A prisoner who reaches the controls and fights no player takes 1 % off them every two seconds (guess); the objective shows what is left as a percentage (its count is 100 in event 412, derived)"
+    },
+    {
+      "id": 413,
+      "name": "Breaking Beakers (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1730
+        ],
+        [
+          2188
+        ]
+      ],
+      "counts": {
+        "1730": 20,
+        "2188": 4
+      },
+      "credit": {
+        "1730": {
+          "kill": [
+            50026,
+            50027,
+            50029,
+            48690
+          ]
+        },
+        "2188": {
+          "kill": [
+            48715,
+            52426
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 1730 (destroy the equipment) is initial, 2188 (the Guardbots) is not (derived). Neither has a count: twenty pieces were sighted, and the four Guardbots that teleport in are counted (guess)"
+    },
+    {
+      "id": 414,
+      "name": "Hidden Agendas (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1719
+        ],
+        [
+          1886,
+          1987
+        ]
+      ],
+      "counts": {
+        "1987": 100
+      },
+      "locations": {
+        "1719": 39110
+      },
+      "radii": {
+        "1719": 14
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 1719 gathers the group in the Master Control Room, then 1886 (hold it for 180 s, flag 0x10) and 1987 (protect the Cloaking Controls 49691) run together (derived); 1719 has no WorldLocation2: its area is WorldLocation2 39110, the middle of the room (guess). A prisoner who reaches the controls and fights no player takes 1 % off them every two seconds (guess); the objective shows what is left as a percentage (its count is 100 in event 412, derived)"
+    },
+    {
+      "id": 415,
+      "name": "Catching a Ride (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1720
+        ],
+        [
+          1897
+        ]
+      ],
+      "counts": {
+        "1720": 6
+      },
+      "credit": {
+        "1720": {
+          "kill": [
+            50079
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 1720 (the Espers who guard Vadim) is initial, 1897 (kill Agent Vadim) completes the event (derived); he joins the fight when they are dead (guess)"
+    },
+    {
+      "id": 416,
+      "name": "Final Exam (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1721
+        ],
+        [
+          1867
+        ]
+      ],
+      "counts": {
+        "1867": 7
+      },
+      "credit": {
+        "1867": {
+          "kill": [
+            48846,
+            50184,
+            68274
+          ]
+        },
+        "2107": {
+          "kill": [
+            50156
+          ]
+        }
+      },
+      "radii": {
+        "1721": 20
+      },
+      "may_fail": [
+        2107
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objective 1721 (find Professor Goldbough in the Yard) is a gather objective for one player, 1867 (defeat her and her bots) completes the event, 2107 (cut five Cryo Pod tethers) runs beside it (derived). 1867 has no count: Goldbough and six bots (guess)"
+    },
+    {
+      "id": 417,
+      "name": "This Guy's a Riot! (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1722
+        ],
+        [
+          1891
+        ]
+      ],
+      "counts": {
+        "1722": 1,
+        "1891": 10
+      },
+      "credit": {
+        "1722": {
+          "kill": [
+            27445
+          ]
+        },
+        "1891": {
+          "kill": [
+            48940,
+            48942,
+            48946,
+            48941,
+            48943,
+            48947
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objective 1722 (kill Jarak) is initial, 1891 (kill the Exile Mercenaries) completes the event (flag 0x10) and so comes after it (derived order, guess that they land when he is dead). 1891 has no count: two at each of the five pods (guess)"
+    },
+    {
+      "id": 449,
+      "name": "Holoreport (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1916
+        ]
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objective 1916 (flags 0x01 and 0x10) is the whole event: the group meets the Warden's image at WorldLocation2 39185 (derived)"
+    },
+    {
+      "id": 450,
+      "name": "Holoreport (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1917
+        ]
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objective 1917 (flags 0x01 and 0x10) is the whole event: the group meets the Warden's image at WorldLocation2 39186 (derived)"
+    },
+    {
+      "id": 451,
+      "name": "Holoreport (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1918
+        ]
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objective 1918 (flags 0x01 and 0x10) is the whole event: the group meets the Warden's image at WorldLocation2 39187 (derived)"
+    },
+    {
+      "id": 453,
+      "name": "Holoreport (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1920
+        ]
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objective 1920 (flags 0x01 and 0x10) is the whole event: the group meets the Warden's image at WorldLocation2 39185 (derived)"
+    },
+    {
+      "id": 454,
+      "name": "Holoreport (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1921
+        ]
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objective 1921 (flags 0x01 and 0x10) is the whole event: the group meets the Warden's image at WorldLocation2 39185 (derived)"
+    },
+    {
+      "id": 456,
+      "name": "Holoreport (Riot in the Void)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "thresholds": [
+        1,
+        1,
+        1
+      ],
+      "sequence": [
+        [
+          1922
+        ]
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objective 1922 (flags 0x01 and 0x10) is the whole event: the group meets the Warden's image at WorldLocation2 39185 (derived)"
     }
   ]
 }

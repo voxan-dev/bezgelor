@@ -3733,12 +3733,12 @@
       "unhandled": 5
     },
     "dungeon": {
-      "events": 145,
-      "handled": 471,
+      "events": 168,
+      "handled": 497,
       "no_event": 0,
-      "rows": 1159,
+      "rows": 1226,
       "scripted": 143,
-      "unhandled": 545
+      "unhandled": 586
     },
     "expedition": {
       "events": 9,
@@ -3749,12 +3749,12 @@
       "unhandled": 64
     },
     "no_definition": {
-      "events": 338,
-      "handled": 520,
+      "events": 315,
+      "handled": 496,
       "no_event": 0,
-      "rows": 1958,
+      "rows": 1891,
       "scripted": 17,
-      "unhandled": 1421
+      "unhandled": 1378
     },
     "no_event_row": {
       "events": 16,
@@ -4481,14 +4481,14 @@
     "6": {
       "also_scripted": 16,
       "errors": [],
-      "handled": 170,
+      "handled": 172,
       "no_event": 2,
       "routes": {
-        "presence": 170
+        "presence": 172
       },
       "rows": 245,
       "scripted": 4,
-      "unhandled_count": 69,
+      "unhandled_count": 67,
       "unhandled_sample": [
         267,
         1273,
@@ -4496,8 +4496,6 @@
         1489,
         1585,
         1615,
-        1719,
-        1723,
         1860,
         2029,
         2030,
@@ -4514,7 +4512,9 @@
         2041,
         2042,
         2043,
-        2121
+        2121,
+        2128,
+        2133
       ]
     },
     "7": {

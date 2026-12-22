@@ -197,6 +197,7 @@ These are the levels of [the instance page](instance-testing.md), copied by `too
 | Stormtalon's Lair (dungeon, level 20) | 3 | [#179](https://github.com/jrimmer/bezgelor/issues/179) |
 | Ultimate Protogames (dungeon, level 50) | 2 | [#246](https://github.com/jrimmer/bezgelor/issues/246) |
 | Crimelords of Whitevale (adventure, level 40) | 2 | [#262](https://github.com/jrimmer/bezgelor/issues/262) |
+| Riot in the Void (adventure, level 15, Dominion) | 1 | — |
 | The Bay of Betrayal (adventure, level 50) | 2 | [#339](https://github.com/jrimmer/bezgelor/issues/339) |
 | The Hycrest Insurrection (adventure, level 15, Exile) | 2 | [#268](https://github.com/jrimmer/bezgelor/issues/268) |
 | The Malgrave Trail (adventure, level 45) | 2 | [#281](https://github.com/jrimmer/bezgelor/issues/281) |

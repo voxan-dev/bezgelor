@@ -305,7 +305,7 @@ Halls of the Bloodsworn (the checklist below has the steps):
     game's three phases did; a contributed world database (michaeln23) places the Halls entrances on
     these pairs. Which segment does each round use, and do both teams start inside it?
 
-## Not built: Daggerstone Pass and Riot in the Void (build notes)
+## Not built: Daggerstone Pass (build notes)
 
 * **Daggerstone Pass** (world 2166, "Sabotage", Drop 2, 2014): matching maps 20, 23, 43 and 44
   (`MatchingGameMap`). PublicEvent 438 "Destroy the Enemy's Fusion Core" with objectives 1415-1417
@@ -317,11 +317,7 @@ Halls of the Bloodsworn (the checklist below has the steps):
   (a guess; a contributed world database puts its entrances there). The
   bombs and the uplinks' units are still to be found in the tables. Buildable from the client's data
   in the shape of `Scripts.WalatikiTemple` and `Pvp.Mask`.
-* **Riot in the Void** (world 1437, the Astrovoid adventure): PublicEvent 179 is the parent of the
-  sub events 403-417 ("Arms Race", "The Sky Is Falling", ... "This Guy's a Riot!") and 495-496;
-  `PublicEventVote` 42, 43 and 44 ("Secure the Astrovoid", three choices each, 45 s) pick which
-  problems the group tackles; matching map 58 (level 15). Buildable in the shape of the other
-  adventures' vote-driven chains (`Scripts.AdventureChain`); a new build, not a data fix.
+* **Riot in the Void** (world 1437, the Astrovoid adventure): built since, see `docs/dungeons/riot-in-the-void.md`.
 
 ## Leftovers (GitHub issues)
 

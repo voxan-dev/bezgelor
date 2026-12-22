@@ -205,20 +205,14 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
   end
 
   describe "dungeons page" do
-    test "lists the built adventures, not the ones that are not built", %{conn: conn} do
+    test "lists the built adventures", %{conn: conn} do
       html = conn |> get("/features/dungeons") |> html_response(200)
 
-      for name <- ["Crimelords of Whitevale", "Hycrest Insurrection", "Malgrave Trail", "Siege of Tempest Refuge", "War of the Wilds"] do
+      for name <- ["Crimelords of Whitevale", "Hycrest Insurrection", "Malgrave Trail", "Riot in the Void", "Siege of Tempest Refuge", "War of the Wilds"] do
         assert html =~ name
       end
 
-      # the ones that are not built appear only on the "Not built yet" line
       assert html =~ "Not built yet"
-      [built, not_built] = String.split(html, ~s(id="not-built"), parts: 2)
-      for name <- ["Riot in the Void"] do
-        refute built =~ name
-        assert not_built =~ name
-      end
 
       refute html =~ "20-40 Players"
       refute html =~ "40 Players"

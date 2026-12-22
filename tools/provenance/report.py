@@ -45,7 +45,7 @@ DESIGNED_THEME = [
     ('Public events', 'Open world and spawns'),
     ('Combat Training Room', 'Instances and bosses'), ('Instances', 'Instances and bosses'),
     ('Instanced maps', 'Instances and bosses'), ('Zone scripting', 'Instances and bosses'),
-    ('Matching', 'Instances and bosses'), ('Ruins of Kel Voreth', 'Instances and bosses'),
+    ('Matching', 'Instances and bosses'), ('Riot in the Void', 'Instances and bosses'), ('Ruins of Kel Voreth', 'Instances and bosses'),
     ('New player experience', 'New player experience'),
     ('Battlegrounds', 'PvP'), ('Duels', 'PvP'),
     ('Housing', 'Housing'), ('Tradeskills', 'Crafting'),

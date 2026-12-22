@@ -14,7 +14,7 @@ Severities: **blocker** is a required objective, or a quest, that no player can 
 
 | Rule | Severity | Findings | Quests | What it finds |
 |---|---|---:|---:|---|
-| `no-spawn` | 63 blocker, 4 note | 67 | 50 | No creature of the objective has a spawn |
+| `no-spawn` | 62 blocker, 4 note | 66 | 49 | No creature of the objective has a spawn |
 | `no-target` | 6 blocker, 2 note | 8 | 8 | The objective names no creature |
 | `marker-world` | 5 warning | 5 | 4 | The map marker is in a world where the creatures do not stand |
 | `named-no-spawn` | 2 warning | 2 | 2 | The creature the text names has no spawn |
@@ -26,7 +26,7 @@ Severities: **blocker** is a required objective, or a quest, that no player can 
 | `no-giver` | 61 blocker | 61 | 61 | Nobody can give the quest |
 | `prerequisite-other-side` | 3 blocker | 3 | 3 | The quest needs a quest of another faction or class |
 | `prerequisite-unmet` | 44 blocker | 44 | 44 | The quest's prerequisite cannot be met |
-| **Total** | | 250 | 213 | |
+| **Total** | | 249 | 212 | |
 
 ## `no-spawn`: No creature of the objective has a spawn
 
@@ -77,7 +77,6 @@ The objective is credited by creatures (its `data` or TargetGroup), and none of 
 | 9314 Egg-sterminator | 17805 | blocker | creatures 55051: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions |
 | 9315 A Hop, Skip, and Jump | 18072 | blocker | creatures 6921: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions |
 | 9316 Executor Executer | 17808 | blocker | creatures 55082: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions |
-| 9349 Feel the Noise | 17836 | blocker | creatures 27445, 27446, 48517, 48846, 50752: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions |
 | 9352 Summoner's Smite | 17842 | blocker | creatures 52428, 52429, 52431, 52432, 52433, 52434, 52435, 52436 and 2 more: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions |
 | 9379 The Blood of My Enemies | 17882 | blocker | creatures 4867: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions |
 | 9400 By Eldan Design | 17908 | blocker | creatures 56948: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions |
