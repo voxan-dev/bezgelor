@@ -195,13 +195,19 @@ defmodule BezgelorWorld.Zone.CrimsonIsleCinematicsTest do
     packets = packets(CrimsonIsleEldanAnnihilator)
 
     weapon =
-      Enum.find(packets, &match?(%World.ServerCinematicActorAdd{creature2_id: 33_901}, &1))
+      Enum.find(
+        packets,
+        &match?(%World.ServerCinematicActorAdd{creature2_id: 33_901, active_prop_id: 0}, &1)
+      )
 
     lasers =
       for {id, at} when id in [12_182, 12_184] <- effects(packets, weapon.unit_id), do: {at, id}
 
     assert Enum.sort(lasers) ==
              for(at <- [11_250, 16_750, 23_950], id <- [12_182, 12_184], do: {at, id})
+
+    # It moves with the map's own weapon.
+    assert {11_096, 0} in effects(packets, weapon.unit_id)
   end
 
   test "GC009: the camera is on the rig by its camera ids, and nine soldiers ride the rig" do

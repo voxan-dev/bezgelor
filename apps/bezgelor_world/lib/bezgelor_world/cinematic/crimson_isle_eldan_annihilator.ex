@@ -21,10 +21,12 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
       Active Prop Controller 1", plays them;
     * the weapon fires from its eyes three times, at the times the video shows. No model of the scene has the beams:
       VisualEffects 12184 and 12182 are the client's red "Destroyer_Laser" at the attachments 63 and 64, 2 s, and the
-      weapon's model has both.
+      weapon's model has both. On the actor bound to the map prop they did not show in the client, so a second
+      33901, with its own copy of the same model, stands in the prop, plays the same sequence and carries them.
 
-  Guessed: that those two effects are the ones retail used, which attachment holds which soldier, their running animation (VisualEffect 45854, the sequence
-  "Default_Run"), and the fades.
+  Guessed: that those two effects are the ones retail used, the second weapon that carries them, which
+  attachment holds which soldier, their running animation (VisualEffect 45854, the sequence "Default_Run"), and
+  the fades.
   """
   use BezgelorWorld.Cinematic
 
@@ -64,7 +66,8 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
     new(id: 9, duration: @duration, flags: 0x7, cancel: 2)
     |> start_transition(transition(0, 0x1, 2, 1000, 0, 1500))
     |> end_transition(transition(@duration - 1000, 0x0, 0, 1000, 0, 1000))
-    |> add_actor(actor(@weapon, 0x6, nil, @origin, prop: @weapon_prop), scene() ++ lasers())
+    |> add_actor(actor(@weapon, 0x6, nil, @origin, prop: @weapon_prop), scene())
+    |> add_actor(scene_actor(@weapon), scene() ++ lasers())
     |> add_actor(actor(@cables_controller, 0x6, nil, @origin, prop: @cables_prop), scene())
     |> add_actor(scene_actor(@ship), scene())
     |> add_actor(scene_actor(@effects), scene())

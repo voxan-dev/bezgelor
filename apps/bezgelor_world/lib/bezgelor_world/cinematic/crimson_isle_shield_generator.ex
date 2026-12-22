@@ -14,6 +14,10 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleShieldGenerator do
     * the music is VisualEffect 22508 and the sounds are 22513, with 21853 muting the game's audio, as in
       `BezgelorWorld.Cinematic.CrimsonIsleOnCreate`. Nobody speaks.
 
+  The shield itself is the island's sky, and the client takes it down on its own: ClientEvents 106 and 107 ("Crimson
+  Isle - Q5573 Act 1 Sky Change") set the sky without it 1 s after 5573 or 5575 is achieved. A test command without
+  the quest leaves the shield up.
+
   Guessed: the fades.
   """
   use BezgelorWorld.Cinematic
