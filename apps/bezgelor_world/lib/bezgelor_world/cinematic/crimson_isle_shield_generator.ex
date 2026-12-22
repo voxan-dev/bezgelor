@@ -11,7 +11,8 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleShieldGenerator do
       its model's sequence "Cinematic_Misc_01", all 14.533 s of it;
     * the model's next two sequences are the two shots, cut at 4.667 s (the video cuts there), and the Spline2
       cameras 9879 (4.6 s) and 9880 (9.433 s) are as long;
-    * the sound is VisualEffect 22513 (a sound event). Nobody speaks.
+    * the music is VisualEffect 22508 and the sounds are 22513, with 21853 muting the game's audio, as in
+      `BezgelorWorld.Cinematic.CrimsonIsleOnCreate`. Nobody speaks.
 
   Guessed: the fades.
   """
@@ -21,7 +22,9 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleShieldGenerator do
   @generator_prop 1_373_867
   @position {-7763.114, -949.2301, -273.4618}
   @whole_scene 11_096
-  @sound 22_513
+  @music 22_508
+  @sounds 22_513
+  @mute_game_audio 21_853
 
   @shots [{9879, 0}, {9880, 4667}]
   @duration 14_533
@@ -35,6 +38,10 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleShieldGenerator do
     |> end_transition(transition(@duration - 1000, 0x0, 0, 1000, 0, 1000))
     |> add_actor(generator, [visual_effect(@whole_scene)])
     |> add_spline_shots(@shots)
-    |> add_keyframes([visual_effect(@sound, viewer.guid)])
+    |> add_keyframes([
+      visual_effect(@mute_game_audio, viewer.guid),
+      visual_effect(@music, viewer.guid),
+      visual_effect(@sounds, viewer.guid)
+    ])
   end
 end

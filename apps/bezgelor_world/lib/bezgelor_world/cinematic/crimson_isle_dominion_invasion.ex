@@ -10,13 +10,19 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleDominionInvasion do
       (VisualEffect 11096) is the scene, 15 s in one shot;
     * the camera is Spline2 9894 (14.967 s). Its first node is the scene's origin, where the ships' actor stands;
     * the subtitles are the texts 578425 to 578428, at the times the video shows them. The voices are the
-      VisualEffects 30478 to 30480; the client has none for the fourth line.
+      VisualEffects 30478 to 30480; the client has none for the fourth line;
+    * the music is VisualEffect 22518 ("Play_Crimson_Isle_Dominion_Invasion_MX") and the sounds are 22517
+      ("Play_Dominion_Invasion_Cinematic_FX"), with 21853 muting the game's audio, as in
+      `BezgelorWorld.Cinematic.CrimsonIsleOnCreate`.
   """
   use BezgelorWorld.Cinematic
 
   @ships 33_566
   @origin {-7856.595, -941.2163, -1357.637}
   @whole_scene 11_096
+  @music 22_518
+  @sounds 22_517
+  @mute_game_audio 21_853
 
   @shots [{9894, 0}]
   @duration 15_000
@@ -33,6 +39,9 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleDominionInvasion do
     |> add_text(578_428, 10_500, 13_500)
     |> add_spline_shots(@shots)
     |> add_keyframes([
+      visual_effect(@mute_game_audio, viewer.guid),
+      visual_effect(@music, viewer.guid),
+      visual_effect(@sounds, viewer.guid),
       visual_effect(30_478, viewer.guid, delay: 1800),
       visual_effect(30_479, viewer.guid, delay: 3800),
       visual_effect(30_480, viewer.guid, delay: 6700)

@@ -15,9 +15,15 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
     * the rig's attachments 21 to 24 and 68 to 72 are nine places that run with it. The "GC009 - Crowd - Human Male
       Military" (34024) are the soldiers seen running in the third shot, one on each;
     * the subtitles are the texts 578436 to 578438, at the times the video shows them; VisualEffect 30481 is the
-      voice of all three and 23140 the sound.
+      voice of all three. The music is 23578 ("Play_GC009_Eldan_Annihilator_Music") and the sounds are 23140, with
+      21853 muting the game's audio, as in `BezgelorWorld.Cinematic.CrimsonIsleOnCreate`;
+    * the weapon's cables are the map prop 2509135, which has the same sequences; 34156, "Generic Unit - Cinematic
+      Active Prop Controller 1", plays them;
+    * the weapon fires from its eyes three times, at the times the video shows. No model of the scene has the beams:
+      VisualEffects 12184 and 12182 are the client's red "Destroyer_Laser" at the attachments 63 and 64, 2 s, and the
+      weapon's model has both.
 
-  Guessed: which attachment holds which soldier, their running animation (VisualEffect 45854, the sequence
+  Guessed: that those two effects are the ones retail used, which attachment holds which soldier, their running animation (VisualEffect 45854, the sequence
   "Default_Run"), and the fades.
   """
   use BezgelorWorld.Cinematic
@@ -36,7 +42,13 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
   @whole_scene 11_096
   @run 45_854
   @voice 30_481
-  @sound 23_140
+  @music 23_578
+  @sounds 23_140
+  @mute_game_audio 21_853
+  @cables_controller 34_156
+  @cables_prop 2_509_135
+  @eye_lasers [12_184, 12_182]
+  @salvos [11_250, 16_750, 23_950]
 
   @cameras [{7, 0}, {8, 7033}, {9, 11_500}, {10, 16_633}]
   @crowd [21, 22, 23, 24, 68, 69, 70, 71, 72]
@@ -52,7 +64,8 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
     new(id: 9, duration: @duration, flags: 0x7, cancel: 2)
     |> start_transition(transition(0, 0x1, 2, 1000, 0, 1500))
     |> end_transition(transition(@duration - 1000, 0x0, 0, 1000, 0, 1000))
-    |> add_actor(actor(@weapon, 0x6, nil, @origin, prop: @weapon_prop), scene())
+    |> add_actor(actor(@weapon, 0x6, nil, @origin, prop: @weapon_prop), scene() ++ lasers())
+    |> add_actor(actor(@cables_controller, 0x6, nil, @origin, prop: @cables_prop), scene())
     |> add_actor(scene_actor(@ship), scene())
     |> add_actor(scene_actor(@effects), scene())
     |> add_actor(scene_actor(@impacts), scene())
@@ -63,13 +76,19 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
     |> add_text(578_438, 18_400, 25_000)
     |> add_camera(camera(rig))
     |> add_keyframes([
-      visual_effect(@sound, viewer.guid),
+      visual_effect(@mute_game_audio, viewer.guid),
+      visual_effect(@music, viewer.guid),
+      visual_effect(@sounds, viewer.guid),
       visual_effect(@voice, viewer.guid, delay: 9400)
     ])
   end
 
   defp scene_actor(creature), do: actor(creature, 0x6, :math.pi(), @origin)
   defp scene, do: [visual_effect(@whole_scene)]
+
+  defp lasers do
+    for at <- @salvos, laser <- @eye_lasers, do: visual_effect(laser, 0, delay: at)
+  end
 
   defp add_crowd(c, rig) do
     Enum.reduce(@crowd, c, fn attachment, c ->

@@ -172,6 +172,38 @@ defmodule BezgelorWorld.Zone.CrimsonIsleCinematicsTest do
              )
   end
 
+  test "the arrival plays on the map's own drill, and adds no second one" do
+    assert [%{active_prop_id: 1_622_093, creature2_id: 34_156}] =
+             CrimsonIsleOnCreate
+             |> packets()
+             |> Enum.filter(&is_struct(&1, World.ServerCinematicActorAdd))
+  end
+
+  test "every scene mutes the game and plays its own music and sounds on the player from the start" do
+    for {module, music, sounds} <- [
+          {CrimsonIsleOnCreate, 19_968, 22_516},
+          {CrimsonIsleShieldGenerator, 22_508, 22_513},
+          {CrimsonIsleDominionInvasion, 22_518, 22_517},
+          {CrimsonIsleEldanAnnihilator, 23_578, 23_140}
+        ] do
+      assert [21_853, music, sounds] ==
+               for({id, 0} <- effects(packets(module), @viewer.guid), do: id)
+    end
+  end
+
+  test "GC009: the weapon fires from both eyes, three times" do
+    packets = packets(CrimsonIsleEldanAnnihilator)
+
+    weapon =
+      Enum.find(packets, &match?(%World.ServerCinematicActorAdd{creature2_id: 33_901}, &1))
+
+    lasers =
+      for {id, at} when id in [12_182, 12_184] <- effects(packets, weapon.unit_id), do: {at, id}
+
+    assert Enum.sort(lasers) ==
+             for(at <- [11_250, 16_750, 23_950], id <- [12_182, 12_184], do: {at, id})
+  end
+
   test "GC009: the camera is on the rig by its camera ids, and nine soldiers ride the rig" do
     packets = packets(CrimsonIsleEldanAnnihilator)
     c = Enum.filter(packets, &is_struct(&1, World.ServerCinematicActorAdd))
@@ -233,6 +265,11 @@ defmodule BezgelorWorld.Zone.CrimsonIsleCinematicsTest do
       })
 
   defp packets(module), do: Cinematic.packets(module.build(@viewer), @viewer)
+
+  defp effects(packets, unit) do
+    for %World.ServerCinematicVisualEffectAdd{unit_id: ^unit} = e <- packets,
+        do: {e.visual_effect_id, e.delay}
+  end
 
   defp shots(module) do
     for %World.ServerCinematicCameraSpline{spline_id: s, delay: d} <- packets(module), do: {s, d}
