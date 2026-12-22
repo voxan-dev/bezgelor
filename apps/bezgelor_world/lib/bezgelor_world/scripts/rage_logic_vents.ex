@@ -85,12 +85,13 @@ defmodule BezgelorWorld.Scripts.RageLogicVents do
   @impl true
   def on_load(_ctx) do
     wall =
-      for {prop, at, rotation, _floor, out, first} <- @wall,
+      for {prop, at, rotation, floor, out, first} <- @wall,
           action <- [
             lid(prop, at, rotation),
             valve(prop, tap_place(at, radians(out)), radians(out + 180.0), @tap),
             {:set_interrupt_armor, {:spawned, {:valve, prop}}, @unmoved},
-            {:timer, {:wall, prop}, first}
+            {:timer, {:wall, prop}, first},
+            marker(prop, floor, radians(out))
           ],
           do: action
 
@@ -149,6 +150,10 @@ defmodule BezgelorWorld.Scripts.RageLogicVents do
     do: [{:door, {:spawned, {:lid, prop}}, :close}, cast(prop, spell, skip_proxies: [next])]
 
   def on_timer(_name, _data, _ctx), do: :ok
+
+  # For the test in the client only: a target dummy 10 m before each pipe in a wall, on the pipe's way out, looking at the pipe.
+  defp marker(prop, {x, y, z}, out),
+    do: {:spawn, 25_282, {x - 10 * :math.sin(out), y, z - 10 * :math.cos(out)}, %{tag: {:marker, prop}, yaw: out + :math.pi()}}
 
   defp lid(prop, at, rotation) do
     opts = %{
