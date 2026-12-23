@@ -14,11 +14,12 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleShieldGenerator do
     * the music is VisualEffect 22508 and the sounds are 22513, with 21853 muting the game's audio, as in
       `BezgelorWorld.Cinematic.CrimsonIsleOnCreate`. Nobody speaks.
 
-  The shield itself is the island's sky, and the client takes it down on its own: ClientEvents 106 and 107 ("Crimson
-  Isle - Q5573 Act 1 Sky Change") set the sky without it 1 s after 5573 or 5575 is achieved. A test command without
-  the quest leaves the shield up.
+  The shield itself is the island's sky. VisualEffect 36672 on the player fades to WorldSky 248, the one without it,
+  over 13 s; in the video the shield is faint 5 s to 7 s into the scene and gone from 9 s. It ends with the scene, and
+  the client's own ClientEvents 106 and 107 ("Crimson Isle - Q5573 Act 1 Sky Change") hold that sky from 1 s after
+  5573 or 5575 is achieved. After a test command without the quest the shield comes back.
 
-  Guessed: the fades.
+  Guessed: the fades, and that the shield's sky effect starts with the scene.
   """
   use BezgelorWorld.Cinematic
 
@@ -29,6 +30,7 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleShieldGenerator do
   @music 22_508
   @sounds 22_513
   @mute_game_audio 21_853
+  @shieldless_sky 36_672
 
   @shots [{9879, 0}, {9880, 4667}]
   @duration 14_533
@@ -45,7 +47,8 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleShieldGenerator do
     |> add_keyframes([
       visual_effect(@mute_game_audio, viewer.guid),
       visual_effect(@music, viewer.guid),
-      visual_effect(@sounds, viewer.guid)
+      visual_effect(@sounds, viewer.guid),
+      visual_effect(@shieldless_sky, viewer.guid)
     ])
   end
 end

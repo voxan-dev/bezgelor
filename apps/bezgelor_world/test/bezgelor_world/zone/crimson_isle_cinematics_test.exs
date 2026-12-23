@@ -179,6 +179,7 @@ defmodule BezgelorWorld.Zone.CrimsonIsleCinematicsTest do
              |> Enum.filter(&is_struct(&1, World.ServerCinematicActorAdd))
   end
 
+  # 36672 is the shield's sky, not a sound: its own test is below.
   test "every scene mutes the game and plays its own music and sounds on the player from the start" do
     for {module, music, sounds} <- [
           {CrimsonIsleOnCreate, 19_968, 22_516},
@@ -187,27 +188,44 @@ defmodule BezgelorWorld.Zone.CrimsonIsleCinematicsTest do
           {CrimsonIsleEldanAnnihilator, 23_578, 23_140}
         ] do
       assert [21_853, music, sounds] ==
-               for({id, 0} <- effects(packets(module), @viewer.guid), do: id)
+               for({id, 0} when id != 36_672 <- effects(packets(module), @viewer.guid), do: id)
     end
   end
 
-  test "GC009: the weapon fires from both eyes, three times" do
+  test "GC007: the sky without the shield fades in on the player" do
+    assert {36_672, 0} in effects(packets(CrimsonIsleShieldGenerator), @viewer.guid)
+  end
+
+  test "GC009: the map's weapon, and no second one, fires from both eyes three times" do
     packets = packets(CrimsonIsleEldanAnnihilator)
+    actors = for %World.ServerCinematicActorAdd{} = a <- packets, into: %{}, do: {a.unit_id, a}
 
-    weapon =
-      Enum.find(
-        packets,
-        &match?(%World.ServerCinematicActorAdd{creature2_id: 33_901, active_prop_id: 0}, &1)
-      )
+    assert [%{active_prop_id: 1_570_958, unit_id: weapon}] =
+             for({_, %{creature2_id: 33_901} = a} <- actors, do: a)
 
-    lasers =
-      for {id, at} when id in [12_182, 12_184] <- effects(packets, weapon.unit_id), do: {at, id}
+    fire = for {id, at} when id in [12_182, 12_184] <- effects(packets, weapon), do: {at, id}
 
-    assert Enum.sort(lasers) ==
+    assert Enum.sort(fire) ==
              for(at <- [11_250, 16_750, 23_950], id <- [12_182, 12_184], do: {at, id})
 
-    # It moves with the map's own weapon.
-    assert {11_096, 0} in effects(packets, weapon.unit_id)
+    beams = for %World.ServerCinematicMissileActorAdd{} = b <- packets, do: b
+
+    assert Enum.sort(Enum.map(beams, &{&1.delay, &1.spell4_client_missile_id})) ==
+             for(at <- [11_250, 16_750, 23_950], id <- [3444, 3445], do: {at, id})
+
+    for beam <- beams do
+      assert beam.from_unit_id == weapon
+      assert %{creature2_id: 53_781} = actors[beam.to_unit_id]
+
+      assert [%{delay: off}] =
+               for(
+                 %World.ServerCinematicMissileActorRemove{} = r <- packets,
+                 r.missile_actor_unit_id == beam.missile_actor_unit_id,
+                 do: r
+               )
+
+      assert off > beam.delay and off <= CrimsonIsleEldanAnnihilator.duration_ms()
+    end
   end
 
   test "GC009: the camera is on the rig by its camera ids, and nine soldiers ride the rig" do

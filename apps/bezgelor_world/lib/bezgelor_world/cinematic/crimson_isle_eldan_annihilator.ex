@@ -19,14 +19,18 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
       21853 muting the game's audio, as in `BezgelorWorld.Cinematic.CrimsonIsleOnCreate`;
     * the weapon's cables are the map prop 2509135, which has the same sequences; 34156, "Generic Unit - Cinematic
       Active Prop Controller 1", plays them;
-    * the weapon fires from its eyes three times, at the times the video shows. No model of the scene has the beams:
-      VisualEffects 12184 and 12182 are the client's red "Destroyer_Laser" at the attachments 63 and 64, 2 s, and the
-      weapon's model has both. On the actor bound to the map prop they did not show in the client, so a second
-      33901, with its own copy of the same model, stands in the prop, plays the same sequence and carries them.
+    * the weapon fires from its eyes three times, at the times the video shows. No model of the scene has the beams.
+      The client's red "Destroyer_Laser" is made for eyes at the attachments 63 and 64, which this weapon has: the
+      beams are the Spell4ClientMissiles 3444 and 3445 (2.2 s, from 63 and from 64), the fire at the eyes the
+      VisualEffects 12184 and 12182 (2 s; particles only, no beam).
 
-  Guessed: that those two effects are the ones retail used, the second weapon that carries them, which
-  attachment holds which soldier, their running animation (VisualEffect 45854, the sequence "Default_Run"), and
-  the fades.
+  A beam needs a unit to end at. The eyes turn while they fire, and `@salvos` has where they look in the middle of
+  each salvo, computed from the bones of the model's sequence: down at the ground twice, then level past the ship. An
+  actor without a model (53781, as in `BezgelorWorld.Cinematic.OpeningDoorsGenesis`) stands at each. The beams start
+  at the moving eyes and end at a fixed place, where in the video the end moves too.
+
+  Guessed: that those beams are the ones retail used and where they end, which attachment holds which soldier, their
+  running animation (VisualEffect 45854, the sequence "Default_Run"), and the fades.
   """
   use BezgelorWorld.Cinematic
 
@@ -49,8 +53,15 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
   @mute_game_audio 21_853
   @cables_controller 34_156
   @cables_prop 2_509_135
-  @eye_lasers [12_184, 12_182]
-  @salvos [11_250, 16_750, 23_950]
+  @eye_fire [12_184, 12_182]
+  @beam_end 53_781
+  @beam_ms 2200
+  # {when, [{beam, where it ends, from @origin}]}
+  @salvos [
+    {11_250, [{3444, {64.5, 0.0, -63.6}}, {3445, {65.0, 0.0, -71.9}}]},
+    {16_750, [{3444, {31.5, 0.0, -13.9}}, {3445, {31.3, 0.0, -21.1}}]},
+    {23_950, [{3444, {-46.1, 67.4, 54.6}}, {3445, {-50.1, 67.5, 41.4}}]}
+  ]
 
   @cameras [{7, 0}, {8, 7033}, {9, 11_500}, {10, 16_633}]
   @crowd [21, 22, 23, 24, 68, 69, 70, 71, 72]
@@ -61,13 +72,14 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
 
   @impl true
   def build(viewer) do
+    weapon = actor(@weapon, 0x6, nil, @origin, prop: @weapon_prop)
     rig = scene_actor(@rig)
 
     new(id: 9, duration: @duration, flags: 0x7, cancel: 2)
     |> start_transition(transition(0, 0x1, 2, 1000, 0, 1500))
     |> end_transition(transition(@duration - 1000, 0x0, 0, 1000, 0, 1000))
-    |> add_actor(actor(@weapon, 0x6, nil, @origin, prop: @weapon_prop), scene())
-    |> add_actor(scene_actor(@weapon), scene() ++ lasers())
+    |> add_actor(weapon, scene() ++ eye_fire())
+    |> add_beams(weapon)
     |> add_actor(actor(@cables_controller, 0x6, nil, @origin, prop: @cables_prop), scene())
     |> add_actor(scene_actor(@ship), scene())
     |> add_actor(scene_actor(@effects), scene())
@@ -89,8 +101,34 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
   defp scene_actor(creature), do: actor(creature, 0x6, :math.pi(), @origin)
   defp scene, do: [visual_effect(@whole_scene)]
 
-  defp lasers do
-    for at <- @salvos, laser <- @eye_lasers, do: visual_effect(laser, 0, delay: at)
+  defp eye_fire do
+    for {at, _} <- @salvos, effect <- @eye_fire, do: visual_effect(effect, 0, delay: at)
+  end
+
+  defp add_beams(c, weapon) do
+    {x, y, z} = @origin
+
+    for {at, beams} <- @salvos, {missile, {dx, dy, dz}} <- beams, reduce: c do
+      c ->
+        target = actor(@beam_end, 0x2, nil, {x + dx, y + dy, z + dz})
+        beam = next_id()
+
+        c
+        |> add_actor(target)
+        |> add_keyframes([
+          %World.ServerCinematicMissileActorAdd{
+            delay: at,
+            missile_actor_unit_id: beam,
+            from_unit_id: weapon.unit_id,
+            to_unit_id: target.unit_id,
+            spell4_client_missile_id: missile
+          },
+          %World.ServerCinematicMissileActorRemove{
+            delay: min(at + @beam_ms, @duration),
+            missile_actor_unit_id: beam
+          }
+        ])
+    end
   end
 
   defp add_crowd(c, rig) do
