@@ -9,7 +9,7 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
     1. **Intro** (event 178): Agent Triphon, the way through the prison, the Warden's briefing.
     2. **Main event 179** starts and holds the votes.
     3. **Five stages**: two votes, a boss, a vote, a finale. Which boss and which finale follow from the choices
-       (`RiotInTheVoid.Run.next/2`). After each stage but the last the group meets the Warden's hologram.
+       (`RiotInTheVoid.Run.next/1`). After each stage but the last the group meets the Warden's hologram.
     4. The finale completes event 179 and leaves an exit.
 
   A stage whose event fails (the shield generators were not rebooted in time, the controls were broken) starts again.
@@ -157,7 +157,7 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
       else
         s = %{s | path: s.path ++ [event]}
 
-        if Run.next(s.path, &hd/1) == :finished,
+        if Run.next(s.path) == :finished,
           do: finish(s, event),
           else: start_report(s, Run.report(event))
       end
@@ -227,18 +227,10 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
   end
 
   defp next(s) do
-    case Run.next(s.path, boss_pick()) do
+    case Run.next(s.path) do
       {:vote, vote} -> {[{:public_event, :vote, @main, {vote, 0}}], s}
       {:stage, event} -> start_stage(s, event)
       :finished -> {[], s}
-    end
-  end
-
-  # Two bosses remain when the first two stages were of one plot: one is drawn. (Tests name the plot.)
-  defp boss_pick do
-    case Application.get_env(:bezgelor_world, :riot_in_the_void_boss) do
-      nil -> &Enum.random/1
-      plot -> fn _two -> plot end
     end
   end
 

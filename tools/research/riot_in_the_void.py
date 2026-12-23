@@ -443,9 +443,9 @@ def routes():
         'votes': {str(v): {'options': o, 'provenance': 'derived', 'basis': vote % v} for v, o in ((42, [403, 407, 405]), (43, [406, 413, 408]), (44, [404, 414]), (50, [412, 414]), (51, [412, 404]))},
         'plots': dict({k: {'stages': v} for k, v in plots.items()}, provenance='derived',
                       basis='The Creature2 rows tag each event with its plot: "Transport" 1-5 (Agent Vadim), "Nexus" 1-5 (Professor Goldbough), "Arkship" 1-5 (Jarak)'),
-        'rule': {'same_plot': 'random', 'provenance': 'reference',
+        'rule': {'same_plot': {'vadim': 'jarak', 'goldbough': 'jarak', 'jarak': 'vadim'}, 'provenance': 'reference',
                  'basis': ('The boss of the third stage is of a plot chosen in neither of the first two; the fourth vote offers the other two plots (PublicEventVote 44, 50 and 51 are these three pairs, derived), and the finale is the plot not chosen there. '
-                           'Read off six retail videos, which all fit: ' + ', '.join(VIDEOS) + '. When the first two stages are of one plot two bosses remain; both videos of that case show Jarak, too few to tell a fixed choice from chance: it is drawn (guess)')},
+                           'Read off six retail videos, which all fit: ' + ', '.join(VIDEOS) + '. When the first two stages are of one plot two bosses remain; the choice is fixed, as every pair of choices is in the Hycrest Insurrection: Jarak after two stages of Vadim and after two of Goldbough (reference, a video each), Vadim after two of Jarak (guess, no video)')},
         'final_vote': {'vadim': 44, 'goldbough': 50, 'jarak': 51},
         'reports': REPORTS,
         'stages': STAGES,

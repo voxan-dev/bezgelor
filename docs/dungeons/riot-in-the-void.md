@@ -54,8 +54,9 @@ Three plots run through the adventure. The Creature2 descriptions tag every even
 | [V5] | 403, 413 | Jarak ([12:25](https://www.youtube.com/watch?v=DhBFLQIba7s&t=745s)) | 412 | Goldbough ([21:10](https://www.youtube.com/watch?v=DhBFLQIba7s&t=1270s)) |
 | [V6] | 407, 413 | Jarak ([16:00](https://www.youtube.com/watch?v=iqwU_dC28vM&t=960s)) | 404 | Vadim ([26:20](https://www.youtube.com/watch?v=iqwU_dC28vM&t=1580s)) |
 
-When stages 1 and 2 are of the same plot, two bosses remain. Both videos of that case show Jarak, too few to tell a
-fixed choice from chance, and none shows two Jarak stages. The boss is drawn (guess).
+When stages 1 and 2 are of the same plot, two bosses remain. The choice is fixed, as every pair of choices is in the
+Hycrest Insurrection (that it is fixed is a guess: [LF] calls the boss random): Jarak after 403 and 406 ([V4]) and after
+407 and 413 ([V6]) (reference), Vadim after 405 and 408 (guess, no video shows two Jarak stages).
 
 ## The stages as built
 
@@ -136,6 +137,6 @@ Not built:
 
 ## Open questions
 
-- Which boss comes when stages 1 and 2 are of the same plot, above all for two Jarak stages.
+- Which boss comes after two Jarak stages (405 and 408), and whether one plot chosen twice always gives the same boss.
 - How many prisoners come in 412 and 414, and how often.
 - What each mini-game asks for, and what a failed one costs.

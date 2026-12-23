@@ -14,10 +14,6 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
   @sturdy 1_000_000_000
   @stages Enum.to_list(403..417)
 
-  setup do
-    on_exit(fn -> Application.delete_env(:bezgelor_world, :riot_in_the_void_boss) end)
-  end
-
   defp adventure_zone do
     zone =
       start_zone(
@@ -118,7 +114,10 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
       for {first, second, boss, vote, fourth, finale} <- [
             {403, 408, 410, 50, 412, 417},
             {405, 413, 409, 44, 404, 417},
-            {403, 413, 411, 51, 412, 416}
+            {403, 413, 411, 51, 412, 416},
+            # both stages of one plot
+            {403, 406, 411, 51, 404, 415},
+            {407, 413, 411, 51, 404, 415}
           ] do
         assert Run.next([first, second]) == {:stage, boss}
         assert Run.next([first, second, boss]) == {:vote, vote}
@@ -127,23 +126,14 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
         assert Run.next([first, second, boss, fourth, finale]) == :finished
       end
 
-      # both stages of one plot: the videos show Jarak, the other boss is as possible
-      for {first, second, others, fourth, finale} <- [
-            {403, 406, [410, 411], 404, 415},
-            {407, 413, [409, 411], 404, 415},
-            {405, 408, [409, 410], 412, 416}
-          ] do
-        assert Run.next([first, second], &hd/1) == {:stage, hd(others)}
-        assert Run.next([first, second], &List.last/1) == {:stage, List.last(others)}
-        if 411 in others, do: assert(Run.next([first, second, 411, fourth]) == {:stage, finale})
-      end
+      # two stages of Jarak: no video, but as fixed as the others
+      assert Run.next([405, 408]) == {:stage, 409}
     end
 
     test "every pair of choices leads through a boss of an unchosen plot and a vote to a finale" do
       for first <- Run.vote_options(42),
-          second <- Run.vote_options(43),
-          pick <- [&hd/1, &List.last/1] do
-        {:stage, boss} = Run.next([first, second], pick)
+          second <- Run.vote_options(43) do
+        {:stage, boss} = Run.next([first, second])
         {plot, 3} = Run.place(boss)
         refute plot in [elem(Run.place(first), 0), elem(Run.place(second), 0)]
         {:vote, vote} = Run.next([first, second, boss])
@@ -160,10 +150,10 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
     test "a stage started out of order has a path that leads to it" do
       for event <- @stages do
         path = Run.path_to(event)
-        {plot, stage} = Run.place(event)
+        {_plot, stage} = Run.place(event)
         assert length(path) == stage - 1
 
-        case Run.next(path, fn _ -> plot end) do
+        case Run.next(path) do
           {:vote, vote} -> assert event in Run.vote_options(vote)
           {:stage, next} -> assert next == event
         end

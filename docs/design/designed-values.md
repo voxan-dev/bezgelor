@@ -17186,9 +17186,10 @@ archived Jabbithole gives health, ability lists and sightings. **Counts the rows
 
 - **The boss of stage 3 is of a plot the group chose in neither of its first two votes; the finale is of the plot not chosen in the
   fourth.** Basis: six retail videos, which all fit; votes 44, 50 and 51 are the three pairs this needs (derived). Where:
-  `routes.rule`, `Run.next/2`. Status: reference.
-- **Two choices of the same plot: the boss is drawn from the other two.** Basis: both videos of that case show Jarak, too few to tell
-  a rule from chance. Where: `Run.next/2`; `Application` env `:riot_in_the_void_boss` fixes it. Status: guess.
+  `routes.rule`, `Run.next/1`. Status: reference.
+- **Two choices of the same plot give a fixed boss: Jarak after two stages of Vadim or of Goldbough, Vadim after two of Jarak.**
+  Basis: one video each for the first two; no video for the third; fixed because every pair of choices is in the Hycrest Insurrection.
+  Where: `routes.rule.same_plot`, `Run.next/1`. Status: guess.
 - **The sieges (412, 414): four prisoners every 20 s; one who stands within 8 m of the controls and fights no player takes 1 % off
   every two seconds.** Basis: guess; the client gives the 180 s and the controls to protect. Where: `routes.stages`, `siege` in
   `Scripts.RiotInTheVoid`. Status: guess.

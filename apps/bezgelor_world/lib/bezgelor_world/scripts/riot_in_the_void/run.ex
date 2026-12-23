@@ -63,28 +63,27 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid.Run do
   def event(plot, stage), do: Enum.at(routes()["plots"][plot]["stages"], stage - 1)
 
   @doc """
-  What follows the stages `path` (oldest first): `{:vote, vote_id}`, `{:stage, event}` or `:finished`. `pick` chooses the
-  boss when the first two stages were of one plot, and so two bosses remain.
+  What follows the stages `path` (oldest first): `{:vote, vote_id}`, `{:stage, event}` or `:finished`. When the first two
+  stages were of one plot two bosses remain; `routes.rule.same_plot` names the one that comes.
   """
-  def next(path, pick \\ &Enum.random/1)
-  def next([], _pick), do: {:vote, 42}
-  def next([_], _pick), do: {:vote, 43}
+  def next([]), do: {:vote, 42}
+  def next([_]), do: {:vote, 43}
 
-  def next([_, _] = path, pick) do
+  def next([_, _] = path) do
     case @plots -- plots(path) do
       [plot] -> {:stage, event(plot, 3)}
-      two -> {:stage, event(pick.(two), 3)}
+      _two -> {:stage, event(routes()["rule"]["same_plot"][plot(hd(path))], 3)}
     end
   end
 
-  def next([_, _, boss], _pick), do: {:vote, routes()["final_vote"][plot(boss)]}
+  def next([_, _, boss]), do: {:vote, routes()["final_vote"][plot(boss)]}
 
-  def next([_, _, boss, fourth], _pick) do
+  def next([_, _, boss, fourth]) do
     [plot] = @plots -- plots([boss, fourth])
     {:stage, event(plot, 5)}
   end
 
-  def next(_path, _pick), do: :finished
+  def next(_path), do: :finished
 
   @doc "The stage events a vote offers, in the client's option order."
   def vote_options(vote), do: routes()["votes"][to_string(vote)]["options"]
