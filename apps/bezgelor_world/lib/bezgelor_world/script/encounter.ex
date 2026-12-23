@@ -625,20 +625,32 @@ defmodule BezgelorWorld.Script.Encounter do
 
   @doc """
   Its cast was interrupted: with `ability_gap_ms`, the next ability counts its gap from now, not from the end of the
-  cast's bar (the Moment of Opportunity that follows runs inside it).
+  cast's bar (the Moment of Opportunity that follows runs inside it). What an ability has for the end of its cast
+  (`after_cast`) does not come: the cast never got there (upstream #3124).
   """
   @impl true
-  def on_interrupted(_spell4_ids, ctx) do
+  def on_interrupted(spell4_ids, ctx) do
     state = state(ctx)
     now = now(ctx)
+    called_off = called_off(spell4_ids, ctx)
 
     case Map.get(state, :spacing) do
       %{cast_end: cast_end} = spacing when now < cast_end ->
-        {[], Map.put(state, :spacing, stopped(spacing, now))}
+        {called_off, Map.put(state, :spacing, stopped(spacing, now))}
+
+      _ when called_off != [] ->
+        {called_off, state}
 
       _ ->
         :ok
     end
+  end
+
+  # The `after_cast` timers of the abilities whose cast was interrupted.
+  defp called_off(spell4_ids, ctx) do
+    for %{after_cast: %{}, index: index} = ability <- args(ctx).abilities,
+        Enum.any?([ability.spell4_id, ability.veteran_spell4_id], &(&1 != nil and &1 in spell4_ids)),
+        do: {:cancel_timer, {:after_cast, index}}
   end
 
   @doc """

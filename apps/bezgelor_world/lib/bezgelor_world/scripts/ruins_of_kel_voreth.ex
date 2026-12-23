@@ -417,7 +417,6 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # Volcanic Strike (51970, veteran 63106): its 5 m circle lies 7 m ahead of him (TelegraphDamage 7198, its z offset);
   # where it lands it leaves a Fissure, which burns where it lies (Inferno's channel 52014, ticks every 0.5 s) and throws
   # fireballs like the others.
-  @volcanic_ms 2_000
   @volcanic_ahead 7.0
   # Forgemaster's Call (52512): ten Spheres of Primal Fire at once, seven at the tester's places and one out of each of
   # the three Fissures farthest from him (each Fissure goes, a sphere takes its place).
@@ -670,15 +669,29 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # The opening: his first Exanite Weapon, the three waves.
   defp signal("trogun_opening", _boss, state, _ctx), do: trogun_weapon(state, 3)
 
-  # Volcanic Strike begins: its circle lies @volcanic_ahead in front of him (telegraph 7198), where it lands 2 s on.
+  # Volcanic Strike begins: its circle lies @volcanic_ahead in front of him (telegraph 7198). The place is kept until
+  # the strike lands (`trogun_volcanic_lands`, the ability's `after_cast`): he may turn or be moved meanwhile.
   defp signal("trogun_volcanic", _boss, state, ctx) do
     case trogun(ctx) do
-      %{guid: guid, position: {x, y, z}, rotation: {yaw, _, _}} ->
+      %{position: {x, y, z}, rotation: {yaw, _, _}} ->
         at = {x - @volcanic_ahead * :math.sin(yaw), y, z - @volcanic_ahead * :math.cos(yaw)}
-        {[pull_timer({:trogun_volcanic, guid, at}, @volcanic_ms, state)], state}
+        {[], Map.put(state, :volcanic_at, at)}
 
       nil ->
         :ok
+    end
+  end
+
+  # It landed: the Fissure lies where the circle was. An interrupted strike never gets here (its `after_cast` is
+  # called off, `Script.Encounter.on_interrupted/2`), so it leaves nothing (upstream #3124).
+  defp signal("trogun_volcanic_lands", _boss, state, ctx) do
+    case {Map.pop(state, :volcanic_at), trogun(ctx)} do
+      {{{x, y, z}, state}, %{alive?: true}} ->
+        {key, state} = fissure_key(state)
+        {spawn, state} = fissure_spawn(state, key, {x, z}, difficulty(state), trogun_level(state), false, y)
+        {spawn ++ [{:timer, {:fissure_burn, key}, 100}], state}
+
+      {{_, state}, _} -> {[], state}
     end
   end
 
@@ -1258,21 +1271,6 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   def on_timer({:fireball_done, launcher}, _data, _ctx), do: [{:stop_casting, launcher}]
   def on_timer({:fireball_mark, mark}, _data, _ctx), do: [{:despawn, {:spawned, mark}}]
-
-  # Volcanic Strike lands: a Fissure where its circle lay (fixed when the cast began), burning there.
-  def on_timer({:trogun_volcanic, guid, {x, y, z}}, pull, ctx) do
-    state = state(ctx)
-
-    case {this_pull?(state, pull), Context.creature(ctx, guid)} do
-      {true, %{alive?: true}} ->
-        {key, state} = fissure_key(state)
-        {spawn, state} = fissure_spawn(state, key, {x, z}, difficulty(state), trogun_level(state), false, y)
-        {spawn ++ [{:timer, {:fissure_burn, key}, 100}], state}
-
-      _ ->
-        :ok
-    end
-  end
 
   def on_timer({:fissure_burn, key}, _data, ctx) do
     if Map.has_key?(Map.get(state(ctx), :fissures, %{}), key),
@@ -1881,7 +1879,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     keys = Map.keys(Map.get(state, :fissures, %{}))
 
     {fissure_gone(keys) ++ heads_gone() ++ [{:despawn, {:spawned, :spheres}}, {:despawn, {:spawned, :rock_show}}],
-     Map.merge(state, %{trogun_on: false, fissures: %{}, trogun_pull: trogun_pull(state) + 1})}
+     state |> Map.delete(:volcanic_at) |> Map.merge(%{trogun_on: false, fissures: %{}, trogun_pull: trogun_pull(state) + 1})}
   end
 
   defp trogun_pull(state), do: Map.get(state, :trogun_pull, 0)

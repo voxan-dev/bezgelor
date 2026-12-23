@@ -1451,7 +1451,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       forge = {-16.28, -737.08, 998.57}
       _player = join(zone, position: {-10.0, -737.08, 990.0})
       Instance.scripts(zone, {:signal_maps, :spawn, {@trogun, forge, 25}})
-      trogun = eventually(fn -> with [c | _] <- creatures_of(zone, @trogun, forge, 1.0), do: c.entity.guid end, 3_000)
+      assert eventually(fn -> creatures_of(zone, @trogun, forge, 1.0) != [] end, 3_000)
       fissures = fn -> Map.get(script_state(zone, "RuinsOfKelVoreth"), :fissures, %{}) end
       spots = fn -> fissures.() |> Map.values() |> Enum.map(fn %{at: {x, _, z}} -> {x, z} end) |> Enum.sort() end
       standing = fn id -> length(creatures_of(zone, id, {12.0, -741.5, 960.0}, 200.0)) end
@@ -1486,11 +1486,12 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       # Volcanic Strike: its circle lies 7 m in front of him; it leaves a Fissure there
       Instance.scripts(zone, {:signal_maps, "trogun_volcanic", %{}})
-      assert_action(zone, {:timer, {:trogun_volcanic, ^trogun, _}, 2_000, _}, 2_000)
-      at = Enum.find_value(actions(zone), fn {_, {:timer, {:trogun_volcanic, ^trogun, at}, _, _}} -> at; _ -> nil end)
+      at = eventually(fn -> script_state(zone, "RuinsOfKelVoreth")[:volcanic_at] end, 2_000)
       assert_in_delta flat(at, forge), 7.0, 0.01
-      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:trogun_volcanic, trogun, at}, @pull])
+      assert map_size(fissures.()) == 6, "a Fissure before the strike landed"
+      Instance.scripts(zone, {:signal_maps, "trogun_volcanic_lands", %{}})
       assert eventually(fn -> map_size(fissures.()) == 7 end, 2_000)
+      assert Enum.any?(fissures.(), fn {_, %{at: p}} -> flat(p, at) < 0.01 end), "not where its circle lay"
       # (its Inferno channel lies as a field once the eruption's cast is done, some 1.7 s after it spawns)
       assert_action(zone, {:cast, {:spawned, {:fissure, _}}, 52_014, :self, [field: true]}, 3_000)
 
@@ -1520,6 +1521,42 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Instance.scripts(zone, {:signal_maps, "boss_reset", %{"boss" => "trogun"}})
       assert eventually(fn -> fissures.() == %{} and standing.(51_431) == 0 and standing.(53_854) == 0 end, 2_000)
       refute script_state(zone, "RuinsOfKelVoreth").trogun_on
+    end
+
+    # (upstream #3124: the pool came 2 s after the cast began, whatever became of the cast)
+    test "Volcanic Strike leaves its Fissure when it lands, and nothing when it is interrupted" do
+      # his own encounter as in production, his Volcanic Strike alone; without the opening
+      base = spec(@trogun, abilities: ["Volcanic Strike"], first: 300, every: 6_000)
+      spec = %{base | phases: Enum.map(base.phases, &%{&1 | on_enter: []})}
+      forge = {-24.77, -736.46, 990.32}
+
+      zone =
+        start_zone(
+          scripts: [{:map, :all, Spawner, nil}, {:map, :all, Dungeon, nil}, {:creature, [@trogun], Encounter, spec}],
+          instance: %{kind: :dungeon, owner: nil, difficulty: 0, defeated: []}
+        )
+
+      player = join(zone, position: {-24.77, -736.46, 986.0})
+      Instance.scripts(zone, {:signal_maps, :spawn, {@trogun, forge, 25}})
+      guid = eventually(fn -> with [c | _] <- creatures_of(zone, @trogun, forge, 5.0), do: c.entity.guid end, 3_000)
+      {:ok, :damaged, _} = damage(zone, guid, player, 1)
+      Instance.set_target(zone, player, guid)
+      fissures = fn -> map_size(Map.get(script_state(zone, "RuinsOfKelVoreth"), :fissures, %{})) end
+      trigger(zone, "Forgemaster Trogun", :on_signal, [:phase, 2])
+
+      # the first: interrupted under way
+      await_spell_start(51_970, 5_000)
+      Process.sleep(500)
+      assert :ok = Instance.scripts(zone, {:interrupt_target, player})
+      Process.sleep(2_500)
+      assert fissures.() == 0, "an interrupted Volcanic Strike left a Fissure"
+      assert creatures_of(zone, 51_431, forge, 200.0) == []
+
+      # the next: it lands
+      await_spell_start(51_970, 8_000)
+      Process.sleep(1_000)
+      assert fissures.() == 0, "a Fissure before the strike landed"
+      assert eventually(fn -> fissures.() == 1 end, 2_000), "a strike that landed left no Fissure"
     end
 
     # (upstream review: a wipe while he walked to the forge, and Exanite Weapon still came 2.5 s after the reset; a quick
