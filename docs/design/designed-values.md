@@ -21214,10 +21214,11 @@ Player bots ([bot-link.md](bot-link.md)). All of these are our choice, to tune o
   it in turn (a throw stays open until its missile lands, so each unit throws every 2 s) at an unseen mark (the mark
   goes 3 s on: guess). The two serpent heads are Flame Monuments (52572, veteran
   67362) at the tester's places that cast Molten Breath 53077 through each Exanite Weapon (spawned for it, gone at
-  its end: guess). Each Volcanic Strike leaves a Fissure where its circle lay (7 m ahead of him, telegraph 7198),
+  its end: guess). Each Volcanic Strike that lands leaves a Fissure where its circle lay (7 m ahead of him, telegraph
+  7198), an interrupted one nothing (upstream #3124; the ability's `after_cast`),
   burning (Inferno's channel 52014, cast as a field: it strikes whoever stands in it every 0.5 s, its damage rows' tickTime; cast plainly it struck twice and stopped). Forgemaster's Call: 7 spheres at the tester's places and 3 out of the Fissures
   farthest from him (they go). Where: map script (`trogun_weapon`, `:trogun_wave`, `:fissure_fire`,
-  `:trogun_volcanic`, `trogun_call`), the encounter's `trogun_opening` / `trogun_volcanic` / `trogun_call` signals.
+  `trogun_call`), the encounter's `trogun_opening` / `trogun_volcanic` / `trogun_volcanic_lands` / `trogun_call` signals.
 - **Trogun's Rock Show and his reach at the forge (derived spell; designed):** Exanite Weapon's knockback is its
   proxy 52521 (32.1 m circle, a hit and knockback every 0.5 s for 14 s, 1.5 s safe after each knockback), cast 700 ms
   in by an unseen unit at the forge (the engine does not cast a proxy of a cast still in its cast bar). While he stands

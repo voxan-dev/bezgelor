@@ -9820,7 +9820,16 @@
          "signal": "map",
          "name": "trogun_volcanic"
         }
-       ]
+       ],
+       "after_cast": {
+        "after_ms": 2000,
+        "actions": [
+         {
+          "signal": "map",
+          "name": "trogun_volcanic_lands"
+         }
+        ]
+       }
       },
       {
        "name": "Volcanic Strike",
@@ -9848,7 +9857,16 @@
          "signal": "map",
          "name": "trogun_volcanic"
         }
-       ]
+       ],
+       "after_cast": {
+        "after_ms": 2000,
+        "actions": [
+         {
+          "signal": "map",
+          "name": "trogun_volcanic_lands"
+         }
+        ]
+       }
       },
       {
        "name": "Forgemaster's Call",

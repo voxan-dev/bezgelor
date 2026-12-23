@@ -169,7 +169,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       in it at the cast keep wherever they go: Darkwitch Gurka's Afflicted Soil (upstream #2456).
     * ability `"after_cast": {"after_ms": 10134, "actions": [...]}` (Ruins of Kel Voreth): those actions run that
       long after the ability fires, when its cast is done (the adds that come out of it), if the fight still goes
-      on; the ability's own `actions` run with the cast as ever: Grond's fleas come after Scratch Itch.
+      on and nobody interrupted the cast; the ability's own `actions` run with the cast as ever: Grond's fleas come
+      after Scratch Itch, Trogun's Fissure where Volcanic Strike landed.
     * ability `"stand_ms": 8000` (Ruins of Kel Voreth): the boss stands that long from the start of the cast
       (the cast's `stand_ms:`), also for a Multiphase spell without a cast time, which it would otherwise walk
       through (`CastMethod.stand_ms/1` gives those 0): Grond's Thrash, the 8 s of its phases.
