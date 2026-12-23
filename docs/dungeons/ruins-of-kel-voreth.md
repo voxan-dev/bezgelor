@@ -379,7 +379,7 @@ the forge objective): when it is cast is not known.
 | Voreth Beastmaster 32606 / 32607 + 2 Warhounds 32727 / 32726 | Forge | 2 IA. Pulverize (knockback circle), Release the Hounds (40689), Delicious Meat Snacks; hounds Mutilate |
 | Voreth Blinded Slaver 32614 / 32613 + 4 slaves | Forge | 2 IA. Motivation (40629: buffs slaves in the circle, then Gutsplosion 8 m), Magma Plume (three-line frontal), Conflagrate |
 | Voreth Darkwitch 32618 / 32619 | Forge | 3 IA. Impending Doom (40702 -> 40703: trailing circles on a random player), Rupture (cone, knockback), 15 s ramping DoT (Dread 40708) |
-| Voreth Battlesworn 32555 / 32556 | Forge | Seismic Trample (40693/40695: 5 m x 27.5 m lines), Hammer of Wrath (40692: group damage + Subdue 10 s, uninterruptible) |
+| Voreth Battlesworn 32555 / 32556 | Forge | Seismic Trample (40695 six times, the proxy of 40693: 5 m x 27.5 m line and a 4 m circle), Hammer of Wrath (40692: up to 10 players within 35 m, + Subdue 10 s, uninterruptible) |
 | Voreth Necromancer 51432 / 51433 + skeletons 51478 | Ruins and Forge (three, reference) | Raise Dead 51975 summons the skeletons; Wail of the Darkwitch 50304, Arcane Bolt 51965 (reference, Jabbithole) |
 
 **Creatures (derived, Creature2.tbl; N = normal tier 1, V = veteran tier 5):**

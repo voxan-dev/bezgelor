@@ -2205,7 +2205,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.BombshellConstruct do
   @moduledoc """
   Drokk's Bombshell Constructs (35538, veteran 56497): detonate (Spell4 39303: 16 m, 6 s cast). One the map script
   sends out of Drokk's gate (`script_data` `to`, `speed`) flies to its place and casts when it is there (a community
-  tester's report of retail); one an encounter places casts after 6 s on normal, 2 s on veteran (guess).
+  tester's report of retail); one an encounter places casts after 6 s on normal, 2 s on veteran (guess). Part of
+  Drokk's fight, so it leaves no loot (upstream #3161), as his other helpers.
   """
   use BezgelorWorld.Script, creature: [35_538, 56_497]
 
@@ -2221,11 +2222,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.BombshellConstruct do
       %{to: {_, _, _} = to, speed: speed} ->
         %{position: from} = Context.owner(ctx)
         ms = round(Context.distance(from, to) / speed * 1000)
-        [{:set_flags, :self, %{passive: true}}, {:move_to, :self, to, speed}, {:timer, :boom, ms + 200}]
+        [{:set_flags, :self, %{passive: true, no_loot: true}}, {:move_to, :self, to, speed}, {:timer, :boom, ms + 200}]
 
       _ ->
         wait = if match?(%{creature_id: @normal}, Context.owner(ctx)), do: 6_000, else: 2_000
-        [{:timer, :boom, wait}]
+        [{:set_flags, :self, %{no_loot: true}}, {:timer, :boom, wait}]
     end
   end
 
@@ -2248,6 +2249,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct do
   that player (no other: a community tester, retail) is inside its circle (TelegraphDamage 2096: 7 m). They swing at no one on the way (a community tester, in game:
   one ran to its player, hit once and went back), and die of it (the tester: one stood on after its Self-Destruct): the
   spell's caster row hurts the construct itself, which the server does not take as a kill, so the script kills it.
+  However it dies, it leaves no loot (upstream #3161: one the group killed on its way did).
   """
   use BezgelorWorld.Script, creature: [35_424, 56_496]
 
@@ -2261,7 +2263,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct do
   @dies_ms 700
 
   @impl true
-  def on_add_to_map(_ctx), do: [{:auto_attack, :self, false}, {:timer, :poll, @poll_ms}]
+  def on_add_to_map(_ctx),
+    do: [{:set_flags, :self, %{no_loot: true}}, {:auto_attack, :self, false}, {:timer, :poll, @poll_ms}]
 
   @impl true
   def on_timer(:poll, _data, ctx) do
@@ -2271,7 +2274,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct do
         target = target(ctx)
 
         if target != nil and Enum.any?(Context.players_in_range(ctx, position, @reach), &(&1.guid == target)),
-          do: [{:set_flags, :self, %{no_loot: true}}, {:cast, :self, @self_destruct, :self}, {:timer, :gone, @dies_ms}],
+          do: [{:cast, :self, @self_destruct, :self}, {:timer, :gone, @dies_ms}],
           else: [{:timer, :poll, @poll_ms}]
 
       _ ->
@@ -2324,7 +2327,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.EnslavementUnit do
       # (it stands where it was placed: the tether's anchor followed the player it held, who could drag it along and
       # through the floor; a community tester, in game)
       %{creature_id: id} when id in @tether_units ->
-        [{:set_flags, :self, %{stationary: true, passive: true}}, {:auto_attack, :self, false}, {:timer, :tether, @tether_after_ms}]
+        [{:set_flags, :self, %{stationary: true, passive: true, no_loot: true}}, {:auto_attack, :self, false}, {:timer, :tether, @tether_after_ms}]
 
       _ ->
         :ok

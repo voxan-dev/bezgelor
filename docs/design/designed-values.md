@@ -16744,7 +16744,8 @@ its own label and basis.
   fleas (on veteran too: a community tester, retail after F2P; the launch
   guide had four) that come out when its 10.1 s cast is done (Spell4
   castTime; a community tester: the fleas come only after Scratch Itch;
-  ability `after_cast`), each at its own point of a 6 m ring round him (spawn
+  ability `after_cast`; its cast bar runs the
+  whole time though its phases are over at 5.1 s, `hold_finish_ms`, upstream #3161), each at its own point of a 6 m ring round him (spawn
   option `angle`: one-by-one spawns had all stood on the ring's first point,
   so a tester saw one), each attacking with its own threat list (no fixate:
   a community tester, retail); veteran Bellow every 52 s, and on normal
@@ -21241,6 +21242,14 @@ Player bots ([bot-link.md](bot-link.md)). All of these are our choice, to tune o
   straight away from the forge (retail /loc: 21.6 m), every 0.5 s with 1.5 s safe after a throw (52521's prerequisite
   22227), as a flight of 750 ms and 4 m up. No knockdown: the flight's animation is the fall (the tester). Where: map
   script (`{:rock_knock, n}`, `rock_landing/2`, `@rock_*`).
+- **A Voreth Battlesworn's Seismic Trample is its proxy 40695 six times, 1.5 s apart (derived; first cast and repeat
+  guess; upstream #3161):** the base 40693 is a 3 s cast and a 10 s channel with a pulse every 1.5 s from 2 s on, no
+  telegraph and no damage; each pulse only signals, and retail answered with 40695 (the Jabbithole archive saw them
+  cast it). Hammer of Wrath 40692 has no telegraph either and takes up to 10 players within 35 m of it (AoE
+  constraints 237, `round_caster_spells` in `Spell.Caster`), 18 s in and every 40 s so it does not cut into a
+  Trample (designed). Where: the instance data's `voreth-battlesworn` kit.
+- **Drokk's Destructo Constructs, Bombshell Constructs and Enslavement Units leave no loot (reference: the Jabbithole
+  archive lists no drop of any of them; upstream #3161):** the script flag `no_loot`. Where: their creature scripts.
 
 ## Ore wurms and Wurm Tunnels (2026-12-15)
 

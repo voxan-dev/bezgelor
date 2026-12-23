@@ -208,8 +208,9 @@ defmodule BezgelorWorld.Spell.Caster do
   # room's bosses proxies it on the boss: AoE constraints 517, 360 degrees, 200 m, 5 targets, so the
   # group's cooldowns reset as the cast begins). Ruins of Kel Voreth: Trogun's Surge of Primal Fire 58767 (proxied
   # by his Clobber / Smash / Volcanic Strike while he carries Essence of Primal Fire: AoE constraints 566, 360
-  # degrees, 0-200 m, 40 targets; a community tester saw it hit for about 2k next to his swing).
-  @round_caster_spells [40_599, 76_742, 82_381, 77_139, 76_329, 58_767]
+  # degrees, 0-200 m, 40 targets; a community tester saw it hit for about 2k next to his swing), and the Voreth
+  # Battlesworn's Hammer of Wrath 40692 (AoE constraints 237, 360 degrees, 35 m, 10 targets), which hit nobody.
+  @round_caster_spells [40_599, 76_742, 82_381, 77_139, 76_329, 58_767, 40_692]
 
   # CastResult (NexusForever Game.Static/Spell/CastResult.cs)
   @cast_result_spell_unknown 0x04
@@ -2269,6 +2270,11 @@ defmodule BezgelorWorld.Spell.Caster do
             Map.get(cast, :kind, :single) != :single and script_finish_hold(cast) == [] ->
               {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
               {caster, [finish_packet(cast_id) | release] ++ field_unit_gone(cast)}
+
+            # (a channel or multiphase cast waits for no proxy of its own, as above; with `hold_finish_ms`, for its time
+            # alone: Grond's Scratch Itch 58769, whose proxy 80303 is a 10 s buff on him)
+            Map.get(cast, :kind, :single) != :single ->
+              schedule_finish(caster, cast_id, cast, spell4, effect_actions, 0)
 
             true ->
               schedule_finish(caster, cast_id, cast, spell4, effect_actions, children)

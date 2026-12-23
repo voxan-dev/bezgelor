@@ -478,12 +478,13 @@ defmodule BezgelorWorld.Script.Encounter do
         if(Map.get(ability, :draw_telegraphs, true), do: [], else: [draw_telegraphs: false])
 
     # (one that holds its facing through the cast, `hold_facing`; a field that repeats at its telegraphs, `field`; one he
-    # stands still for, `stand_ms`)
+    # stands still for, `stand_ms`; one whose cast bar runs on after its last phase, `hold_finish_ms`)
     opts =
       opts ++
         if(Map.get(ability, :hold_facing, false), do: [hold_facing: true], else: []) ++
         if(Map.get(ability, :field, false), do: [field: true], else: []) ++
-        stand_opts(Map.get(ability, :stand_ms))
+        stand_opts(Map.get(ability, :stand_ms)) ++
+        if(is_integer(ms = Map.get(ability, :hold_finish_ms)), do: [hold_finish_ms: ms], else: [])
 
     cast = if opts == [], do: {:cast, :self, spell, at}, else: {:cast, :self, spell, at, opts}
 

@@ -523,14 +523,14 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       spec = spec(@grond, abilities: ["Scratch Itch"], first: 150, every: 60_000)
       {zone, _player, _guid} = fight(@grond, spec, boss_at, {4.0, 0.0, 0.0}) |> pull()
-      assert_action(zone, {:cast, :self, 58_769, _, [hold_facing: true]}, 3_000)
+      assert_action(zone, {:cast, :self, 58_769, _, [hold_facing: true, hold_finish_ms: 5_000]}, 3_000)
     end
 
     # A community tester: the fleas come only after Scratch Itch (its 10.1 s cast), not with it.
     test "normal Scratch Itch brings three fleas when its cast is done" do
       spec = spec(@grond, abilities: ["Scratch Itch"], first: 150, every: 60_000)
       {zone, player, _guid} = fight(@grond, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
-      assert_action(zone, {:cast, :self, 58_769, _, [hold_facing: true]}, 3_000)
+      assert_action(zone, {:cast, :self, 58_769, _, [hold_facing: true, hold_finish_ms: 5_000]}, 3_000)
       Process.sleep(8_000)
       assert creatures_of(zone, 33_837, {0.0, 0.0, 0.0}, 60.0) == [], "no flea while he scratches"
       assert eventually(fn -> length(creatures_of(zone, 33_837, {0.0, 0.0, 0.0}, 60.0)) == 3 end, 5_000)
@@ -840,6 +840,19 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     [a | _] = Enum.filter(base.abilities, &(2 in &1.phases))
     hazard = %{creature: creature, linger_ms: linger_ms, level: 25, faction: 691, damage_scale: nil, cast_at: :self}
     %{base | abilities: [%{a | index: 0, spell4_id: spell4_id, veteran_spell4_id: nil, target: :random_player, hazard: hazard, actions: []}]}
+  end
+
+  # The cast id of the next ServerSpellStart of `spell4_id`.
+  defp await_cast(spell4_id, ms) do
+    receive do
+      {:sent, :server_spell_start, data, _} ->
+        case BezgelorWorld.Test.SpellPacketDecode.start(data) do
+          %{spell4_id: ^spell4_id, server_unique_id: id} -> id
+          _ -> await_cast(spell4_id, ms)
+        end
+    after
+      ms -> flunk("no cast of #{spell4_id}")
+    end
   end
 
   # The ServerSpellStart of Inferno (51991) the player has seen, and sees until `deadline`.
@@ -1765,6 +1778,61 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(dead?, 3_000), "it dies"
       assert {:ok, %{health: h}} = Instance.get_entity(zone, near)
       assert h > 0, "the player is alive"
+    end
+
+    # (upstream #3161: "his casts were interrupted by themselves": the client was told the cast's end at its last phase,
+    # 5.1 s into a 10.1 s cast bar)
+    test "Grond's Scratch Itch lasts its whole cast time" do
+      spec = %{spec(@grond, abilities: ["Scratch Itch"], first: 300, every: 60_000) | auto_attack: false}
+      {zone, player, guid} = fight(@grond, spec, {0.0, 0.0, 0.0}, {0.0, 0.0, -6.0})
+      {:ok, :damaged, _} = damage(zone, guid, player, 1)
+      cast = await_cast(58_769, 5_000)
+      started = System.monotonic_time(:millisecond)
+      assert_receive {:sent, :server_spell_finish, <<^cast::little-32, _::binary>>, _}, 13_000
+      assert_in_delta System.monotonic_time(:millisecond) - started, 10_134, 400
+    end
+
+    # (upstream #3161: they dropped loot in the middle of the fight; the Jabbithole archive has no drop of any of them)
+    test "Drokk's helpers leave no loot, however they die" do
+      zone =
+        start_zone(
+          scripts: [
+            {:map, :all, Spawner, nil},
+            {:creature, [35_424, 56_496], Dungeon.DestructoConstruct, nil},
+            {:creature, [35_538, 56_497], Dungeon.BombshellConstruct, nil},
+            {:creature, [35_418, 35_419], Dungeon.EnslavementUnit, nil}
+          ]
+        )
+
+      join(zone, position: {100.0, 0.0, 0.0})
+
+      for {id, i} <- Enum.with_index([35_424, 56_496, 35_538, 56_497, 35_418, 35_419]) do
+        at = {i * 5.0, 0.0, 0.0}
+        Instance.scripts(zone, {:signal_maps, :spawn, {id, at, 25}})
+        [%{entity: %{guid: guid}}] = eventually(fn -> creatures_of(zone, id, at, 1.0) end, 3_000)
+        flags = fn -> Map.get(Instance.get_creature(zone, guid) || %{}, :script_flags, %{}) end
+        assert eventually(fn -> flags.()[:no_loot] end, 1_000), "creature #{id} would drop loot"
+      end
+    end
+
+    # (upstream #3161: 40693, which the kit cast, has neither a telegraph nor damage, and 40692 found no target: 13 s of
+    # a Battlesworn standing there. The spells and the binding are production's.)
+    test "a Voreth Battlesworn's Seismic Trample and Hammer of Wrath are cast and hit" do
+      for {name, spell, player_at} <- [
+            {"Seismic Trample", 40_695, {0.0, 0.0, -12.0}},
+            {"Hammer of Wrath", 40_692, {0.0, 0.0, -12.0}}
+          ] do
+        spec = %{spec(32_555, abilities: [name], first: 300, every: 60_000) | auto_attack: false}
+        {zone, player, guid} = fight(32_555, spec, {0.0, 0.0, 0.0}, player_at)
+        {:ok, :damaged, _} = damage(zone, guid, player, 1)
+        full = player_health(zone, player)
+        await_spell_start(spell, 5_000)
+        assert eventually(fn -> player_health(zone, player) < full end, 6_000), "#{name} hit nobody"
+
+        # Seismic Trample: six in a row, 1.5 s apart
+        if name == "Seismic Trample",
+          do: assert(eventually(fn -> Enum.count(casts(zone), &(&1 == spell)) == 6 end, 10_000), "#{inspect(casts(zone))}")
+      end
     end
 
     # A community tester (in game): a beam hit once. Phase Blast (36864) is a 20 s channel, a pulse every 0.5 s, with
