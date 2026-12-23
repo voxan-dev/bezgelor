@@ -656,6 +656,23 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
+  @doc """
+  A player's path progress changed: the map scripts hear `on_path_mission_complete` for each mission it finished.
+  """
+  def path_missions_changed(state, _guid, same, same, _effect), do: state
+
+  def path_missions_changed(state, guid, %{missions: old}, %{missions: new}, effect) do
+    finished =
+      for {id, %{completed: true}} <- new, not match?(%{completed: true}, Map.get(old, id)), do: id
+
+    finished
+    |> Enum.sort()
+    |> Enum.reduce(state, &fire_type(&2, :map, :on_path_mission_complete, [guid, &1], effect))
+  end
+
+  # (missions loaded just now were not finished just now)
+  def path_missions_changed(state, _guid, _old, _new, _effect), do: state
+
   # Map scripts that define the quest hooks (the tutorials) hear every quest of
   # their zone's players (an extension of NF, whose map scripts have none).
   defp map_quests_changed(state, guid, old_log, new_log, effect) do

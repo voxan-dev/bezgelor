@@ -9468,6 +9468,7 @@ defmodule BezgelorWorld.Zone.Instance do
       # (`PlayerQuests.quest_changed/3`): a call whose prerequisites a state change just met rings now,
       # not at the next zone entry. A ring does not change the log, so it does not touch `chain_seen`.
       old_quests = get_in(state.player_info, [guid, :quests])
+      old_path = get_in(state.player_info, [guid, :path])
       {info, zone_calls} = PlayerQuests.quest_changed(info, old_quests)
       outbound = outbound ++ zone_calls
 
@@ -9500,6 +9501,7 @@ defmodule BezgelorWorld.Zone.Instance do
       state = ScriptHooks.quests_changed(state, guid, old_quests, info[:quests], &script_effect/2)
       state = objective_teleports(state, guid, old_quests, info[:quests])
       state = PathHooks.quests_changed(state, guid, old_quests, info[:quests], &script_effect/2)
+      state = ScriptHooks.path_missions_changed(state, guid, old_path, info[:path], &script_effect/2)
       state = QuestFoes.quests_changed(state, guid, old_quests, info[:quests])
       state = step_forms(state, guid, old_quests, info[:quests])
       state = refresh_hidden(state, guid)
