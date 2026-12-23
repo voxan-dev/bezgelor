@@ -18,6 +18,13 @@ director) and `Scripts.RiotInTheVoid.Run` (the data and the branch rules).
 | [V4] | Retail video, 2015-11-19: https://www.youtube.com/watch?v=gMYoZ0YZ1JI&t=330s | |
 | [V5] | Retail video, 2014-04-22 (before release): https://www.youtube.com/watch?v=DhBFLQIba7s&t=745s | |
 | [V6] | Retail video, 2014-06-08: https://www.youtube.com/watch?v=iqwU_dC28vM&t=960s | |
+| [V7] | Retail client video, 2014-01-21: https://www.youtube.com/watch?v=OzdfuDiWB_4&t=240s | beta, German commentary |
+| [V8] | Retail client video, 2014-02-18: https://www.youtube.com/watch?v=EfFlyqOKytg&t=100s | beta, cut |
+| [V9] | Retail client video, 2014-03-26: https://www.youtube.com/watch?v=phHQy118kRA&t=400s | beta; the only one of 414 and of two Jarak stages |
+| [V10] | Retail client video, 2014-04-27: https://www.youtube.com/watch?v=cTA6of64ZVg&t=240s | beta |
+| [V11] | Retail client video, 2014-04-28: https://www.youtube.com/watch?v=6_hmfiqAv-M&t=220s | beta; the finale is in part 2 |
+| [V12] | Retail client video, 2014-05-13: https://www.youtube.com/watch?v=-82xUpmF7Ew&t=120s | before release, French, cut |
+| [V13] | Retail client video, 2014-05-14: https://www.youtube.com/watch?v=uF-qa-IEhF4&t=90s | before release, cut; 403 is shown from another run (the report that follows is that of 405) |
 
 ## Overview
 
@@ -39,7 +46,7 @@ Three plots run through the adventure. The Creature2 descriptions tag every even
 | 4, vote 44, 50 or 51 | 412 Demented Demolition | 404 The Sky Is Falling | 414 Hidden Agendas |
 | 5, finale | 415 Catching a Ride | 416 Final Exam | 417 This Guy's a Riot! |
 
-**Which boss, which finale** (reference: read off the six videos, which all fit; no client table states it):
+**Which boss, which finale** (reference: read off thirteen runs on video, which all fit; no client table states it):
 
 1. The boss of stage 3 is of a plot chosen in neither stage 1 nor stage 2.
 2. The fourth vote offers the other two plots. The three votes 44, 50 and 51 are exactly these three pairs (derived).
@@ -53,10 +60,18 @@ Three plots run through the adventure. The Creature2 descriptions tag every even
 | [V4] | 403, 406 | Jarak ([8:50](https://www.youtube.com/watch?v=gMYoZ0YZ1JI&t=530s)) | 404 | Vadim ([16:30](https://www.youtube.com/watch?v=gMYoZ0YZ1JI&t=990s)) |
 | [V5] | 403, 413 | Jarak ([12:25](https://www.youtube.com/watch?v=DhBFLQIba7s&t=745s)) | 412 | Goldbough ([21:10](https://www.youtube.com/watch?v=DhBFLQIba7s&t=1270s)) |
 | [V6] | 407, 413 | Jarak ([16:00](https://www.youtube.com/watch?v=iqwU_dC28vM&t=960s)) | 404 | Vadim ([26:20](https://www.youtube.com/watch?v=iqwU_dC28vM&t=1580s)) |
+| [V7] | 403, 413 | Jarak ([14:20](https://www.youtube.com/watch?v=OzdfuDiWB_4&t=860s)) | 412 ([17:40](https://www.youtube.com/watch?v=OzdfuDiWB_4&t=1060s)) | Goldbough ([24:20](https://www.youtube.com/watch?v=OzdfuDiWB_4&t=1460s)) |
+| [V8] | 407, 406 | Jarak ([3:20](https://www.youtube.com/watch?v=EfFlyqOKytg&t=200s)) | 412 ([4:20](https://www.youtube.com/watch?v=EfFlyqOKytg&t=260s)) | Goldbough ([5:00](https://www.youtube.com/watch?v=EfFlyqOKytg&t=300s)) |
+| [V9] | 405, 408 | Vadim ([13:20](https://www.youtube.com/watch?v=phHQy118kRA&t=800s)) | 414 ([18:20](https://www.youtube.com/watch?v=phHQy118kRA&t=1100s)) | Goldbough ([21:30](https://www.youtube.com/watch?v=phHQy118kRA&t=1290s)) |
+| [V10] | 403, 413 | Jarak ([12:00](https://www.youtube.com/watch?v=cTA6of64ZVg&t=720s)) | 412 ([14:00](https://www.youtube.com/watch?v=cTA6of64ZVg&t=840s)) | Goldbough ([20:00](https://www.youtube.com/watch?v=cTA6of64ZVg&t=1200s)) |
+| [V11] | 403, 413 | Jarak ([11:20](https://www.youtube.com/watch?v=6_hmfiqAv-M&t=680s)) | 412 ([14:10](https://www.youtube.com/watch?v=6_hmfiqAv-M&t=850s)) | Goldbough ([3:40](https://www.youtube.com/watch?v=59wST-OAAu8&t=220s)) |
+| [V12] | 403, 413 | Jarak ([5:00](https://www.youtube.com/watch?v=-82xUpmF7Ew&t=300s)) | 412 ([6:40](https://www.youtube.com/watch?v=-82xUpmF7Ew&t=400s)) | Goldbough ([7:50](https://www.youtube.com/watch?v=-82xUpmF7Ew&t=470s)) |
+| [V13] | 405, 406 | Goldbough ([4:10](https://www.youtube.com/watch?v=uF-qa-IEhF4&t=250s)) | 412 ([6:30](https://www.youtube.com/watch?v=uF-qa-IEhF4&t=390s)) | Jarak ([7:30](https://www.youtube.com/watch?v=uF-qa-IEhF4&t=450s)) |
 
-When stages 1 and 2 are of the same plot, two bosses remain. The choice is fixed, as every pair of choices is in the
-Hycrest Insurrection (that it is fixed is a guess: [LF] calls the boss random): Jarak after 403 and 406 ([V4]) and after
-407 and 413 ([V6]) (reference), Vadim after 405 and 408 (guess, no video shows two Jarak stages).
+When stages 1 and 2 are of the same plot, two bosses remain. The videos show Jarak after 403 and 406 ([V4]) and after 407
+and 413 ([V6]), and Vadim after 405 and 408 ([V9]) (reference). That the choice is fixed, as it is in the Hycrest
+Insurrection, is a guess: each case has one video, and [LF] calls the boss random. The videos cover eight of the nine
+pairs of choices; 407 and 408 is missing, where only Vadim remains.
 
 ## The stages as built
 
@@ -84,8 +99,8 @@ Between the stages the group meets the Warden's hologram (events 449-456, places
 is a guess). A stage that fails (404 out of time, controls broken in 412 or 414) starts again after 8 s (guess).
 
 **The sieges** (412, 414): four prisoners every 20 s walk to the controls. A prisoner who stands within 8 m of them and fights
-no player takes 1 % off every two seconds; at zero the event fails. All of these numbers are guesses. No video of 414
-was found.
+no player takes 1 % off every two seconds; at zero the event fails. All of these numbers are guesses. The one
+video of 414 ([V9]) has not been measured.
 
 ## The map
 
@@ -137,6 +152,6 @@ Not built:
 
 ## Open questions
 
-- Which boss comes after two Jarak stages (405 and 408), and whether one plot chosen twice always gives the same boss.
+- Whether one plot chosen twice always gives the same boss.
 - How many prisoners come in 412 and 414, and how often.
 - What each mini-game asks for, and what a failed one costs.

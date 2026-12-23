@@ -117,7 +117,8 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
             {403, 413, 411, 51, 412, 416},
             # both stages of one plot
             {403, 406, 411, 51, 404, 415},
-            {407, 413, 411, 51, 404, 415}
+            {407, 413, 411, 51, 404, 415},
+            {405, 408, 409, 44, 414, 416}
           ] do
         assert Run.next([first, second]) == {:stage, boss}
         assert Run.next([first, second, boss]) == {:vote, vote}
@@ -125,9 +126,6 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
         assert Run.next([first, second, boss, fourth]) == {:stage, finale}
         assert Run.next([first, second, boss, fourth, finale]) == :finished
       end
-
-      # two stages of Jarak: no video, but as fixed as the others
-      assert Run.next([405, 408]) == {:stage, 409}
     end
 
     test "every pair of choices leads through a boss of an unchosen plot and a vote to a finale" do

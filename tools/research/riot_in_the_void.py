@@ -40,6 +40,13 @@ VIDEOS = [
     'https://www.youtube.com/watch?v=P25yjE79--g&t=720s', 'https://www.youtube.com/watch?v=_0QZNhVlFNA&t=1190s',
     'https://www.youtube.com/watch?v=n3G66VElQdg&t=780s', 'https://www.youtube.com/watch?v=gMYoZ0YZ1JI&t=530s',
     'https://www.youtube.com/watch?v=DhBFLQIba7s&t=745s', 'https://www.youtube.com/watch?v=iqwU_dC28vM&t=960s',
+    'https://www.youtube.com/watch?v=OzdfuDiWB_4&t=860s',
+    'https://www.youtube.com/watch?v=EfFlyqOKytg&t=200s',
+    'https://www.youtube.com/watch?v=phHQy118kRA&t=800s',
+    'https://www.youtube.com/watch?v=cTA6of64ZVg&t=720s',
+    'https://www.youtube.com/watch?v=6_hmfiqAv-M&t=680s',
+    'https://www.youtube.com/watch?v=-82xUpmF7Ew&t=300s',
+    'https://www.youtube.com/watch?v=uF-qa-IEhF4&t=250s',
 ]
 
 # -- creatures (Creature2 ids; the rows' descriptions name the event they belong to) ---------------------------------------------
@@ -445,7 +452,7 @@ def routes():
                       basis='The Creature2 rows tag each event with its plot: "Transport" 1-5 (Agent Vadim), "Nexus" 1-5 (Professor Goldbough), "Arkship" 1-5 (Jarak)'),
         'rule': {'same_plot': {'vadim': 'jarak', 'goldbough': 'jarak', 'jarak': 'vadim'}, 'provenance': 'reference',
                  'basis': ('The boss of the third stage is of a plot chosen in neither of the first two; the fourth vote offers the other two plots (PublicEventVote 44, 50 and 51 are these three pairs, derived), and the finale is the plot not chosen there. '
-                           'Read off six retail videos, which all fit: ' + ', '.join(VIDEOS) + '. When the first two stages are of one plot two bosses remain; the choice is fixed, as every pair of choices is in the Hycrest Insurrection: Jarak after two stages of Vadim and after two of Goldbough (reference, a video each), Vadim after two of Jarak (guess, no video)')},
+                           'Read off thirteen runs on video, which all fit: ' + ', '.join(VIDEOS) + '. When the first two stages are of one plot two bosses remain; Jarak came after two stages of Vadim and after two of Goldbough, Vadim after two of Jarak (reference, a video each); that the choice is fixed, as every pair of choices is in the Hycrest Insurrection, is a guess')},
         'final_vote': {'vadim': 44, 'goldbough': 50, 'jarak': 51},
         'reports': REPORTS,
         'stages': STAGES,
