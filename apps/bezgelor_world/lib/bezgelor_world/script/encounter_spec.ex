@@ -174,6 +174,9 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     * ability `"stand_ms": 8000` (Ruins of Kel Voreth): the boss stands that long from the start of the cast
       (the cast's `stand_ms:`), also for a Multiphase spell without a cast time, which it would otherwise walk
       through (`CastMethod.stand_ms/1` gives those 0): Grond's Thrash, the 8 s of its phases.
+    * ability `"hold_finish_ms": 5000` (Ruins of Kel Voreth): the cast's end is told that long after its last phase
+      (the cast's `hold_finish_ms:`), for a Multiphase spell whose phases are over before its cast time: Grond's
+      Scratch Itch has a 10.134 s cast time and its last phase at 5.134 s, and its cast bar broke off half way.
     * ability `"turn": {"after_ms": 2000, "turns": 1.0, "steps": 11, "every_ms": 500}` (Ruins of Kel Voreth):
       from `after_ms` after the cast the boss turns where it stands, `turns` whole turns (positive left,
       anticlockwise seen from above) in `steps` equal steps `every_ms` apart: Grond turns once round during
@@ -537,6 +540,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       draw_telegraphs: get(a, :draw_telegraphs, true) != false,
       hold_facing: get(a, :hold_facing, false) == true,
       stand_ms: get(a, :stand_ms),
+      hold_finish_ms: get(a, :hold_finish_ms),
       field: get(a, :field, false) == true,
       turn: turn(get(a, :turn)),
       target_range: target_range(get(a, :target_range)),
