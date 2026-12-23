@@ -1864,8 +1864,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         keys = for {key, _} <- far, do: key
 
         spheres =
-          for p <- spots,
-              do: {:spawn, @sphere, p, %{tag: :spheres, faction: @hostile, level: trogun_level(state), ground: true}}
+          for {x, y, z} <- spots, at = {x, __MODULE__.SphereOfPrimalFire.floor_height(ctx, x, z) || y, z},
+              do: {:spawn, @sphere, at, %{tag: :spheres, faction: @hostile, level: trogun_level(state)}}
 
         {fissure_gone(keys) ++ spheres, Map.put(state, :fissures, Map.drop(fissures, keys))}
 
@@ -2435,17 +2435,25 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
   # 1050), so it may die before the poll sees the catch: its death gives the essence too.
   @aura 58_764
   @trogun [32_531, 32_533]
+  # (over the ground: reach is measured flat, and heights within @reach_height count as the same floor, since the arena
+  # has two levels, 4.4 m apart, and a ball or a player can be on the ramp between them)
   @catch_reach 2.5
   @hit_reach 3.0
+  @reach_height 6.0
   @speed 7.0
   @poll_ms 300
+  # Each look sends it on a stretch longer than it rolls until the next one, so it never stops in between.
+  @stretch 4.0
+  # The arena's lower floor. The client's terrain has a hole at -746 under part of it, where the floor is a prop (a
+  # community tester's /locs: -741.57 and -741.58 at two of the places the spheres come from).
+  @lower_floor -741.5
 
   @impl true
   def on_add_to_map(ctx) do
     case trogun(ctx) do
       %{position: position} ->
-        [{:set_flags, :self, %{passive: true}}, {:cast, :self, @aura, :self}, {:move_to, :self, position, @speed},
-         {:timer, :poll, @poll_ms}]
+        [{:set_flags, :self, %{passive: true}}, {:cast, :self, @aura, :self}] ++
+          roll(ctx, Context.owner(ctx), position) ++ [{:timer, :poll, @poll_ms}]
 
       nil -> [{:despawn, :self}]
     end
@@ -2453,19 +2461,19 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
 
   @impl true
   def on_timer(:poll, _data, ctx) do
-    with %{position: position} <- Context.owner(ctx) do
-      case {Context.players_in_range(ctx, position, @catch_reach), trogun(ctx)} do
+    with %{position: position} = sphere <- Context.owner(ctx) do
+      case {catchers(ctx, position, @catch_reach), trogun(ctx)} do
         {[player | _], _} ->
           [{:apply_aura, player.guid, @essence}, {:despawn, :self}]
 
         {[], %{guid: boss, position: boss_position} = trogun} ->
-          if Context.distance(position, boss_position) <= @hit_reach,
+          if touches?(position, boss_position, @hit_reach),
             do:
               tap(
                 for(id <- @boss_essence, do: {:apply_aura, boss, id}) ++ [{:signal, :map, :trogun_stack, nil}, {:despawn, :self}],
                 fn _ -> Logger.info("[Script] a Sphere of Primal Fire reached Trogun (#{trogun.ai_state})") end
               ),
-            else: [{:move_to, :self, boss_position, @speed}, {:timer, :poll, @poll_ms}]
+            else: roll(ctx, sphere, boss_position) ++ [{:timer, :poll, @poll_ms}]
 
         _ ->
           [{:despawn, :self}]
@@ -2478,12 +2486,33 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
   @impl true
   def on_death(_killer, ctx) do
     with %{position: position} <- Context.owner(ctx),
-         [player | _] <- Context.players_in_range(ctx, position, @catch_reach + 1.0) do
+         [player | _] <- catchers(ctx, position, @catch_reach + 1.0) do
       [{:apply_aura, player.guid, @essence}]
     else
       _ -> :ok
     end
   end
+
+  @doc "The arena's floor under `{x, z}` (the client's terrain, its hole aside), or nil without a terrain file."
+  def floor_height(ctx, x, z) do
+    with h when is_number(h) <- BezgelorData.Terrain.height_at(ctx.world_id, x, z), do: max(h / 1, @lower_floor)
+  end
+
+  # On towards Trogun over the floor: the next @stretch, at the floor's height there.
+  defp roll(ctx, %{position: {x, y, z}}, {bx, by, bz}) do
+    left = :math.sqrt((bx - x) * (bx - x) + (bz - z) * (bz - z))
+    part = if left > @stretch, do: @stretch / left, else: 1.0
+    {nx, nz} = {x + (bx - x) * part, z + (bz - z) * part}
+    [{:move_to, :self, {nx, floor_height(ctx, nx, nz) || y + (by - y) * part, nz}, @speed}]
+  end
+
+  defp catchers(ctx, position, reach),
+    do: for(p <- Context.players_in_range(ctx, position, reach + @reach_height), touches?(position, p.position, reach), do: p)
+
+  # Flat distance: before, it was the straight line's, so a player on the other level than the ball stood in the middle
+  # of its circle and did not catch it (upstream #3147).
+  defp touches?({x, y, z}, {px, py, pz}, reach),
+    do: abs(py - y) <= @reach_height and (px - x) * (px - x) + (pz - z) * (pz - z) <= reach * reach
 
   defp trogun(ctx), do: Enum.find_value(@trogun, &List.first(Context.creatures(ctx, &1)))
 end

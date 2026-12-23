@@ -21223,6 +21223,12 @@ Player bots ([bot-link.md](bot-link.md)). All of these are our choice, to tune o
   in by an unseen unit at the forge (the engine does not cast a proxy of a cast still in its cast bar). While he stands
   there (opening, forge stage) his `cast_range` flag is 90 m (his arena; 45 m let a knocked-back player go in game), so the players the knockback throws out stay in his fight
   (a stationary boss otherwise lets go of a player beyond its abilities' reach, and with none left it resets).
+- **Trogun's Spheres of Primal Fire roll over the floor and are caught by flat distance (designed; upstream #3147):**
+  the arena has two floors, -737.1 round the forge and -741.5 below it (the client's terrain; where it has a hole at
+  -746 the floor is a prop, a community tester's /loc). A ball rolled along the straight line to Trogun, up to 4 m over
+  or under the floor, and the catch measured that height too, so a player standing in the ball did not catch it. Now
+  each step lies on the floor, and a player within 2.5 m of it on the map, up to 6 m higher or lower, catches it. Where:
+  `Scripts.RuinsOfKelVoreth.SphereOfPrimalFire`.
 - **Trogun resets only on a wipe (reference: a community tester, retail: the barrier closes his room when the fight
   begins):** his first phase sets the flag `vanished`, so every live player stays in his fight wherever they are in his
   room (out of sight included); the 90 m `cast_range` at the forge keeps them while he stands there.

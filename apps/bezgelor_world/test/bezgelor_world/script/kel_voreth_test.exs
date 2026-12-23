@@ -1697,6 +1697,34 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert length(landed) >= 3, "fireballs landed in 4 s: #{length(landed)}"
     end
 
+    # (upstream #3147: the arena has two floors, 4.4 m apart; the ball rolls down from the forge's to the lower one)
+    test "a player catches a Sphere of Primal Fire that rolls over them, also from the other floor" do
+      forge = {-16.28, -737.08, 998.57}
+      # on the lower floor, on the way from the sphere's place at 54/1012 to the forge
+      under = {8.4, -741.5, 1003.4}
+
+      zone =
+        start_zone(
+          scripts: [
+            {:map, :all, Spawner, nil},
+            {:creature, [53_854], BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire, nil}
+          ]
+        )
+
+      player = join(zone, position: under)
+      Instance.scripts(zone, {:signal_maps, :spawn, {@trogun, forge, 25}})
+      assert eventually(fn -> creatures_of(zone, @trogun, forge, 5.0) != [] end, 3_000)
+      Instance.scripts(zone, {:signal_maps, :spawn, {53_854, {22.6, -738.2, 1006.1}, 25}})
+      assert eventually(fn -> creatures_of(zone, 53_854, under, 60.0) != [] end, 3_000)
+
+      # 58770 goes on the player, and the ball is gone long before it would reach him
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:apply_aura, ^player, 58_770}}, &1)) end, 5_000),
+             "the player in its way did not catch it"
+
+      assert eventually(fn -> creatures_of(zone, 53_854, forge, 100.0) == [] end, 1_000), "the sphere rolls on"
+      refute Enum.any?(actions(zone), &match?({_, {:signal, :map, :trogun_stack, _}}, &1))
+    end
+
     test "a patrolling Beastmaster's hounds follow him about 10 m behind" do
       zone = dungeon_zone()
       join(zone, position: {280.0, -814.95, 760.0})
