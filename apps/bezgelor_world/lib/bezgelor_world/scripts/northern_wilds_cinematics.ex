@@ -4,7 +4,8 @@ defmodule BezgelorWorld.Scripts.NorthernWildsCinematics do
 
     * "Contact with Thayd" (3673), its last signal flare: the rescue ship comes and is shot down
       (`BezgelorWorld.Cinematic.NorthernWildsSadiesDeath`, GC174). It plays when the quest goes from Accepted to
-      Achieved; its wreck lies there from then on (`BezgelorWorld.Zone.VisibilityGates`);
+      Achieved. The ship's wreck lies there from then on (`BezgelorWorld.Zone.VisibilityGates`), where the scene has
+      the ship still standing: this player sees it when the scene ends or is skipped;
     * "More Important Than Revenge" (3963), its step at the Ship Controls (objective 5201): the ships leave Camp Icefury
       (`BezgelorWorld.Cinematic.NorthernWildsDeparture`), and then the player lands in Algoroc;
     * the Explorer missions "Signal for Help" (158), "Direct Survivors to Camp" (35) and "Sniper Support" (36): the view
@@ -31,6 +32,8 @@ defmodule BezgelorWorld.Scripts.NorthernWildsCinematics do
   @achieved 2
 
   @contact_with_thayd 3673
+  # The three pieces and the fires.
+  @wreck [13_659, 13_660, 13_661, 13_662]
   @departure 5201
   @vistas %{
     158 => NorthernWildsSignalForHelp,
@@ -40,12 +43,20 @@ defmodule BezgelorWorld.Scripts.NorthernWildsCinematics do
   # After the cinematic's own length, for a client that never reports its end (designed).
   @grace_ms 5_000
 
+  @doc "How long after Sadie's death starts its wreck shows at the latest (ms)."
+  def wreck_ms, do: NorthernWildsSadiesDeath.duration_ms() + @grace_ms
+
   @doc "How long after the departure starts the player leaves at the latest (ms)."
   def hold_ms, do: NorthernWildsDeparture.duration_ms() + @grace_ms
 
   @impl true
   def on_quest_state_change(%{guid: guid}, @contact_with_thayd, @achieved, @accepted, _ctx),
-    do: [{:cinematic, guid, NorthernWildsSadiesDeath}]
+    do:
+      Enum.map(@wreck, &{:hide_from, guid, {:creature_id, &1}}) ++
+        [
+          {:cinematic, guid, NorthernWildsSadiesDeath},
+          {:timer, {:wreck, guid}, wreck_ms(), guid}
+        ]
 
   def on_quest_state_change(_player, _quest_id, _new, _old, _ctx), do: :ok
 
@@ -67,10 +78,15 @@ defmodule BezgelorWorld.Scripts.NorthernWildsCinematics do
 
   @impl true
   def on_cinematic_end(guid, NorthernWildsDeparture, ctx), do: departed(guid, ctx)
+
+  def on_cinematic_end(guid, NorthernWildsSadiesDeath, _ctx),
+    do: [{:cancel_timer, {:wreck, guid}} | show_wreck(guid)]
+
   def on_cinematic_end(_guid, _cinematic, _ctx), do: :ok
 
   @impl true
   def on_timer({:departed, guid}, guid, ctx), do: departed(guid, ctx)
+  def on_timer({:wreck, guid}, guid, _ctx), do: show_wreck(guid)
   def on_timer(_name, _data, _ctx), do: :ok
 
   # A player who goes another way meanwhile (logged out) is not sent on later.
@@ -90,6 +106,8 @@ defmodule BezgelorWorld.Scripts.NorthernWildsCinematics do
       :ok
     end
   end
+
+  defp show_wreck(guid), do: Enum.map(@wreck, &{:show_to, guid, {:creature_id, &1}})
 
   defp leaving(ctx), do: state(ctx) || MapSet.new()
 end

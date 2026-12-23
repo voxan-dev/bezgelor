@@ -79,8 +79,25 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
 
       assert quest(id, 3673).state == 2
 
-      # Handing the quest in does not play it again.
       await_packet(:server_cinematic_complete)
+
+      # The ship's wreck stays out of view until the scene ends.
+      wreck =
+        for c <- Instance.creatures_in_range(zone, @landing_zone, 60.0, true),
+            c.entity.creature_id in 13_659..13_662,
+            do: c.entity.guid
+
+      assert length(wreck) == 10
+      hidden = fn -> Instance.hidden_units(zone, guid) end
+      assert Enum.all?(wreck, &MapSet.member?(hidden.(), &1))
+      Instance.cinematic_state(zone, guid, @ended)
+
+      assert eventually(
+               fn -> not Enum.any?(wreck, &MapSet.member?(hidden.(), &1)) end,
+               3_000
+             )
+
+      # Handing the quest in does not play it again.
       {:ok, _} = Instance.quest_command(zone, guid, {:finish, 3673})
       refute_packet(:server_cinematic_notify, 500)
     end
@@ -138,7 +155,17 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
   describe "the script alone" do
     test "only the accepted quest's end plays Sadie's death" do
       hook = &NorthernWildsCinematics.on_quest_state_change(%{guid: 7}, &1, &2, &3, ctx(nil))
-      assert hook.(3673, 2, 1) == [{:cinematic, 7, NorthernWildsSadiesDeath}]
+      actions = hook.(3673, 2, 1)
+      assert {:cinematic, 7, NorthernWildsSadiesDeath} in actions
+
+      # A client that never reports the end sees the wreck once the scene is over all the same.
+      assert {:timer, {:wreck, 7}, hold, 7} = List.keyfind(actions, :timer, 0)
+      assert hold > NorthernWildsSadiesDeath.duration_ms()
+      shown = NorthernWildsCinematics.on_timer({:wreck, 7}, 7, ctx(nil))
+
+      assert Enum.map(shown, fn {:show_to, 7, who} -> {:hide_from, 7, who} end) ==
+               Enum.take_while(actions, &(elem(&1, 0) == :hide_from))
+
       assert hook.(3673, 2, nil) == :ok
       assert hook.(3673, 3, 2) == :ok
       assert hook.(3486, 2, 1) == :ok
@@ -163,12 +190,12 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
     end
   end
 
-  test "GC174: its eleven actors stand at the client's place for it and play the whole scene" do
+  test "GC174: its thirteen actors stand at the client's place for it and play the whole scene" do
     packets = packets(NorthernWildsSadiesDeath)
     actors = actors(packets)
 
     assert Enum.sort(Enum.map(actors, & &1.creature2_id)) ==
-             Enum.to_list(70_271..70_280) ++ [71_761]
+             Enum.to_list(70_271..70_280) ++ [70_283, 70_284, 71_761]
 
     {:ok, place} = Store.get_world_location(49_637)
 
@@ -179,6 +206,28 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
       assert_in_delta z, place.position2, 0.01
       assert [%{visual_effect_id: 45_237, delay: 0}] = effects(packets, actor.unit_id)
     end
+  end
+
+  test "GC174: at one cut the armed soldiers take the place of the settlers with their models" do
+    packets = packets(NorthernWildsSadiesDeath)
+    cuts = for %World.ServerCinematicCameraAttach{delay: d} <- packets, do: d
+
+    [swap] =
+      for {settler, soldier} <- [{70_278, 70_284}, {70_279, 70_283}], uniq: true do
+        {:ok, plain} = Store.get_creature_full(settler)
+        {:ok, armed} = Store.get_creature_full(soldier)
+        assert plain.creature2DisplayGroupId == armed.creature2DisplayGroupId
+        assert plain.itemIdDisplayItemRight == 0
+        assert armed.itemIdDisplayItemRight == 21
+
+        assert [{swap, true}] = visibility(packets, settler)
+        assert [{0, true}, {^swap, false}] = visibility(packets, soldier)
+        swap
+      end
+
+    # After the settler's last step above the ground and before the soldier's first.
+    assert swap in cuts
+    assert swap > 12_700 and swap < 34_100
   end
 
   test "GC174: the cameras are on the scene's camera model, one after the other" do
@@ -304,6 +353,13 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
       })
 
   defp quest(id, quest), do: get_in(MemoryStore.dump(id), [:quests, quest])
+
+  defp visibility(packets, creature) do
+    [guid] = for %{creature2_id: ^creature} = a <- actors(packets), do: a.unit_id
+
+    for %World.ServerCinematicActorVisibility{unit_id: ^guid} = v <- packets,
+        do: {v.delay, v.hide}
+  end
 
   # The first place of a Spline2 and its length in seconds.
   defp path(spline) do
