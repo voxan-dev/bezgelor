@@ -15,9 +15,10 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleShieldGenerator do
       `BezgelorWorld.Cinematic.CrimsonIsleOnCreate`. Nobody speaks.
 
   The shield itself is the island's sky. VisualEffect 36672 on the player fades to WorldSky 248, the one without it,
-  over 13 s; in the video the shield is faint 5 s to 7 s into the scene and gone from 9 s. It ends with the scene, and
-  the client's own ClientEvents 106 and 107 ("Crimson Isle - Q5573 Act 1 Sky Change") hold that sky from 1 s after
-  5573 or 5575 is achieved. After a test command without the quest the shield comes back.
+  over 13 s; in the video the shield is faint 5 s to 7 s into the scene and gone from 9 s. It is ended with the scene
+  (it has no length of its own and would keep the shield down for good). The client's own ClientEvents 106 and 107
+  ("Crimson Isle - Q5573 Act 1 Sky Change") hold that sky from 1 s after 5573 or 5575 is achieved; after a test
+  command without the quest the shield comes back.
 
   Guessed: the fades, and that the shield's sky effect starts with the scene.
   """
@@ -48,7 +49,7 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleShieldGenerator do
       visual_effect(@mute_game_audio, viewer.guid),
       visual_effect(@music, viewer.guid),
       visual_effect(@sounds, viewer.guid),
-      visual_effect(@shieldless_sky, viewer.guid)
+      visual_effect(@shieldless_sky, viewer.guid, duration: @duration, remove_on_camera_end: true)
     ])
   end
 end

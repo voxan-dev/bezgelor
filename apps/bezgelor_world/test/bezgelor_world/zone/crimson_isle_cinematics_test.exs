@@ -193,7 +193,24 @@ defmodule BezgelorWorld.Zone.CrimsonIsleCinematicsTest do
   end
 
   test "GC007: the sky without the shield fades in on the player" do
-    assert {36_672, 0} in effects(packets(CrimsonIsleShieldGenerator), @viewer.guid)
+    packets = packets(CrimsonIsleShieldGenerator)
+
+    assert [%{delay: 0, unit_id: unit, remove_on_camera_end: true, visual_effect_unique_id: id}] =
+             for(
+               %World.ServerCinematicVisualEffectAdd{visual_effect_id: 36_672} = e <- packets,
+               do: e
+             )
+
+    assert unit == @viewer.guid
+
+    # It has no length of its own: without an end it would hide the shield from every later viewing.
+    assert Enum.any?(
+             packets,
+             &match?(
+               %World.ServerCinematicVisualEffectEnd{visual_effect_unique_id: ^id, delay: 14_533},
+               &1
+             )
+           )
   end
 
   test "GC009: the map's weapon, and no second one, fires from both eyes three times" do
@@ -206,22 +223,27 @@ defmodule BezgelorWorld.Zone.CrimsonIsleCinematicsTest do
     fire = for {id, at} when id in [12_182, 12_184] <- effects(packets, weapon), do: {at, id}
 
     assert Enum.sort(fire) ==
-             for(at <- [11_250, 16_750, 23_950], id <- [12_182, 12_184], do: {at, id})
+             for(at <- [11_300, 16_789, 24_032], id <- [12_182, 12_184], do: {at, id})
 
     beams = for %World.ServerCinematicMissileActorAdd{} = b <- packets, do: b
 
     assert Enum.sort(Enum.map(beams, &{&1.delay, &1.spell4_client_missile_id})) ==
-             for(at <- [11_250, 16_750, 23_950], id <- [3444, 3445], do: {at, id})
+             for(at <- [11_300, 16_789, 24_032], id <- [3444, 3445], do: {at, id})
 
     for beam <- beams do
       assert beam.from_unit_id == weapon
-      assert %{creature2_id: 53_781, position: {x, _, z}} = actors[beam.to_unit_id]
+      assert %{creature2_id: 53_781} = actors[beam.to_unit_id]
+      path = if beam.spell4_client_missile_id == 3444, do: 10_161, else: 10_162
 
-      # In front of the eyes, which are 100 units from the prop's place along -x: on the ground of the base
-      # (+z) twice, then past the camera.
-      if beam.delay < 20_000,
-        do: assert(x - -7856.595 < -30 and z - -1357.637 > 10),
-        else: assert(x - -7856.595 > 100)
+      # The end runs along the client's own path for it, from the start and timed by its nodes.
+      assert [%{delay: 0, spline_id: ^path, spline_speed: -1.0}] =
+               for(
+                 %World.ServerCinematicActorSpline{} = r <- packets,
+                 r.unit_id == beam.to_unit_id,
+                 do: r
+               )
+
+      assert_in_delta spline_ms(path), CrimsonIsleEldanAnnihilator.duration_ms(), 50
 
       assert [%{delay: off}] =
                for(

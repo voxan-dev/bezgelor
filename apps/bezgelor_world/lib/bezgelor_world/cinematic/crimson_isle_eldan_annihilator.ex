@@ -24,14 +24,14 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
       beams are the Spell4ClientMissiles 3444 and 3445 (2.2 s, from 63 and from 64), the fire at the eyes the
       VisualEffects 12184 and 12182 (2 s; particles only, no beam).
 
-  A beam needs a unit to end at. The eyes turn while they fire, and `@salvos` has where they look in the middle of
-  each salvo, computed from the bones of the model's sequence: down at the ground twice, then level past the camera.
-  The prop stands unrotated, so an offset in the model is the same offset in the world. An actor without a model
-  (53781, as in `BezgelorWorld.Cinematic.OpeningDoorsGenesis`) stands at each. The beams start at the moving eyes and
-  end at a fixed place, where in the video the end moves too.
+  A beam needs a unit to end at. The client has the paths of both ends: the Spline2 rows 10161 and 10162 start at
+  the scene's origin and last 25.133 s, as the scene. Each lies in front of one eye through the three salvos (63 and
+  64, in that order) and stands still between them, and their jumps at 16.789 s and 24.032 s give the second and
+  third salvo's start. An actor without a model (53781, as in `BezgelorWorld.Cinematic.OpeningDoorsGenesis`) runs
+  along each, timed by the nodes (speed -1).
 
-  Guessed: that those beams are the ones retail used and where they end, which attachment holds which soldier, their
-  running animation (VisualEffect 45854, the sequence "Default_Run"), and the fades.
+  Guessed: that those two beams are the ones retail used, which attachment holds which soldier, their running
+  animation (VisualEffect 45854, the sequence "Default_Run"), and the fades.
   """
   use BezgelorWorld.Cinematic
 
@@ -57,12 +57,9 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
   @eye_fire [12_184, 12_182]
   @beam_end 53_781
   @beam_ms 2200
-  # {when, [{beam, where it ends, from @origin}]}
-  @salvos [
-    {11_250, [{3444, {-64.5, 0.0, 63.6}}, {3445, {-65.0, 0.0, 71.9}}]},
-    {16_750, [{3444, {-31.5, 0.0, 13.9}}, {3445, {-31.3, 0.0, 21.1}}]},
-    {23_950, [{3444, {141.3, 71.2, -84.5}}, {3445, {146.5, 71.7, -67.0}}]}
-  ]
+  # {the beam, the path of its end}
+  @beams [{3444, 10_161}, {3445, 10_162}]
+  @salvos [11_300, 16_789, 24_032]
 
   @cameras [{7, 0}, {8, 7033}, {9, 11_500}, {10, 16_633}]
   @crowd [21, 22, 23, 24, 68, 69, 70, 71, 72]
@@ -103,33 +100,44 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
   defp scene, do: [visual_effect(@whole_scene)]
 
   defp eye_fire do
-    for {at, _} <- @salvos, effect <- @eye_fire, do: visual_effect(effect, 0, delay: at)
+    for at <- @salvos, effect <- @eye_fire, do: visual_effect(effect, 0, delay: at)
   end
 
   defp add_beams(c, weapon) do
-    {x, y, z} = @origin
+    Enum.reduce(@beams, c, fn {missile, path}, c ->
+      beam_end = actor(@beam_end, 0x2, nil, @origin)
 
-    for {at, beams} <- @salvos, {missile, {dx, dy, dz}} <- beams, reduce: c do
-      c ->
-        target = actor(@beam_end, 0x2, nil, {x + dx, y + dy, z + dz})
-        beam = next_id()
+      run = %World.ServerCinematicActorSpline{
+        delay: 0,
+        unit_id: beam_end.unit_id,
+        spline_id: path,
+        spline_speed: -1.0,
+        spline_mode: 0,
+        use_rotation: false
+      }
 
-        c
-        |> add_actor(target)
-        |> add_keyframes([
-          %World.ServerCinematicMissileActorAdd{
-            delay: at,
-            missile_actor_unit_id: beam,
-            from_unit_id: weapon.unit_id,
-            to_unit_id: target.unit_id,
-            spell4_client_missile_id: missile
-          },
-          %World.ServerCinematicMissileActorRemove{
-            delay: min(at + @beam_ms, @duration),
-            missile_actor_unit_id: beam
-          }
-        ])
-    end
+      c
+      |> add_actor(%{beam_end | extra: [run]})
+      |> add_keyframes(Enum.flat_map(@salvos, &beam(&1, missile, weapon, beam_end)))
+    end)
+  end
+
+  defp beam(at, missile, weapon, beam_end) do
+    id = next_id()
+
+    [
+      %World.ServerCinematicMissileActorAdd{
+        delay: at,
+        missile_actor_unit_id: id,
+        from_unit_id: weapon.unit_id,
+        to_unit_id: beam_end.unit_id,
+        spell4_client_missile_id: missile
+      },
+      %World.ServerCinematicMissileActorRemove{
+        delay: min(at + @beam_ms, @duration),
+        missile_actor_unit_id: id
+      }
+    ]
   end
 
   defp add_crowd(c, rig) do
