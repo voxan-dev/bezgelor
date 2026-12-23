@@ -25,9 +25,10 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
       VisualEffects 12184 and 12182 (2 s; particles only, no beam).
 
   A beam needs a unit to end at. The eyes turn while they fire, and `@salvos` has where they look in the middle of
-  each salvo, computed from the bones of the model's sequence: down at the ground twice, then level past the ship. An
-  actor without a model (53781, as in `BezgelorWorld.Cinematic.OpeningDoorsGenesis`) stands at each. The beams start
-  at the moving eyes and end at a fixed place, where in the video the end moves too.
+  each salvo, computed from the bones of the model's sequence: down at the ground twice, then level past the camera.
+  The prop stands unrotated, so an offset in the model is the same offset in the world. An actor without a model
+  (53781, as in `BezgelorWorld.Cinematic.OpeningDoorsGenesis`) stands at each. The beams start at the moving eyes and
+  end at a fixed place, where in the video the end moves too.
 
   Guessed: that those beams are the ones retail used and where they end, which attachment holds which soldier, their
   running animation (VisualEffect 45854, the sequence "Default_Run"), and the fades.
@@ -58,9 +59,9 @@ defmodule BezgelorWorld.Cinematic.CrimsonIsleEldanAnnihilator do
   @beam_ms 2200
   # {when, [{beam, where it ends, from @origin}]}
   @salvos [
-    {11_250, [{3444, {64.5, 0.0, -63.6}}, {3445, {65.0, 0.0, -71.9}}]},
-    {16_750, [{3444, {31.5, 0.0, -13.9}}, {3445, {31.3, 0.0, -21.1}}]},
-    {23_950, [{3444, {-46.1, 67.4, 54.6}}, {3445, {-50.1, 67.5, 41.4}}]}
+    {11_250, [{3444, {-64.5, 0.0, 63.6}}, {3445, {-65.0, 0.0, 71.9}}]},
+    {16_750, [{3444, {-31.5, 0.0, 13.9}}, {3445, {-31.3, 0.0, 21.1}}]},
+    {23_950, [{3444, {141.3, 71.2, -84.5}}, {3445, {146.5, 71.7, -67.0}}]}
   ]
 
   @cameras [{7, 0}, {8, 7033}, {9, 11_500}, {10, 16_633}]

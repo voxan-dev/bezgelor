@@ -215,7 +215,13 @@ defmodule BezgelorWorld.Zone.CrimsonIsleCinematicsTest do
 
     for beam <- beams do
       assert beam.from_unit_id == weapon
-      assert %{creature2_id: 53_781} = actors[beam.to_unit_id]
+      assert %{creature2_id: 53_781, position: {x, _, z}} = actors[beam.to_unit_id]
+
+      # In front of the eyes, which are 100 units from the prop's place along -x: on the ground of the base
+      # (+z) twice, then past the camera.
+      if beam.delay < 20_000,
+        do: assert(x - -7856.595 < -30 and z - -1357.637 > 10),
+        else: assert(x - -7856.595 > 100)
 
       assert [%{delay: off}] =
                for(
