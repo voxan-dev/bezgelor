@@ -3125,7 +3125,11 @@ docs/research/2026-10-14-death-and-flavour.md.
 - `Instance Holo-Crypts: the start; a Holo-Crypt an objective names once it succeeded (Stormtalon's
   Lair 4867 "Enable the Invoker's Holocrypt"); the place of every boss the group defeated` — patch
   notes: Datascape holocrypts unlocked after mini-bosses (2014-07-01), Skullcano's outside
-  Mordechai's room (2014-07-31) — `HoloCrypt.instance/2` — derived (named), guess (boss places)
+  Mordechai's room (2014-07-31) — `HoloCrypt.instance/2` — derived (named), guess (boss places). The
+  objective's text is the client's (the instance files carry none: until upstream #3124 no objective
+  counted, and every death went back to the start). It reaches the instances whose objectives have a place:
+  Stormtalon's Lair, Ruins of Kel Voreth, Skullcano, Sanctuary of the Swordmaiden, Ultimate Protogames,
+  Crimelords of Whitevale and the Malgrave Trail; the raids' objectives have none yet
 - `Tutorial Holo-Crypts: in a tutorial instance (the New Player Experience) the arrival of each
   stage the player's faction uses (the instance data's tutorial.locations: the cryo start, the
   faction's combat lane, the skyplot, the Solitude of Secrets, the faction's docking bay) is also a

@@ -54,6 +54,7 @@ defmodule BezgelorWorld.HoloCrypt do
   """
 
   alias BezgelorData.Instances, as: InstanceData
+  alias BezgelorData.PublicEvents
   alias BezgelorData.Store
   alias BezgelorData.ZoneMap
   alias BezgelorWorld.BindPoint
@@ -208,12 +209,23 @@ defmodule BezgelorWorld.HoloCrypt do
   @doc "Is this instance objective a Holo-Crypt checkpoint (named, or a defeated boss)?"
   @spec checkpoint?(map()) :: boolean()
   def checkpoint?(o) do
-    text = o["text"] || ""
+    text = o["text"] || client_text(o)
     position? = match?([_, _, _], o["position"])
 
     position? and
       (Regex.match?(@named, text) or (o["type"] == 0 and (o["creature_ids"] || []) != [] and String.starts_with?(text, "Defeat")))
   end
+
+  # The instance files hold no client text, so the objective's own comes from the client's table. (Until then no
+  # objective was a checkpoint in any instance: a death after two bosses woke the player at the entrance, upstream #3124.)
+  defp client_text(%{"event_id" => event, "objective_id" => id}) when is_integer(event) and is_integer(id) do
+    case PublicEvents.objective(event, id) do
+      nil -> ""
+      objective -> PublicEvents.objective_text(objective)
+    end
+  end
+
+  defp client_text(_o), do: ""
 
   # -- helpers ---------------------------------------------------------------------
 

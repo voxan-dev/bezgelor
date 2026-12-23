@@ -110,6 +110,22 @@ defmodule BezgelorWorld.DeathRulesTest do
       refute HoloCrypt.checkpoint?(Enum.at(doc["objectives"], 2))
     end
 
+    # (upstream #3124: the instance files carry no text, so no objective was a checkpoint and every death in the
+    # instance went back to its entrance)
+    test "instance: with the real data, a defeated boss is a checkpoint (Ruins of Kel Voreth)" do
+      %{"objectives" => objectives} = BezgelorData.Instances.for_world(1336)
+      assert for(o <- objectives, HoloCrypt.checkpoint?(o), do: o["objective_id"]) == [444, 446]
+
+      # dead at Trogun's forge
+      ctx = %{world_id: 1336, position: {-16.0, -737.1, 1000.5}}
+      assert {:ok, %{position: entrance}, "the start of this place"} = HoloCrypt.instance(ctx, fn _ -> false end)
+      assert {:ok, %{position: {596.36, -882.84, 976.53} = drokk}, _} = HoloCrypt.instance(ctx, &(&1 in [444, 446]))
+      refute drokk == entrance
+      # dead at Drokk, only Grond down
+      assert {:ok, %{position: {195.41, -899.36, 225.65}}, _} =
+               HoloCrypt.instance(%{ctx | position: {595.0, -882.8, 914.0}}, &(&1 == 444))
+    end
+
     test "instance: where the data places Holo-Crypts the dead wake in front of the nearest (Protogames Academy)" do
       # The stations are placed and turned by hand on the client (`routes.holocrypts`), so they are read from the data:
       # the first platform's, Gromka's platform's, the Seminar's and the Review Zone's.
