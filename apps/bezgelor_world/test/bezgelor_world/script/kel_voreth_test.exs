@@ -406,6 +406,11 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
   defp flat({x, _, z}, {a, _, c}), do: :math.sqrt((x - a) ** 2 + (z - c) ** 2)
 
+  defp position_of(zone, guid) do
+    state = :sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1)))
+    BezgelorWorld.Zone.CreatureCombat.current_position(state.zone_creatures.creatures[guid], System.monotonic_time(:millisecond))
+  end
+
   defp player_health(zone, player) do
     {:ok, e} = Instance.get_entity(zone, player)
     e.health
@@ -616,7 +621,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     end
 
     # (normal: a community tester's report of retail; veteran: video, 25.7 s after Reloaded)
-    test "the Bombshell stage: on normal the map script runs it (he walks to his gate first); 26 s on veteran" do
+    test "the Bombshell stage: on normal the map script runs it (he teleports to his gate first); 26 s on veteran" do
       %{on_enter: normal} = Enum.find(spec_for(@drokk).phases, &(&1.id == "2"))
       assert Enum.any?(normal, &match?({:signal, :map, "drokk_away", %{"boss" => "bombs"}}, &1)), inspect(normal, limit: 4)
       refute Enum.any?(normal, &match?({:timer, {:enter_phase, _}, _}, &1)), "the last Bombshell ends it, not a timer"
@@ -657,7 +662,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       health_pct(zone, guid, player, 78)
       assert state_of(zone, guid).phase == "2"
-      # invulnerable while he is gone; the map script walks him to his gate and runs the stage (the map script's test)
+      # invulnerable while he is gone; the map script puts him at his gate and runs the stage (the map script's test)
       assert {:error, :invulnerable} = damage(zone, guid, player, 5)
       assert_action(zone, {:signal, :map, "drokk_away", %{"boss" => "bombs"}})
     end
@@ -1400,7 +1405,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert Enum.sort(Enum.uniq(kinds)) == [32_555, 32_618], "both stood there: #{inspect(kinds)}"
     end
 
-    # A community tester's report of retail (normal): at 80 % and at 50 % Drokk walks to his gate and is gone; the
+    # A community tester's report of retail (normal): at 80 % and at 50 % Drokk teleports to his gate and is gone; the
     # Bombshells fly out of it to a grid with no free spot, he is back when the last is gone; the constructs come out
     # one by one, each called on a player; below 50 % three Bombshells fly to players; phase 3's first wave goes on
     # until a player is in melee range.
@@ -1412,11 +1417,18 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(fn -> creatures_of(zone, @drokk, {596.0, -882.83, 960.0}, 1.0) != [] end, 3_000)
 
       Instance.scripts(zone, {:signal_maps, "drokk_away", %{"boss" => "bombs"}})
-      assert_action(zone, {:move_to, _, ^gate, 7.0}, 2_000)
-      drokk = Enum.find_value(actions(zone), fn {_, {:move_to, guid, ^gate, 7.0}} -> guid; _ -> nil end)
-      assert_action(zone, {:set_flags, ^drokk, %{stationary: false, vanished: true}})
-      trigger(zone, "RuinsOfKelVoreth", :on_timer, [{:drokk_gone, "bombs"}, nil])
+      assert_action(zone, {:set_flags, _, %{stationary: false, vanished: true}}, 2_000)
+      drokk = Enum.find_value(actions(zone), fn {_, {:set_flags, guid, %{vanished: true}}} -> guid; _ -> nil end)
+      # (he teleports: at the gate within a second, 26 m off, and never on the way there)
+      seen = for _ <- 1..20, do: (Process.sleep(50); position_of(zone, drokk))
+      assert flat(List.last(seen), gate) < 0.5, "not at his gate: #{inspect(List.last(seen))}"
+      assert Enum.all?(seen, &(flat(&1, gate) < 0.5 or flat(&1, {596.0, -882.83, 960.0}) < 3.0)), "he walked: #{inspect(seen)}"
+      refute Enum.any?(actions(zone), &match?({_, {:move_to, ^drokk, _, _}}, &1))
+      effects = for {_, {:cast, ^drokk, id, ^drokk}} <- actions(zone), do: id
+      assert Enum.sort(effects) == [29_569, 45_856], "the teleport's effects, out and in"
       assert_action(zone, {:hide_from, :players, ^drokk}, 2_000)
+      # (the effects are casts, which end a hold: he is held again after each)
+      assert Instance.get_creature(zone, drokk).casting_until - System.monotonic_time(:millisecond) > 60_000
       # (the grid: no gap once their 16 m circles are out)
       spots = Dungeon.bomb_spots()
       assert length(spots) > 10
@@ -1998,6 +2010,39 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       before = step.()
       assert struck.(1_500) == [], "a pulse struck where the beam was"
       assert step.() >= before + 2, "the channel pulsed on"
+    end
+
+    # A community tester (retail footage): for Enslave he teleports to one place, about 20 m before his gate.
+    test "Drokk teleports to one place before Enslave and casts it there" do
+      place = {591.0, -882.83, 965.0}
+      assert_in_delta flat(place, {596.75, -882.83, 986.50}), 20.0, 3.0
+
+      # his own encounter as in production: the teleport and Enslave, 1 s apart as in the data
+      base = spec_for(@drokk)
+      ours = ["Teleport to Enslave's place", "Enslave"]
+      pair = Enum.filter(base.abilities, &(&1.name in ours))
+      assert [%{first_ms: 11_000, every_ms: 70_000}, %{first_ms: 12_000, every_ms: 70_000}] = Enum.sort_by(pair, & &1.first_ms)
+      # (the others stay in the list, far off: an ability's timer names its place in it)
+      spec = %{base | abilities: Enum.map(base.abilities, &%{&1 | first_ms: if(&1.name in ours, do: &1.first_ms - 10_500, else: 600_000)})}
+
+      zone =
+        start_zone(
+          scripts: [{:map, :all, Spawner, nil}, {:map, :all, Dungeon, nil}, {:creature, [@drokk], Encounter, spec}],
+          instance: %{kind: :dungeon, owner: nil, difficulty: 0, defeated: []}
+        )
+
+      from = {596.0, -882.83, 925.0}
+      player = join(zone, position: {596.0, -882.83, 921.0})
+      Instance.scripts(zone, {:signal_maps, :spawn, {@drokk, from, 25}})
+      guid = eventually(fn -> with [c | _] <- creatures_of(zone, @drokk, from, 5.0), do: c.entity.guid end, 3_000)
+      {:ok, :damaged, _} = damage(zone, guid, player, 1)
+      trigger(zone, "Slavemaster Drokk", :on_signal, [:phase, "3"])
+
+      await_spell_start(39_201, 5_000)
+      # (his hold ends 0.2 s before the cast begins: a step)
+      assert flat(position_of(zone, guid), place) < 2.5, "Enslave at #{inspect(position_of(zone, guid))}"
+      # (the cast goes through: the players are put at their places when it is done)
+      assert_action(zone, {:push, ^player, _}, 4_000)
     end
 
     test "Enslave: each player is put at a place of their own, with an Enslavement Unit that holds only them" do
