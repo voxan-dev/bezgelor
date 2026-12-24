@@ -10903,7 +10903,7 @@
       383.48
      ],
      "yaw": 1.8275,
-     "reached_m": 40
+     "reached_m": 80
     },
     {
      "name": "the way to the Exanite Forges",
@@ -10913,7 +10913,7 @@
       609.15
      ],
      "yaw": 3.1416,
-     "reached_m": 40
+     "reached_m": 80
     },
     {
      "name": "the way to Drokk",
@@ -10923,7 +10923,7 @@
       930.41
      ],
      "yaw": -0.3278,
-     "reached_m": 40
+     "reached_m": 80
     },
     {
      "name": "the way to Trogun",
@@ -10933,11 +10933,11 @@
       872.2
      ],
      "yaw": 1.5425,
-     "reached_m": 40
+     "reached_m": 80
     }
    ],
    "provenance": "derived",
-   "basis": "Where a player who dies wakes: the nearest of the places the group has reached. The Holo-Crypts are part of the map: the client's area files of OsunDungeon hold exactly five props PRP_Holocrypt_000 (2137797, 1781085, 1781083, 7011346, 7011347). In front of each, 4 to 6 m off, lies a WorldLocation2 that nothing else in the tables uses (40297, 28078, 25604, 50122, 50123): the player wakes there (derived), facing away from the prop (its yaw; guess). `reached_m`: a Holo-Crypt counts once a living player has been within 40 m of it (guess; no source says how retail opened them)."
+   "basis": "Where a player who dies wakes: the nearest of the places the group has reached. The Holo-Crypts are part of the map: the client's area files of OsunDungeon hold exactly five props PRP_Holocrypt_000 (2137797, 1781085, 1781083, 7011346, 7011347). In front of each, 4 to 6 m off, lies a WorldLocation2 that nothing else in the tables uses (40297, 28078, 25604, 50122, 50123): the player wakes there (derived), facing away from the prop (its yaw; guess). `reached_m`: a Holo-Crypt counts once a living player has been within 80 m of it (guess; no source says how retail opened them; at 40 m a group that kept to the far side of the ruins, 46 m off, passed theirs by: a community tester)."
   }
  }
 }

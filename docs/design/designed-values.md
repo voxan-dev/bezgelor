@@ -3526,10 +3526,11 @@ docs/research/2026-10-14-death-and-flavour.md.
   counted, and every death went back to the start). It reaches the instances whose objectives have a place:
   Stormtalon's Lair, Skullcano, Sanctuary of the Swordmaiden, Ultimate Protogames,
   Crimelords of Whitevale and the Malgrave Trail; the raids' objectives have none yet
-- `Ruins of Kel Voreth's Holo-Crypts: its own five, each once a living player has been within 40 m of it` — the
+- `Ruins of Kel Voreth's Holo-Crypts: its own five, each once a living player has been within 80 m of it` — the
   client's area files hold exactly five props PRP_Holocrypt_000, and 4 to 6 m in front of each lies a
   WorldLocation2 nothing else uses (40297, 28078, 25604, 50122, 50123): the player wakes there, facing away from the
-  prop (derived; the facing a guess). That reaching one opens it, and the 40 m, are guesses: a boss's death would
+  prop (derived; the facing a guess). That reaching one opens it, and the 80 m, are guesses (at 40 m a community tester passed the ruins' one by,
+  46 m off, and woke at the entrance): a boss's death would
   open Trogun's while the forges still stand, and a death at the first forge would lead past them all —
   `routes.holocrypts` (`reached_m`), `{:reach_holocrypt, name}`, `HoloCrypt.instance/2` — derived / guess
 - `Tutorial Holo-Crypts: in a tutorial instance (the New Player Experience) the arrival of each
