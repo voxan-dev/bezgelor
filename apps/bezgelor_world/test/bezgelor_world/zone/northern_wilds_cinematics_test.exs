@@ -74,7 +74,7 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
 
       burn(zone, guid, third)
 
-      assert <<7::little-16, 2::little-16, 89_333::little-32, 174::little-16, _::binary>> =
+      assert <<7::little-16, 2::little-16, 90_833::little-32, 174::little-16, _::binary>> =
                await_packet(:server_cinematic_notify, 6_000)
 
       assert quest(id, 3673).state == 2
@@ -198,13 +198,14 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
              Enum.to_list(70_271..70_280) ++ [70_283, 70_284, 71_761]
 
     {:ok, place} = Store.get_world_location(49_637)
+    lead = NorthernWildsSadiesDeath.lead_ms()
 
     for actor <- actors do
       {x, y, z} = actor.position
       assert_in_delta x, place.position0, 0.01
       assert_in_delta y, place.position1, 0.01
       assert_in_delta z, place.position2, 0.01
-      assert [%{visual_effect_id: 45_237, delay: 0}] = effects(packets, actor.unit_id)
+      assert [%{visual_effect_id: 45_237, delay: ^lead}] = effects(packets, actor.unit_id)
     end
   end
 
@@ -227,7 +228,21 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
 
     # After the settler's last step above the ground and before the soldier's first.
     assert swap in cuts
-    assert swap > 12_700 and swap < 34_100
+    lead = NorthernWildsSadiesDeath.lead_ms()
+    assert swap > lead + 12_700 and swap < lead + 34_100
+  end
+
+  test "GC174: the scene, its sound and its cuts start behind the black of the opening fade" do
+    lead = NorthernWildsSadiesDeath.lead_ms()
+    packets = packets(NorthernWildsSadiesDeath)
+
+    assert %{duration_start: out, duration_mid: black} =
+             Enum.find(packets, &match?(%World.ServerCinematicCamera{delay: 0}, &1))
+
+    assert out < lead and out + black == lead
+    assert [0, second | _] = for(%World.ServerCinematicCameraAttach{delay: d} <- packets, do: d)
+    assert second == lead + 3633
+    assert length_of(packets) == lead + 89_333
   end
 
   test "GC174: the cameras are on the scene's camera model, one after the other" do
@@ -244,11 +259,12 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
   end
 
   test "both story scenes mute the game and play their own sound on the player from the start" do
-    for {module, sound} <- [{NorthernWildsSadiesDeath, 50_826}, {NorthernWildsDeparture, 7647}] do
-      at_start =
-        for %{delay: 0} = e <- effects(packets(module), @viewer.guid), do: e.visual_effect_id
-
-      assert at_start == [21_853, sound]
+    for {module, sound, start} <- [
+          {NorthernWildsSadiesDeath, 50_826, NorthernWildsSadiesDeath.lead_ms()},
+          {NorthernWildsDeparture, 7647, 0}
+        ] do
+      played = for e <- effects(packets(module), @viewer.guid), do: {e.visual_effect_id, e.delay}
+      assert played == [{21_853, 0}, {sound, start}]
     end
   end
 

@@ -20,16 +20,24 @@ defmodule BezgelorWorld.Cinematic.NorthernWildsSadiesDeath do
     * the sound is 50826 ("GC174_SadiesDeath_FullMix": voices, music and all), with 21853 muting the game's audio, as in
       `BezgelorWorld.Cinematic.LevianBayStarCommStation`. The client has no subtitles for it, and the video shows none.
 
-  Chosen here: which cut the soldiers come in at, 17.2 s. Guessed: the fades at the start and the end.
+  The scene starts 1.5 s into the cinematic, behind the black of the opening fade: each actor's animation starts when
+  its model is ready, and started at once they ran about a tenth of a second apart (a community tester saw Deadeye's
+  hand in Sadie's belly). Deadeye and Sadie walk arm in arm from 10.9 to 17.2 s, his hand 16 cm from her spine all the
+  way, and 7 cm if the two are 0.1 s apart. The times above are the scene's own.
+
+  Chosen here: that 1.5 s, and which cut the soldiers come in at, 17.2 s. Guessed: the fades at the start and the end.
   """
   use BezgelorWorld.Cinematic
 
   @origin {4353.266, -747.386, -5594.562}
+  # The models load before the scene starts.
+  @lead 1500
+
   @cameras_model 70_271
   @cast Enum.to_list(70_272..70_277) ++ [70_280, 71_761]
   # {the settler, the soldier who takes their place}
   @doubles [{70_278, 70_284}, {70_279, 70_283}]
-  @soldiers_from 17_200
+  @soldiers_from @lead + 17_200
 
   @whole_scene 45_237
   @full_mix 50_826
@@ -69,7 +77,7 @@ defmodule BezgelorWorld.Cinematic.NorthernWildsSadiesDeath do
     {38, 81_067},
     {39, 85_167}
   ]
-  @duration 89_333
+  @duration @lead + 89_333
 
   @impl true
   def build(viewer) do
@@ -77,12 +85,12 @@ defmodule BezgelorWorld.Cinematic.NorthernWildsSadiesDeath do
 
     scene =
       new(id: 174, duration: @duration, flags: 0x7, cancel: 2)
-      |> start_transition(transition(0, 0x1, 2, 1000, 0, 1500))
+      |> start_transition(transition(0, 0x1, 2, 500, 1000, 1500))
       |> end_transition(transition(@duration - 1000, 0x0, 0, 1000, 0, 1000))
-      |> add_actor(rig, [visual_effect(@whole_scene)])
+      |> add_actor(rig, whole_scene())
 
     scene =
-      Enum.reduce(@cast, scene, &add_actor(&2, stand(&1), [visual_effect(@whole_scene)]))
+      Enum.reduce(@cast, scene, &add_actor(&2, stand(&1), whole_scene()))
 
     @doubles
     |> Enum.reduce(scene, fn {settler, soldier}, c ->
@@ -90,21 +98,29 @@ defmodule BezgelorWorld.Cinematic.NorthernWildsSadiesDeath do
       soldier = stand(soldier)
 
       c
-      |> add_actor(settler, [visual_effect(@whole_scene)])
+      |> add_actor(settler, whole_scene())
       |> actor_visibility(settler, @soldiers_from, true)
-      |> add_actor(soldier, [visual_effect(@whole_scene)])
+      |> add_actor(soldier, whole_scene())
       |> actor_visibility(soldier, 0, true)
       |> actor_visibility(soldier, @soldiers_from, false)
     end)
-    |> add_rig_shots(rig, @cameras)
+    |> add_rig_shots(
+      rig,
+      for({camera, at} <- @cameras, do: {camera, if(at > 0, do: @lead + at, else: 0)})
+    )
     |> add_keyframes([
       visual_effect(@mute_game_audio, viewer.guid),
-      visual_effect(@full_mix, viewer.guid)
+      visual_effect(@full_mix, viewer.guid, delay: @lead)
     ])
   end
 
   @doc "The scene's length (ms)."
   def duration_ms, do: @duration
+
+  @doc "When the scene starts, behind the opening fade (ms)."
+  def lead_ms, do: @lead
+
+  defp whole_scene, do: [visual_effect(@whole_scene, 0, delay: @lead)]
 
   defp stand(creature), do: actor(creature, 0x6, :math.pi(), @origin)
 end
