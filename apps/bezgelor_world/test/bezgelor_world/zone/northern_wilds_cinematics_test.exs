@@ -74,7 +74,7 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
 
       burn(zone, guid, third)
 
-      assert <<7::little-16, 2::little-16, 90_833::little-32, 174::little-16, _::binary>> =
+      assert <<7::little-16, 2::little-16, 92_333::little-32, 174::little-16, _::binary>> =
                await_packet(:server_cinematic_notify, 6_000)
 
       assert quest(id, 3673).state == 2
@@ -190,12 +190,12 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
     end
   end
 
-  test "GC174: its thirteen actors stand at the client's place for it and play the whole scene" do
+  test "GC174: its actors stand at the client's place for it and play the whole scene" do
     packets = packets(NorthernWildsSadiesDeath)
     actors = actors(packets)
 
     assert Enum.sort(Enum.map(actors, & &1.creature2_id)) ==
-             Enum.to_list(70_271..70_280) ++ [70_283, 70_284, 71_761]
+             [70_271] ++ Enum.to_list(70_271..70_280) ++ [70_280, 70_283, 70_284, 71_761]
 
     {:ok, place} = Store.get_world_location(49_637)
     lead = NorthernWildsSadiesDeath.lead_ms()
@@ -205,7 +205,7 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
       assert_in_delta x, place.position0, 0.01
       assert_in_delta y, place.position1, 0.01
       assert_in_delta z, place.position2, 0.01
-      assert [%{visual_effect_id: 45_237, delay: ^lead}] = effects(packets, actor.unit_id)
+      assert [%{visual_effect_id: 45_237, delay: ^lead} | _] = effects(packets, actor.unit_id)
     end
   end
 
@@ -245,17 +245,45 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
     assert length_of(packets) == lead + 89_333
   end
 
-  test "GC174: the cameras are on the scene's camera model, one after the other" do
+  test "GC174: the cameras are on the scene's camera models, one after the other" do
     packets = packets(NorthernWildsSadiesDeath)
-    [rig] = for %{creature2_id: 70_271} = a <- actors(packets), do: a.unit_id
+    [rig, finale_rig] = guids(packets, 70_271)
     shots = for %World.ServerCinematicCameraAttach{} = a <- packets, do: a
 
-    assert Enum.all?(shots, &(&1.parent_unit_id == rig))
     assert Enum.map(shots, & &1.attach_id) == Enum.to_list(7..39) -- [27]
+
+    assert Enum.map(shots, & &1.parent_unit_id) ==
+             List.duplicate(rig, 30) ++ [finale_rig, finale_rig]
+
     delays = Enum.map(shots, & &1.delay)
     assert hd(delays) == 0
     assert delays == delays |> Enum.uniq() |> Enum.sort()
     assert List.last(delays) < length_of(packets)
+  end
+
+  test "GC174: every actor starts each take at its cut; two play the last two takes without a break" do
+    packets = packets(NorthernWildsSadiesDeath)
+    lead = NorthernWildsSadiesDeath.lead_ms()
+    cuts = for %World.ServerCinematicCameraAttach{delay: d} <- packets, d > 0, do: d
+    finale = lead + 81_067
+    finale_actors = for id <- [70_271, 70_280], do: packets |> guids(id) |> List.last()
+
+    for actor <- actors(packets) do
+      [whole | takes] = effects(packets, actor.unit_id)
+      assert {whole.visual_effect_id, whole.delay} == {45_237, lead}
+
+      if actor.unit_id in finale_actors do
+        assert takes == []
+      else
+        assert Enum.map(takes, & &1.delay) == Enum.take_while(cuts, &(&1 < finale))
+
+        assert takes |> Enum.uniq_by(& &1.visual_effect_id) |> length() == length(takes)
+      end
+    end
+
+    [deadeye, finale_deadeye] = guids(packets, 70_280)
+    assert [{^finale, true}] = visibility_of(packets, deadeye)
+    assert [{0, true}, {^finale, false}] = visibility_of(packets, finale_deadeye)
   end
 
   test "both story scenes mute the game and play their own sound on the player from the start" do
@@ -370,9 +398,15 @@ defmodule BezgelorWorld.Zone.NorthernWildsCinematicsTest do
 
   defp quest(id, quest), do: get_in(MemoryStore.dump(id), [:quests, quest])
 
-  defp visibility(packets, creature) do
-    [guid] = for %{creature2_id: ^creature} = a <- actors(packets), do: a.unit_id
+  defp guids(packets, creature),
+    do: for(%{creature2_id: ^creature} = a <- actors(packets), do: a.unit_id)
 
+  defp visibility(packets, creature) do
+    [guid] = guids(packets, creature)
+    visibility_of(packets, guid)
+  end
+
+  defp visibility_of(packets, guid) do
     for %World.ServerCinematicActorVisibility{unit_id: ^guid} = v <- packets,
         do: {v.delay, v.hide}
   end
