@@ -38,6 +38,7 @@ defmodule BezgelorWorld.Script.Commands do
     "northern_wilds" => BezgelorWorld.Cinematic.NorthernWildsOnCreate,
     "northern_wilds_tower" => BezgelorWorld.Cinematic.NorthernWildsEmpoweredTower,
     "northern_wilds_sadie" => BezgelorWorld.Cinematic.NorthernWildsSadiesDeath,
+    "northern_wilds_sadie_b" => BezgelorWorld.Cinematic.NorthernWildsSadiesDeathTakes,
     "northern_wilds_departure" => BezgelorWorld.Cinematic.NorthernWildsDeparture,
     "northern_wilds_vista_signal" => BezgelorWorld.Cinematic.NorthernWildsSignalForHelp,
     "northern_wilds_vista_survivors" => BezgelorWorld.Cinematic.NorthernWildsDirectSurvivors,
