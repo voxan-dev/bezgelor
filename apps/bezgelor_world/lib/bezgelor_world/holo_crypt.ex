@@ -48,7 +48,10 @@ defmodule BezgelorWorld.HoloCrypt do
   Academy) uses those alone: the player wakes in front of the nearest
   (`docs/design/designed-values.md`). A station with an `after` objective counts once that
   objective has succeeded, and one with `until` until that one has (Evil from the Ether: the part of the
-  ship the group has reached and can still walk to).
+  ship the group has reached and can still walk to). One with
+  `reached_m` counts once a living player has stood that near to it (Ruins of Kel Voreth: the instance's
+  script says so, `{:reach_holocrypt, name}`), so a death carries nobody past a part of the dungeon the
+  group has not walked through.
 
   Returns `{:ok, location, label}` with a teleport location, or nil.
   """
@@ -125,7 +128,8 @@ defmodule BezgelorWorld.HoloCrypt do
   @doc """
   The nearest Holo-Crypt of an instance the group has reached. `ctx`:
   `world_id`, `position`; `succeeded?` is a function telling whether a public
-  event objective succeeded. Tests may pass `instance` (the instance document).
+  event objective succeeded. `reached_holocrypts` (optional): the names of the stations the group has
+  reached (`reached_m`). Tests may pass `instance` (the instance document).
   """
   @spec instance(map(), (non_neg_integer() -> boolean())) :: {:ok, map(), String.t()} | nil
   def instance(ctx, succeeded?) do
@@ -160,7 +164,8 @@ defmodule BezgelorWorld.HoloCrypt do
     candidates =
       for %{"position" => [x, y, z]} = s <- stations,
           s["after"] == nil or succeeded?.(s["after"]),
-          s["until"] == nil or not succeeded?.(s["until"]) do
+          s["until"] == nil or not succeeded?.(s["until"]),
+          s["reached_m"] == nil or MapSet.member?(ctx[:reached_holocrypts] || MapSet.new(), s["name"]) do
         yaw = (s["yaw"] || 0) / 1
         at = {Float.round(x - :math.sin(yaw) * ahead, 2), y / 1, Float.round(z - :math.cos(yaw) * ahead, 2)}
         {{x / 1, y / 1, z / 1}, location(ctx.world_id, at, yaw), "the Holo-Crypt of this place"}

@@ -145,6 +145,8 @@ defmodule BezgelorWorld.Script.Actions do
       creature whose script set any flag otherwise gives up: a unit a script only walks out and turns hostile)
       `vanished` (`true`: it keeps the players it fights while hidden from them, `{:hide_from, ...}`; without it a
       creature its players no longer see drops them and resets, `Zone.CreatureCombat`)
+    * `{:reach_holocrypt, name}` - the group has reached this Holo-Crypt of the instance's data: the dead may wake
+      there from now on (`routes.holocrypts`, a station with `reached_m`; `BezgelorWorld.HoloCrypt`)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
     * `{:set_run_speed, who, metres_per_second}` - the pace it chases and runs home at, in place of its
@@ -362,7 +364,7 @@ defmodule BezgelorWorld.Script.Actions do
   """
 
   @verbs ~w(say yell whisper emote spawn despawn cast apply_aura move_to patrol pause_patrol stop stop_casting hold
-            set_faction set_flags set_leash set_run_speed auto_attack set_interrupt_armor fixate engage show_fight threat_reset
+            set_faction set_flags reach_holocrypt set_leash set_run_speed auto_attack set_interrupt_armor fixate engage show_fight threat_reset
             evade set_health kill door advance_objective reset_objective quest_objective teleport objective_teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
             path_mission finish keep_used companion dismiss_companion start_script quest_push quest_finish tutorial match lua_event remove_aura visual visual_effect fade fade_end leave_instance screen_effect screen_effect_end visual_effect_end pvp hurt push

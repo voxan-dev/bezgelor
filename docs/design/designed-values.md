@@ -3524,8 +3524,14 @@ docs/research/2026-10-14-death-and-flavour.md.
   Mordechai's room (2014-07-31) — `HoloCrypt.instance/2` — derived (named), guess (boss places). The
   objective's text is the client's (the instance files carry none: until upstream #3124 no objective
   counted, and every death went back to the start). It reaches the instances whose objectives have a place:
-  Stormtalon's Lair, Ruins of Kel Voreth, Skullcano, Sanctuary of the Swordmaiden, Ultimate Protogames,
+  Stormtalon's Lair, Skullcano, Sanctuary of the Swordmaiden, Ultimate Protogames,
   Crimelords of Whitevale and the Malgrave Trail; the raids' objectives have none yet
+- `Ruins of Kel Voreth's Holo-Crypts: its own five, each once a living player has been within 40 m of it` — the
+  client's area files hold exactly five props PRP_Holocrypt_000, and 4 to 6 m in front of each lies a
+  WorldLocation2 nothing else uses (40297, 28078, 25604, 50122, 50123): the player wakes there, facing away from the
+  prop (derived; the facing a guess). That reaching one opens it, and the 40 m, are guesses: a boss's death would
+  open Trogun's while the forges still stand, and a death at the first forge would lead past them all —
+  `routes.holocrypts` (`reached_m`), `{:reach_holocrypt, name}`, `HoloCrypt.instance/2` — derived / guess
 - `Tutorial Holo-Crypts: in a tutorial instance (the New Player Experience) the arrival of each
   stage the player's faction uses (the instance data's tutorial.locations: the cryo start, the
   faction's combat lane, the skyplot, the Solitude of Secrets, the faction's docking bay) is also a

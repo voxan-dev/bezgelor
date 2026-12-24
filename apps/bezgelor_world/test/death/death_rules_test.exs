@@ -112,18 +112,38 @@ defmodule BezgelorWorld.DeathRulesTest do
 
     # (upstream #3124: the instance files carry no text, so no objective was a checkpoint and every death in the
     # instance went back to its entrance)
-    test "instance: with the real data, a defeated boss is a checkpoint (Ruins of Kel Voreth)" do
-      %{"objectives" => objectives} = BezgelorData.Instances.for_world(1336)
-      assert for(o <- objectives, HoloCrypt.checkpoint?(o), do: o["objective_id"]) == [444, 446]
+    test "instance: with the real data, a defeated boss is a checkpoint (Skullcano)" do
+      %{"objectives" => objectives} = BezgelorData.Instances.for_world(1263)
+      assert for(o <- objectives, HoloCrypt.checkpoint?(o), do: o["objective_id"]) == [321, 322, 323]
 
-      # dead at Trogun's forge
-      ctx = %{world_id: 1336, position: {-16.0, -737.1, 1000.5}}
-      assert {:ok, %{position: entrance}, "the start of this place"} = HoloCrypt.instance(ctx, fn _ -> false end)
-      assert {:ok, %{position: {596.36, -882.84, 976.53} = drokk}, _} = HoloCrypt.instance(ctx, &(&1 in [444, 446]))
-      refute drokk == entrance
-      # dead at Drokk, only Grond down
-      assert {:ok, %{position: {195.41, -899.36, 225.65}}, _} =
-               HoloCrypt.instance(%{ctx | position: {595.0, -882.8, 914.0}}, &(&1 == 444))
+      ctx = %{world_id: 1263, position: {153.87, -922.26, -519.82}}
+      assert {:ok, _, "the start of this place"} = HoloCrypt.instance(ctx, fn _ -> false end)
+      assert {:ok, %{position: {508.51, -978.86, -367.9}}, _} = HoloCrypt.instance(%{ctx | position: {508.51, -978.86, -367.9}}, &(&1 == 321))
+      assert {:ok, %{position: {153.87, -922.26, -519.82}}, _} = HoloCrypt.instance(ctx, &(&1 in [321, 322]))
+    end
+
+    # Its five Holo-Crypts are props of the map; one counts once the group has been there, so nobody is carried past
+    # what the group has not walked through (dying at the first forge does not lead to Trogun).
+    test "instance: Ruins of Kel Voreth's own Holo-Crypts, each once the group has reached it" do
+      at_trogun = %{world_id: 1336, position: {-16.0, -737.1, 1000.5}}
+
+      wake = fn ctx, reached ->
+        # (the bosses are down: they are no checkpoints here)
+        {:ok, %{position: place}, _} =
+          HoloCrypt.instance(Map.put(ctx, :reached_holocrypts, reached && MapSet.new(reached)), fn _ -> true end)
+
+        place
+      end
+
+      entrance = {116.54, -873.84, 64.87}
+      assert wake.(at_trogun, nil) == entrance
+      assert wake.(at_trogun, []) == entrance
+      all = ["the Eldan ruins", "the way to the Exanite Forges", "the way to Drokk", "the way to Trogun"]
+      assert wake.(at_trogun, all) == {112.39, -757.34, 872.2}
+      # (in the forges, Trogun's not reached yet)
+      assert wake.(%{at_trogun | position: {129.0, -787.0, 771.0}}, all -- ["the way to Trogun"]) == {401.9, -814.01, 609.15}
+      assert wake.(%{at_trogun | position: {595.0, -882.8, 914.0}}, all) == {483.71, -872.74, 930.41}
+      assert wake.(%{at_trogun | position: {195.0, -899.4, 225.0}}, all) == entrance
     end
 
     test "instance: where the data places Holo-Crypts the dead wake in front of the nearest (Protogames Academy)" do

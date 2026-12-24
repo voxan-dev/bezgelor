@@ -1878,6 +1878,17 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert_action(zone, {:spawn, 35_418, _, %{script_data: %{holds: ^two}}})
     end
 
+    # The dead wake at the nearest Holo-Crypt the group has reached (`HoloCrypt`, `routes.holocrypts`).
+    test "a Holo-Crypt counts from when a living player has been near it" do
+      zone = dungeon_zone()
+      reached = fn -> Map.get(:sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))), :reached_holocrypts) end
+      _far = join(zone, position: {116.5, -873.8, 64.9})
+      refute eventually(fn -> reached.() end, 1_500)
+
+      join(zone, position: {470.0, -872.7, 915.0}, id: 7_801)
+      assert eventually(fn -> reached.() == MapSet.new(["the way to Drokk"]) end, 3_000), inspect(reached.())
+    end
+
     test "the Eldan Phase Monitors (459) disable the blasts" do
       zone = dungeon_zone()
       assert eventually(fn -> public_events(zone)[161] end, 3_000)

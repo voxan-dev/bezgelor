@@ -1750,6 +1750,10 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         &Map.update(&1, :script_flags, Map.new(flags), fn f -> Map.merge(f, Map.new(flags)) end)
       )
 
+  # (`BezgelorWorld.HoloCrypt`: the stations with `reached_m`)
+  defp apply_action(state, _key, {:reach_holocrypt, name}, _e),
+    do: Map.put(state, :reached_holocrypts, MapSet.put(Map.get(state, :reached_holocrypts) || MapSet.new(), name))
+
   defp apply_action(state, key, {:set_leash, who, range}, _e),
     do: update_creatures(state, units(state, key, who), &Map.put(&1, :leash_range, range / 1))
 
