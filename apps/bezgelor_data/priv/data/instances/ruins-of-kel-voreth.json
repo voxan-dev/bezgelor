@@ -10882,5 +10882,62 @@
    56575
   ]
  },
- "skip_summons_basis": "reference: the Bloodsucker Flea's Bloodburst 63099 summons the Bloodspawn 56575 (Creature2 difficulty 9, tier 5: a veteran creature, about 170,000 health at level 25) and has no difficulty prerequisite, but the Jabbithole archive saw Bloodspawn only in veteran runs (the dungeon guides: a flea that lives through its Bloodburst splits on veteran), and the normal flea has about 6,200 health (https://datacube.nexus/#/creatures/1904). So the normal flea's Bloodburst only hurts"
+ "skip_summons_basis": "reference: the Bloodsucker Flea's Bloodburst 63099 summons the Bloodspawn 56575 (Creature2 difficulty 9, tier 5: a veteran creature, about 170,000 health at level 25) and has no difficulty prerequisite, but the Jabbithole archive saw Bloodspawn only in veteran runs (the dungeon guides: a flea that lives through its Bloodburst splits on veteran), and the normal flea has about 6,200 health (https://datacube.nexus/#/creatures/1904). So the normal flea's Bloodburst only hurts",
+ "routes": {
+  "holocrypts": {
+   "stations": [
+    {
+     "name": "the entrance",
+     "position": [
+      116.54,
+      -873.84,
+      64.87
+     ],
+     "yaw": 3.1282
+    },
+    {
+     "name": "the Eldan ruins",
+     "position": [
+      474.99,
+      -832.96,
+      383.48
+     ],
+     "yaw": 1.8275,
+     "reached_m": 40
+    },
+    {
+     "name": "the way to the Exanite Forges",
+     "position": [
+      401.9,
+      -814.01,
+      609.15
+     ],
+     "yaw": 3.1416,
+     "reached_m": 40
+    },
+    {
+     "name": "the way to Drokk",
+     "position": [
+      483.71,
+      -872.74,
+      930.41
+     ],
+     "yaw": -0.3278,
+     "reached_m": 40
+    },
+    {
+     "name": "the way to Trogun",
+     "position": [
+      112.39,
+      -757.34,
+      872.2
+     ],
+     "yaw": 1.5425,
+     "reached_m": 40
+    }
+   ],
+   "provenance": "derived",
+   "basis": "Where a player who dies wakes: the nearest of the places the group has reached. The Holo-Crypts are part of the map: the client's area files of OsunDungeon hold exactly five props PRP_Holocrypt_000 (2137797, 1781085, 1781083, 7011346, 7011347). In front of each, 4 to 6 m off, lies a WorldLocation2 that nothing else in the tables uses (40297, 28078, 25604, 50122, 50123): the player wakes there (derived), facing away from the prop (its yaw; guess). `reached_m`: a Holo-Crypt counts once a living player has been within 40 m of it (guess; no source says how retail opened them)."
+  }
+ }
 }

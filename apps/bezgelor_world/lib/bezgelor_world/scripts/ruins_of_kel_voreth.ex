@@ -1058,7 +1058,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
           not idle.in_combat?,
           do: {:engage, idle.guid, fighting.target}
 
-    {engage ++ [{:timer, :links, @link_poll_ms}], Map.put(state, :links, links)}
+    {reached, crypts} = reach_holocrypts(state, ctx)
+    {engage ++ reached ++ [{:timer, :links, @link_poll_ms}], Map.merge(state, %{links: links, holocrypts: crypts})}
   end
 
   # Each Darkwitch or Battlesworn place takes one of the two by lot (once, when the instance's creatures stand).
@@ -1599,6 +1600,19 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   @doc "Drokk's Protector packs: the places they walk to and their facing (degrees)."
   def drokk_guards, do: @drokk_guards
+
+  # The Holo-Crypts of the data the group has not reached yet: each a living player stands near (`reached_m`) counts from
+  # now on.
+  defp reach_holocrypts(state, ctx) do
+    left = Map.get_lazy(state, :holocrypts, &holocrypts/0)
+    {reached, left} = Enum.split_with(left, fn {_name, at, range} -> Context.players_in_range(ctx, at, range) != [] end)
+    {for({name, _at, _range} <- reached, do: {:reach_holocrypt, name}), left}
+  end
+
+  defp holocrypts do
+    stations = get_in(BezgelorData.Instances.for_world(@world) || %{}, ["routes", "holocrypts", "stations"]) || []
+    for %{"name" => name, "position" => [x, y, z], "reached_m" => range} <- stations, do: {name, {x / 1, y / 1, z / 1}, range}
+  end
 
   # The guids of the linked pairs (`@links`): an Augmentor and a Slaver spawned at each pair's places. A pair whose
   # Slaver has no place of its own (kv-drokk-1: the tester placed it beside its Augmentor) takes the nearest Slaver
