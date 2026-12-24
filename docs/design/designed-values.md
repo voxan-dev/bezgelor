@@ -19450,8 +19450,8 @@ its own label and basis.
   round the room, guess); below 50 % (after the constructs) a wave at once, then waves as in phase 3: the first is cast through, then one after another (3.5 s) until he takes damage, from then on one every 25 s (a community tester, retail, and their videos: chains 17:38 to 18:09 and 25:27 to 25:49, then 18:36, 25:57; phase 5 20:01, 20:25, 27:40, 28:04); a begun wave is finished, and none begins while he casts something else (a wave over his Enslave cut it off and no chain was thrown, the tester, in game), the first Bombshells 37 s in (the
   videos: 35 and 40 s), then every 12 s, each blowing up 12 s after it appears. Veteran unchanged.
   The stages as the tester then described them (2026-12-19), run by the map script (Scripts.RuinsOfKelVoreth):
-  at 80 % and at 50 % he walks to his gate (the tester's /loc 596.75 / -882.83 / 986.50; 7 m/s, guess) and is
-  gone (hidden from the players, held, invulnerable; the new script flag `vanished` keeps his fight while
+  at 80 % and at 50 % he teleports to his gate (the tester's /loc 596.75 / -882.83 / 986.50) and a second later (guess)
+  is gone (hidden from the players, held, invulnerable; the new script flag `vanished` keeps his fight while
   hidden, opt-in, `Zone.CreatureCombat`); a stage starts only then. At 80 % Bombshells fly out of the gate
   (12 m/s, guess), each to its place of a staggered grid that leaves no free spot once their 16 m circles are
   out: rows 25 m apart from the tester's first one (596.40 / 973.97), the step derived from the three
@@ -19463,6 +19463,12 @@ its own label and basis.
   comes back after 50 s as before. Below 50 % each Bombshell call sends three out of the gate, each to a
   player, blowing up there after its cast. Phase 3's first Suppression Wave goes on, a wave every 3.5 s (the
   spell's cast plus a moment, guess) while no player is within 6 m of him (melee, guess), none while one is: always so, not only the first time (a community tester, in game; before, one every 25 s after the first melee contact).
+- **Drokk teleports (reference: a community tester, retail footage https://youtu.be/uWKMfi5w-5Q?t=1365):** to his gate
+  at both stage changes, and to one place about 20 m before the gate for Enslave; he used to walk to the gate and
+  cast Enslave where he stood. The place 591 / 965 is derived: the Jabbithole archive's sightings of him are densest
+  there on both difficulties, 22 m from the gate. The effects are the client's Eldan teleporter spells (45856 out,
+  29569 in: picked by their look, guess), 0.5 s apart as in the client's own 43116 (derived); he leaves for the place
+  1 s before Enslave (guess).
 - **Gurka on normal (reference: a community tester's retail videos, two kills):** Afflicted Soil 30 s after
   the pull (the videos: 28 and 33 s), then every 17.5 s (20 and 15 s); Deadly Defilement first at 14 s (8 and
   21 s), then on the same 17.5 s beat, so it falls due while the Soil is cast and follows it (as in the

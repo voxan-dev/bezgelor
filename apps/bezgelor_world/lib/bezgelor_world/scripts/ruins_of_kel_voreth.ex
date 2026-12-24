@@ -260,15 +260,27 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # Darkwitch or Battlesworn (a community tester, retail): their places are always the same, which of the two stands
   # on one is chance; each place takes one of them by lot when the instance starts.
   @casters [{32_618, 32_555}, {32_619, 32_556}]
-  # Drokk's stages on normal (a community tester's retail videos and report, 2026-12-19): at 80 % and at 50 % he walks
-  # to his gate and is gone; the stage starts then. At 80 % Bombshells fly out of the gate, each to its place of a
+  # Drokk's stages on normal (a community tester's retail videos and report, 2026-12-19): at 80 % and at 50 % he
+  # teleports to his gate and is gone; the stage starts then. At 80 % Bombshells fly out of the gate, each to its place of a
   # grid that leaves no free spot once their 16 m telegraphs are out, cast Detonate there and blow up, each when its
   # own way is done; he comes back when the last is gone. At 50 % Destructo Constructs come out one by one, each
   # called on a player (the Tracking Beacon's warning) and chasing them. Below 50 % three Bombshells fly to players
   # each time. In phase 3 (and 5) the Suppression Waves go on while nobody hurts him, then every 25 s.
   @drokk_ids [32_536, 32_539]
   @drokk_gate {596.75, -882.83, 986.50}
-  @drokk_walk 7.0
+  # He teleports, he does not walk (a community tester, retail footage: https://youtu.be/uWKMfi5w-5Q?t=1365), with the
+  # Eldan teleporter's effects: Spell4 45856 "Teleport Out No Root" where he leaves, 29569 "Teleport In" where he comes
+  # out (picked by their look on the footage: guess), 0.5 s apart as in the client's own teleports (43116).
+  @drokk_port_out 45_856
+  @drokk_port_in 29_569
+  @drokk_port_ms 500
+  # (seen at the gate this long before he is gone: guess)
+  @drokk_port_seen_ms 1_000
+  # For Enslave he teleports to one place, about 20 m before his gate (the tester); the Jabbithole archive saw him
+  # there most often on both difficulties (591 / 963 to 966). He is held there until just before its
+  # cast (1 s after): held into it, the cast would wait another half second and he would walk off.
+  @drokk_enslave_at {591.0, -882.83, 965.0}
+  @drokk_enslave_hold_ms 800
   # (longer than any stage: his return lets him go)
   @drokk_away_ms 120_000
   @bomb_ids %{0 => 35_538, 1 => 56_497}
@@ -560,7 +572,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
   defp signal("boss_engaged", "drokk", state, ctx) do
     mechanic(ctx, "drokk_door_closed", "drokk")
-    # (he walks to his gate and back, farther than his leash)
+    # (he goes to his gate and back, farther than his leash)
     leash = for id <- @drokk_ids, do: {:set_leash, {:creature_id, id}, 200.0}
     {[door(34_155, :close), walls(:close)] ++ leash, %{state | drokk: true}}
   end
@@ -575,16 +587,30 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
         {[], state}
 
       d ->
-        ms = round(Context.distance(d.position, @drokk_gate) / @drokk_walk * 1000) + 300
-
         # (held, he makes no move of his own and swings at nobody; not stationary, so he keeps the players farther
         # than his reach; `vanished` keeps them while he is hidden at the gate)
-        {[
-           {:set_flags, d.guid, %{stationary: false, vanished: true}},
-           {:hold, d.guid, @drokk_away_ms},
-           {:move_to, d.guid, @drokk_gate, @drokk_walk},
-           {:timer, {:drokk_gone, stage}, ms}
-         ], Map.put(state, :drokk_stage, {:away, stage})}
+        {[{:set_flags, d.guid, %{stationary: false, vanished: true}}] ++
+           port_effect(ctx, d.guid, @drokk_port_out) ++
+           [
+             {:hold, d.guid, @drokk_away_ms},
+             {:timer, {:drokk_port, {:away, stage}, @drokk_gate, @drokk_away_ms}, @drokk_port_ms},
+             {:timer, {:drokk_gone, stage}, @drokk_port_ms + @drokk_port_seen_ms}
+           ], Map.put(state, :drokk_stage, {:away, stage})}
+    end
+  end
+
+  # A second before Enslave: he teleports to its place.
+  defp signal("drokk_enslave_place", _boss, state, ctx) do
+    case {Map.get(state, :drokk_stage), drokk(ctx)} do
+      {{:back, _} = stage, %{guid: guid}} ->
+        {port_effect(ctx, guid, @drokk_port_out) ++
+           [
+             {:hold, guid, @drokk_enslave_hold_ms},
+             {:timer, {:drokk_port, stage, @drokk_enslave_at, @drokk_enslave_hold_ms - @drokk_port_ms}, @drokk_port_ms}
+           ], state}
+
+      _ ->
+        {[], state}
     end
   end
 
@@ -887,6 +913,16 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
           do: {:move_to, guid, to, min(max(d / (@hound_follow_ms / 1000), 1.0), @patrol_speed * 2.5)}
 
     {master_moves ++ hound_moves ++ [{:timer, :hound_follow, @hound_follow_ms}], Map.put(state, :masters, masters)}
+  end
+
+  # Drokk comes out of his teleport at `at`, facing his floor (if his fight is still where it was when he left), and is
+  # held there for `hold_ms`.
+  def on_timer({:drokk_port, stage, at, hold_ms}, _data, ctx) do
+    with ^stage <- Map.get(state(ctx), :drokk_stage), %{guid: guid} <- drokk(ctx) do
+      [{:pose, guid, [{0, at, @floor_middle}]}] ++ port_effect(ctx, guid, @drokk_port_in) ++ [{:hold, guid, hold_ms}]
+    else
+      _ -> :ok
+    end
   end
 
   # Drokk is at his gate: he is gone, and the stage starts.
@@ -1400,12 +1436,19 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # never went on)
   defp casting?(ctx, guid) do
     now = Context.now(ctx)
+    # (no default of 0: the clock is monotonic and may be negative)
+    until = Map.get(Map.get(ctx.z.zone_creatures.creatures, guid) || %{}, :casting_until)
+    cast_running?(ctx, guid) or (until != nil and until > now)
+  end
+
+  # (a cast of his own, not a `:hold`)
+  defp cast_running?(ctx, guid) do
+    now = Context.now(ctx)
     pending = with(%{pending: p} <- Map.get(ctx.z.creature_casters, guid), do: Map.values(p), else: (_ -> []))
-    c = Map.get(ctx.z.zone_creatures.creatures, guid) || %{}
 
     Enum.any?(pending, fn cast ->
       cast.kind == :channel or now - Map.get(cast, :started_at, now) < cast.spell4.cast_time
-    end) or (Map.get(c, :casting_until) || 0) > now
+    end)
   end
 
   # -- challenges ----------------------------------------------------------------------------
@@ -1684,6 +1727,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
     show ++ freed ++ [{:despawn, {:spawned, :drokk_bombs}}, {:despawn, {:spawned, :enslave_units}} | constructs]
   end
+
+  # A teleport's effect on him, before his hold: the cast sets how long he is busy, so it ends one (none while he casts something else: a cast over it would cut it off).
+  defp port_effect(ctx, guid, spell4_id), do: if(cast_running?(ctx, guid), do: [], else: [{:cast, guid, spell4_id, guid}])
 
   defp nearest(ctx, ids, at, range) do
     ids

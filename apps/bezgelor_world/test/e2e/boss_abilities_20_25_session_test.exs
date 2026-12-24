@@ -184,7 +184,7 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
     until(fn -> GroupRun.alive(zone, @gurka) == [] end, "Gurka down")
     clients = [leader | members]
 
-    # -- Slavemaster Drokk, phase 1: Homing Barrage (5 s, a unit on a random player). At 80% he walks to his gate
+    # -- Slavemaster Drokk, phase 1: Homing Barrage (5 s, a unit on a random player). At 80% he teleports to his gate
     # and is gone (invulnerable); Bombshells (35538) fly out of it to a grid over his floor, and when the last has
     # blown up (some 22 s on; retail 24 s) he is back (phase 3) with Enslave (12 s: the tethers, 35418) and
     # Suppression Wave (13 s). At 50% he is gone again and the Destructo Constructs (35424) come out one by one,
