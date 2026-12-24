@@ -19295,7 +19295,9 @@ its own label and basis.
   standing pose after the spring is a guess. Basis: a community tester (the
   cages glowed standing; retail's lie in the ground). Where: map script.
 - **Grond (derived spells, reference rotation, guess cadence):** Buck every
-  22 s, Thrash every 26 s, Headbutt 34 s; Scratch Itch every 56 s with three
+  22 s, Thrash every 26 s; no Headbutt (Spell4 40117 is in his kit, but no guide
+  or video shows it in the fight, and 21 s in it carried him onto a player who stood
+  clear of his telegraphs: a community tester); Scratch Itch every 56 s with three
   fleas (on veteran too: a community tester, retail after F2P; the launch
   guide had four) that come out when its 10.1 s cast is done (Spell4
   castTime; a community tester: the fleas come only after Scratch Itch;

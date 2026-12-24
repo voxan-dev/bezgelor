@@ -42,10 +42,9 @@ defmodule BezgelorWorld.Script.KelVorethDamageTest do
   # a player at his feet is not in it
   @grond_player_at {0.0, 0.0, -6.0}
 
-  test "Grond: auto attack, Thrash, Headbutt" do
+  test "Grond: auto attack, Thrash" do
     measure(@grond, "auto attack", [], true, 8_000, @grond_player_at)
     measure(@grond, "Thrash", ["Thrash"], false, 10_000, @grond_player_at)
-    measure(@grond, "Headbutt", ["Headbutt"], false, 10_000, @grond_player_at)
   end
 
   test "Darkwitch Gurka: auto attack, Deadly Defilement" do
