@@ -98,8 +98,10 @@ Objectives, counts, time limits and target groups are the client's (derived). Wh
 Between the stages the group meets the Warden's hologram (events 449-456, places derived; which report follows which stage
 is a guess). A stage that fails (404 out of time, controls broken in 412 or 414) starts again after 8 s (guess).
 
-**The sieges** (412, 414): four prisoners every 20 s walk to the controls. A prisoner who stands within 8 m of them and fights
-no player takes 1 % off every two seconds; at zero the event fails. All of these numbers are guesses. The one
+**The sieges** (412, 414): four prisoners every 20 s run to the controls, round the walls: each
+start has its points, the shortest way over the floors of the client's collision geometry (derived), at the server's default run
+speed, because their Creature2 rows name no model info. A prisoner who stands within 8 m of them and fights
+no player takes 1 % off every two seconds; at zero the event fails. The numbers of the siege are guesses. The one
 video of 414 ([V9]) has not been measured.
 
 ## The map

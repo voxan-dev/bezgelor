@@ -515,7 +515,17 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
 
         assert eventually(fn -> length(prisoners.()) == 4 end, 3_000)
 
+        # each on its own way round the walls, which ends at the controls
+        for c <- prisoners.() do
+          assert %{from: from, points: [_ | points]} = c.move
+          assert points == Run.way(event, from)
+          assert length(points) >= 3
+          assert BezgelorWorld.Script.Context.distance(List.last(points), at) < 8.0
+        end
+
         timer(zone, :siege)
+        # (a second message, so that the first has been worked off)
+        assert %{siege: %{left: 100}} = state_of(zone)
         assert objective(zone, event, objective).count == 100, "nobody is at the controls yet"
 
         # (the way there is the creatures' own; they are put at its end)

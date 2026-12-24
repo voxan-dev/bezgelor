@@ -17191,8 +17191,8 @@ archived Jabbithole gives health, ability lists and sightings. **Counts the rows
   Basis: one video of each case (reference); that it is fixed follows the Hycrest Insurrection, where every pair of choices is.
   Where: `routes.rule.same_plot`, `Run.next/1`. Status: guess.
 - **The sieges (412, 414): four prisoners every 20 s; one who stands within 8 m of the controls and fights no player takes 1 % off
-  every two seconds.** Basis: guess; the client gives the 180 s and the controls to protect. Where: `routes.stages`, `siege` in
-  `Scripts.RiotInTheVoid`. Status: guess.
+  every two seconds.** Basis: guess; the client gives the 180 s and the controls to protect; their ways round the walls are
+  derived from the client's collision geometry. Where: `routes.stages` (`way` of each unit), `siege` in `Scripts.RiotInTheVoid`. Status: guess.
 - **The gate at the start opens when the hologram before it has been heard (objective 2074); eleven more doors stand open from the start.**
   Basis: the props and their places are the client's (derived), when retail opened them is in no source; no door may lock a group in.
   Where: `spawns` (`riot-door-1` to `riot-door-12`), `routes.gate`. Status: guess.

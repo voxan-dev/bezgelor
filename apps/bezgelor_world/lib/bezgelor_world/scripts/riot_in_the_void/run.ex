@@ -137,4 +137,16 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid.Run do
 
   @doc "A position of the data."
   def position([x, y, z]), do: {x / 1, y / 1, z / 1}
+
+  @doc "The way to the controls of the siege's prisoner who starts at `position` (event 412 or 414), or nil."
+  @spec way(pos_integer(), {float(), float(), float()}) :: [{float(), float(), float()}] | nil
+  def way(event, {x, _y, z}) do
+    ways =
+      for {_name, group} <- stage(event)["groups"],
+          %{"at" => [sx, _sy, sz], "way" => way} <- group["units"],
+          abs(sx - x) < 0.5 and abs(sz - z) < 0.5,
+          do: way
+
+    with [way | _] <- ways, do: Enum.map(way, &position/1), else: (_ -> nil)
+  end
 end

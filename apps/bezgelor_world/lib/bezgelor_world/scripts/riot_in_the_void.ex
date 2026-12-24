@@ -63,18 +63,14 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
 
   # The weapon in a prisoner's hands, and the way of a siege's attackers.
   @impl true
-  def on_add_to_map(%{type: :creature, creature_id: id, guid: guid}, ctx) do
+  def on_add_to_map(%{type: :creature, creature_id: id, guid: guid, position: position}, ctx) do
     s = state(ctx)
     spell = Run.routes()["weapons"]["auras"][to_string(id)]
     aura = if spell, do: [{:apply_aura, guid, spell}], else: []
 
-    if s.siege != nil and id in s.siege.by do
-      {x, y, z} = s.siege.at
-      angle = rem(guid, 8) * :math.pi() / 4
-      aura ++ [{:move_to, guid, {x + 3 * :math.cos(angle), y, z + 3 * :math.sin(angle)}, 5.0}]
-    else
-      aura
-    end
+    way = if s.siege != nil and id in s.siege.by, do: Run.way(s.event, position)
+
+    if way, do: aura ++ [{:move_path, guid, way, nil}], else: aura
   end
 
   def on_add_to_map(_unit, _ctx), do: :ok

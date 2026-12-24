@@ -260,24 +260,48 @@ def siege(controls, objective, start, waves, label):
     return groups, trig
 
 
+# The ways of the sieges' prisoners to the controls. The server walks a unit in a straight line, so each has its points: the shortest
+# way over the floors of the client's collision geometry (0.5 m grid, free of walls half a metre around, 1.9 m of headroom, steps
+# up to 0.55 m; the start gate, which is open by then, left out), cut to its corners. The four ends are free spots at the controls.
+WAYS = {
+    '-145.62 -523.60 -331.59': [[-146.0, -524.94, -289.0], [-142.0, -525.03, -283.5], [-140.0, -525.0, -284.0], [-139.5, -524.69, -284.5], [-139.5, -524.06, -285.5], [-139.0, -523.75, -287.0]],
+    '-166.12 -522.95 -332.75': [[-154.5, -524.16, -318.0], [-144.5, -525.03, -285.5], [-140.0, -525.0, -283.5], [-138.0, -523.75, -284.5], [-137.5, -523.5, -286.5]],
+    '-143.22 -521.62 -362.62': [[-147.0, -522.94, -352.0], [-146.0, -524.94, -289.0], [-142.0, -525.03, -283.5], [-140.0, -525.0, -284.0], [-139.5, -524.69, -284.5], [-139.5, -524.06, -285.5], [-140.0, -523.75, -289.0], [-139.0, -523.37, -290.0], [-138.5, -523.37, -290.0]],
+    '-169.38 -522.12 -359.73': [[-152.0, -523.66, -331.5], [-145.5, -524.97, -288.5], [-142.0, -525.03, -283.5], [-140.0, -525.0, -284.0], [-139.5, -524.69, -284.5], [-139.5, -524.06, -285.5], [-140.0, -523.75, -288.5]],
+    '-147.79 -522.13 -373.69': [[-146.0, -524.94, -289.0], [-142.0, -525.03, -283.5], [-140.0, -525.0, -284.0], [-139.5, -524.69, -284.5], [-139.5, -524.06, -285.5], [-139.0, -523.75, -287.0]],
+    '-155.74 -523.00 -376.07': [[-152.0, -523.78, -327.5], [-145.0, -525.0, -286.0], [-140.5, -525.03, -283.5], [-137.0, -523.5, -286.0], [-137.5, -523.5, -286.5]],
+    '-160.01 -522.85 -376.31': [[-152.0, -523.66, -331.5], [-145.5, -524.97, -288.5], [-142.0, -525.03, -283.5], [-140.0, -525.0, -284.0], [-139.5, -524.69, -284.5], [-139.5, -524.06, -285.5], [-140.0, -523.75, -289.0], [-139.0, -523.37, -290.0], [-138.5, -523.37, -290.0]],
+    '-163.87 -521.56 -374.52': [[-161.0, -522.97, -367.5], [-152.0, -523.59, -334.5], [-145.5, -524.97, -288.5], [-142.0, -525.03, -283.5], [-140.0, -525.0, -284.0], [-139.5, -524.69, -284.5], [-139.5, -524.06, -285.5], [-140.0, -523.75, -288.5]],
+    '-231.36 -595.22 83.33': [[-231.5, -595.46, 104.0], [-230.0, -597.87, 108.5], [-224.0, -597.91, 126.5]],
+    '-229.36 -595.30 85.33': [[-230.5, -595.46, 104.0], [-230.0, -597.87, 108.5], [-222.0, -597.87, 125.5]],
+    '-236.19 -595.30 83.27': [[-234.5, -595.22, 96.5], [-234.0, -595.46, 104.0], [-229.5, -597.82, 109.0], [-225.0, -597.91, 128.0]],
+    '-238.19 -595.18 85.27': [[-235.0, -595.3, 85.5], [-234.0, -595.46, 104.0], [-229.5, -597.82, 109.0], [-223.5, -597.91, 124.5]],
+}
+
+
+def attacker(cid, pos):
+    u = unit(cid, pos, 180.0)
+    return dict(u, way=WAYS[' '.join('%.2f' % v for v in u['at'])])
+
+
 def gate_wave(i):
     spots = [50258, 50259, 50260, 50261] if i % 2 else [39554, 39556, 39557, 39558]
-    return [unit(PRISONERS[(i + k) % 4], wl(w), 180.0) for k, w in enumerate(spots)]
+    return [attacker(PRISONERS[(i + k) % 4], wl(w)) for k, w in enumerate(spots)]
 
 
 def room_wave(i):
     a, b = wl(38953), wl(39627)
     spots = [a, [a[0] + 2.0, a[1], a[2] + 2.0], b, [b[0] - 2.0, b[1], b[2] + 2.0]]
-    return [unit(PRISONERS[(i + k) % 4], p, 180.0) for k, p in enumerate(spots)]
+    return [attacker(PRISONERS[(i + k) % 4], p) for k, p in enumerate(spots)]
 
 
 _g, _t = siege(group([unit(49719, wl(GATE), wl_yaw(GATE))], 'Creature2 49719 at the anchor of objective 1838, WorldLocation2 38982', 'derived', passive=True, stationary=True), 1838, 1836, gate_wave,
-               'WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void\'s Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess')
+               'WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void\'s Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)')
 stage(412, 'Demented Demolition', _g, _t)
 define(412, 'Demented Demolition', [[600], [1836, 1838]],
        'Objective 600 gathers the group at Void\'s Gate, then 1836 (hold it for 180 s, a TimedWin with flag 0x10) and 1838 (protect the Gate Controls 49719) run together (derived). ' + SIEGE, counts={'1838': 100})
 _g, _t = siege(group([unit(49691, [-222.0, -595.0, 128.0], 180.0)], 'The one sighting of the Cloaking Controls in %s' % JH, 'reference', passive=True, stationary=True), 1987, 1886, room_wave,
-               'WorldLocation2 38953 and 39627 are the entrance of the Master Control Room, by its elevator; that the waves come from there, four prisoners every 20 s, is a guess')
+               'WorldLocation2 38953 and 39627 are the entrance of the Master Control Room, by its elevator; that the waves come from there, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)')
 stage(414, 'Hidden Agendas', _g, _t, floor='control_room')
 define(414, 'Hidden Agendas', [[1719], [1886, 1987]],
        'Objective 1719 gathers the group in the Master Control Room, then 1886 (hold it for 180 s, flag 0x10) and 1987 (protect the Cloaking Controls 49691) run together (derived); 1719 has no WorldLocation2: its area is WorldLocation2 39110, the middle of the room (guess). ' + SIEGE,
