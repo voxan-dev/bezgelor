@@ -115,7 +115,7 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
       "objective 445"
     )
 
-    # -- Grond, phase 1: Buck (9 s), Thrash (12 s), Headbutt (21 s), then the rotation of a recorded normal run:
+    # -- Grond, phase 1: Buck (9 s), Thrash (12 s), then the rotation of a recorded normal run:
     # Bellow (64 s) and Scratch Itch 4 s after it (68 s: three Corpse Fleas come when its 10.1 s cast is done and go
     # for a player).
     [grond] = wait_alive(zone, [@grond])
@@ -124,7 +124,7 @@ defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
     # pulled on the way, he walked on and left the group behind)
     until(fn -> get_in(Instance.get_creature(zone, g), [Access.key(:script_flags, %{}), :passive]) != true end, "Grond in the arena", 200)
     grond = Instance.get_creature(zone, g)
-    kit = [40_118, 37_315, 40_117, 37_585, 58_769]
+    kit = [40_118, 37_315, 37_585, 58_769]
 
     {clients, seen} =
       BossWire.pull_and_watch(clients, g, grond.entity.position, 90_000, distance: 5.0, for: kit)

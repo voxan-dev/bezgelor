@@ -447,6 +447,23 @@ defmodule BezgelorWorld.Script.KelVorethTest do
   # -- Grond ---------------------------------------------------------------------------------------
 
   describe "Grond the Corpsemaker" do
+    # A community tester stood clear of Grond's telegraphs, and he leapt onto them: Headbutt (40117), a leap to its
+    # target with no telegraph, 21 s after the pull. No guide or video has it in the fight.
+    test "normal: above 40% nothing he casts carries him to his target" do
+      boss_at = {0.0, 0.0, 0.0}
+      spec = spec(@grond, [])
+      # (each once; Scratch Itch's 10 s cast has its own test)
+      once = for a <- spec.abilities, a.phases == nil or 1 in a.phases, a.name != "Scratch Itch", do: %{a | every_ms: 60_000}
+      {zone, _player, guid} = fight(@grond, %{spec | abilities: once}, boss_at, {14.0, 0.0, 0.0}) |> pull()
+
+      ids = Enum.map(once, & &1.spell4_id)
+      assert 37_315 in ids
+      assert eventually(fn -> ids -- casts(zone) == [] end, 25_000), "cast #{inspect(casts(zone))} of #{inspect(ids)}"
+      Process.sleep(1_500)
+      {x, _, z} = Instance.get_creature(zone, guid).entity.position
+      assert :math.sqrt(x * x + z * z) < 0.5, "he stands at #{inspect({x, z})}"
+    end
+
     test "normal: pulled, his rotation goes through the spell pipeline with telegraphs; below 40% Mutilate and the frenzy cry" do
       capture_events()
       spec = spec(@grond, abilities: ["Buck", "Thrash", "Mutilate"])
