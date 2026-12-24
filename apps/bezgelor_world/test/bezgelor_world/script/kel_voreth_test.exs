@@ -1889,6 +1889,15 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(fn -> reached.() == MapSet.new(["the way to Drokk"]) end, 3_000), inspect(reached.())
     end
 
+    # A community tester died in the Eldan ruins and woke at the entrance: the way kept to their far side, 46 m from the
+    # Holo-Crypt (the places in the server's log), and it counted only within 40 m.
+    test "the Eldan ruins' Holo-Crypt counts on the far side of the ruins" do
+      zone = dungeon_zone()
+      reached = fn -> Map.get(:sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))), :reached_holocrypts) end
+      join(zone, position: {475.44, -848.43, 426.85})
+      assert eventually(fn -> reached.() == MapSet.new(["the Eldan ruins"]) end, 3_000), inspect(reached.())
+    end
+
     test "the Eldan Phase Monitors (459) disable the blasts" do
       zone = dungeon_zone()
       assert eventually(fn -> public_events(zone)[161] end, 3_000)
