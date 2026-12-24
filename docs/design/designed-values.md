@@ -17193,6 +17193,9 @@ archived Jabbithole gives health, ability lists and sightings. **Counts the rows
 - **The sieges (412, 414): four prisoners every 20 s; one who stands within 8 m of the controls and fights no player takes 1 % off
   every two seconds.** Basis: guess; the client gives the 180 s and the controls to protect; their ways round the walls are
   derived from the client's collision geometry. Where: `routes.stages` (`way` of each unit), `siege` in `Scripts.RiotInTheVoid`. Status: guess.
+- **The prisoners who beat a guard (408) or the controls (412, 414) swing every 2 s, for show: the blow itself does no damage.**
+  Basis: the spells are the client's auto-attacks of their weapons (derived), the rhythm is a guess. Where: `beats` of a group,
+  `weapons.blows`, `swing_step/2` in `Scripts.RiotInTheVoid`. Status: guess.
 - **The gate at the start opens when the hologram before it has been heard (objective 2074); eleven more doors stand open from the start.**
   Basis: the props and their places are the client's (derived), when retail opened them is in no source; no door may lock a group in.
   Where: `spawns` (`riot-door-1` to `riot-door-12`), `routes.gate`. Status: guess.

@@ -37,6 +37,8 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
   @retry_ms 8_000
   @pause_ms 3_000
   @siege_ms 2_000
+  # Between two blows of a prisoner who beats a guard or the controls.
+  @swing_ms 2_000
 
   # -- load -------------------------------------------------------------------------------------------------------------
 
@@ -177,7 +179,7 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
           %{"timer" => name} <- verbs,
           do: {:cancel_timer, {:stage, event, name}}
 
-    [{:cancel_timer, :siege} | timers] ++
+    [{:cancel_timer, :siege}, {:cancel_timer, :swing} | timers] ++
       for(name <- Run.groups(event), do: {:despawn, {:spawned, Run.tag(event, name)}})
   end
 
@@ -208,7 +210,8 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
     mechanic("stage #{event}", "started")
     s = %{s | event: event, fired: MapSet.new(), siege: nil, floor: stage["floor"] || s.floor}
     {actions, s} = fire(s, "start")
-    {[{:public_event, :start, event} | actions], s}
+    swings = if Run.beaten(event) != [], do: [{:timer, :swing, @swing_ms}], else: []
+    {[{:public_event, :start, event} | actions] ++ swings, s}
   end
 
   defp start_report(s, report) do
@@ -269,6 +272,7 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
 
   def on_timer({:gone, guid}, _data, _ctx), do: [{:despawn, guid}]
   def on_timer(:siege, _data, ctx), do: siege_step(state(ctx), ctx)
+  def on_timer(:swing, _data, ctx), do: swing_step(state(ctx), ctx)
   def on_timer(_name, _data, _ctx), do: :ok
 
   # -- triggers ------------------------------------------------------------------------------------------------------------
@@ -361,6 +365,25 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid do
       end
 
     if flags == %{}, do: spawns, else: spawns ++ [{:set_flags, {:spawned, tag}, flags}]
+  end
+
+  # -- the prisoners who beat a guard or the controls ------------------------------------------------------------------------
+
+  # The blows are for show: what they do to the controls is the siege's own (`siege_step/2`).
+  defp swing_step(%{event: nil}, _ctx), do: :ok
+
+  defp swing_step(s, ctx) do
+    blows =
+      for {name, victim, reach} <- Run.beaten(s.event),
+          [target | _] <- [Context.spawned(ctx, Run.tag(s.event, victim))],
+          %{alive?: true, position: at} <- [Context.creature(ctx, target)],
+          guid <- Context.spawned(ctx, Run.tag(s.event, name)),
+          %{alive?: true, in_combat?: false} = c <- [Context.creature(ctx, guid)],
+          Context.distance(c.position, at) <= reach,
+          [_ | _] = blows <- [Run.blows(c.creature_id)],
+          do: {:cast, guid, Enum.random(blows), target, visual_only: true}
+
+    blows ++ [{:timer, :swing, @swing_ms}]
   end
 
   # -- the sieges of Void's Gate and the Master Control Room ----------------------------------------------------------------

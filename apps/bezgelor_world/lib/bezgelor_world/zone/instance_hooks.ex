@@ -155,7 +155,7 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
     # is spawned open (Fragment Zero's iris doors).
     |> then(fn d ->
       case s[:active_prop_id] do
-        id when is_integer(id) and id > 0 -> Map.put(d, :active_prop_id, id)
+        id when is_integer(id) and id > 0 -> Map.merge(d, %{active_prop_id: id, socket_id: s[:socket_id] || 0})
         _ -> d
       end
     end)

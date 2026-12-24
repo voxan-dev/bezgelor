@@ -407,7 +407,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       |> PacketWriter.write_bits(0, 1)
       # WorldPlacement: type 1 (ActivePropId 64 bits, SocketId 14 bits) for a unit bound to a
       # prop of the client's own world, else type 0 and a false bool
-      |> write_world_placement(packet.active_prop_id)
+      |> write_world_placement(packet.active_prop_id, packet.socket_id)
       # UnknownC8: type 1 (a 32-bit value, kept at unit+0x138, and an 18-bit one, kept at unit+0x140)
       # for a creature a TargetGroup of type 9 lists, else type 0 and a false bool
       |> write_unknown_c8(packet.unit_name_id)
@@ -444,14 +444,16 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   # Terminals, mailboxes, doors: the NexusForever captures' `ActivePropId`). The client then
   # shows the unit's model in place of that prop; without it prop and unit are drawn on top
   # of each other, which flickers, and the prop cannot be selected.
-  defp write_world_placement(writer, prop) when is_integer(prop) and prop > 0 do
+  # SocketId names the socket the prop stands in, for a prop of a plug (0: the map's own). That the
+  # client looks a plug's prop up by it is a guess: without it a door of a plug stayed shut.
+  defp write_world_placement(writer, prop, socket) when is_integer(prop) and prop > 0 do
     writer
     |> PacketWriter.write_bits(1, 2)
     |> PacketWriter.write_bits(prop, 64)
-    |> PacketWriter.write_bits(0, 14)
+    |> PacketWriter.write_bits(socket || 0, 14)
   end
 
-  defp write_world_placement(writer, _prop) do
+  defp write_world_placement(writer, _prop, _socket) do
     writer
     |> PacketWriter.write_bits(0, 2)
     |> PacketWriter.write_bits(0, 1)

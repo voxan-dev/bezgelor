@@ -191,5 +191,20 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreateTest do
       # 77 more bits than a placement of type 0 (3 bits): 10 bytes or 9, whatever the padding.
       assert size.(bound) - size.(plain) in [9, 10]
     end
+
+    test "a unit bound to a prop of a plug names the plug's socket after the prop" do
+      bits = fn socket ->
+        spawn = %{entity_type: 4, active_prop_id: 13_610_752_542_256, socket_id: socket}
+        {:ok, writer} = spawn |> creature_state() |> ServerEntityCreate.from_creature() |> ServerEntityCreate.write(PacketWriter.new())
+        binary = writer |> PacketWriter.flush_bits() |> PacketWriter.to_binary()
+        :binary.decode_unsigned(binary, :little)
+      end
+
+      # the packet's bits come lowest first, so the socket is the 14 bits after the 64 of the prop
+      changed = Bitwise.bxor(bits.(0), bits.(1749))
+      prop = 13_610_752_542_256
+      start = Enum.find(0..4_000, &(Bitwise.band(Bitwise.bsr(bits.(0), &1), 0xFFFFFFFFFFFFFFFF) == prop))
+      assert changed == Bitwise.bsl(1749, start + 64)
+    end
   end
 end

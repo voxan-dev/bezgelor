@@ -361,6 +361,41 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
              inspect(objective(zone, 407, 605))
     end
 
+    test "Yard Time: the prisoners swing at the guards, who take no harm from it" do
+      {zone, _player} = started(408)
+      {x, y, z} = Run.position(hd(Run.group(408, "guard_1")["units"])["at"])
+
+      guard = fn ->
+        zone |> creatures_of(28_135, {x, y, z}, 2.0) |> Enum.find(&(&1.ai.state != :dead))
+      end
+
+      assert eventually(fn -> guard.() != nil end, 3_000)
+      %{entity: %{health: health}} = guard.()
+
+      blows = for id <- [27_253, 27_255, 27_256, 27_260], b <- Run.blows(id), do: b
+
+      attackers =
+        for id <- [27_253, 27_255], c <- creatures_of(zone, id, {x, y, z}, 4.0), do: c.entity.guid
+
+      assert length(attackers) == 2
+
+      # (a player's connection counts as a viewer of the units it was sent)
+      conn = connection()
+      for guid <- attackers, do: BezgelorWorld.CreatureViewers.add(guid, conn)
+
+      starts =
+        for {:server_spell_start, p} <- collect_packets_for(5_000), do: spell_and_caster(p)
+
+      for guid <- attackers,
+          do:
+            assert(
+              Enum.any?(starts, fn {spell, caster} -> caster == guid and spell in blows end),
+              inspect(starts, limit: 20)
+            )
+
+      assert guard.().entity.health == health
+    end
+
     test "Yard Time: a guard is saved when both prisoners at him are dead" do
       {zone, player} = started(408)
 
@@ -584,6 +619,8 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
       # in Maximum Security, a plug, the prop is one of the layout the plug's own map places
       in_the_wing = door(zone, 49_378, {-274.28, -955.45, 967.15})
       assert in_the_wing.active_prop_id == Bitwise.bsl(3169, 32) + 1_181_232
+      assert in_the_wing.socket_id == 1749
+      assert gate.().socket_id == 0
 
       for step <- [2073, 610, 2074] do
         active!(zone, 178, step)
@@ -628,6 +665,17 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
   end
 
   # Puts a creature at the end of its way.
+  # ServerSpellStart: {spell4 id, caster}.
+  defp spell_and_caster(payload) do
+    alias BezgelorProtocol.PacketReader
+    {:ok, _cast, r} = PacketReader.read_uint32(PacketReader.new(payload))
+    {:ok, spell, r} = PacketReader.read_bits(r, 18)
+    {:ok, _root, r} = PacketReader.read_bits(r, 18)
+    {:ok, _parent, r} = PacketReader.read_bits(r, 18)
+    {:ok, caster, _} = PacketReader.read_uint32(r)
+    {spell, caster}
+  end
+
   defp put_creature({zone_id, instance_id}, guid, position) do
     :sys.replace_state(Instance.via_tuple(zone_id, instance_id), fn state ->
       update_in(state, [Access.key(:zone_creatures), Access.key(:creatures), guid], fn c ->

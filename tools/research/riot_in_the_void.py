@@ -57,6 +57,8 @@ MERCENARIES = [48940, 48942, 48946, 48941, 48943, 48947]
 HOLOGRAM = 49990                            # Warden Rhadman, "Holoprojector Image"
 SHOVEL, WRENCH, GUN = 32566, 32567, 32571   # Spell4 "Weapon Display": the weapon in hand and the name ("Shovel-Wielding Prisoner")
 WEAPONS = {27255: SHOVEL, 27256: WRENCH, 27260: GUN}
+BLOWS = {None: [46389, 46390], SHOVEL: [46391, 46392], WRENCH: [46391, 46392], GUN: [46393]}   # Spell4 "[AUTO-ATTACK] Astrovoid Adv"
+PLUG_SOCKET = 1749      # the WorldSocket Maximum Security is set into
 STILL = {'passive': True, 'stationary': True, 'invulnerable': True}
 
 
@@ -213,7 +215,7 @@ for _i, _wl in enumerate(GUARDS):
     _yard['guard_%d' % (_i + 1)] = group([unit(28135 + _i % 2, wl(_wl), wl_yaw(_wl))], 'WorldLocation2 %d is within two metres of a sighting of an Overwhelmed Guard in %s' % (_wl, JH), 'derived', **STILL)
     _c = wl(_wl)
     _yard['attackers_%d' % (_i + 1)] = group([unit(PRISONERS[(_i + _k) % 4], [round(_c[0] + 2.5 * math.cos(_k * math.pi), 2), _c[1], round(_c[2] + 2.5 * math.sin(_k * math.pi), 2)], -90.0 + 180.0 * _k) for _k in range(2)],
-                                              'Two prisoners beat each guard (guess): the objective says "by killing Rioting Prisoners"')
+                                              'Two prisoners beat each guard (guess): the objective says "by killing Rioting Prisoners"', beats='guard_%d' % (_i + 1), reach=5.0)
 stage(408, 'Yard Time', _yard,
       [on('start', *[{'spawn': g} for g in _yard])] + [on('cleared:attackers_%d' % i, {'advance': 601}) for i in range(1, 10)])
 define(408, 'Yard Time', [[601]], 'Objective 601 counts nine Overwhelmed Guards (Script type, derived); a guard is saved when the prisoners at him are dead (guess)')
@@ -252,7 +254,7 @@ def siege(controls, objective, start, waves, label):
             on('active:%d' % start, {'siege': 'controls', 'objective': objective, 'by': PRISONERS, 'radius': 8.0, 'percent': 1}, {'timer': 'wave_1', 'ms': 3000})]
     groups = {'controls': controls}
     for i in range(1, WAVES + 1):
-        groups['wave_%d' % i] = group(waves(i), label, march=True)
+        groups['wave_%d' % i] = group(waves(i), label, march=True, beats='controls', reach=8.0)
         do = [{'spawn': 'wave_%d' % i}]
         if i < WAVES:
             do.append({'timer': 'wave_%d' % (i + 1), 'ms': WAVE_MS})
@@ -376,11 +378,11 @@ def kits():
     for cid in PRISONERS + ROAMERS:
         weapon = WEAPONS.get(cid)
         if weapon == GUN:
-            out.append(kit('prisoner-%d' % cid, 'Gun-Wielding Prisoner', cid, [46393], [ability('Longshot', 46402, 6000, 13000)]))
+            out.append(kit('prisoner-%d' % cid, 'Gun-Wielding Prisoner', cid, BLOWS[GUN], [ability('Longshot', 46402, 6000, 13000)]))
         elif weapon:
-            out.append(kit('prisoner-%d' % cid, 'Shovel-Wielding Prisoner' if weapon == SHOVEL else 'Wrench-Wielding Prisoner', cid, [46391, 46392], [ability('Whirlwind', 46400, 6000, 13000, 'self')]))
+            out.append(kit('prisoner-%d' % cid, 'Shovel-Wielding Prisoner' if weapon == SHOVEL else 'Wrench-Wielding Prisoner', cid, BLOWS[weapon], [ability('Whirlwind', 46400, 6000, 13000, 'self')]))
         else:
-            out.append(kit('prisoner-%d' % cid, 'Rioting Prisoner', cid, [46389, 46390], [ability('Flourishing Combo', 46398, 5000, 11000)]))
+            out.append(kit('prisoner-%d' % cid, 'Rioting Prisoner', cid, BLOWS[None], [ability('Flourishing Combo', 46398, 5000, 11000)]))
     for cid in INMATES:
         out.append(kit('inmate-%d' % cid, 'Max-Sec Inmate', cid, False, [ability('Telekinetic Strike', 32829, 1000, 4000)]))
     out.append(kit('esper-channeler', 'Esper Channeler', 50079, False, [ability('Telekinetic Strike', 32829, 1500, 5000)]))
@@ -441,7 +443,7 @@ DOORS = [
     (3925, [-261.32, -498.43, -3.49], -116.3), (3851, [-185.19, -498.43, 34.17], -116.3), (3850, [-312.9, -506.45, 69.47], -161.3),
     (11718, [-234.14, -503.31, 120.75], -116.3), (3852, [-207.58, -503.75, 134.01], -116.3), (11720, [-332.17, -503.24, 157.35], 153.7))] + [
     # Maximum Security (Map/AdvAstroVoidPrisonPlugMap, moved into its socket): layout STR_ShipHand_000, placed as prop 1181232
-    ((3169 << 32) | 1181232, 49378, 25963, 'Open Door', [-274.28, -955.45, 967.15], 91.6, True, "PRP_Fence_ProtostarSpaceGeneric_009 of Maximum Security, the gate 6 m in front of the elevator, on the only way to the inmates (49378's own model)"),
+    ((3169 << 32) | 1181232, 49378, 25963, 'Open Door', [-274.28, -955.45, 967.15], 91.6, True, "PRP_Fence_ProtostarSpaceGeneric_009 of Maximum Security, the gate 6 m in front of the elevator, on the only way to the inmates (49378's own model; bound with the plug's WorldSocket 1749, a guess)"),
 ]
 
 
@@ -451,7 +453,7 @@ def doors():
         when = 'open from the start (designed: no door locks a group in)' if is_open else 'shut until the group has heard the Warden\'s hologram before it (guess)'
         out.append(spawn_entry('riot-door-%d' % (i + 1), creature, name, pos, yaw,
                                '%s: the door unit is bound to the map prop by ActivePropId %d and stands on it (derived). That Creature2 %d is this door\'s is a guess; %s' % (where, prop, creature, when),
-                               role='door', phase=0, entity_type=4, display_info=display, active_prop_id=prop, **({'open': True} if is_open else {})))
+                               role='door', phase=0, entity_type=4, display_info=display, active_prop_id=prop, **({'socket_id': PLUG_SOCKET} if pos[1] < -900 else {}), **({'open': True} if is_open else {})))
     return out
 
 
@@ -483,8 +485,8 @@ def routes():
         'final_vote': {'vadim': 44, 'goldbough': 50, 'jarak': 51},
         'reports': REPORTS,
         'stages': STAGES,
-        'weapons': {'auras': {str(c): s for c, s in WEAPONS.items()}, 'provenance': 'guess',
-                    'basis': 'Spell4 32566, 32567 and 32571 "Weapon Display" put the weapon in hand and change the name (derived); which prisoner carries which is a guess'},
+        'weapons': {'auras': {str(c): s for c, s in WEAPONS.items()}, 'blows': {str(c): BLOWS[WEAPONS.get(c)] for c in PRISONERS}, 'provenance': 'guess',
+                    'basis': 'Spell4 32566, 32567 and 32571 "Weapon Display" put the weapon in hand and change the name (derived); which prisoner carries which is a guess. Their blows are the auto-attacks the client has of those weapons, "[AUTO-ATTACK] Astrovoid Adv" (derived); that they strike a guard or the controls with them every 2 s is a guess'},
         'riot': group([unit(ROAMERS[i % 2], p) for i, p in enumerate(riot)], 'Twenty-four places in the Yard, spread over the sightings of prisoners in %s (reference); how many stood there at a time is a guess. They count for no objective' % JH),
         'elevators': {'main': {'creature_id': 27501, 'at': wl(MAIN_ARRIVAL)}, 'back': 27525, 'floors': {f: {'at': wl(a)} for f, (_c, a, _y) in ELEVATORS.items()}, 'provenance': 'guess',
                       'basis': 'Spell4 59773 and 59774 name the elevator\'s two destinations, Maximum Security and the Master Control Room (derived). WorldLocation2 39628, 39627 and 20975, all of radius 1, lie on the floor in front of the three consoles and no table names their use: the group is let out there (guess)'},
@@ -506,7 +508,7 @@ def main():
     doc['routes'] = routes()
     doc['faction'] = 'Dominion'
     # Maximum Security is not in the map itself: it is a plug the server puts in one of the map's sockets.
-    doc['plugs'] = [{'socket': 1749, 'world': 1442, 'provenance': 'derived',
+    doc['plugs'] = [{'socket': PLUG_SOCKET, 'world': 1442, 'provenance': 'derived',
                      'basis': 'World 1442 (Map/AdvAstroVoidPrisonPlugMap, 14 x 14 cells) in WorldSocket 1749 (14 x 14 cells, x -480 to -32, z 672 to 1120): set down there by the two rows\' heights (plugAverageHeight, averageHeight) its floor lies under all eleven WorldLocation2 rows of Maximum Security and 87 of the 88 sightings of its inmates (within a metre), and the map itself has no floor there'}]
     for e in doc['entrances']:
         if e['kind'] == 'start':

@@ -3683,7 +3683,7 @@
    ],
    "yaw": 91.6,
    "provenance": "guess",
-   "basis": "PRP_Fence_ProtostarSpaceGeneric_009 of Maximum Security, the gate 6 m in front of the elevator, on the only way to the inmates (49378's own model): the door unit is bound to the map prop by ActivePropId 13610752542256 and stands on it (derived). That Creature2 49378 is this door's is a guess; open from the start (designed: no door locks a group in)",
+   "basis": "PRP_Fence_ProtostarSpaceGeneric_009 of Maximum Security, the gate 6 m in front of the elevator, on the only way to the inmates (49378's own model; bound with the plug's WorldSocket 1749, a guess): the door unit is bound to the map prop by ActivePropId 13610752542256 and stands on it (derived). That Creature2 49378 is this door's is a guess; open from the start (designed: no door locks a group in)",
    "faction1": 219,
    "faction2": 219,
    "role": "door",
@@ -3691,6 +3691,7 @@
    "entity_type": 4,
    "display_info": 25963,
    "active_prop_id": 13610752542256,
+   "socket_id": 1749,
    "open": true
   },
   {
@@ -6558,7 +6559,9 @@
       ],
       "faction": 1450,
       "provenance": "guess",
-      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\"",
+      "beats": "guard_1",
+      "reach": 5.0
      },
      "guard_2": {
       "units": [
@@ -6602,7 +6605,9 @@
       ],
       "faction": 1450,
       "provenance": "guess",
-      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\"",
+      "beats": "guard_2",
+      "reach": 5.0
      },
      "guard_3": {
       "units": [
@@ -6646,7 +6651,9 @@
       ],
       "faction": 1450,
       "provenance": "guess",
-      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\"",
+      "beats": "guard_3",
+      "reach": 5.0
      },
      "guard_4": {
       "units": [
@@ -6690,7 +6697,9 @@
       ],
       "faction": 1450,
       "provenance": "guess",
-      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\"",
+      "beats": "guard_4",
+      "reach": 5.0
      },
      "guard_5": {
       "units": [
@@ -6734,7 +6743,9 @@
       ],
       "faction": 1450,
       "provenance": "guess",
-      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\"",
+      "beats": "guard_5",
+      "reach": 5.0
      },
      "guard_6": {
       "units": [
@@ -6778,7 +6789,9 @@
       ],
       "faction": 1450,
       "provenance": "guess",
-      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\"",
+      "beats": "guard_6",
+      "reach": 5.0
      },
      "guard_7": {
       "units": [
@@ -6822,7 +6835,9 @@
       ],
       "faction": 1450,
       "provenance": "guess",
-      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\"",
+      "beats": "guard_7",
+      "reach": 5.0
      },
      "guard_8": {
       "units": [
@@ -6866,7 +6881,9 @@
       ],
       "faction": 1450,
       "provenance": "guess",
-      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\"",
+      "beats": "guard_8",
+      "reach": 5.0
      },
      "guard_9": {
       "units": [
@@ -6910,7 +6927,9 @@
       ],
       "faction": 1450,
       "provenance": "guess",
-      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\""
+      "basis": "Two prisoners beat each guard (guess): the objective says \"by killing Rioting Prisoners\"",
+      "beats": "guard_9",
+      "reach": 5.0
      }
     },
     "triggers": [
@@ -7659,7 +7678,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_2": {
       "units": [
@@ -7851,7 +7872,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_3": {
       "units": [
@@ -8038,7 +8061,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_4": {
       "units": [
@@ -8230,7 +8255,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_5": {
       "units": [
@@ -8417,7 +8444,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_6": {
       "units": [
@@ -8609,7 +8638,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_7": {
       "units": [
@@ -8796,7 +8827,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_8": {
       "units": [
@@ -8988,7 +9021,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 39554-39558 and 50258-50261 lie on the way to Void's Gate and no table names their use; that the waves come from them, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      }
     },
     "triggers": [
@@ -9256,7 +9291,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 38953 and 39627 are the entrance of the Master Control Room, by its elevator; that the waves come from there, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_2": {
       "units": [
@@ -9378,7 +9415,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 38953 and 39627 are the entrance of the Master Control Room, by its elevator; that the waves come from there, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_3": {
       "units": [
@@ -9500,7 +9539,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 38953 and 39627 are the entrance of the Master Control Room, by its elevator; that the waves come from there, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_4": {
       "units": [
@@ -9622,7 +9663,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 38953 and 39627 are the entrance of the Master Control Room, by its elevator; that the waves come from there, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_5": {
       "units": [
@@ -9744,7 +9787,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 38953 and 39627 are the entrance of the Master Control Room, by its elevator; that the waves come from there, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_6": {
       "units": [
@@ -9866,7 +9911,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 38953 and 39627 are the entrance of the Master Control Room, by its elevator; that the waves come from there, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_7": {
       "units": [
@@ -9988,7 +10035,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 38953 and 39627 are the entrance of the Master Control Room, by its elevator; that the waves come from there, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      },
      "wave_8": {
       "units": [
@@ -10110,7 +10159,9 @@
       "faction": 1450,
       "provenance": "guess",
       "basis": "WorldLocation2 38953 and 39627 are the entrance of the Master Control Room, by its elevator; that the waves come from there, four prisoners every 20 s, is a guess; their ways round the walls are read off the collision geometry of the client (derived)",
-      "march": true
+      "march": true,
+      "beats": "controls",
+      "reach": 8.0
      }
     },
     "triggers": [
@@ -10948,8 +10999,25 @@
     "27256": 32567,
     "27260": 32571
    },
+   "blows": {
+    "27253": [
+     46389,
+     46390
+    ],
+    "27255": [
+     46391,
+     46392
+    ],
+    "27260": [
+     46393
+    ],
+    "27256": [
+     46391,
+     46392
+    ]
+   },
    "provenance": "guess",
-   "basis": "Spell4 32566, 32567 and 32571 \"Weapon Display\" put the weapon in hand and change the name (derived); which prisoner carries which is a guess"
+   "basis": "Spell4 32566, 32567 and 32571 \"Weapon Display\" put the weapon in hand and change the name (derived); which prisoner carries which is a guess. Their blows are the auto-attacks the client has of those weapons, \"[AUTO-ATTACK] Astrovoid Adv\" (derived); that they strike a guard or the controls with them every 2 s is a guess"
   },
   "riot": {
    "units": [

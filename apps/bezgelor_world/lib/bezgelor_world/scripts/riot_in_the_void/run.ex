@@ -132,6 +132,15 @@ defmodule BezgelorWorld.Scripts.RiotInTheVoid.Run do
   @doc "The names of a stage's groups."
   def groups(event), do: Map.keys((stage(event) || %{})["groups"] || %{})
 
+  @doc "The groups of a stage that beat another group's unit: `{group, victim, reach in metres}`."
+  def beaten(event) do
+    for {name, %{"beats" => victim, "reach" => reach}} <- stage(event)["groups"] || %{},
+        do: {name, victim, reach}
+  end
+
+  @doc "The auto-attack spells of a prisoner, by what they hold."
+  def blows(creature_id), do: routes()["weapons"]["blows"][to_string(creature_id)] || []
+
   @doc "The tag of a group's creatures."
   def tag(event, name), do: "#{event}:#{name}"
 

@@ -101,7 +101,8 @@ is a guess). A stage that fails (404 out of time, controls broken in 412 or 414)
 **The sieges** (412, 414): four prisoners every 20 s run to the controls, round the walls: each
 start has its points, the shortest way over the floors of the client's collision geometry (derived), at the server's default run
 speed, because their Creature2 rows name no model info. A prisoner who stands within 8 m of them and fights
-no player takes 1 % off every two seconds; at zero the event fails. The numbers of the siege are guesses. The one
+no player takes 1 % off every two seconds, and swings at them with the auto-attack of what they hold (Spell4 46389-46393, for show;
+so do the prisoners who beat the guards of 408); at zero the event fails. The numbers of the siege are guesses. The one
 video of 414 ([V9]) has not been measured.
 
 ## The map
@@ -112,7 +113,8 @@ Read from the client's area files with the tools named; positions are derived.
   3551653, `PRP_Fence_ImperiumMilitary_004` across Void's Gate; the "Entrance Gate" 28242 stands on it and opens when the group has
   heard the hologram before it (objective 2074; guess). Eleven more on the ways of the stages stand open from the start (designed): two
   energy fences, the Warden's Office door, the seven doors of the main facility and the gate between the elevator and the hall
-  of Maximum Security (prop 3169 of the plug's layout 1181232, Creature2 49378 "Open Door"). The doors at the ends of Maximum Security and of
+  of Maximum Security (prop 3169 of the plug's layout 1181232, Creature2 49378 "Open Door"; sent with the plug's WorldSocket 1749 in its
+  WorldPlacement, without which it stayed shut). The doors at the ends of Maximum Security and of
   the Master Control Room lead out of the map and stay shut. Tools: `tools/research/expedition_door_props.py`.
 - **Maximum Security is a plug.** The map has no walls and no floor there. The wing is World 1442 of `Map/AdvAstroVoidPrisonPlugMap`,
   which the server puts into WorldSocket 1749 (derived: set down by the two rows' heights, its floor lies under all eleven
