@@ -415,7 +415,10 @@ DOORS = [
     ((11714 << 32) | FACILITY, 50233, 24764, 'Prisoner Entrance Door', [-205.76, -498.43, -19.8], 153.7, True, "PRP_Shiphand_Door_000 of the main facility, the one nearest the Yard"),
 ] + [((prop << 32) | FACILITY, 50232, 24764, 'Gen Pop Door', pos, yaw, True, 'PRP_Shiphand_Door_000 of the main facility') for prop, pos, yaw in (
     (3925, [-261.32, -498.43, -3.49], -116.3), (3851, [-185.19, -498.43, 34.17], -116.3), (3850, [-312.9, -506.45, 69.47], -161.3),
-    (11718, [-234.14, -503.31, 120.75], -116.3), (3852, [-207.58, -503.75, 134.01], -116.3), (11720, [-332.17, -503.24, 157.35], 153.7))]
+    (11718, [-234.14, -503.31, 120.75], -116.3), (3852, [-207.58, -503.75, 134.01], -116.3), (11720, [-332.17, -503.24, 157.35], 153.7))] + [
+    # Maximum Security (Map/AdvAstroVoidPrisonPlugMap, moved into its socket): layout STR_ShipHand_000, placed as prop 1181232
+    ((3169 << 32) | 1181232, 49378, 25963, 'Open Door', [-274.28, -955.45, 967.15], 91.6, True, "PRP_Fence_ProtostarSpaceGeneric_009 of Maximum Security, the gate 6 m in front of the elevator, on the only way to the inmates (49378's own model)"),
+]
 
 
 def doors():

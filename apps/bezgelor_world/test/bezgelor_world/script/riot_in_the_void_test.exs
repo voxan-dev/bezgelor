@@ -566,9 +566,14 @@ defmodule BezgelorWorld.Script.RiotInTheVoidTest do
       for {creature, at} <- [
             {27_494, {-252.72, -495.75, 75.02}},
             {50_233, {-205.76, -498.43, -19.8}},
-            {28_242, {-367.74, -465.52, -200.87}}
+            {28_242, {-367.74, -465.52, -200.87}},
+            {49_378, {-274.28, -955.45, 967.15}}
           ],
           do: assert(open?(door(zone, creature, at)), "#{creature} at #{inspect(at)} is shut")
+
+      # in Maximum Security, a plug, the prop is one of the layout the plug's own map places
+      in_the_wing = door(zone, 49_378, {-274.28, -955.45, 967.15})
+      assert in_the_wing.active_prop_id == Bitwise.bsl(3169, 32) + 1_181_232
 
       for step <- [2073, 610, 2074] do
         active!(zone, 178, step)

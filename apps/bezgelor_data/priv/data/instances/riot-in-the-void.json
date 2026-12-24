@@ -3671,6 +3671,29 @@
    "open": true
   },
   {
+   "id": "riot-door-12",
+   "creature_id": {
+    "normal": 49378
+   },
+   "name": "Open Door",
+   "position": [
+    -274.28,
+    -955.45,
+    967.15
+   ],
+   "yaw": 91.6,
+   "provenance": "guess",
+   "basis": "PRP_Fence_ProtostarSpaceGeneric_009 of Maximum Security, the gate 6 m in front of the elevator, on the only way to the inmates (49378's own model): the door unit is bound to the map prop by ActivePropId 13610752542256 and stands on it (derived). That Creature2 49378 is this door's is a guess; open from the start (designed: no door locks a group in)",
+   "faction1": 219,
+   "faction2": 219,
+   "role": "door",
+   "phase": 0,
+   "entity_type": 4,
+   "display_info": 25963,
+   "active_prop_id": 13610752542256,
+   "open": true
+  },
+  {
    "id": "riot-vadim",
    "creature_id": {
     "normal": 27446

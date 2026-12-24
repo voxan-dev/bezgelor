@@ -108,8 +108,9 @@ Read from the client's area files with the tools named; positions are derived.
 
 - **Doors.** The client draws a door prop shut until a door unit bound to it (ActivePropId) says open. The gate at the start is prop
   3551653, `PRP_Fence_ImperiumMilitary_004` across Void's Gate; the "Entrance Gate" 28242 stands on it and opens when the group has
-  heard the hologram before it (objective 2074; guess). Ten more on the ways of the stages stand open from the start (designed): two
-  energy fences, the Warden's Office door and the seven doors of the main facility. The doors at the ends of Maximum Security and of
+  heard the hologram before it (objective 2074; guess). Eleven more on the ways of the stages stand open from the start (designed): two
+  energy fences, the Warden's Office door, the seven doors of the main facility and the gate between the elevator and the hall
+  of Maximum Security (prop 3169 of the plug's layout 1181232, Creature2 49378 "Open Door"). The doors at the ends of Maximum Security and of
   the Master Control Room lead out of the map and stay shut. Tools: `tools/research/expedition_door_props.py`.
 - **Maximum Security is a plug.** The map has no walls and no floor there. The wing is World 1442 of `Map/AdvAstroVoidPrisonPlugMap`,
   which the server puts into WorldSocket 1749 (derived: set down by the two rows' heights, its floor lies under all eleven
