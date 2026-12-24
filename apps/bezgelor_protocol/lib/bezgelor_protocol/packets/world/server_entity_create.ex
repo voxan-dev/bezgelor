@@ -194,6 +194,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @stat_level 10
   @stat_sheathed 15
   @stat_stand_state 12
+  @stat_shield 20
   @door_health 101
 
   # StatType values
@@ -230,6 +231,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   # Property enum values (from NexusForever)
   @property_base_health 7
+  @property_shield_capacity_max 41
   @property_interrupt_armor_threshold 44
 
   # EntityCommand values
@@ -283,7 +285,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
             item_id: 0,
             item_count: 0,
             loot_type: 0,
-            # Plug entity model fields (type = 15): world socket, plug world, flags
+            # Plug entity model fields (type = 15): world socket, plug world, flags. The socket is also that of
+            # active_prop_id's prop, for one of a plug's cell
             socket_id: 0,
             plug_id: 0,
             plug_flags: 63,
@@ -407,7 +410,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       |> PacketWriter.write_bits(0, 1)
       # WorldPlacement: type 1 (ActivePropId 64 bits, SocketId 14 bits) for a unit bound to a
       # prop of the client's own world, else type 0 and a false bool
-      |> write_world_placement(packet.active_prop_id)
+      |> write_world_placement(packet.active_prop_id, packet.socket_id)
       # UnknownC8: type 1 (a 32-bit value, kept at unit+0x138, and an 18-bit one, kept at unit+0x140)
       # for a creature a TargetGroup of type 9 lists, else type 0 and a false bool
       |> write_unknown_c8(packet.unit_name_id)
@@ -443,15 +446,16 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   # stands where the world file has a prop of its own (the Field Assignment Terminal, Transmat
   # Terminals, mailboxes, doors: the NexusForever captures' `ActivePropId`). The client then
   # shows the unit's model in place of that prop; without it prop and unit are drawn on top
-  # of each other, which flickers, and the prop cannot be selected.
-  defp write_world_placement(writer, prop) when is_integer(prop) and prop > 0 do
+  # of each other, which flickers, and the prop cannot be selected. A prop of a cell placed at a world
+  # socket (a housing plot's plug) is known by that socket too; the map's own props have socket 0.
+  defp write_world_placement(writer, prop, socket_id) when is_integer(prop) and prop > 0 do
     writer
     |> PacketWriter.write_bits(1, 2)
     |> PacketWriter.write_bits(prop, 64)
-    |> PacketWriter.write_bits(0, 14)
+    |> PacketWriter.write_bits(socket_id || 0, 14)
   end
 
-  defp write_world_placement(writer, _prop) do
+  defp write_world_placement(writer, _prop, _socket_id) do
     writer
     |> PacketWriter.write_bits(0, 2)
     |> PacketWriter.write_bits(0, 1)
@@ -832,6 +836,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   - rotation: {rx, ry, rz} tuple
   - max_health, health (optional): the player's vitals (PlayerProperties'
     BaseHealth); without them a 200 + 50 per level placeholder
+  - max_shield, shield (optional): the player's shield (property 41 and Stat 20). The client
+    draws no shield bar on the unit without the maximum
   - dead (optional): true for a dead player, created with health 0. The client
     derives a unit's dead state from that stat alone (create 0x140456960: dead
     when Health is 0, then the unit death 0x14045e740 puts it in the dead pose),
@@ -874,17 +880,21 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
           is_number(value) and value > 0,
           do: {stat, @stat_type_float, value / 1}
 
+    max_shield = vital(spawn[:max_shield])
+    shield = if max_shield, do: [{@stat_shield, @stat_type_integer, min(spawn[:shield] || max_shield, max_shield)}], else: []
+
     stats =
       [
         {@stat_health, @stat_type_integer, health},
         {@stat_level, @stat_type_integer, level},
         {@stat_sheathed, @stat_type_integer, 1}
-      ] ++ resources
+      ] ++ resources ++ shield
 
     # Build properties - BaseHealth (Property 7) is required for max health display
     # Property format: {property_id, base_value, value} - both floats
     properties = [
       {@property_base_health, max_health / 1.0, max_health / 1.0}
+      | if(max_shield, do: [{@property_shield_capacity_max, max_shield / 1.0, max_shield / 1.0}], else: [])
     ]
 
     visible_items = player_visuals(character)
@@ -981,9 +991,10 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   display info and the default commands of a new entity.
 
   `mount` has `:guid, :creature_id, :vehicle_id, :owner_id, :display_info,
-  :position, :rotation, :passengers, :faction` and `:create_flags`
-  (UseDefaultBirthSequence 0x01 when it appears, Immediate 0x02 for later
-  viewers, as NexusForever's MountEntity.OnAddToMap).
+  :position, :rotation, :passengers, :faction`, `:visible_items` (its flair, as
+  item visuals) and `:create_flags` (UseDefaultBirthSequence 0x01 when it
+  appears, Immediate 0x02 for later viewers, as NexusForever's
+  MountEntity.OnAddToMap).
   """
   @spec mount(map()) :: t()
   def mount(mount) do
@@ -1005,6 +1016,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       faction1: Map.get(mount, :faction, 0),
       faction2: Map.get(mount, :faction, 0),
       display_info: Map.get(mount, :display_info, 0),
+      visible_items: Map.get(mount, :visible_items, []),
       position: mount.position,
       rotation: mount.rotation,
       initial_commands: :client_defaults
