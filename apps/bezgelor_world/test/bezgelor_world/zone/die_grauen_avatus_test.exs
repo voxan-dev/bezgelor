@@ -13,6 +13,7 @@ defmodule BezgelorWorld.Zone.DieGrauenAvatusTest do
 
   @viewer %{guid: 0x2000_0042, position: {618.2, -198.9, -216.2}, faction: 166, race: 13}
   @onlooker 45_484
+  @avatus_at {618.2, -198.66, -174.2}
   @lamps [49_497, 28_935]
 
   test "the script is bound to the Datascape, beside the raid's own" do
@@ -34,7 +35,7 @@ defmodule BezgelorWorld.Zone.DieGrauenAvatusTest do
   end
 
   test "all stay on the flat floor between Avatus' rim and the edge of the platform, and the words are before him" do
-    {ax, _, az} = DieGrauenAvatus.avatus_at()
+    {ax, _, az} = @avatus_at
 
     for %{from: from, to: to} <- figures(), {x, _, z} <- [from, to] do
       from_him = :math.sqrt((x - ax) ** 2 + (z - az) ** 2)
@@ -102,7 +103,7 @@ defmodule BezgelorWorld.Zone.DieGrauenAvatusTest do
           do: guid
 
     assert length(scenery) == 151
-    assert apart(at, DieGrauenAvatus.avatus_at()) < 0.2
+    assert apart(at, @avatus_at) < 0.2
     await_packet(:server_cinematic_notify, 7_000)
 
     # To the end of his second call.

@@ -10,8 +10,9 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   They are creatures of the zone, not actors of the cinematic: an actor can only move along a Spline2 row of the client,
   and the client has none here.
 
-  The same show in the Datascape, with Avatus looking on, is `BezgelorWorld.Scripts.DieGrauenAvatus`: what differs between
-  the two is a stage (`t:stage/0`), and this module does the rest for both.
+  The same show runs with bosses looking on: before Avatus (`BezgelorWorld.Scripts.DieGrauenAvatus`) and on the ice
+  (`BezgelorWorld.Scripts.DieGrauenIce`) in the Datascape, and on the platforms of Experiment X-89 in the Genetic Archives
+  (`BezgelorWorld.Scripts.DieGrauenX89`). What differs between them is a stage (`t:stage/0`), and this module does the rest.
 
   All of this is designed; nothing like it was on retail. A letter is seven rows, `#` a figure. The words need as many
   figures as the line-up has places (`@files` x `@ranks`).
@@ -31,6 +32,8 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
     * `wildlife` - who is out of the players' sight while the film runs
     * `lamps` - `[{creature, scale, height}]`: what lights up with a figure as it kneels, on its place, `height` over the
       floor (m)
+    * `onlookers` - `[%{creature:, at: {right, front}, height:, scale:}]`: who looks on, from the middle of the words (m)
+    * `calls`, `call_ms` - when the onlookers call out (ms into the film), and how long the shout of their model is
     * `film` - the cinematic
     * `salute_at`, `go_at`, `kneel_at` - when the first of them salutes, runs and kneels (ms into the film)
   """
@@ -47,6 +50,9 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
     ledges: [{-22.7, 0.0}, {-21.9, 0.6}, {-13.4, 0.6}, {-12.6, 0.0}],
     wildlife: {:creature_id, 46_459},
     lamps: [],
+    onlookers: [],
+    calls: [],
+    call_ms: 0,
     film: DieGrauenLettering,
     salute_at: 700,
     go_at: 9_000,
@@ -98,6 +104,14 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
 
   # A rank starts this many figures further along than the one before it, so that the races mix in the letters.
   @rank_shift 4
+
+  # StandState 7 with Emote 67 (Default_Cast_Action_Shout), and back to the model's own stance.
+  @calling 7
+  @call 67
+  @standing 0
+
+  # A signal is for the stage the GM who gives it is at.
+  @earshot 250.0
 
   # The speed of all these models' own run (Default_Run), so the feet do not slide.
   @run 8.0
@@ -168,6 +182,26 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
           {:timer, {:kneel, i}, @load_ms + figure.kneel_at, {figure.to, stage.lamps}}
         ]
       end) ++
+      Enum.flat_map(Enum.with_index(stage.onlookers), fn {onlooker, n} ->
+        [
+          {:spawn, onlooker.creature, place(stage, onlooker.at, onlooker.height),
+           tag: {:onlooker, n},
+           yaw: 0.0,
+           faction: @neutral,
+           scale: onlooker.scale,
+           keep_height: true,
+           scenery: true},
+          {:set_flags, onlooker(n), %{invulnerable: true, passive: true, stationary: true}}
+        ]
+      end) ++
+      for at <- stage.calls,
+          {_, n} <- Enum.with_index(stage.onlookers),
+          timer <- [
+            {:timer, {:call, n, at}, @load_ms + at},
+            {:timer, {:quiet, n, at}, @load_ms + at + stage.call_ms}
+          ] do
+        timer
+      end ++
       [
         {:timer, :cinematic, @load_ms, stage.film},
         {:timer, :wildlife, @load_ms + stage.film.duration_ms(), stage.wildlife}
@@ -177,11 +211,21 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   @doc "All of them away, and the wildlife back in sight."
   @spec clear(stage()) :: [tuple()]
   def clear(stage) do
-    [{:cancel_timers}, {:show_to, :players, stage.wildlife}] ++
+    figures =
       for i <- 0..(@files * @ranks - 1),
           who <- [who(i) | for(n <- lamp_numbers(stage), do: lamp(i, n))],
           do: {:despawn, who}
+
+    onlookers = for {_, n} <- Enum.with_index(stage.onlookers), do: {:despawn, onlooker(n)}
+    [{:cancel_timers}, {:show_to, :players, stage.wildlife}] ++ figures ++ onlookers
   end
+
+  @doc "Whether the GM who gives the signal is at this stage: the Datascape has two."
+  @spec here?(map(), stage()) :: boolean()
+  def here?(%{position: {x, _, z}}, %{center: {cx, _, cz}}),
+    do: :math.sqrt((x - cx) ** 2 + (z - cz) ** 2) < @earshot
+
+  def here?(_data, _stage), do: false
 
   @doc "From `start/1` until the film starts (ms)."
   def load_ms, do: @load_ms
@@ -194,6 +238,8 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   @impl true
   def on_timer(:cinematic, film, _ctx), do: [{:cinematic, :players, film}]
   def on_timer(:wildlife, who, _ctx), do: [{:show_to, :players, who}]
+  def on_timer({:call, n, _}, _data, _ctx), do: [{:stand_state, onlooker(n), @calling, @call}]
+  def on_timer({:quiet, n, _}, _data, _ctx), do: [{:stand_state, onlooker(n), @standing}]
   def on_timer({:salute, i}, _data, _ctx), do: [{:emote, who(i), @salute, :silent}]
   def on_timer({:go, i}, path, _ctx), do: [{:move_path, who(i), path, @run}]
 
@@ -218,6 +264,7 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   end
 
   defp who(i), do: {:spawned, {:figure, i}}
+  defp onlooker(n), do: {:spawned, {:onlooker, n}}
   defp lamp(i, n), do: {:spawned, {:lamp, i, n}}
   defp lamp_numbers(%{lamps: lamps}), do: Enum.to_list(0..(length(lamps) - 1)//1)
 

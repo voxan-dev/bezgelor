@@ -19,10 +19,9 @@ defmodule BezgelorWorld.Scripts.DieGrauenAvatus do
   alias BezgelorWorld.Cinematic.DieGrauenAvatus, as: Film
   alias BezgelorWorld.Scripts.DieGrauenLettering
 
-  # The middle of the platform, 0.14 m above the floor around it (the collision of
+  # He stands 42 m behind the words, on the middle of the platform, 0.24 m above the floor of the words (the collision of
   # PRP_Datascape_Oculus_BossPlatform_000.m3). The floor is flat out to 110 m but for the 1.2 m high rim around him at
   # 13 to 16 m; nothing hangs lower than 120 m over it.
-  @avatus_at {618.2, -198.66, -174.2}
   @onlooker 45_484
   @boss 30_505
 
@@ -36,49 +35,30 @@ defmodule BezgelorWorld.Scripts.DieGrauenAvatus do
     # A cone of light (Spotlight_YLW.m3, 3.3 m wide and 6 m high at scale 1) and a glowing ring on the floor
     # (HoldoutRing_01_ORA.m3, 10 m wide): from high above a figure alone is too small to read the words by.
     lamps: [{49_497, 0.5, 0.0}, {28_935, 0.17, 0.15}],
+    onlookers: [%{creature: @onlooker, at: {0.0, -42.0}, height: 0.24, scale: 1.0}],
+    calls: [1_000, Film.laughter_at()],
+    # In Avatus.m3.
+    call_ms: 1_600,
     film: Film,
     salute_at: 4_200,
     go_at: 12_800,
     kneel_at: 25_500
   }
 
-  # StandState 7 with Emote 67 (Default_Cast_Action_Shout, 1.6 s in Avatus.m3), and back to his own stance.
-  @calling 7
-  @call 67
-  @call_ms 1_600
-  @standing 0
-  # When he calls out (ms into the film); the second with his laughter.
-  @calls [1_000, Film.laughter_at()]
-
-  @doc "The stage in the Datascape."
+  @doc "The stage."
   def stage, do: @stage
 
-  @doc "Where Avatus stands."
-  def avatus_at, do: @avatus_at
-
   @impl true
-  def on_signal("grauen", _data, _ctx) do
-    [{:despawn, avatus()} | DieGrauenLettering.start(@stage)] ++
-      [
-        {:spawn, @onlooker, @avatus_at,
-         tag: :avatus, yaw: 0.0, faction: 219, keep_height: true, scenery: true},
-        {:set_flags, avatus(), %{invulnerable: true, passive: true, stationary: true}}
-      ] ++
-      Enum.flat_map(@calls, fn at ->
-        at = DieGrauenLettering.load_ms() + at
-        [{:timer, {:call, at}, at}, {:timer, {:quiet, at}, at + @call_ms}]
-      end)
+  def on_signal(name, data, _ctx) when name in ["grauen", "grauen_off"] do
+    cond do
+      not DieGrauenLettering.here?(data, @stage) -> :ok
+      name == "grauen" -> DieGrauenLettering.start(@stage)
+      true -> DieGrauenLettering.clear(@stage)
+    end
   end
-
-  def on_signal("grauen_off", _data, _ctx),
-    do: [{:despawn, avatus()} | DieGrauenLettering.clear(@stage)]
 
   def on_signal(_name, _data, _ctx), do: :ok
 
   @impl true
-  def on_timer({:call, _}, _data, _ctx), do: [{:stand_state, avatus(), @calling, @call}]
-  def on_timer({:quiet, _}, _data, _ctx), do: [{:stand_state, avatus(), @standing}]
-  def on_timer(timer, data, ctx), do: DieGrauenLettering.on_timer(timer, data, ctx)
-
-  defp avatus, do: {:spawned, :avatus}
+  defdelegate on_timer(timer, data, ctx), to: DieGrauenLettering
 end
