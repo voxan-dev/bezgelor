@@ -754,11 +754,12 @@ choices: `docs/design/designed-values.md`, "Sanctuary of the Swordmaiden").
 | Minibosses | 7 kits with their objectives (493, 494, 500, 504, 629, 639, 1366) |
 | Trash | 28 kits plus 9 Spiritual Revival copies, interrupt armor from the guides, optional-objective creatures added to reach the counts |
 | Spiritual Revival | event 202: the Echo, four waves, the buffs, the totems; challenge 2212; when it ends her door opens and Selene walks to her room (662) |
+| Walls and doors | the boss rooms' walls stand open and shut for the fight; the twelve vine doors open along the way of the drawn wing (when each opens: guess) |
 | Challenges | 1503 Totems of Flame, 1504 Skash's prisoner, 1506 deaths, 2212 the Echo, 2383 Resonance, 2384 Molten Wave, 2385 Splatter, 2386 Heartseeker, 2387 Lights Out!; timer bonus 3204 |
 
 Not built (labelled in the data, filed as enhancement issues): the Phonic Concordance pull
 and Shallaos' targeting by Resonance, per-spell interrupt armor (Tentacle Wrath), the hub's air
-orbs, the twelve vine doors of the map (their purpose is not known).
+orbs.
 
 ## Open questions
 

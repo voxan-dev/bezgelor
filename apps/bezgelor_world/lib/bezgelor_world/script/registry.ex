@@ -63,6 +63,17 @@ defmodule BezgelorWorld.Script.Registry do
   @spec owned_objective?(term()) :: boolean()
   def owned_objective?(objective_id), do: MapSet.member?(index().owned_objectives, objective_id)
 
+  @doc "Every objective a script does itself (`owned_objective?/1`)."
+  @spec owned_objectives() :: MapSet.t(non_neg_integer())
+  def owned_objectives, do: index().owned_objectives
+
+  @doc """
+  Is Creature2 `creature_id` a quest foe a script turns hostile itself (its `use` option `turns:`)? The general
+  rule then leaves it as it is (`BezgelorWorld.Quest.Foes`).
+  """
+  @spec scripted_turn?(term()) :: boolean()
+  def scripted_turn?(creature_id), do: MapSet.member?(index().scripted_turns, creature_id)
+
   @doc "Every binding, for the portal."
   @spec all() :: [binding()]
   def all, do: index().all
@@ -96,8 +107,9 @@ defmodule BezgelorWorld.Script.Registry do
       for module <- script_modules(),
           %{type: type, ids: ids} = b <- [module.__script__()],
           type != nil,
+          {:ok, args} <- [module_args(module)],
           id <- ids,
-          do: %{type: type, id: id, module: module, args: nil, source: "module", name: b.name, kind: b.kind}
+          do: %{type: type, id: id, module: module, args: args, source: "module", name: b.name, kind: b.kind}
 
     {data_bindings, world_bosses} = data_bindings()
     all = module_bindings ++ data_bindings
@@ -108,14 +120,31 @@ defmodule BezgelorWorld.Script.Registry do
           into: MapSet.new(),
           do: id
 
+    scripted_turns =
+      for module <- script_modules(),
+          id <- Map.get(module.__script__(), :turns, []),
+          into: MapSet.new(),
+          do: id
+
     %{
       all: all,
       by_key: Enum.group_by(all, &{&1.type, &1.id}),
       types: MapSet.new(all, & &1.type),
       ids: all |> Enum.group_by(& &1.type, & &1.id) |> Map.new(fn {t, ids} -> {t, MapSet.new(ids)} end),
       world_bosses: world_bosses,
-      owned_objectives: owned_objectives
+      owned_objectives: owned_objectives,
+      scripted_turns: scripted_turns
     }
+  end
+
+  # An encounter written as Elixir data (`BezgelorWorld.Script.Encounter`'s `encounter/0`): its spec. One that cannot
+  # be made (the data it reads is missing) leaves its script out, as `EncounterSpec.load_instance_encounters/0` does.
+  defp module_args(module) do
+    {:ok, if(function_exported?(module, :encounter, 0), do: module.encounter())}
+  rescue
+    error ->
+      Logger.warning("[Script] #{inspect(module)} not loaded, its encounter/0 failed: #{Exception.message(error)}")
+      :error
   end
 
   @doc "Script modules of the world app (`BezgelorWorld.Scripts.*` with a binding)."
@@ -194,7 +223,35 @@ defmodule BezgelorWorld.Script.Registry do
             kind: :map
           }
 
-    {boss_bindings ++ encounter_bindings ++ talking_head_bindings ++ escort_bindings, world_bosses}
+    # The anomaly chases of a world (anomaly_chases.json, BezgelorWorld.AnomalyChases).
+    chase_bindings =
+      for world_id <- BezgelorWorld.AnomalyChases.worlds(),
+          do: %{
+            type: :map,
+            id: world_id,
+            module: BezgelorWorld.Scripts.AnomalyChases,
+            args: %{slug: {:anomaly_chases, world_id}, world_id: world_id},
+            source: "anomaly_chases.json",
+            name: "AnomalyChases(#{world_id})",
+            kind: :map
+          }
+
+    # The objects that show a story panel when used (designed_object_panels.json, BezgelorWorld.ObjectPanels).
+    panel_bindings =
+      for %{creature_id: creature_id} = panel <- BezgelorWorld.ObjectPanels.all(),
+          do: %{
+            type: :creature,
+            id: creature_id,
+            module: BezgelorWorld.Scripts.ObjectPanels,
+            args: panel,
+            source: "designed_object_panels.json",
+            name: "ObjectPanels(#{creature_id})",
+            kind: :creature
+          }
+
+    {boss_bindings ++
+       encounter_bindings ++
+       talking_head_bindings ++ escort_bindings ++ chase_bindings ++ panel_bindings, world_bosses}
   end
 
   defp boss_binding(slug, boss) do
@@ -239,6 +296,7 @@ defmodule BezgelorWorld.Script.Registry do
       end)
 
     BezgelorWorld.TalkingHeads.reset()
+    BezgelorWorld.AnomalyChases.reset()
     index = rebuild()
 
     zones =
@@ -259,7 +317,14 @@ defmodule BezgelorWorld.Script.Registry do
   # Script modules and the scripting layer's own pure modules.
   defp script_code_modules do
     script_modules() ++
-      [BezgelorWorld.Script.Encounter, BezgelorWorld.Script.EncounterSpec, BezgelorWorld.Script.Actions] ++
+      # (`HeldHazards` before `EncounterSpec`, which asks it)
+      [
+        BezgelorWorld.Script.HeldHazards.Index,
+        BezgelorWorld.Script.HeldHazards,
+        BezgelorWorld.Script.Encounter,
+        BezgelorWorld.Script.EncounterSpec,
+        BezgelorWorld.Script.Actions
+      ] ++
       cinematic_modules()
   end
 

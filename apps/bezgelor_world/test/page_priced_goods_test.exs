@@ -39,6 +39,12 @@ defmodule BezgelorWorld.PagePricedGoodsTest do
   @valanna 71_164
   @vind 53_776
 
+  # The prices hold for every vendor's list, also of one that is closed for now.
+  setup do
+    Application.put_env(:bezgelor_world, :closed_vendors, [])
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :closed_vendors) end)
+  end
+
   test "each costs the page's price in credits, and sells back for less" do
     for {item, price} <- @prices do
       assert Vendor.buy_price(item) == [{1, price}, {0, 0}], "item #{item}"
@@ -94,7 +100,7 @@ defmodule BezgelorWorld.PagePricedGoodsTest do
     {:ok, shop} = Vendor.open(@valanna, unit)
 
     session = %{character_id: character.id, world_id: world, instance_id: 1, entity_guid: guid}
-    state = %{session_data: session}
+    state = BezgelorWorld.VendorStand.beside(%{session_data: session}, unit)
     payload = <<Enum.find(shop.items, &(&1.item_id == @vind)).index::little-32, 1::little-32>>
 
     price = @prices[@vind]

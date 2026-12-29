@@ -499,6 +499,11 @@ defmodule BezgelorDb.Inventory do
     * `{:delete, item}`
     * `{:insert, attrs}` - a new item (`InventoryItem.changeset/2` attrs)
 
+  Each `item` is the row as the plan read it. A change is written only to a row that is still
+  there and still belongs to `item.character_id`; otherwise the whole call is `{:error,
+  :stale_item}` and nothing is written (a trade that committed since the plan was made has moved
+  the row to another character under the same id).
+
   Placements may form cycles (swaps), so every placed item is first parked at
   a unique negative slot and the location index never sees a transient
   duplicate. Returns `{:ok, inserted_items}` in insert order.
@@ -517,49 +522,40 @@ defmodule BezgelorDb.Inventory do
         check_stacks!(checks)
 
         for {:place, item, _, _} <- changes do
-          set_location!(item.id, item.container_type, -item.id)
+          set_location!(item, item.container_type, -item.id)
         end
 
         changes
         |> Enum.reduce([], fn
           {:place, item, container_type, slot}, acc ->
-            set_location!(item.id, container_type, slot)
+            set_location!(item, container_type, slot)
             acc
 
           {:quantity, item, n}, acc ->
-            item = Repo.get!(InventoryItem, item.id)
-
-            case item |> InventoryItem.stack_changeset(%{quantity: n}) |> Repo.update() do
-              {:ok, _} -> acc
+            # Locked as the update would lock it, so the row read is the row written.
+            with %InventoryItem{} = row <-
+                   item |> planned_row() |> lock("FOR NO KEY UPDATE") |> Repo.one(),
+                 {:ok, _} <- row |> InventoryItem.stack_changeset(%{quantity: n}) |> Repo.update() do
+              acc
+            else
+              nil -> Repo.rollback(:stale_item)
               {:error, reason} -> Repo.rollback(reason)
             end
 
           {:max_stack, item, n}, acc ->
-            {1, _} =
-              InventoryItem
-              |> where([i], i.id == ^item.id)
-              |> Repo.update_all(set: [max_stack: n])
-
+            item |> planned_row() |> Repo.update_all(set: [max_stack: n]) |> one_row!()
             acc
 
           {:durability, item, n}, acc ->
-            {1, _} =
-              InventoryItem
-              |> where([i], i.id == ^item.id)
-              |> Repo.update_all(set: [durability: n])
-
+            item |> planned_row() |> Repo.update_all(set: [durability: n]) |> one_row!()
             acc
 
           {:attrs, item, attrs}, acc ->
-            {1, _} =
-              InventoryItem
-              |> where([i], i.id == ^item.id)
-              |> Repo.update_all(set: Map.to_list(attrs))
-
+            item |> planned_row() |> Repo.update_all(set: Map.to_list(attrs)) |> one_row!()
             acc
 
           {:delete, item}, acc ->
-            {1, _} = InventoryItem |> where([i], i.id == ^item.id) |> Repo.delete_all()
+            item |> planned_row() |> Repo.delete_all() |> one_row!()
             acc
 
           # `id` when the caller reserved it (`reserve_item_ids/1`): the client already has it.
@@ -699,12 +695,22 @@ defmodule BezgelorDb.Inventory do
     end
   end
 
-  defp set_location!(id, container_type, slot) do
-    {1, _} =
-      InventoryItem
-      |> where([i], i.id == ^id)
-      |> Repo.update_all(set: [container_type: container_type, bag_index: 0, slot: slot])
+  defp set_location!(item, container_type, slot) do
+    item
+    |> planned_row()
+    |> Repo.update_all(set: [container_type: container_type, bag_index: 0, slot: slot])
+    |> one_row!()
   end
+
+  # The row a change of `apply_changes/2` was planned for: by its id and by the character it belonged
+  # to when the plan was made. A trade moves a row to another character without changing its id, so the
+  # id alone would let a plan made before the trade change the new owner's item.
+  defp planned_row(%{id: id, character_id: character_id}) when is_integer(character_id),
+    do: where(InventoryItem, [i], i.id == ^id and i.character_id == ^character_id)
+
+  # The row is gone or is another character's now: the plan is stale and nothing of it is written.
+  defp one_row!({1, _}), do: :ok
+  defp one_row!({0, _}), do: Repo.rollback(:stale_item)
 
   # Private Functions
 
@@ -975,6 +981,72 @@ defmodule BezgelorDb.Inventory do
     end
   end
 
+  @doc """
+  Add `amount` of renown to a character, optionally cutting it at the open world daily limit for `day`.
+
+  Returns `{:ok, paid, total}`: what was paid and the new renown total. With `day` nil the whole amount is
+  paid and the day's columns stay as they are. With a `Date` the count of that day is kept, and
+  `BezgelorCore.GroupRenown.within_day/2` says what is paid and the new count; both columns are written with
+  the renown in the same update. A payment of 0 writes nothing. It does not flush the writer: it is called
+  from the character's writer (`BezgelorDb.WriteBehind`). In the writer it takes only the wallet lock, as
+  `queue_gain/4` does (`WriteBehind.Writer.lock_group/1`): a foreground write can hold the character row
+  before taking the wallet, and the writer must not carry that lock into a job that waits on it. A missing
+  character is then `{:error, :character_not_found}` from the wallet's own insert, never a raise.
+  """
+  @spec add_renown(integer(), non_neg_integer(), Date.t() | nil) ::
+          {:ok, non_neg_integer(), non_neg_integer()} | {:error, term()}
+  def add_renown(character_id, amount, day \\ nil)
+
+  def add_renown(character_id, amount, day)
+      when is_integer(character_id) and is_integer(amount) and amount >= 0 do
+    result =
+      Repo.transaction(fn ->
+        # In the writer, take the wallet lock only, as queue_gain/4 does
+        # (`WriteBehind.Writer.lock_group/1`): a foreground write can hold the character
+        # row before taking the wallet.
+        lock = if WriteBehind.writer?(), do: :ok, else: Characters.lock_for_write(character_id)
+
+        with :ok <- lock,
+             {:ok, currency} <- lock_currency(character_id) do
+          add_renown_to(currency, amount, day)
+        end
+      end)
+
+    case result do
+      {:ok, {:ok, paid, total}} -> {:ok, paid, total}
+      {:ok, {:error, reason}} -> {:error, reason}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp add_renown_to(currency, amount, nil) do
+    total = (currency.renown || 0) + amount
+
+    if amount == 0 do
+      {:ok, 0, currency.renown || 0}
+    else
+      with {:ok, updated} <- Repo.update(Ecto.Changeset.change(currency, renown: total)),
+           do: {:ok, amount, updated.renown}
+    end
+  end
+
+  defp add_renown_to(currency, amount, %Date{} = day) do
+    today = if currency.renown_day == day, do: currency.renown_day_count || 0, else: 0
+    {paid, count} = BezgelorCore.GroupRenown.within_day(today, amount)
+
+    if paid == 0 do
+      {:ok, 0, currency.renown || 0}
+    else
+      total = (currency.renown || 0) + paid
+
+      changeset =
+        Ecto.Changeset.change(currency, renown: total, renown_day: day, renown_day_count: count)
+
+      with {:ok, updated} <- Repo.update(changeset),
+           do: {:ok, paid, updated.renown}
+    end
+  end
+
   defp modify_wallet(character_id, currency_type, amount) do
     with {:ok, currency} <- lock_currency(character_id),
          {:ok, changeset} <- CharacterCurrency.modify_changeset(currency, currency_type, amount) do
@@ -1098,7 +1170,7 @@ defmodule BezgelorDb.Inventory do
         item
         |> Ecto.Changeset.change(imbuement_progress: progress)
         |> Repo.update()
-        |> worn_changed(item.character_id, [])
+        |> worn_changed(item.character_id, [item.container_type])
     end
   end
 end

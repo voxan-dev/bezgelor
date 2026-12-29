@@ -44,7 +44,20 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       `instance.completed` is emitted per player when the event ends (medal by
       points, `Definitions`: event 166).
   """
-  use BezgelorWorld.Script, map: 1271
+  # "Help Spiritmother Selene's Echo" (QuestObjective), the step before "Defeat Spiritmother Selene the
+  # Corrupted": "[Dungeon] Scour the Sanctuary" (9742 Exile, 9743 Dominion, brought by the Echo's own call at
+  # the dungeon's door) and the daily "Dungeon: Prime Sanctuary of the Swordmaiden" (9849, 9850). The rows name
+  # no unit, group or place (`data` 0, or 1, a test creature), so no event of the zone did them, and Selene's
+  # defeat waits for them. "Scour the Sanctuary" tells what its step is: "You helped Spiritmother Selene's Echo to
+  # cleanse the Sanctuary of the Swordmaiden and, in the process, returned her to her original physical form", which
+  # is the Spiritual Revival. The dailies' own text does not tell of the ritual; their step has the same words, and
+  # is read as the same step. Designed (docs/design/designed-values.md, Quests).
+  @echo_steps %{9742 => 18_653, 9743 => 18_655, 9849 => 18_829, 9850 => 18_841}
+
+  # QuestState Accepted
+  @accepted 1
+
+  use BezgelorWorld.Script, map: 1271, objectives: Map.values(@echo_steps)
 
   alias BezgelorWorld.Instances.BossStart
   alias BezgelorWorld.Script.{Context, Encounter}
@@ -292,16 +305,16 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   # The boss rooms' walls stand open, the vine doors shut.
   defp walls_and_vines do
-    for {boss, walls} <- @boss_walls, {prop, at} <- walls do
-      prop_door(prop, at, {:walls, boss})
-    end ++
-      Enum.map(Map.keys(@boss_walls), &walls(&1, :open)) ++
-      for {way, doors} <- @vine_doors, {prop, at} <- doors do
-        prop_door(prop, at, {:way, way})
-      end
+    for {tag, props} <- prop_doors(), {prop, at} <- props do
+      {:spawn, @door_unit, at, door: true, tag: tag, active_prop_id: prop, far_view: true}
+    end ++ Enum.map(Map.keys(@boss_walls), &walls(&1, :open))
   end
 
-  defp prop_door(prop, at, tag), do: {:spawn, @door_unit, at, door: true, tag: tag, active_prop_id: prop, far_view: true}
+  @doc "The map's boss walls and vine doors, by the tag of their door units: `[{prop, position}]`."
+  def prop_doors do
+    Map.new(@boss_walls, fn {boss, props} -> {{:walls, boss}, props} end)
+    |> Map.merge(Map.new(@vine_doors, fn {way, props} -> {{:way, way}, props} end))
+  end
 
   defp walls(boss, state) when is_map_key(@boss_walls, boss), do: {:door, {:spawned, {:walls, boss}}, state}
   defp open_ways(state, stage), do: for(way <- @ways[state.wing][stage] || [], do: {:door, {:spawned, {:way, way}}, :open})
@@ -757,10 +770,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     if state.charged >= 4 and MapSet.size(state.cleared) >= 4 and state.ritual == :running do
       mechanic(ctx, "revival", "selene", "completed")
 
+      helped = Enum.flat_map(Context.players(ctx), &helped_echo(&1.guid))
+
       {[
          {:public_event, :complete, @ritual, :success},
          {:public_event, :advance, @event, @ritual_objective, 1}
-       ] ++ win(state, @full_health) ++ escort(state), %{state | ritual: :done}}
+       ] ++ win(state, @full_health) ++ escort(state) ++ helped, %{state | ritual: :done}}
     else
       {[], state}
     end
@@ -775,6 +790,29 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       {:timer, {:walk, 0}, 2_000}
     ]
   end
+
+  # The Echo's step of each quest about the dungeon (only a quest the player holds moves).
+  defp helped_echo(guid),
+    do: for({_quest, step} <- @echo_steps, do: {:advance_objective, guid, step, 1})
+
+  # Who was not there when the ritual ended (a replacement, a lost connection), or takes the quest after it, still
+  # has Selene to defeat: her step waits for the Echo's, and the ritual is not done twice in a run.
+  @impl true
+  def on_add_to_map(%{type: :player, guid: guid}, ctx) do
+    if ritual_done?(ctx), do: helped_echo(guid), else: :ok
+  end
+
+  def on_add_to_map(_entity, _ctx), do: :ok
+
+  @impl true
+  def on_quest_state_change(%{guid: guid}, quest_id, @accepted, _old, ctx)
+      when is_map_key(@echo_steps, quest_id) do
+    if ritual_done?(ctx), do: [{:advance_objective, guid, @echo_steps[quest_id], 1}], else: :ok
+  end
+
+  def on_quest_state_change(_player, _quest_id, _new, _old, _ctx), do: :ok
+
+  defp ritual_done?(ctx), do: match?(%{ritual: :done}, state(ctx))
 
   # -- challenges from the spells creatures cast -------------------------------------------------------
 
@@ -882,7 +920,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     end
 
     Logger.info("[Dungeon] Sanctuary of the Swordmaiden event finished: #{result}, medal #{medal} (#{points} points), #{s.deaths} deaths", zone_id: world)
-    [{:cancel_timers}]
+
+    # A run that came in by the group finder is over: MatchFinished to the members (a no-op for a run by command).
+    [{:match, :finish, if(result == :success, do: :success, else: :failure)}, {:cancel_timers}]
   end
 
   def on_public_event_finish(_event, _result, _ctx), do: :ok

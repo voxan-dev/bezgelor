@@ -256,14 +256,14 @@ defmodule BezgelorWorld.Zone.PetsTest do
     assert pets(state) == %{}
   end
 
-  test "an ActionBarSet aura's bar in the pet bar slot comes back when the bot goes" do
-    aura = %{cast_key: {@owner, 9}, spell4_id: 44_469, action_bar: %{shortcut_set: 1, set_id: 409}}
+  test "an ActionBarSet aura's bar in a pet mini bar slot comes back when the bot goes" do
+    aura = %{cast_key: {@owner, 9}, spell4_id: 38_745, action_bar: %{shortcut_set: 2, set_id: 1}}
     state = put_in(state().player_info[@owner][:auras], %{1 => aura})
     state = summon(state, @artillerybot_summon, @artillerybot, 3)
     sent()
 
     Pets.order(state, @owner, {:command, 2}, 0)
-    assert {:bar, 1, 409, @owner} in told()
+    assert {:bar, 2, 1, @owner} in told()
   end
 
   test "a stance order sets the bots' stance and tells the client; an unknown stance is ignored" do
@@ -355,6 +355,24 @@ defmodule BezgelorWorld.Zone.PetsTest do
     assert attacks.(fights.(state, @owner)) != []
   end
 
+  # A live event's plug takes its raised ground away from under them (docs/design/live-events.md, "The city
+  # plugs"); only a player's fall is ever counted.
+  test "a bot comes down to its owner when the ground under both goes, and is not hurt" do
+    state = summon(state(), @artillerybot_summon, @artillerybot, 1)
+    [guid] = Map.keys(pets(state))
+    bot = fn state -> state.zone_creatures.creatures[guid].entity end
+    before = bot.(state)
+    now = System.monotonic_time(:millisecond)
+
+    state = put_in(state.entities[@owner].position, {100.0, -17.0, 100.0})
+    state = Enum.reduce(0..40, state, fn n, state -> elem(Pets.tick(state, now + n * 250), 0) end)
+
+    pet = state.zone_creatures.creatures[guid]
+    {_, y, _} = BezgelorWorld.Zone.CreatureCombat.current_position(pet, now + 10_000)
+    assert abs(y + 17.0) <= 5.0, "it is still at #{y}"
+    assert bot.(state).health == before.health and before.health > 0
+  end
+
   test "no order or stance makes a bot attack a gathering node" do
     state = summon(state(), @artillerybot_summon, @artillerybot, 1)
 
@@ -377,6 +395,9 @@ defmodule BezgelorWorld.Zone.PetsTest do
 
     ordered = Pets.order(state, @owner, {:command, 0}, now)
     assert Enum.all?(Map.values(pets(ordered)), &(Map.get(&1, :attack) == nil))
+
+    # (hurt, as an object an Assist bot would help with)
+    state = update_in(state.zone_creatures.creatures[node].entity, &%{&1 | health: 1, max_health: 100})
 
     for stance <- [1, 2, 8, 16] do
       state = Pets.order(state, @owner, {:stance, 0, stance}, now)

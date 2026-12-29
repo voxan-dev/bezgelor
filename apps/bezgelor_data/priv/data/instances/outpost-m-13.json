@@ -154,6 +154,54 @@
    "basis": "Creature2 36660 (named 'Return to Nexus' in the client, text 335030; entity type 14, InstancePortal 16 = exit, activate spell 39942 'Returning to Nexus', display group 25578 = PRP_Tools_Ladder_Tan_000) (derived): retail has a ladder at Milo's shuttle that takes the group out, the Jabbithole archive's 'Return to Nexus' (4439, a ladder) seen once at -404 -487 115; the place measured in the client by a community tester, then turned round and moved 1 m north-north-east in the client test. It stands from 'Head to Captain Milo's shuttle' on (phase 6, guess)"
   }
  ],
+ "routes": {
+  "holocrypts": {
+   "stations": [
+    {
+     "name": "the Steady Traveler",
+     "position": [
+      9782.39,
+      -932.67,
+      5269.56
+     ],
+     "yaw": 0.0,
+     "until": 262
+    },
+    {
+     "name": "the landing place on the asteroid",
+     "position": [
+      -121.55,
+      -520.33,
+      -158.35
+     ],
+     "yaw": 1.9609,
+     "after": 262
+    },
+    {
+     "name": "Foreman Krause's outpost",
+     "position": [
+      -237.32,
+      -497.93,
+      22.18
+     ],
+     "yaw": 3.1416,
+     "after": 1440
+    },
+    {
+     "name": "the Abandoned Space Mine",
+     "position": [
+      -367.09,
+      -534.4,
+      321.73
+     ],
+     "yaw": 3.1416,
+     "after": 1439
+    }
+   ],
+   "basis": "Where a player who dies wakes: the nearest of the places the group has reached (`after`: the objective that reaches it). The Steady Traveler counts until the group has left it (262): no way leads from the ship to the asteroid but the Exit Panel's one move of the group. The places are the group's own landing place (measured in the client), a spot beside Foreman Krause (WorldLocation2 33042, objective 1440) and the place that completes 'Search the Mine' (WorldLocation2 17282, objective 1439: beyond the barracks gate, so it counts only once somebody has gone through it) (derived); that a player wakes there is our choice, as no source shows a death in this expedition. No Holo-Crypt unit stands there.",
+   "provenance": "guess"
+  }
+ },
  "objectives": [],
  "spawns": [
   {
@@ -275,6 +323,42 @@
    "active_prop_id": 2502137,
    "basis": "The barracks' gate on the surface, the way to the mine: Map/ShiphandAsteroidMining places PRP_Shiphand_Door_000.m3 as area prop 2502137 here, 5.7 m from the Door Controls measured in the client. Creature2 41224 'W1319 - Barracks Door (Controller Unit)' (CreationTypeEnum 4, display group 27351 = display 24764, the bridge door's model) is bound to it by ActivePropId (an area prop's own id) (derived). Closed until the Door Controls (41221) are used (Scripts.OutpostM13; retail, a community tester); the facing as the bridge door's (guess)",
    "provenance": "derived"
+  },
+  {
+   "id": "p0-8",
+   "creature_id": 34156,
+   "name": "Landed Ship",
+   "position": [
+    -103.514,
+    -526.743,
+    -165.36
+   ],
+   "yaw": 111.08,
+   "phase": 0,
+   "basis": "Map/ShiphandAsteroidMining places PRP_Ship_Bandit_000.m3 as area prop 1050346 here (derived: the place and the facing). The arrival (GC176) lands its own ship in the same spot, and a cinematic hides the world's units but not the map's props: a community tester saw both ships. Creature2 34156 'Generic Unit - Cinematic Active Prop Controller 1' (no model of its own) is bound to the prop by ActivePropId, as the capture has it on the arrival props of other maps (Crimson Isle's 1622093, creature_spawns.json 971): the cinematic's own 34156 takes the ship away meanwhile (Cinematic.ShiphandScene), and this unit gets the prop back when it ends. That retail had one here is a guess",
+   "entity_type": 10,
+   "display_info": 21780,
+   "keep_height": true,
+   "active_prop_id": 1050346,
+   "provenance": "guess"
+  },
+  {
+   "id": "p0-9",
+   "creature_id": 34156,
+   "name": "Parked Shuttle",
+   "position": [
+    -414.235,
+    -487.49,
+    109.544
+   ],
+   "yaw": 82.75,
+   "phase": 0,
+   "basis": "Map/ShiphandAsteroidMining places PRP_Ship_SmugglerFighter_RustBrown_000.m3 as area prop 1250626 here (derived: the place and the facing). The departure (GC179) starts its own shuttle in the same spot, and a cinematic hides the world's units but not the map's props: a community tester saw both ships. Creature2 34156 'Generic Unit - Cinematic Active Prop Controller 1' (no model of its own) is bound to the prop by ActivePropId, as the capture has it on the arrival props of other maps (Crimson Isle's 1622093, creature_spawns.json 971): the cinematic's own 34156 takes the ship away meanwhile (Cinematic.ShiphandScene), and this unit gets the prop back when it ends. That retail had one here is a guess",
+   "entity_type": 10,
+   "display_info": 21780,
+   "keep_height": true,
+   "active_prop_id": 1250626,
+   "provenance": "guess"
   },
   {
    "id": "p1-1",
@@ -2135,7 +2219,7 @@
    "phase": 8,
    "faction1": 219,
    "faction2": 219,
-   "basis": "Creature2 41221 'W1319 - Door Controls (Barracks Exit)' (CreationTypeEnum 10, activate spell 42455 of the same name) (derived); the place and facing measured in the client by a community tester (-335.29 -503.54 152.06, yaw -47.69; seen in the client: 2 m higher and half a metre further south-west, kept at that height on the wall), the Jabbithole archive's retail sighting agrees (creature 4454, -336 -501 152). Retail: usable once the ten datachrons are in and 'search the mine' (1439) is open (a community tester): it appears with phase 8 ('active:1439') and opens the barracks gate (41224, Scripts.OutpostM13)",
+   "basis": "Creature2 41221 'W1319 - Door Controls (Barracks Exit)' (CreationTypeEnum 10, activate spell 42455 of the same name) (derived); the place and facing measured in the client by a community tester (-335.29 -503.54 152.06, yaw -47.69; seen in the client: 2 m higher and half a metre further south-west, kept at that height on the wall), the Jabbithole archive's retail sighting agrees (creature 4454, -336 -501 152). Retail: usable once the ten datachrons are in (a community tester; on normal 'search the mine' (1439) opens in that moment). On veteran the gathering (4701) and the raiders' camp (4697, 4700) come between the two and lie beyond the gate, so it appears with phase 8 ('succeeded:656') and opens the barracks gate (41224, Scripts.OutpostM13)",
    "provenance": "reference",
    "keep_height": true
   }
@@ -2363,7 +2447,7 @@
   "event_id": 108,
   "basis": "Designed rooms (expedition_definitions.py): see public_event_definitions.json phase_on",
   "counts": {
-   "0": 7,
+   "0": 9,
    "1": 17,
    "2": 85,
    "3": 9,

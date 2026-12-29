@@ -32,7 +32,8 @@ defmodule BezgelorWorld.Quest.ClientActivation do
   Not on the server's path (dead code as far as a player goes): nothing in `lib/` calls `dialog/3`,
   `dialog?/3` or `interact/2`. A player accepts a daily through ClientQuestAccept, which goes to
   `QuestLog.accept/3` (`Zone.Instance.quest_accept` -> `Zone.PlayerQuests.accept/5`); that refuses a
-  rotation daily the day does not offer (`:not_offered_today`) and an unserved one (`:daily_not_served`).
+  rotation daily the day does not offer (`:not_offered_today`), an unserved one (`:daily_not_served`, `:quest_not_served`),
+  and any quest with a step that nothing counts (`:step_not_counted`).
   The client shows its own dialog from its own draw, so this module is the server's model for tests only.
   A SucceedCSI (12) objective gives nothing to use: it only marks the unit as a
   quest target (FUN_1405a92c0 -> FUN_140550c50, objectives with flag 0x80),
@@ -43,14 +44,22 @@ defmodule BezgelorWorld.Quest.ClientActivation do
   "May take" is read here as: not in the log (or Mentioned, Botched or
   Ignored; a flag-0x400 quest only so), every prerequisite quest completed, and
   none of its exclusive alternatives in the log (`Info.exclusions/1`: Quest2
-  `questIdExclusionPreq0`-`2`, which `QuestLog.excluded?/2` refuses the accept
+  `questIdExclusionPreq0`-`2`, which `QuestLog.shut_out_by/3` refuses the accept
   for). The client's own check (FUN_140552550) also reads level, faction,
   race and class; the NPE and the quest chains the tests use don't depend on
   those.
   """
 
   alias BezgelorData.Store
-  alias BezgelorWorld.Quest.{HolidayDailies, Info, LiveEventGivers, Relations, UnservedDailies}
+
+  alias BezgelorWorld.Quest.{
+    HolidayDailies,
+    Info,
+    LiveEventGivers,
+    Relations,
+    UncountedSteps,
+    UnservedDailies
+  }
 
   @accepted 1
   @achieved 2
@@ -58,7 +67,7 @@ defmodule BezgelorWorld.Quest.ClientActivation do
   # Botched, Mentioned, Ignored: the inactive quests the server keeps
   @inactive [4, 5, 7]
   # The states of an exclusive alternative that shut a quest out (an abandoned one doesn't;
-  # `QuestLog.excluded?/2` reads the same three).
+  # `QuestLog.shut_out_by/3` reads the same three).
   @excluded_states [@accepted, @achieved, @completed]
   # QuestObjectiveType
   @talk_to 3
@@ -117,7 +126,7 @@ defmodule BezgelorWorld.Quest.ClientActivation do
   # A quest with Quest2 flag 0x400 needs a call's offer first (`Info.needs_mention?/1`): the client
   # offers it only from its map of inactive quests (Botched, Mentioned, Ignored here). A quest one of
   # whose exclusive alternatives the player has taken or done is not one to offer either
-  # (`Info.exclusions/1`, the columns `QuestLog.excluded?/2` refuses the accept for). A holiday
+  # (`Info.exclusions/1`, the columns `QuestLog.shut_out_by/3` refuses the accept for). A holiday
   # daily is offered only on a day its set's rotation draws it, and only while the event is on
   # (`BezgelorWorld.Quest.HolidayDailies`); the side is not read here, as the client's faction
   # check is not either, and the accept refuses the other side's quest anyway.
@@ -129,7 +138,9 @@ defmodule BezgelorWorld.Quest.ClientActivation do
           Enum.all?(info.prerequisite_quests, &(state(quests, &1) == @completed)) and
           not Enum.any?(Info.exclusions(info), &(state(quests, &1) in @excluded_states)) and
           HolidayDailies.offered?(quest_id, BezgelorCore.WallClock.now()) and
-          not UnservedDailies.unserved?(quest_id)
+          not UnservedDailies.unserved?(quest_id) and
+          not UnservedDailies.unserved_story?(quest_id) and
+          UncountedSteps.offered?(info)
 
       _ ->
         false
