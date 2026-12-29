@@ -19,7 +19,7 @@ defmodule BezgelorWorld.Zone.DungeonFinaleTest do
   end
 
   test "the same five bodies fight everywhere, each time with another weapon and another armour" do
-    parties = Enum.map(@worlds, &DungeonFinale.fighters(DungeonFinale.stage(&1)))
+    parties = Enum.map(@worlds, &DungeonFinale.take(DungeonFinale.stage(&1)))
 
     for fighters <- Enum.zip_with(parties, & &1) do
       assert length(Enum.uniq_by(fighters, & &1.body)) == 1
@@ -28,39 +28,56 @@ defmodule BezgelorWorld.Zone.DungeonFinaleTest do
     end
   end
 
-  test "the fighters stand on the near side of the boss, in its reach" do
+  test "each take has its own places, free ones, nobody in another" do
     for world <- @worlds do
       stage = DungeonFinale.stage(world)
-      {bx, by, bz} = stage.center
-      {ax, _, az} = DungeonFinale.turned(stage, {0, 0, 1})
+      takes = for _ <- 1..200, do: DungeonFinale.take(stage)
+      assert length(Enum.uniq_by(takes, fn fighters -> Enum.map(fighters, & &1.from) end)) > 190
 
-      for %{place: {x, y, z}} <- DungeonFinale.fighters(stage) do
-        assert (x - bx) * ax + (z - bz) * az < 0
-        assert :math.sqrt((x - bx) ** 2 + (z - bz) ** 2) < stage.reach + 6
-        assert abs(y - by) < 0.6
+      for fighters <- takes, key <- [:from, :to] do
+        places = Enum.map(fighters, & &1[key])
+        assert Enum.all?(places, &(&1 in (stage.near ++ stage.far)))
+        assert length(places) == 5
+
+        for {a, i} <- Enum.with_index(places),
+            {b, j} <- Enum.with_index(places),
+            i < j,
+            do: assert(apart(a, b) >= 1.9)
       end
+
+      runs = for fighters <- takes, f <- fighters, do: f.from != f.to
+      assert Enum.count(runs, & &1) > 0.9 * length(runs)
+
+      for fighters <- takes,
+          %{casts: casts} <- fighters,
+          {at, _} <- casts,
+          do: assert(at < DungeonFinale.kill_at())
     end
+  end
+
+  test "no two dungeons are filmed alike" do
+    assert length(Enum.uniq_by(@worlds, &DungeonFinale.stage(&1).shots)) == 7
   end
 
   for world <- @worlds do
     describe "world #{world}" do
       @describetag world: world
 
-      test "the film is 7.5 s in three shots, on the zone's units without the viewer", %{
+      test "the film is 12.5 s in four shots, on the zone's units without the viewer", %{
         world: world
       } do
         stage = DungeonFinale.stage(world)
         packets = stage.film.build(@viewer) |> Cinematic.packets(@viewer)
-        assert stage.film.duration_ms() == 7_500
+        assert stage.film.duration_ms() == 12_500
 
         cameras = for %World.ServerCinematicCameraPosVel{} = c <- packets, do: c
-        assert length(cameras) == 6
-        assert Enum.map(cameras, & &1.delay) == [0, 0, 2_300, 2_300, 4_200, 4_200]
+        assert length(cameras) == 8
+        assert Enum.map(cameras, & &1.delay) == [0, 0, 2_800, 2_800, 5_400, 5_400, 8_000, 8_000]
 
         for %{position: {x, y, z}} <- cameras do
           {bx, by, bz} = stage.center
           assert :math.sqrt((x - bx) ** 2 + (z - bz) ** 2) < 40
-          assert y - by > 1.0
+          assert y - by >= 1.0
         end
 
         hidden =
@@ -74,7 +91,7 @@ defmodule BezgelorWorld.Zone.DungeonFinaleTest do
       @tag timeout: 60_000
       test "endboss: they fight, the boss falls, and endboss_off takes all away", %{world: world} do
         stage = DungeonFinale.stage(world)
-        fighters = DungeonFinale.fighters(stage)
+        fighters = DungeonFinale.take(stage)
         {x, y, z} = stage.center
 
         zone =
@@ -92,6 +109,8 @@ defmodule BezgelorWorld.Zone.DungeonFinaleTest do
         assert eventually(fn -> length(units(zone, stage, cast)) == 6 end, 3_000)
 
         units = units(zone, stage, cast)
+
+        start = Map.new(units, &{&1.creature_id, &1.position})
 
         for fighter <- fighters do
           entity = Enum.find(units, &(&1.creature_id == fighter.creature))
@@ -121,8 +140,15 @@ defmodule BezgelorWorld.Zone.DungeonFinaleTest do
             e.creature_id != stage.boss.creature,
             do: assert(e.health == e.max_health)
 
-        cheers = collect_packets_for(2_500)
+        cheers = collect_packets_for(3_000)
         assert Enum.count(cheers, &match?({:server_emote, _}, &1)) >= 5
+        # They ran.
+        moved =
+          for e <- units(zone, stage, cast),
+              e.creature_id != stage.boss.creature,
+              do: apart(e.position, start[e.creature_id])
+
+        assert Enum.count(moved, &(&1 > 2)) >= 3
         assert script_errors(zone) == []
 
         signal(zone, "endboss_off", stage.center)
@@ -135,6 +161,8 @@ defmodule BezgelorWorld.Zone.DungeonFinaleTest do
 
   defp signal(zone, name, position),
     do: Instance.scripts(zone, {:signal_maps, name, %{gm: player_guid(), position: position}})
+
+  defp apart({x, _, z}, {to_x, _, to_z}), do: :math.sqrt((x - to_x) ** 2 + (z - to_z) ** 2)
 
   defp units(zone, stage, ids) do
     for c <- Instance.creatures_in_range(zone, stage.center, 40.0, true),
