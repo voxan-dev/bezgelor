@@ -3178,6 +3178,8 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
             ])
           )
         )
+        # `spline`: a unit of an instance's phase that walks a way of the client's (`Expedition.phase_actions/3`)
+        |> Map.merge(BezgelorWorld.Zone.InstanceHooks.spline_walk(opts[:spline]))
         # A creature script's spawn is its owner's add: it drops no loot (`Zone.Loot`) unless it says `loot: true`.
         # Marked `add_of`, not `summon`: a SummonCreature spell's `summon` also changes how a unit fights
         # (`Zone.CreatureCombat`: a summon drawn as an object still fights; one with no attack still chases),

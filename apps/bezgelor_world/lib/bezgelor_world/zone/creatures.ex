@@ -726,11 +726,13 @@ defmodule BezgelorWorld.Zone.Creatures do
     case spawn_creature_from_def(spawn_def, cs.world_id) do
       {:ok, creature_state} ->
         # Static entities (doors, objects) don't wander; scripted units stand
-        # still until their script moves them.
-        creature_state = %{
-          Map.drop(creature_state, [:wander, :wander_at])
-          | ai: AI.new(creature_state.spawn_position, wander_enabled: false)
-        }
+        # still until their script moves them, but for one spawned on a way of the client's (`patrol_path_id`).
+        ai =
+          if is_integer(spawn_def[:patrol_path_id]),
+            do: creature_state.ai,
+            else: AI.new(creature_state.spawn_position, wander_enabled: false)
+
+        creature_state = %{Map.drop(creature_state, [:wander, :wander_at]) | ai: ai}
 
         {{:ok, creature_state.entity.guid}, put(cs, creature_state)}
 

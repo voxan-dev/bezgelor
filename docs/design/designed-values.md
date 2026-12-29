@@ -25299,11 +25299,11 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   collected by activating them once Shallaos is down; which goes with which wing is a
   guess. Left out: 502, 627, 628, 2211 (on no recorded tracker) and 5346 (hidden in the
   client). Status: designed.
-- **Selene's escort (662): the freed Selene (29479) walks from the hub to her room at
-  3 m/s, about 48 s, and cannot be hurt; the corrupted Selene stands there when she
-  arrives.** Basis: the objective and the walk are reference
-  (https://youtu.be/GraHN30eqZ8?t=2030), the path is the unit's sightings in the
-  Jabbithole archive; the unit, the speed and that nothing attacks her are guesses. Her
+- **Selene's escort (662): the freed Selene (29479) follows the client's Spline2 ways 8761 and 8762 from beside the
+  Echo to her room at 3 m/s, 71 s, and cannot be hurt; the corrupted Selene stands there when she arrives.** Basis:
+  the objective and the walk are reference (https://youtu.be/GraHN30eqZ8?t=2030, done at t=2100, 70 s later); the ways
+  are derived and all her sightings of the Jabbithole archive lie on them. The unit and that nothing attacks her are
+  guesses. Her
   door is unit 39856 on the map's prop 1294653 (the unit is a guess), shut until the
   escort. Status: designed.
 - **The walls of the boss rooms (Shallaos, Skash, Rayna, Ondu) stand open, shut at the pull and open again after a
@@ -25314,6 +25314,13 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   drawn wing and that wing's and the approach's doors to the hub; the wing boss's death opens the way to the terrace
   and the terrace's door to the hub; the other wing's ways stay shut. The ids and places are derived; which door opens
   when is a guess after the order of the recorded runs. Status: designed.
+- **41 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
+  Dareia (13339).** Basis: the ways are derived; the table names no unit, so a way has the kinds whose sightings in the
+  Jabbithole archive lie along it (reference). Seven ways with hardly a sighting (13317, 16641, 12437, 12432, 12434,
+  12423, 12425) have the kinds of their surroundings or mirror image: guesses, as are how many walk each way, 3 m/s and
+  the modes (closed ways 2, open ones 8, out and back; retail's captured walkers mostly have these). Way 12426 is
+  left out, nobody was seen on it. Where: `PATROLS` and `BOSS_PATROLS` of `tools/research/swordmaiden_jabbithole.py`,
+  a spawn's `spline`. Status: designed.
 - **Challenges: normal has the prisoner (1504), 2212 and, in the Temple, 1503; veteran also
   Deathless (1506) from the start and each boss's own (2383, 2386, 2384, 2385, 2387)
   from the pull; the boss's fall wins it.** Basis: reference (the same runs), except
@@ -25336,7 +25343,8 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   Reverberation waves from the shrines at 7, 14, 21 s, an Echo at 25 s; an Echo
   not interrupted detonates every chime with Dissonant Chord 2.7 s later.**
   Basis: spells derived, the sequence [W]; the times and the shrine places
-  (WL32398..32410) are guesses. Chimes roam a ring of 16 m around the arena,
+  (WL32398..32410) are guesses. Each chime goes one of the ten rounds of 16 to 20 m
+  the client's Spline2 has in the arena (12097, 12102..12110, derived; which one is a guess),
   Resonance has a 6 s cooldown per chime, and 25 stacks lose challenge 2383.
 - **Ondu's root phases at 66% and 33%: Creeping Blight (25 s) roots every player
   but one random one (the "Radiating" player with Blight Shield 42656); six Blight

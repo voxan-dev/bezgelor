@@ -213,6 +213,8 @@ defmodule BezgelorData.Instances do
         # (the way the unit walks, at its model's pace: points [x, y, z], and whether it goes round or back and forth)
         patrol: s["patrol"],
         patrol_mode: if(s["patrol_mode"] == "back_and_forth", do: :back_and_forth, else: :cyclic),
+        # (or a way of the client's, Spline2 `id`, that it follows in `mode` at `speed` m/s from its point nearest the spawn)
+        spline: s["spline"],
         # (sent at its own height: a console on a wall, which the client would otherwise set on the floor)
         keep_height: s["keep_height"] == true,
         # (drawn larger or smaller: ServerEntityCreate's SetScale on top of the Creature2 modelScale; a unit set in a map

@@ -158,6 +158,7 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
         _ -> d
       end
     end)
+    |> Map.merge(spline_walk(s[:spline]))
     # (tipped over: created in the Free movement mode, the only one in which the client shows pitch and roll)
     |> then(&if(abs(Map.get(s, :pitch, 0.0)) > 0.001 or abs(Map.get(s, :roll, 0.0)) > 0.001, do: Map.put(&1, :mode, 3), else: &1))
     # (a staged fight the instance places: `Zone.Sparring`)
@@ -220,4 +221,9 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
   end
 
   def killed(_state, _creature), do: :ok
+
+  @doc "A spawn's `spline` (`Instances`: the Spline2 it follows, its mode and speed) as the keys `Zone.Creatures` reads."
+  @spec spline_walk(map() | nil) :: map()
+  def spline_walk(%{"id" => id, "mode" => mode, "speed" => speed}), do: %{patrol_path_id: id, patrol_mode: mode, patrol_speed: speed / 1}
+  def spline_walk(_none), do: %{}
 end

@@ -60,6 +60,8 @@ defmodule BezgelorWorld.Scripts.Expedition do
           # keeps an unbound prop shut whatever the unit says.
           |> put_unless_nil(:active_prop_id, s.active_prop_id)
           |> put_unless_nil(:stand_state, Map.get(s, :stand_state))
+          # (the client's way it walks, as in the standing spawns)
+          |> put_unless_nil(:spline, s.spline)
           |> put_unless_nil(:pitch, if(Map.get(s, :pitch, 0.0) != 0.0, do: s.pitch))
           |> put_unless_nil(:roll, if(Map.get(s, :roll, 0.0) != 0.0, do: s.roll))
 

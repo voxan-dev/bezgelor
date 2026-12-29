@@ -86,7 +86,7 @@ end
 
 defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Chime do
   @moduledoc """
-  Shallaos' Torine Chimes (40382 / 71125): they roam the arena; a player who
+  Shallaos' Torine Chimes (40382 / 71125): they go their rounds in the arena; a player who
   touches one gains a stack of Resonance (42019: +damage taken for the whole
   fight) and the map script counts it (challenge 2383 "The Sound and the Fury":
   fewer than 25 stacks). A chime detonates with Dissonant Chord (42095) when
@@ -103,6 +103,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Chime do
   @poll_ms 500
   @arena {4259.54, -799.45, -3886.19}
   @shallaos [28_600, 28_599]
+  # Ten rounds of about 20 m in her arena, Spline2 (derived; the archive's Chime sightings lie on them; which chime takes
+  # which is a guess).
+  @rounds [12_097, 12_102, 12_103, 12_104, 12_105, 12_106, 12_107, 12_108, 12_109, 12_110]
   @roam 16.0
   @points 6
 
@@ -111,20 +114,32 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Chime do
 
   @impl true
   def on_add_to_map(ctx) do
-    # the ring is around Shallaos (the chimes are spawned around him); the arena's anchor when he is not there
+    guid = Context.owner(ctx).guid
+    points = round_of(Enum.at(@rounds, rem(guid, length(@rounds)))) || ring(ctx)
+
+    [{:set_flags, :self, %{passive: true}}, {:patrol, :self, points, speed: 3.0, mode: :cyclic}, {:timer, :poll, @poll_ms}]
+  end
+
+  # The corners of a way: the first and the last two nodes repeat its other ones.
+  defp round_of(spline) do
+    case BezgelorData.Store.get_spline(spline) do
+      {:ok, %{nodes: [_, a, b, c, d | _]}} -> for n <- [a, b, c, d], do: {n.position0, n.position1, n.position2}
+      _ -> nil
+    end
+  end
+
+  # Without the client's tables: a ring around Shallaos (the chimes are spawned around him), or the arena's anchor.
+  defp ring(ctx) do
     {cx, cy, cz} =
       case Enum.find_value(@shallaos, &List.first(Context.creatures(ctx, &1))) do
         %{position: position} -> position
         nil -> @arena
       end
 
-    points =
-      for i <- 0..(@points - 1) do
-        a = 2 * :math.pi() * i / @points
-        {cx + @roam * :math.cos(a), cy, cz + @roam * :math.sin(a)}
-      end
-
-    [{:set_flags, :self, %{passive: true}}, {:patrol, :self, points, speed: 3.0, mode: :cyclic}, {:timer, :poll, @poll_ms}]
+    for i <- 0..(@points - 1) do
+      a = 2 * :math.pi() * i / @points
+      {cx + @roam * :math.cos(a), cy, cz + @roam * :math.sin(a)}
+    end
   end
 
   @impl true

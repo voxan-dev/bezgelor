@@ -16,6 +16,7 @@ This tool patches apps/bezgelor_data/priv/data/instances/sanctuary-of-the-swordm
   * the trash packs stand where retail players met them (PACKS): the leader on the most-seen place of
     its kind within SITE_RADIUS of the site, the members on the next most-seen places of theirs (a ring
     of 3 m around the leader where the archive has too few);
+  * the patrols walk the client's own ways (PATROLS, Spline2), and so do two minibosses (BOSS_PATROLS);
   * the objects of the optional objectives (Totems of Flame, Tech Clusters) stand on their sightings;
   * every spawn of the Moldwood Corruption has phase 2 and every spawn of the Temple of the Life-Speaker
     phase 3: a run has one of the two wings, and the map script brings in the one it drew;
@@ -25,7 +26,9 @@ Input: an extract of the archive for the dungeon (made on a machine with the arc
 repository), a JSON with `creatures` (the archive's creatures rows by id) and `sightings` (its
 coordinates rows of those creatures, `loc` the creature).
 
-    python3 -I tools/research/swordmaiden_jabbithole.py EXTRACT.json
+    python3 -I tools/research/swordmaiden_jabbithole.py EXTRACT.json CLIENT_DATA
+
+CLIENT_DATA is the folder of the extracted client tables (Spline2.json, Spline2Node_part*.json).
 
 Python 3.8+ standard library only.
 """
@@ -77,40 +80,25 @@ PACKS = [
     # Sanctuary's Approach, from the start to Shallaos and on to the hub.
     ('ssm-approach-1', HUB, 4258, -4184, SP, [CS]),
     ('ssm-approach-2', HUB, 4234, -4155, CS, [CS, SP]),
-    ('ssm-approach-3', HUB, 4201, -4125, CS, [SP]),
     ('ssm-approach-4', HUB, 4244, -4092, BM, [BM, LS]),
-    ('ssm-approach-5', HUB, 4162, -4035, BM, [BM, LS]),
     ('ssm-approach-6', HUB, 4100, -3990, CS, [SP]),
     ('ssm-approach-7', HUB, 4132, -3977, SP, [CS]),
-    ('ssm-approach-8', HUB, 4178, -3876, BM, [BM, LS]),
     ('ssm-approach-9', HUB, 4250, -3771, LS, [BM, BM]),
     # The paths around the Inner Sanctum.
     ('ssm-hub-1', HUB, 4361, -3480, MAU, []),
-    ('ssm-hub-2', HUB, 4465, -3423, MAU, []),
     ('ssm-hub-3', HUB, 4085, -3197, MAU, []),
     ('ssm-hub-4', HUB, 4156, -3155, MAU, []),
     ('ssm-hub-5', HUB, 4018, -3462, MAU, []),
-    ('ssm-hub-6', HUB, 3963, -3292, SWM, [SWM]),
-    ('ssm-hub-7', HUB, 4247, -3033, SWM, [SWM]),
-    ('ssm-hub-8', HUB, 4510, -3311, SWM, [SWM]),
-    ('ssm-hub-9', HUB, 4278, -3574, SWM, [SWM]),
-    ('ssm-hub-10', HUB, 4052, -3517, SWM, []),
     ('ssm-hub-11', HUB, 4376, -3544, SWM, []),
     # Moldwood Corruption.
     ('ssm-moldwood-1', MOLDWOOD, 3896, -3656, DEA, [PRE]),
-    ('ssm-moldwood-2', MOLDWOOD, 3938, -3750, CRA, []),
     ('ssm-moldwood-3', MOLDWOOD, 3867, -3264, COR, [COR]),
-    ('ssm-moldwood-4', MOLDWOOD, 3783, -3289, CRA, [CRA]),
     ('ssm-moldwood-5', MOLDWOOD, 3813, -3333, CRA, []),
-    ('ssm-moldwood-6', MOLDWOOD, 3772, -3351, COR, [COR]),
     ('ssm-moldwood-7', MOLDWOOD, 3751, -3181, COR, []),
     ('ssm-moldwood-8', MOLDWOOD, 3713, -3230, TAC, [SLA]),
-    ('ssm-moldwood-9', MOLDWOOD, 3642, -3140, TAC, [SLA]),
-    ('ssm-moldwood-10', MOLDWOOD, 3608, -3161, CRA, []),
     ('ssm-moldwood-11', MOLDWOOD, 3572, -3196, TAC, [SLA]),
     ('ssm-moldwood-12', MOLDWOOD, 3580, -3259, COR, [COR]),
     ('ssm-moldwood-13', MOLDWOOD, 3368, -3335, PEEP, [PEEP]),
-    ('ssm-moldwood-14', MOLDWOOD, 3391, -3407, TAC, [SLA]),
     ('ssm-moldwood-15', MOLDWOOD, 3370, -3530, PEEP, [PEEP]),
     ('ssm-moldwood-16', MOLDWOOD, 3460, -3465, PEEP, [PEEP]),
     ('ssm-moldwood-17', MOLDWOOD, 3482, -3557, COR, []),
@@ -119,10 +107,8 @@ PACKS = [
     ('ssm-moldwood-20', MOLDWOOD, 3460, -3478, GOR, []),
     # Temple of the Life-Speaker.
     ('ssm-temple-1', TEMPLE, 4714, -3322, DEA, [PRE]),
-    ('ssm-temple-2', TEMPLE, 4671, -3247, HIV, [SWA]),
     ('ssm-temple-3', TEMPLE, 4678, -3536, HIV, [SWA, SWA]),
     ('ssm-temple-4', TEMPLE, 4772, -3307, HIV, [SWA, SWA]),
-    ('ssm-temple-5', TEMPLE, 4840, -3208, HIV, [SWA, SWA]),
     ('ssm-temple-6', TEMPLE, 4905, -3197, HIV, [SWA]),
     ('ssm-temple-7', TEMPLE, 4818, -3322, PRI, [PRI]),
     ('ssm-temple-8', TEMPLE, 4951, -3186, DEA, [PRE, PRE]),
@@ -130,9 +116,6 @@ PACKS = [
     # Lifeweaver Terrace.
     ('ssm-terrace-1', HUB, 4219, -2867, INI, [BIN]),
     ('ssm-terrace-2', HUB, 4097, -2765, BIN, [INI]),
-    ('ssm-terrace-3', HUB, 4184, -2791, WAR, []),
-    ('ssm-terrace-4', HUB, 4248, -2663, BIN, [INI]),
-    ('ssm-terrace-5', HUB, 4340, -2678, WAR, []),
     ('ssm-terrace-6', HUB, 4125, -2572, BIN, [INI]),
     ('ssm-terrace-7', HUB, 4238, -2582, WAR, []),
     ('ssm-terrace-8', HUB, 4305, -2550, BIN, [INI]),
@@ -141,8 +124,58 @@ PACKS = [
     ('ssm-terrace-11', HUB, 4198, -2709, SPI, []),
     ('ssm-terrace-12', HUB, 4335, -2613, SPI, []),
     ('ssm-terrace-13', HUB, 4244, -2534, SPI, []),
-    ('ssm-terrace-14', HUB, 4438, -2878, SPI, []),
 ]
+
+# (pack id, phase, Spline2, leader, members, seen): the client's Spline2 table holds 73 ways for the map (worldId 1271).
+# It does not name the unit of a way; `seen` True: the kinds are those whose sightings lie along it (within 5 m, spread over
+# its length), False: too few or none, the kinds are those of its mirror image or its surroundings (guess).
+PATROLS = [
+    ('ssm-approach-3', HUB, 12395, CS, [SP], True),
+    ('ssm-approach-10', HUB, 12398, CS, [CS], True),
+    ('ssm-approach-5', HUB, 13318, BM, [BM, LS], True),
+    ('ssm-approach-11', HUB, 13317, BM, [LS], False),
+    ('ssm-approach-8', HUB, 16644, BM, [BM, LS], True),
+    ('ssm-approach-12', HUB, 16642, BM, [LS], True),
+    ('ssm-approach-13', HUB, 16641, CS, [SP], False),
+    ('ssm-approach-14', HUB, 12399, CS, [SP], True),
+    ('ssm-approach-15', HUB, 12400, CS, [SP], True),
+    ('ssm-hub-2', HUB, 12436, MAU, [], True),
+    ('ssm-hub-6', HUB, 12431, SWM, [SWM], True),
+    ('ssm-hub-7', HUB, 12433, SWM, [SWM], True),
+    ('ssm-hub-8', HUB, 12435, SWM, [SWM], True),
+    ('ssm-hub-9', HUB, 12429, SWM, [SWM], True),
+    ('ssm-hub-10', HUB, 12437, SWM, [], False),
+    ('ssm-hub-12', HUB, 12430, SWM, [], True),
+    ('ssm-hub-13', HUB, 12432, SWM, [], False),
+    ('ssm-hub-14', HUB, 12434, SWM, [], False),
+    ('ssm-moldwood-2', MOLDWOOD, 13321, CRA, [], True),
+    ('ssm-moldwood-21', MOLDWOOD, 13322, CRA, [], True),
+    ('ssm-moldwood-22', MOLDWOOD, 13323, TAC, [SLA], True),
+    ('ssm-moldwood-6', MOLDWOOD, 12405, COR, [COR], True),
+    ('ssm-moldwood-4', MOLDWOOD, 12406, CRA, [CRA], True),
+    ('ssm-moldwood-10', MOLDWOOD, 12407, CRA, [], True),
+    ('ssm-moldwood-23', MOLDWOOD, 12408, COR, [COR], True),
+    ('ssm-moldwood-14', MOLDWOOD, 12409, TAC, [SLA], True),
+    ('ssm-moldwood-9', MOLDWOOD, 13324, TAC, [SLA], True),
+    ('ssm-moldwood-24', MOLDWOOD, 13325, TAC, [SLA], True),
+    ('ssm-moldwood-25', MOLDWOOD, 16892, SPI, [], True),
+    ('ssm-temple-10', TEMPLE, 13340, DEA, [PRE], True),
+    ('ssm-temple-2', TEMPLE, 12423, HIV, [SWA], False),
+    ('ssm-temple-11', TEMPLE, 12424, HIV, [SWA], True),
+    ('ssm-temple-12', TEMPLE, 12425, HIV, [SWA], False),
+    ('ssm-temple-5', TEMPLE, 12427, HIV, [SWA, SWA], True),
+    ('ssm-temple-13', TEMPLE, 12428, PRI, [], True),
+    ('ssm-temple-14', TEMPLE, 16773, DEA, [PRE], True),
+    ('ssm-terrace-14', TEMPLE, 16914, SPI, [], True),
+    ('ssm-terrace-3', HUB, 13338, WAR, [], True),
+    ('ssm-terrace-5', HUB, 13332, WAR, [], True),
+    ('ssm-terrace-15', HUB, 21355, WAR, [], True),
+    ('ssm-terrace-4', HUB, 21356, BIN, [INI], True),
+]
+# The minibosses whose sightings lie along a whole way.
+BOSS_PATROLS = {'ssm-guardian': 12413, 'ssm-dareia': 13339}
+PATROL_SPEED = 3.0
+PATROL_GAP = 4.0
 
 # (id prefix, archive name, Creature2, objective, phase, what, places the archive lacks: x, y, z, why)
 OBJECTS = [
@@ -227,6 +260,65 @@ def trash_spawns(by_name):
     return out
 
 
+def ways(folder):
+    """The map's Spline2 ways: `(points one step apart, closed)` by id. Their first and last node are control points."""
+    def rows(name):
+        with open(os.path.join(folder, name)) as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else next(v for v in data.values() if isinstance(v, list))
+
+    nodes = {r['ID']: [] for r in rows('Spline2.json') if r['worldId'] == 1271 and r['splineType'] == 1}
+    for name in sorted(n for n in os.listdir(folder) if n.startswith('Spline2Node_part') and n.endswith('.json')):
+        for r in rows(name):
+            if r['splineId'] in nodes:
+                nodes[r['splineId']].append((r['ordinal'], (r['position0'], r['position1'], r['position2'])))
+    out = {}
+    for sid, ns in nodes.items():
+        p = [q for _, q in sorted(ns)]
+        line = []
+        for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+            for j in range(32):
+                t = j / 32
+                line.append(tuple(.5 * (2 * k + (m - h) * t + (2 * h - 5 * k + 4 * m - n) * t * t + (3 * k - h - 3 * m + n) * t ** 3)
+                                  for h, k, m, n in zip(a, b, c, d)))
+        out[sid] = (line + [p[-2]], math.dist(p[1], p[-2]) < 1.5)
+    return out
+
+
+def way(sid, closed):
+    """How it is walked: as retail's captured walkers do (entity_splines.json: closed ways mostly mode 2, open ones
+    mode 8, out and back with a pause at each end, both mostly at 3 m/s)."""
+    return {'id': sid, 'mode': 2 if closed else 8, 'speed': PATROL_SPEED}
+
+
+def way_basis(sid):
+    return ('The way is the client\'s Spline2 %d (worldId 1271, derived); its mode and speed are those most of retail\'s '
+            'captured walkers have on such a way (entity_splines.json), a guess here' % sid)
+
+
+def patrol_spawns(splines):
+    out = []
+    for pack, phase, sid, leader, members, seen in PATROLS:
+        line, closed = splines[sid]
+        # one behind the other: the leader ahead, the last member at the way's first point
+        dist, marks = 0.0, [line[0]]
+        for a, b in zip(line, line[1:]):
+            dist += math.dist(a, b)
+            if dist >= PATROL_GAP * len(marks):
+                marks.append(b)
+        names = [leader] + members
+        for i, name in enumerate(names):
+            normal, veteran, faction = TRASH[name]
+            who = ('the kinds are those whose sightings in the Jabbithole archive lie along it (reference)' if seen else
+                   'hardly any sighting lies along it: its kinds are a guess')
+            out.append(phased({
+                'id': '%s-%d' % (pack, i + 1), 'creature_id': {N: normal, V: veteran}, 'name': name,
+                'position': [round(c, 2) for c in marks[len(names) - 1 - i]], 'yaw': 0.0, 'pack': pack,
+                'spline': way(sid, closed), 'faction1': faction, 'faction2': faction,
+                'provenance': 'guess', 'basis': 'Patrol. %s; %s. How many walk it is a guess.' % (way_basis(sid), who)}, phase))
+    return out
+
+
 def object_spawns(by_name, gorgers):
     out = []
     for kind, name, creature, objective, phase, what, extra in OBJECTS:
@@ -274,9 +366,10 @@ def entrances(doc):
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 3:
         sys.exit(__doc__)
     by_name = sightings(json.load(open(sys.argv[1])))
+    splines = ways(sys.argv[2])
     doc = json.load(open(DOC_PATH))
     entrances(doc)
 
@@ -289,6 +382,12 @@ def main():
                      basis='The place she was seen at in %s; the height is WorldLocation2 44541\'s, 11 m from it (derived). The '
                            'objective\'s own anchor, WorldLocation2 22128, lies 9 m under this floor. She arrives when her '
                            'escort ends (the map script starts the event\'s phase 1).' % ARCHIVE)
+        if s['id'] in BOSS_PATROLS:
+            line, closed = splines[BOSS_PATROLS[s['id']]]
+            s.update(position=[round(c, 2) for c in min(line, key=lambda q: flat(q, s['position']))],
+                     spline=way(BOSS_PATROLS[s['id']], closed),
+                     basis=s['basis'].split(' Walks: ')[0] + ' Walks: %s; its sightings in the Jabbithole archive lie along all '
+                     'of it (reference).' % way_basis(BOSS_PATROLS[s['id']]))
         if s['id'] == 'ssm-exit':
             s.update(position=[4246.15, -774.58, -3250.54], yaw=-10.2,
                      basis='Creature2 41148 (InstancePortal 53) on WorldLocation2 44407, the anchor at the far end of Selene\'s '
@@ -298,7 +397,7 @@ def main():
                       position=[4259.0, -825.5, -4264.0], yaw=176.5, provenance='reference',
                       basis='Creature2 52412 (InstancePortal 51); the place is its sighting in %s. Entity type 14 (portal) with '
                             'the display of the entrance portal (guess).' % ARCHIVE)
-    trash = trash_spawns(by_name)
+    trash = trash_spawns(by_name) + patrol_spawns(splines)
     gorgers = [s for s in trash if s['name'] == GOR]
     doc['spawns'] = kept + [start_exit] + trash + object_spawns(by_name, gorgers)
     doc['doors'] = [{

@@ -3417,18 +3417,23 @@
    },
    "name": "Corrupted Deathbringer Dareia",
    "position": [
-    4603.38,
-    -807.4,
-    -2955.37
+    4610.05,
+    -808.34,
+    -2962.68
    ],
    "yaw": 112.4,
    "encounter": "dareia",
    "role": "miniboss",
-   "basis": "At the objective anchor WorldLocation2 22135 (derived).; Corrupted Deathbringer Dareia (miniboss) Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "At the objective anchor WorldLocation2 22135 (derived).; Corrupted Deathbringer Dareia (miniboss) Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md). Walks: The way is the client's Spline2 13339 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; its sightings in the Jabbithole archive lie along all of it (reference).",
    "provenance": "guess",
    "faction1": 978,
    "faction2": 978,
-   "phase": 3
+   "phase": 3,
+   "spline": {
+    "id": 13339,
+    "mode": 2,
+    "speed": 3.0
+   }
   },
   {
    "id": "ssm-moldjaw",
@@ -3501,17 +3506,22 @@
    },
    "name": "Lifeweaver Guardian",
    "position": [
-    4278.82,
-    -794.34,
-    -2668.5
+    4270.14,
+    -794.94,
+    -2659.83
    ],
    "yaw": 0.0,
    "encounter": "guardian",
    "role": "miniboss",
-   "basis": "Objective 629 is anchored on the Lifeweaver Terrace area WL22136 (derived); exact spot unknown.; Lifeweaver Guardian (miniboss)",
+   "basis": "Objective 629 is anchored on the Lifeweaver Terrace area WL22136 (derived); exact spot unknown.; Lifeweaver Guardian (miniboss) Walks: The way is the client's Spline2 12413 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; its sightings in the Jabbithole archive lie along all of it (reference).",
    "provenance": "guess",
    "faction1": 978,
-   "faction2": 978
+   "faction2": 978,
+   "spline": {
+    "id": 12413,
+    "mode": 8,
+    "speed": 3.0
+   }
   },
   {
    "id": "ssm-selene-echo",
@@ -3685,44 +3695,6 @@
    "basis": "Pack at (4234, -4155), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4306. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm-approach-3-1",
-   "creature_id": {
-    "normal": 28612,
-    "veteran": 28613
-   },
-   "name": "Zealous Clawsister",
-   "position": [
-    4201.0,
-    -841.5,
-    -4128.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-approach-3",
-   "faction1": 1306,
-   "faction2": 1306,
-   "provenance": "reference",
-   "basis": "Pack at (4201, -4125), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4309. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-approach-3-2",
-   "creature_id": {
-    "normal": 28660,
-    "veteran": 28661
-   },
-   "name": "Silent Predator",
-   "position": [
-    4196.0,
-    -841.5,
-    -4124.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-approach-3",
-   "faction1": 1306,
-   "faction2": 1306,
-   "provenance": "reference",
-   "basis": "Pack at (4201, -4125), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4306. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
    "id": "ssm-approach-4-1",
    "creature_id": {
     "normal": 28580,
@@ -3778,63 +3750,6 @@
    "faction2": 1306,
    "provenance": "reference",
    "basis": "Pack at (4244, -4092), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 7 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4308. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-approach-5-1",
-   "creature_id": {
-    "normal": 28580,
-    "veteran": 28585
-   },
-   "name": "Zealous Battlemaiden",
-   "position": [
-    4164.0,
-    -824.5,
-    -4035.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-approach-5",
-   "faction1": 1306,
-   "faction2": 1306,
-   "provenance": "reference",
-   "basis": "Pack at (4162, -4035), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6778. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-approach-5-2",
-   "creature_id": {
-    "normal": 28580,
-    "veteran": 28585
-   },
-   "name": "Zealous Battlemaiden",
-   "position": [
-    4173.0,
-    -824.5,
-    -4031.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-approach-5",
-   "faction1": 1306,
-   "faction2": 1306,
-   "provenance": "reference",
-   "basis": "Pack at (4162, -4035), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6778. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-approach-5-3",
-   "creature_id": {
-    "normal": 28646,
-    "veteran": 28647
-   },
-   "name": "Zealous Lifesinger",
-   "position": [
-    4158.0,
-    -824.5,
-    -4035.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-approach-5",
-   "faction1": 1306,
-   "faction2": 1306,
-   "provenance": "reference",
-   "basis": "Pack at (4162, -4035), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6736. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
    "id": "ssm-approach-6-1",
@@ -3913,63 +3828,6 @@
    "basis": "Pack at (4132, -3977), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4309. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm-approach-8-1",
-   "creature_id": {
-    "normal": 28580,
-    "veteran": 28585
-   },
-   "name": "Zealous Battlemaiden",
-   "position": [
-    4175.0,
-    -793.5,
-    -3883.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-approach-8",
-   "faction1": 1306,
-   "faction2": 1306,
-   "provenance": "reference",
-   "basis": "Pack at (4178, -3876), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6778. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-approach-8-2",
-   "creature_id": {
-    "normal": 28580,
-    "veteran": 28585
-   },
-   "name": "Zealous Battlemaiden",
-   "position": [
-    4175.0,
-    -794.5,
-    -3873.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-approach-8",
-   "faction1": 1306,
-   "faction2": 1306,
-   "provenance": "reference",
-   "basis": "Pack at (4178, -3876), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/4302. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-approach-8-3",
-   "creature_id": {
-    "normal": 28646,
-    "veteran": 28647
-   },
-   "name": "Zealous Lifesinger",
-   "position": [
-    4179.0,
-    -793.5,
-    -3877.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-approach-8",
-   "faction1": 1306,
-   "faction2": 1306,
-   "provenance": "reference",
-   "basis": "Pack at (4178, -3876), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6736. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
    "id": "ssm-approach-9-1",
    "creature_id": {
     "normal": 28646,
@@ -4046,25 +3904,6 @@
    "basis": "Pack at (4361, -3480), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15677. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm-hub-2-1",
-   "creature_id": {
-    "normal": 29310,
-    "veteran": 29311
-   },
-   "name": "Moldwood Mauler",
-   "position": [
-    4462.0,
-    -803.5,
-    -3427.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-hub-2",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4465, -3423), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6841. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
    "id": "ssm-hub-3-1",
    "creature_id": {
     "normal": 29310,
@@ -4120,177 +3959,6 @@
    "faction2": 978,
    "provenance": "reference",
    "basis": "Pack at (4018, -3462), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6841. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-hub-6-1",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    3963.0,
-    -816.5,
-    -3291.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-hub-6",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3963, -3292), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15658. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-hub-6-2",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    3969.0,
-    -817.5,
-    -3301.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-hub-6",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3963, -3292), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-hub-7-1",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4247.0,
-    -822.5,
-    -3033.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-hub-7",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4247, -3033), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15658. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-hub-7-2",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4247.0,
-    -822.5,
-    -3023.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-hub-7",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4247, -3033), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-hub-8-1",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4510.0,
-    -809.5,
-    -3314.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-hub-8",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4510, -3311), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-hub-8-2",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4516.0,
-    -810.5,
-    -3315.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-hub-8",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4510, -3311), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15658. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-hub-9-1",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4278.0,
-    -822.5,
-    -3574.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-hub-9",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4278, -3574), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-hub-9-2",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4270.0,
-    -822.5,
-    -3582.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-hub-9",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4278, -3574), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-hub-10-1",
-   "creature_id": {
-    "normal": 29266,
-    "veteran": 29267
-   },
-   "name": "Corrupted Veteran Swordmaiden",
-   "position": [
-    4058.0,
-    -814.5,
-    -3523.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-hub-10",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4052, -3517), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
    "id": "ssm-hub-11-1",
@@ -4352,26 +4020,6 @@
    "phase": 2
   },
   {
-   "id": "ssm-moldwood-2-1",
-   "creature_id": {
-    "normal": 41203,
-    "veteran": 41204
-   },
-   "name": "Blighted Moldwood Crawler",
-   "position": [
-    3924.0,
-    -797.5,
-    -3752.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-2",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3938, -3750), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15666. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
    "id": "ssm-moldwood-3-1",
    "creature_id": {
     "normal": 30208,
@@ -4412,46 +4060,6 @@
    "phase": 2
   },
   {
-   "id": "ssm-moldwood-4-1",
-   "creature_id": {
-    "normal": 41203,
-    "veteran": 41204
-   },
-   "name": "Blighted Moldwood Crawler",
-   "position": [
-    3779.0,
-    -808.5,
-    -3294.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-4",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3783, -3289), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15666. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
-   "id": "ssm-moldwood-4-2",
-   "creature_id": {
-    "normal": 41203,
-    "veteran": 41204
-   },
-   "name": "Blighted Moldwood Crawler",
-   "position": [
-    3782.0,
-    -808.5,
-    -3292.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-4",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3783, -3289), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15666. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
    "id": "ssm-moldwood-5-1",
    "creature_id": {
     "normal": 41203,
@@ -4469,46 +4077,6 @@
    "faction2": 978,
    "provenance": "reference",
    "basis": "Pack at (3813, -3333), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15666. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
-   "id": "ssm-moldwood-6-1",
-   "creature_id": {
-    "normal": 30208,
-    "veteran": 30209
-   },
-   "name": "Moldwood Corruptor",
-   "position": [
-    3765.0,
-    -803.5,
-    -3350.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-6",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3772, -3351), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15683. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
-   "id": "ssm-moldwood-6-2",
-   "creature_id": {
-    "normal": 30208,
-    "veteran": 30209
-   },
-   "name": "Moldwood Corruptor",
-   "position": [
-    3772.0,
-    -805.5,
-    -3354.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-6",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3772, -3351), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6862. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
@@ -4569,66 +4137,6 @@
    "faction2": 978,
    "provenance": "reference",
    "basis": "Pack at (3713, -3230), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15655. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
-   "id": "ssm-moldwood-9-1",
-   "creature_id": {
-    "normal": 28878,
-    "veteran": 28892
-   },
-   "name": "Moldwood Skurge Tactician",
-   "position": [
-    3643.0,
-    -805.5,
-    -3143.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-9",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3642, -3140), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6851. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
-   "id": "ssm-moldwood-9-2",
-   "creature_id": {
-    "normal": 28929,
-    "veteran": 28930
-   },
-   "name": "Moldwood Skurge Slasher",
-   "position": [
-    3642.0,
-    -805.5,
-    -3141.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-9",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3642, -3140), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6850. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
-   "id": "ssm-moldwood-10-1",
-   "creature_id": {
-    "normal": 41203,
-    "veteran": 41204
-   },
-   "name": "Blighted Moldwood Crawler",
-   "position": [
-    3613.0,
-    -806.5,
-    -3171.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-10",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3608, -3161), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15666. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
@@ -4749,46 +4257,6 @@
    "faction2": 978,
    "provenance": "reference",
    "basis": "Pack at (3368, -3335), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16157. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
-   "id": "ssm-moldwood-14-1",
-   "creature_id": {
-    "normal": 28878,
-    "veteran": 28892
-   },
-   "name": "Moldwood Skurge Tactician",
-   "position": [
-    3389.0,
-    -770.5,
-    -3412.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-14",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3391, -3407), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6851. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
-   "id": "ssm-moldwood-14-2",
-   "creature_id": {
-    "normal": 28929,
-    "veteran": 28930
-   },
-   "name": "Moldwood Skurge Slasher",
-   "position": [
-    3391.0,
-    -770.5,
-    -3410.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-14",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3391, -3407), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6850. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
@@ -5012,46 +4480,6 @@
    "phase": 3
   },
   {
-   "id": "ssm-temple-2-1",
-   "creature_id": {
-    "normal": 29251,
-    "veteran": 29252
-   },
-   "name": "Corrupted Deathsting Hive Defender",
-   "position": [
-    4676.0,
-    -812.5,
-    -3245.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-2",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4671, -3247), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15691. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-2-2",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4671.0,
-    -812.5,
-    -3253.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-2",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4671, -3247), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
    "id": "ssm-temple-3-1",
    "creature_id": {
     "normal": 29251,
@@ -5169,66 +4597,6 @@
    "faction2": 978,
    "provenance": "reference",
    "basis": "Pack at (4772, -3307), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15653. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-5-1",
-   "creature_id": {
-    "normal": 29251,
-    "veteran": 29252
-   },
-   "name": "Corrupted Deathsting Hive Defender",
-   "position": [
-    4850.0,
-    -787.5,
-    -3203.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-5",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4840, -3208), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15691. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-5-2",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4840.0,
-    -789.5,
-    -3210.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-5",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4840, -3208), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 9 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-5-3",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4839.0,
-    -789.5,
-    -3207.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-5",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4840, -3208), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 3
   },
   {
@@ -5468,82 +4836,6 @@
    "basis": "Pack at (4097, -2765), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15662. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm-terrace-3-1",
-   "creature_id": {
-    "normal": 28780,
-    "veteran": 28781
-   },
-   "name": "Lifeweaver Warcaller",
-   "position": [
-    4184.0,
-    -795.5,
-    -2784.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-terrace-3",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4184, -2791), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6852. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-terrace-4-1",
-   "creature_id": {
-    "normal": 28795,
-    "veteran": 28796
-   },
-   "name": "Lifeweaver Soulbinder",
-   "position": [
-    4245.0,
-    -795.5,
-    -2665.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-terrace-4",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4248, -2663), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6853. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-terrace-4-2",
-   "creature_id": {
-    "normal": 28665,
-    "veteran": 28666
-   },
-   "name": "Lifeweaver Initiate",
-   "position": [
-    4243.0,
-    -796.5,
-    -2676.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-terrace-4",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4248, -2663), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6835. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-terrace-5-1",
-   "creature_id": {
-    "normal": 28780,
-    "veteran": 28781
-   },
-   "name": "Lifeweaver Warcaller",
-   "position": [
-    4338.0,
-    -777.5,
-    -2685.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-terrace-5",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4340, -2678), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6852. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
    "id": "ssm-terrace-6-1",
    "creature_id": {
     "normal": 28795,
@@ -5734,6 +5026,1598 @@
    "basis": "Pack at (4244, -2534), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6919. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
+   "id": "ssm-approach-3-1",
+   "creature_id": {
+    "normal": 28612,
+    "veteran": 28613
+   },
+   "name": "Zealous Clawsister",
+   "position": [
+    4180.1,
+    -841.15,
+    -4148.38
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-3",
+   "spline": {
+    "id": 12395,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12395 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-3-2",
+   "creature_id": {
+    "normal": 28660,
+    "veteran": 28661
+   },
+   "name": "Silent Predator",
+   "position": [
+    4182.49,
+    -841.21,
+    -4151.77
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-3",
+   "spline": {
+    "id": 12395,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12395 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-10-1",
+   "creature_id": {
+    "normal": 28612,
+    "veteran": 28613
+   },
+   "name": "Zealous Clawsister",
+   "position": [
+    4313.04,
+    -839.56,
+    -4167.06
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-10",
+   "spline": {
+    "id": 12398,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12398 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-10-2",
+   "creature_id": {
+    "normal": 28612,
+    "veteran": 28613
+   },
+   "name": "Zealous Clawsister",
+   "position": [
+    4316.95,
+    -839.52,
+    -4166.09
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-10",
+   "spline": {
+    "id": 12398,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12398 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-5-1",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4142.34,
+    -824.38,
+    -4035.15
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-5",
+   "spline": {
+    "id": 13318,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13318 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-5-2",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4140.9,
+    -824.42,
+    -4031.55
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-5",
+   "spline": {
+    "id": 13318,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13318 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-5-3",
+   "creature_id": {
+    "normal": 28646,
+    "veteran": 28647
+   },
+   "name": "Zealous Lifesinger",
+   "position": [
+    4139.34,
+    -824.46,
+    -4027.34
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-5",
+   "spline": {
+    "id": 13318,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13318 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-11-1",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4344.2,
+    -822.86,
+    -4024.04
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-11",
+   "spline": {
+    "id": 13317,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13317 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-11-2",
+   "creature_id": {
+    "normal": 28646,
+    "veteran": 28647
+   },
+   "name": "Zealous Lifesinger",
+   "position": [
+    4347.29,
+    -822.76,
+    -4027.01
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-11",
+   "spline": {
+    "id": 13317,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13317 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-8-1",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4154.14,
+    -794.41,
+    -3863.06
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-8",
+   "spline": {
+    "id": 16644,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 16644 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-8-2",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4157.14,
+    -794.62,
+    -3860.26
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-8",
+   "spline": {
+    "id": 16644,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 16644 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-8-3",
+   "creature_id": {
+    "normal": 28646,
+    "veteran": 28647
+   },
+   "name": "Zealous Lifesinger",
+   "position": [
+    4161.41,
+    -794.75,
+    -3858.72
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-8",
+   "spline": {
+    "id": 16644,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 16644 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-12-1",
+   "creature_id": {
+    "normal": 28580,
+    "veteran": 28585
+   },
+   "name": "Zealous Battlemaiden",
+   "position": [
+    4349.33,
+    -794.69,
+    -3864.0
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-12",
+   "spline": {
+    "id": 16642,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 16642 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-12-2",
+   "creature_id": {
+    "normal": 28646,
+    "veteran": 28647
+   },
+   "name": "Zealous Lifesinger",
+   "position": [
+    4352.54,
+    -794.82,
+    -3860.81
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-12",
+   "spline": {
+    "id": 16642,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 16642 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-13-1",
+   "creature_id": {
+    "normal": 28612,
+    "veteran": 28613
+   },
+   "name": "Zealous Clawsister",
+   "position": [
+    4454.68,
+    -810.62,
+    -3996.65
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-13",
+   "spline": {
+    "id": 16641,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 16641 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-13-2",
+   "creature_id": {
+    "normal": 28660,
+    "veteran": 28661
+   },
+   "name": "Silent Predator",
+   "position": [
+    4455.71,
+    -810.73,
+    -4000.52
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-13",
+   "spline": {
+    "id": 16641,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 16641 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-14-1",
+   "creature_id": {
+    "normal": 28612,
+    "veteran": 28613
+   },
+   "name": "Zealous Clawsister",
+   "position": [
+    4400.72,
+    -808.7,
+    -3806.23
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-14",
+   "spline": {
+    "id": 12399,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12399 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-14-2",
+   "creature_id": {
+    "normal": 28660,
+    "veteran": 28661
+   },
+   "name": "Silent Predator",
+   "position": [
+    4399.41,
+    -808.68,
+    -3810.28
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-14",
+   "spline": {
+    "id": 12399,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12399 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-15-1",
+   "creature_id": {
+    "normal": 28612,
+    "veteran": 28613
+   },
+   "name": "Zealous Clawsister",
+   "position": [
+    4104.63,
+    -808.76,
+    -3800.17
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-15",
+   "spline": {
+    "id": 12400,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12400 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-approach-15-2",
+   "creature_id": {
+    "normal": 28660,
+    "veteran": 28661
+   },
+   "name": "Silent Predator",
+   "position": [
+    4107.15,
+    -808.73,
+    -3803.47
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-15",
+   "spline": {
+    "id": 12400,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12400 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-2-1",
+   "creature_id": {
+    "normal": 29310,
+    "veteran": 29311
+   },
+   "name": "Moldwood Mauler",
+   "position": [
+    4503.33,
+    -800.57,
+    -3484.01
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-2",
+   "spline": {
+    "id": 12436,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12436 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-6-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    3971.94,
+    -816.64,
+    -3265.1
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-6",
+   "spline": {
+    "id": 12431,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12431 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-6-2",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    3967.33,
+    -816.52,
+    -3265.02
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-6",
+   "spline": {
+    "id": 12431,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12431 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-7-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4250.19,
+    -820.74,
+    -3093.23
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-7",
+   "spline": {
+    "id": 12433,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12433 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-7-2",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4247.15,
+    -820.7,
+    -3095.96
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-7",
+   "spline": {
+    "id": 12433,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12433 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-8-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4524.17,
+    -811.5,
+    -3356.52
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-8",
+   "spline": {
+    "id": 12435,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12435 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-8-2",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4520.19,
+    -811.41,
+    -3356.77
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-8",
+   "spline": {
+    "id": 12435,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12435 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-9-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4190.07,
+    -820.53,
+    -3578.65
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-9",
+   "spline": {
+    "id": 12429,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12429 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-9-2",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4185.66,
+    -820.13,
+    -3578.26
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-9",
+   "spline": {
+    "id": 12429,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12429 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-10-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4147.83,
+    -815.14,
+    -3546.89
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-10",
+   "spline": {
+    "id": 12437,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12437 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-12-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4133.34,
+    -810.14,
+    -3453.78
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-12",
+   "spline": {
+    "id": 12430,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12430 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-13-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4103.73,
+    -827.01,
+    -3090.24
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-13",
+   "spline": {
+    "id": 12432,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12432 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it is a guess."
+  },
+  {
+   "id": "ssm-hub-14-1",
+   "creature_id": {
+    "normal": 29266,
+    "veteran": 29267
+   },
+   "name": "Corrupted Veteran Swordmaiden",
+   "position": [
+    4348.48,
+    -806.87,
+    -3067.62
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-hub-14",
+   "spline": {
+    "id": 12434,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12434 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it is a guess."
+  },
+  {
+   "id": "ssm-moldwood-2-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3952.5,
+    -797.09,
+    -3747.62
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-2",
+   "spline": {
+    "id": 13321,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13321 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-21-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3845.31,
+    -807.66,
+    -3507.7
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-21",
+   "spline": {
+    "id": 13322,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13322 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-22-1",
+   "creature_id": {
+    "normal": 28878,
+    "veteran": 28892
+   },
+   "name": "Moldwood Skurge Tactician",
+   "position": [
+    3832.84,
+    -808.45,
+    -3156.1
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-22",
+   "spline": {
+    "id": 13323,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13323 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-22-2",
+   "creature_id": {
+    "normal": 28929,
+    "veteran": 28930
+   },
+   "name": "Moldwood Skurge Slasher",
+   "position": [
+    3832.58,
+    -807.95,
+    -3152.04
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-22",
+   "spline": {
+    "id": 13323,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13323 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-6-1",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3739.1,
+    -805.04,
+    -3312.29
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-6",
+   "spline": {
+    "id": 12405,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12405 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-6-2",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3738.46,
+    -805.07,
+    -3308.32
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-6",
+   "spline": {
+    "id": 12405,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12405 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-4-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3783.3,
+    -808.55,
+    -3289.06
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-4",
+   "spline": {
+    "id": 12406,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12406 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-4-2",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3787.14,
+    -808.59,
+    -3291.19
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-4",
+   "spline": {
+    "id": 12406,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12406 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-10-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3562.04,
+    -807.51,
+    -3091.27
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-10",
+   "spline": {
+    "id": 12407,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12407 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-23-1",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3463.98,
+    -787.25,
+    -3169.45
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-23",
+   "spline": {
+    "id": 12408,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12408 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-23-2",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3467.95,
+    -787.05,
+    -3169.61
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-23",
+   "spline": {
+    "id": 12408,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12408 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-14-1",
+   "creature_id": {
+    "normal": 28878,
+    "veteran": 28892
+   },
+   "name": "Moldwood Skurge Tactician",
+   "position": [
+    3377.3,
+    -770.72,
+    -3376.85
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-14",
+   "spline": {
+    "id": 12409,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12409 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-14-2",
+   "creature_id": {
+    "normal": 28929,
+    "veteran": 28930
+   },
+   "name": "Moldwood Skurge Slasher",
+   "position": [
+    3377.96,
+    -770.71,
+    -3381.18
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-14",
+   "spline": {
+    "id": 12409,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12409 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-9-1",
+   "creature_id": {
+    "normal": 28878,
+    "veteran": 28892
+   },
+   "name": "Moldwood Skurge Tactician",
+   "position": [
+    3616.85,
+    -805.49,
+    -3129.16
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-9",
+   "spline": {
+    "id": 13324,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13324 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-9-2",
+   "creature_id": {
+    "normal": 28929,
+    "veteran": 28930
+   },
+   "name": "Moldwood Skurge Slasher",
+   "position": [
+    3617.99,
+    -805.39,
+    -3125.08
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-9",
+   "spline": {
+    "id": 13324,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13324 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-24-1",
+   "creature_id": {
+    "normal": 28878,
+    "veteran": 28892
+   },
+   "name": "Moldwood Skurge Tactician",
+   "position": [
+    3485.17,
+    -738.33,
+    -3523.14
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-24",
+   "spline": {
+    "id": 13325,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13325 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-24-2",
+   "creature_id": {
+    "normal": 28929,
+    "veteran": 28930
+   },
+   "name": "Moldwood Skurge Slasher",
+   "position": [
+    3489.36,
+    -738.21,
+    -3523.5
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-24",
+   "spline": {
+    "id": 13325,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13325 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-25-1",
+   "creature_id": {
+    "normal": 28801,
+    "veteran": 28829
+   },
+   "name": "Corrupted Terrorantula",
+   "position": [
+    4031.21,
+    -807.86,
+    -2908.35
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-25",
+   "spline": {
+    "id": 16892,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 16892 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-temple-10-1",
+   "creature_id": {
+    "normal": 29303,
+    "veteran": 29304
+   },
+   "name": "Corrupted Deathbringer",
+   "position": [
+    4464.94,
+    -808.58,
+    -3727.03
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-10",
+   "spline": {
+    "id": 13340,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13340 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-10-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4461.58,
+    -808.52,
+    -3729.55
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-10",
+   "spline": {
+    "id": 13340,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13340 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-2-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4701.98,
+    -809.97,
+    -3283.15
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-2",
+   "spline": {
+    "id": 12423,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12423 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-2-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4705.11,
+    -809.87,
+    -3285.67
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-2",
+   "spline": {
+    "id": 12423,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12423 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-11-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4696.35,
+    -810.46,
+    -3359.3
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-11",
+   "spline": {
+    "id": 12424,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12424 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-11-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4700.37,
+    -809.99,
+    -3359.13
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-11",
+   "spline": {
+    "id": 12424,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12424 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-12-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4905.28,
+    -779.15,
+    -3444.61
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-12",
+   "spline": {
+    "id": 12425,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12425 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-12-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4905.74,
+    -779.11,
+    -3445.71
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-12",
+   "spline": {
+    "id": 12425,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12425 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-5-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4820.37,
+    -789.96,
+    -3219.32
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-5",
+   "spline": {
+    "id": 12427,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12427 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-5-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4819.19,
+    -789.96,
+    -3222.84
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-5",
+   "spline": {
+    "id": 12427,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12427 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-5-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4817.25,
+    -789.96,
+    -3226.69
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-5",
+   "spline": {
+    "id": 12427,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12427 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-13-1",
+   "creature_id": {
+    "normal": 29222,
+    "veteran": 29223
+   },
+   "name": "Corrupted Elder Priestess",
+   "position": [
+    4785.1,
+    -788.65,
+    -3426.01
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-13",
+   "spline": {
+    "id": 12428,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12428 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-14-1",
+   "creature_id": {
+    "normal": 29303,
+    "veteran": 29304
+   },
+   "name": "Corrupted Deathbringer",
+   "position": [
+    4978.62,
+    -763.09,
+    -3388.42
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-14",
+   "spline": {
+    "id": 16773,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 16773 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-14-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4979.44,
+    -763.09,
+    -3392.55
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-14",
+   "spline": {
+    "id": 16773,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 16773 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
    "id": "ssm-terrace-14-1",
    "creature_id": {
     "normal": 28801,
@@ -5741,16 +6625,142 @@
    },
    "name": "Corrupted Terrorantula",
    "position": [
-    4435.0,
-    -808.5,
-    -2873.0
+    4411.24,
+    -808.26,
+    -2875.36
    ],
    "yaw": 0.0,
    "pack": "ssm-terrace-14",
+   "spline": {
+    "id": 16914,
+    "mode": 8,
+    "speed": 3.0
+   },
    "faction1": 978,
    "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4438, -2878), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6919. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 16914 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-terrace-3-1",
+   "creature_id": {
+    "normal": 28780,
+    "veteran": 28781
+   },
+   "name": "Lifeweaver Warcaller",
+   "position": [
+    4125.31,
+    -794.42,
+    -2811.41
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-3",
+   "spline": {
+    "id": 13338,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13338 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-terrace-5-1",
+   "creature_id": {
+    "normal": 28780,
+    "veteran": 28781
+   },
+   "name": "Lifeweaver Warcaller",
+   "position": [
+    4324.66,
+    -777.94,
+    -2717.51
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-5",
+   "spline": {
+    "id": 13332,
+    "mode": 2,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13332 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-terrace-15-1",
+   "creature_id": {
+    "normal": 28780,
+    "veteran": 28781
+   },
+   "name": "Lifeweaver Warcaller",
+   "position": [
+    4366.86,
+    -777.8,
+    -2668.85
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-15",
+   "spline": {
+    "id": 21355,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 21355 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-terrace-4-1",
+   "creature_id": {
+    "normal": 28795,
+    "veteran": 28796
+   },
+   "name": "Lifeweaver Soulbinder",
+   "position": [
+    4250.57,
+    -795.77,
+    -2657.68
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-4",
+   "spline": {
+    "id": 21356,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 21356 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
+  },
+  {
+   "id": "ssm-terrace-4-2",
+   "creature_id": {
+    "normal": 28665,
+    "veteran": 28666
+   },
+   "name": "Lifeweaver Initiate",
+   "position": [
+    4247.05,
+    -795.88,
+    -2655.37
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-terrace-4",
+   "spline": {
+    "id": 21356,
+    "mode": 8,
+    "speed": 3.0
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 21356 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it is a guess."
   },
   {
    "id": "ssm-tech-1",

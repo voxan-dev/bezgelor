@@ -131,17 +131,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   @resonance_limit 25
   @hub_location 32_019
 
-  # Selene's escort: "Spirit-Mother Selene" (Creature2 29479) from the hub to the middle of her room, at the places the
-  # archive saw her (Jabbithole, reference); the pace is about the recorded runs' (guess).
+  # Selene's escort: "Spirit-Mother Selene" (Creature2 29479) goes along the client's two Spline2 ways from the hub to the
+  # middle of her room, 8761 and 8762 (derived; all her sightings of the Jabbithole archive lie on them). At 3 m/s that
+  # takes 71 s, as long as the recorded escort (https://youtu.be/GraHN30eqZ8?t=2030 to t=2100). `{spline, its length in ms}`
   @spirit 29_479
-  @walk [
-    {4229.0, -785.5, -3449.0},
-    {4240.0, -785.5, -3425.0},
-    {4242.0, -785.5, -3392.0},
-    {4244.0, -785.5, -3367.0},
-    {4247.0, -785.5, -3338.0},
-    {4250.0, -785.5, -3313.0}
-  ]
+  @spirit_start {4179.32, -786.68, -3444.25}
+  @walk [{8761, 22_100}, {8762, 48_900}]
   @walk_speed 3.0
   @door_tag :sanctum_door
   # "[TS] e166 - Torine Route Door" (derived; that it is the unit of all of them is a guess).
@@ -681,16 +676,13 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   # The escort: Selene is at a point of her walk and goes on to the next; at the last she is the corrupted one.
   def on_timer({:walk, n}, _data, ctx) do
-    from = Enum.at(@walk, n)
-
-    case Enum.at(@walk, n + 1) do
+    case Enum.at(@walk, n) do
       nil ->
         mechanic(ctx, "escort", "selene", "completed")
-
         succeed(@escort_objective) ++ [{:despawn, {:spawned, :spirit}}, {:public_event, :phase, @event, 1}]
 
-      to ->
-        [{:move_to, {:spawned, :spirit}, to, @walk_speed}, {:timer, {:walk, n + 1}, round(Context.distance(from, to) / @walk_speed * 1000)}]
+      {spline, ms} ->
+        [{:follow_spline, {:spawned, :spirit}, spline, @walk_speed}, {:timer, {:walk, n + 1}, ms}]
     end
   end
 
@@ -784,7 +776,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   defp escort(state) do
     [
       {:door, {:spawned, @door_tag}, :open},
-      {:spawn, @spirit, hd(@walk), tag: :spirit, faction: @neutral, level: level(state)},
+      {:spawn, @spirit, @spirit_start, tag: :spirit, faction: @neutral, level: level(state)},
       {:set_flags, {:spawned, :spirit}, %{passive: true, invulnerable: true}},
       {:auto_attack, {:spawned, :spirit}, false},
       {:timer, {:walk, 0}, 2_000}

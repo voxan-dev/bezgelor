@@ -214,8 +214,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert encounters.(3) == ~w(dareia demon moldjaw rayna)
 
       # the wings lie on the two sides of the hub
-      assert Enum.all?(Instances.phase_spawns(doc(), :normal, 2), &(elem(&1.position, 0) < 3960.0))
-      assert Enum.all?(Instances.phase_spawns(doc(), :normal, 3), &(elem(&1.position, 0) > 4590.0))
+      assert Enum.all?(Instances.phase_spawns(doc(), :normal, 2), &(elem(&1.position, 0) < 4040.0))
+      assert Enum.all?(Instances.phase_spawns(doc(), :normal, 3), &(elem(&1.position, 0) > 4400.0))
     end
 
     test "the group starts at the south end of the Approach, an exit portal behind it, and looks north to Shallaos" do
@@ -842,6 +842,41 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert script_errors(zone) == []
     end
 
+    for {wing, phase, patrol} <- [{:moldwood, 2, "ssm-moldwood-22-1"}, {:temple, 3, "ssm-dareia"}] do
+      test "the patrols of the #{wing} follow the client's ways" do
+        zone = dungeon_zone(0, unquote(wing))
+        spawn = Enum.find(doc()["spawns"], &(&1["id"] == unquote(patrol)))
+        assert spawn["phase"] == unquote(phase)
+        [x, y, z] = spawn["position"]
+        id = spawn["creature_id"]["normal"]
+        assert eventually(fn -> creatures_of(zone, id, {x, y, z}, 12.0) != [] end, 3_000)
+        guid = hd(creatures_of(zone, id, {x, y, z}, 12.0)).entity.guid
+        ai = Instance.get_creature(zone, guid).ai
+        assert {ai.patrol_spline.spline_id, ai.patrol_spline.mode, ai.patrol_spline.speed} == {spawn["spline"]["id"], spawn["spline"]["mode"], 3.0}
+
+        join(zone, position: {x, y + 60.0, z})
+        moved = fn -> {a, _, b} = Instance.get_creature(zone, guid).entity.position; :math.sqrt((a - x) ** 2 + (b - z) ** 2) > 6.0 end
+        assert eventually(moved, 8_000), "it walks"
+        assert script_errors(zone) == []
+      end
+    end
+
+    test "the standing patrols and the Guardian are spawned on the client's ways too" do
+      defs = BezgelorWorld.Zone.InstanceHooks.spawn_defs(doc(), :normal)
+      assert Enum.count(defs, &(&1[:patrol_mode] in [2, 8])) >= 20
+      assert %{patrol_path_id: 12_413, patrol_mode: 8, patrol_speed: 3.0} = Enum.find(defs, &(&1.creature_id == 28_774))
+    end
+
+    test "every patrol of the data stands on its way" do
+      for %{"spline" => %{"id" => id, "mode" => mode, "speed" => 3.0}} = spawn <- doc()["spawns"] do
+        assert mode in [2, 8]
+        {:ok, %{nodes: nodes}} = BezgelorData.Store.get_spline(id)
+        [x, _, z] = spawn["position"]
+        near = nodes |> Enum.map(&:math.sqrt((&1.position0 - x) ** 2 + (&1.position2 - z) ** 2)) |> Enum.min()
+        assert near < 45.0, "#{spawn["id"]} is #{near} m from the nodes of #{id}"
+      end
+    end
+
     test "the walls of a boss room are open, shut in the fight, open after a wipe and after the kill" do
       zone = dungeon_zone()
 
@@ -1136,11 +1171,14 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
 
       # her escort: the freed Selene starts in the hub, her door opens, and at the end of the walk she is the corrupted one
       assert eventually(fn -> status_of(zone, 662) == :active end, 3_000), "objective 662"
-      assert eventually(fn -> creature_count(zone, 29_479, {4229.0, -785.0, -3449.0}, 15.0) == 1 end, 3_000), "the freed Selene"
+      assert eventually(fn -> creature_count(zone, 29_479, {4179.0, -787.0, -3444.0}, 15.0) == 1 end, 3_000), "the freed Selene"
       assert_action(zone, {:door, {:spawned, :sanctum_door}, :open})
       assert creature_count(zone, @selene, {4248.0, -785.0, -3312.0}, 30.0) == 0
-      assert_action(zone, {:move_to, {:spawned, :spirit}, {4240.0, -785.5, -3425.0}, 3.0}, 5_000)
-      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:walk, 5}, nil])
+      assert_action(zone, {:follow_spline, {:spawned, :spirit}, 8761, 3.0}, 5_000)
+      assert eventually(fn -> creature_count(zone, 29_479, {4195.9, -787.0, -3449.7}, 8.0) == 1 end, 8_000), "she is on her way"
+      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:walk, 1}, nil])
+      assert_action(zone, {:follow_spline, {:spawned, :spirit}, 8762, 3.0})
+      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:walk, 2}, nil])
       assert eventually(fn -> status_of(zone, 662) == :succeeded and status_of(zone, 492) == :active end, 3_000)
       assert eventually(fn -> creature_count(zone, @selene, {4248.0, -785.0, -3312.0}, 5.0) == 1 end, 4_000), "Selene arrives"
       assert eventually(fn -> creature_count(zone, 29_479, {4240.0, -785.0, -3400.0}, 200.0) == 0 end, 3_000)
@@ -1301,9 +1339,9 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     )
   end
 
-  # Her walk from the hub (about 48 s) is not waited for.
+  # Her walk from the hub (71 s) is not waited for.
   defp defeat_selene(zone, player, creature_id \\ @selene) do
-    trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:walk, 5}, nil])
+    trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:walk, 2}, nil])
 
     boss =
       eventually(
