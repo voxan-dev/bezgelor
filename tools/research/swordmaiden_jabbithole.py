@@ -234,7 +234,7 @@ TESTER_PLACES = [
     (None, HUB, [(BIN, 4122.60, -781.17, -2574.77, -77.66)]),
     # (three in a retail video, too far off to tell which: the archive has Corrupted Deathbringers and Predators there, 14 to
     # 30 m off, and no other trash within 60 m, as at the mirror image on the Temple's side)
-    ('ssm-moldwood-32', MOLDWOOD, trio(4037.33, -808.32, -3683.71, -178.69, DEA, PRE)),
+    ('ssm-moldwood-32', MOLDWOOD, trio(4036.46, -808.31, -3683.60, 1.23, DEA, PRE)),
     ('ssm-moldwood-33', MOLDWOOD, two(COR, 3703.71, -799.96, -3329.43, -126.15)),
     ('ssm-moldwood-34', MOLDWOOD, three(CRA, 3666.77, -804.65, -3276.73, 126.03)),
     ('ssm-moldwood-35', MOLDWOOD, three(CRA, 3570.35, -805.79, -3148.24, 108.65)),
@@ -289,9 +289,16 @@ OBJECTS = [
 ]
 TOTEMS = 8  # objective 499's count (derived)
 # The Soul Spores (70947) came with free-to-play, after the archive. Retail's lay on open ground, away from the Gorgers
-# (https://youtu.be/5E-aCD8zy0k?t=1041): one 20 to 24 m from each, where the archive saw a creature walk (guess).
-SPORES = {'ssm-moldwood-18-1': (3368.0, -771.5, -3352.0), 'ssm-moldwood-19-1': (3400.0, -741.5, -3514.0),
+# (https://youtu.be/5E-aCD8zy0k?t=1041): the first where the tester put it, the others 20 to 24 m from their Gorgers, where
+# the archive saw a creature walk (guess).
+TESTER_SPORES = {'ssm-moldwood-18-1'}
+SPORES = {'ssm-moldwood-18-1': (3473.88, -771.21, -3351.12), 'ssm-moldwood-19-1': (3400.0, -741.5, -3514.0),
           'ssm-moldwood-20-1': (3476.0, -738.5, -3492.0)}
+# A Gorger is drawn with the model of a prop of the map (display 27901, PRP_Strain_Spawner_000), and each sighting is the
+# whole metres of such a prop's place. (prop id, place, yaw in degrees), of Map/TorineDungeon's area files; scale 0.8 (derived).
+GORGER_PROPS = {'ssm-moldwood-18-1': (2348207, (3350.577, -770.68, -3343.347), -93.88),
+                'ssm-moldwood-19-1': (2348199, (3383.6, -741.71, -3531.551), -140.02),
+                'ssm-moldwood-20-1': (2348202, (3460.415, -740.174, -3478.816), 21.55)}
 BOSS_PHASE = {'ssm-skash': MOLDWOOD, 'ssm-torian': MOLDWOOD, 'ssm-khalee': MOLDWOOD, 'ssm-ravager': MOLDWOOD,
                   'ssm-rayna': TEMPLE, 'ssm-moldjaw': TEMPLE, 'ssm-dareia': TEMPLE, 'ssm-demon': TEMPLE}
 WINGS = ('Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six '
@@ -528,13 +535,16 @@ def object_spawns(by_name, gorgers):
                 'basis': 'Creature2 %d, objective %d %s (derived); %s.' % (creature, objective, what, place)}, phase))
     for i, g in enumerate(gorgers):
         x, y, z = SPORES[g['id']]
+        placed = g['id'] in TESTER_SPORES
+        place = ('the place is %s' % TESTER if placed else
+                 'a place on open ground %.0f m from the Gorger %s, as retail\'s lay (https://youtu.be/5E-aCD8zy0k?t=1041); '
+                 'which place is a guess' % (flat((x, y, z), g['position']), g['id']))
         out.append(phased({
             'id': 'ssm-spore-%d' % (i + 1), 'creature_id': {N: 70947}, 'name': 'Soul Spore',
-            'position': [x, y, z], 'yaw': 0.0, 'role': 'object', 'objective': 497,
-            'faction1': 219, 'faction2': 219, 'provenance': 'guess',
+            'position': [x, y, z], 'yaw': 101.73 if placed else 0.0, 'role': 'object', 'objective': 497,
+            'faction1': 219, 'faction2': 219, 'provenance': 'reference' if placed else 'guess',
             'basis': 'Creature2 70947, objective 497 e497 "Use the Soul Spore on Moldwood Gorgers" (derived). It came with '
-                     'free-to-play, after the archive: a place on open ground %.0f m from the Gorger %s, as retail\'s lay (https://youtu.be/5E-aCD8zy0k?t=1041); '
-                     'which place is a guess.' % (flat((x, y, z), g['position']), g['id'])}, MOLDWOOD))
+                     'free-to-play, after the archive: %s.' % place}, MOLDWOOD))
     return out
 
 
@@ -596,6 +606,13 @@ def main():
                             'the display of the entrance portal (guess).' % ARCHIVE)
     trash = trash_spawns(by_name) + patrol_spawns(splines) + tester_spawns() + chimes(by_name) + datacubes(by_name)
     gorgers = [s for s in trash if s['name'] == GOR]
+    for g in gorgers:
+        prop, place, yaw = GORGER_PROPS[g['id']]
+        g.update(position=list(place), yaw=yaw, active_prop_id=prop, scale=0.8, keep_height=True, provenance='derived', basis=(
+            'It stands in place of the map\'s own prop %d, PRP_Strain_Spawner_000 (Map/TorineDungeon\'s area files: place, '
+            'turn and scale 0.8), the model it is drawn with itself (display 27901): the client drew both, one beside the '
+            'other. Its sightings in the Jabbithole archive are that place in whole metres, Datacube '
+            'https://datacube.nexus/#/creatures/19190. %s' % (prop, g['basis'][g['basis'].index('Phase:'):])))
     doc['spawns'] = kept + [start_exit] + trash + object_spawns(by_name, gorgers)
     doc['doors'] = [{
         'creature_id': 39856, 'name': 'Torine Route Door', 'opens_on_objective': 655, 'position': [4239.73, -788.0, -3433.11],

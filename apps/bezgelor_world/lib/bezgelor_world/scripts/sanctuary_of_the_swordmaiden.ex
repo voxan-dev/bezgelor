@@ -212,6 +212,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   @holding_spore 80_449
   @spore_held_ms 30_500
   @spore_flight_ms 1_500
+  # The Spore in the air, "Spirit Bomb 1 - Passing Unit", 7.5 m up an arc (80476's ForcedMove, derived).
+  @flying_spore 70_958
+  @spore_arc 7.5
 
   @echo 29_562
   @hostile 978
@@ -762,12 +765,14 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   end
 
   def on_timer({:spore_lands, gorger}, _data, ctx) do
+    gone = {:despawn, {:spawned, {:flying_spore, gorger}}}
+
     if match?(%{alive?: true}, Context.creature(ctx, gorger)) do
       # (a run whose Moldwood objective is another one has spores all the same: they do not open this one)
       counted = if state(ctx).picks.moldwood == @spores_objective, do: [{:public_event, :advance, @event, @spores_objective, 1}], else: []
-      [{:kill, gorger} | counted]
+      [gone, {:kill, gorger} | counted]
     else
-      :ok
+      [gone]
     end
   end
 
@@ -970,9 +975,34 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
       {place, spores} ->
         gorger = Enum.find(hit, &match?(%{alive?: true, creature_id: id} when id in @gorgers, Context.creature(ctx, &1)))
-        landed = if gorger, do: [{:timer, {:spore_lands, gorger}, @spore_flight_ms}], else: [spore_at(place)]
+        landed = if gorger, do: flight(player, gorger, ctx), else: [spore_at(place)]
         mechanic(ctx, "soul_spore", "player", if(gorger, do: "hit", else: "missed"))
         {[{:cancel_timer, {:spore_spent, player}}, {:remove_aura, player, @holding_spore} | landed], %{state | spores: spores}}
+    end
+  end
+
+  # The Spore flies to the Gorger, not the player (80476 is its flight; spell_effect_overrides.json keeps it off the thrower).
+  defp flight(player, gorger, ctx) do
+    spore = {:spawned, {:flying_spore, gorger}}
+    lands = {:timer, {:spore_lands, gorger}, @spore_flight_ms}
+
+    case {Context.player(ctx, player), Context.creature(ctx, gorger)} do
+      {%{position: {x, y, z}}, %{position: {gx, gy, gz} = at}} ->
+        samples =
+          for n <- 0..6 do
+            t = n / 6
+            {round(t * @spore_flight_ms), {x + (gx - x) * t, y + 1.5 + (gy - y) * t + 4 * @spore_arc * t * (1 - t), z + (gz - z) * t}, at}
+          end
+
+        [
+          {:spawn, @flying_spore, {x, y + 1.5, z}, tag: {:flying_spore, gorger}, keep_height: true, credit: false},
+          {:set_flags, spore, %{passive: true, stationary: true, invulnerable: true}},
+          {:pose, spore, samples, :off_ground},
+          lands
+        ]
+
+      _ ->
+        [lands]
     end
   end
 

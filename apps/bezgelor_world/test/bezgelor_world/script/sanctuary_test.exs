@@ -1163,7 +1163,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       spored = fn zone -> dungeon_state(zone).picks.moldwood == 497 end
       zone = eventually(fn -> with(zone <- dungeon_zone(), true <- spored.(zone), do: zone) end, 60_000)
       at = {12.0, 0.0, 10.0}
-      gorger_at = {30.0, 0.0, 10.0}
+      gorger_at = {10.0, 0.0, -10.0}
       player = join(zone, position: {10.0, 0.0, 10.0})
       Instance.scripts(zone, {:signal_maps, :spawn, {43_138, gorger_at, 40}})
       Instance.scripts(zone, {:signal_maps, :spawn, {70_947, at, 40}})
@@ -1192,8 +1192,14 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       # the throw itself, the button's own cast, towards the Gorger
       take.()
       gorger = hd(creatures_of(zone, 43_138, gorger_at, 5.0)).entity
-      assert :cast = Instance.bar_button(zone, player, %{index: 0, set: 7, target: gorger.guid, position: gorger_at, client_cast_id: 1})
+      # (without a selected unit the client names the player: the Spore flies, not its thrower)
+      assert 80_476 not in for(%{dataBits00: id, effectType: 26} <- BezgelorData.Store.get_spell4_effects(80_450), do: id)
+      stood = :sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))).entities[player].position
+      assert :cast = Instance.bar_button(zone, player, %{index: 0, set: 7, target: player, position: gorger_at, client_cast_id: 1})
+      assert eventually(fn -> creature_count(zone, 70_958, {10.0, 4.0, 0.0}, 15.0) == 1 end, 3_000), "it is in the air"
       assert eventually(fn -> creature_count(zone, 43_138, gorger_at, 5.0) == 0 end, 6_000), "the Gorger is destroyed"
+      assert eventually(fn -> creature_count(zone, 70_958, gorger_at, 40.0) == 0 end, 3_000), "the flying Spore is gone"
+      assert :sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))).entities[player].position == stood
       assert eventually(fn -> count.() == 1 end, 3_000), "497 advanced"
       refute lies?.()
       assert script_errors(zone) == []

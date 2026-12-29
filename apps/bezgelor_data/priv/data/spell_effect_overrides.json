@@ -117,6 +117,15 @@
       },
       "provenance": "derived",
       "basis": "Amplified Augmentation's Proxy row has no dataBits00 and names its spell, Augmented Strength (75430), in dataBits02; the server reads a Proxy's spell from dataBits00. See docs/design/designed-values.md, 'Power of the Resonator'."
+    },
+    {
+      "effect_id": 213172,
+      "spell4_id": 80450,
+      "fields": {
+        "effectType": 17
+      },
+      "provenance": "derived",
+      "basis": "Throw Soul Spore's Proxy row casts \"Spirit Bomb Throw Forced Move\" (80476: 30 m forward, 7.5 m up, 3000 ms) at the cast's target, which without a selected unit is the thrower: a client test found the player thrown up and turned. The move is the Spore's (the client has a flying one, Creature2 70958 \"Spirit Bomb 1 - Passing Unit\"), which the map script flies; as a Fluff row (17) the proxy moves nobody. See docs/design/designed-values.md, 'Sanctuary of the Swordmaiden'."
     }
   ]
 }

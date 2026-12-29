@@ -4059,17 +4059,20 @@
    },
    "name": "Moldwood Gorger",
    "position": [
-    3350.0,
-    -769.5,
-    -3343.0
+    3350.577,
+    -770.68,
+    -3343.347
    ],
-   "yaw": 0.0,
+   "yaw": -93.88,
    "pack": "ssm-moldwood-18",
    "faction1": 978,
    "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3350, -3343), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
+   "provenance": "derived",
+   "basis": "It stands in place of the map's own prop 2348207, PRP_Strain_Spawner_000 (Map/TorineDungeon's area files: place, turn and scale 0.8), the model it is drawn with itself (display 27901): the client drew both, one beside the other. Its sightings in the Jabbithole archive are that place in whole metres, Datacube https://datacube.nexus/#/creatures/19190. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2,
+   "active_prop_id": 2348207,
+   "scale": 0.8,
+   "keep_height": true
   },
   {
    "id": "ssm-moldwood-19-1",
@@ -4079,17 +4082,20 @@
    },
    "name": "Moldwood Gorger",
    "position": [
-    3383.0,
-    -741.5,
-    -3531.0
+    3383.6,
+    -741.71,
+    -3531.551
    ],
-   "yaw": 0.0,
+   "yaw": -140.02,
    "pack": "ssm-moldwood-19",
    "faction1": 978,
    "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3383, -3531), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
+   "provenance": "derived",
+   "basis": "It stands in place of the map's own prop 2348199, PRP_Strain_Spawner_000 (Map/TorineDungeon's area files: place, turn and scale 0.8), the model it is drawn with itself (display 27901): the client drew both, one beside the other. Its sightings in the Jabbithole archive are that place in whole metres, Datacube https://datacube.nexus/#/creatures/19190. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2,
+   "active_prop_id": 2348199,
+   "scale": 0.8,
+   "keep_height": true
   },
   {
    "id": "ssm-moldwood-20-1",
@@ -4099,17 +4105,20 @@
    },
    "name": "Moldwood Gorger",
    "position": [
-    3460.0,
-    -739.5,
-    -3478.0
+    3460.415,
+    -740.174,
+    -3478.816
    ],
-   "yaw": 0.0,
+   "yaw": 21.55,
    "pack": "ssm-moldwood-20",
    "faction1": 978,
    "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3460, -3478), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
+   "provenance": "derived",
+   "basis": "It stands in place of the map's own prop 2348202, PRP_Strain_Spawner_000 (Map/TorineDungeon's area files: place, turn and scale 0.8), the model it is drawn with itself (display 27901): the client drew both, one beside the other. Its sightings in the Jabbithole archive are that place in whole metres, Datacube https://datacube.nexus/#/creatures/19190. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2,
+   "active_prop_id": 2348202,
+   "scale": 0.8,
+   "keep_height": true
   },
   {
    "id": "ssm-temple-1-1",
@@ -8247,11 +8256,11 @@
    },
    "name": "Corrupted Deathbringer",
    "position": [
-    4037.33,
-    -808.32,
-    -3683.71
+    4036.46,
+    -808.31,
+    -3683.6
    ],
-   "yaw": -178.69,
+   "yaw": 1.23,
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
@@ -8267,11 +8276,11 @@
    },
    "name": "Corrupted Predator",
    "position": [
-    4032.33,
-    -808.32,
-    -3683.6
+    4041.46,
+    -808.31,
+    -3683.71
    ],
-   "yaw": -178.69,
+   "yaw": 1.23,
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
@@ -8287,11 +8296,11 @@
    },
    "name": "Corrupted Predator",
    "position": [
-    4042.33,
-    -808.32,
-    -3683.82
+    4031.46,
+    -808.31,
+    -3683.49
    ],
-   "yaw": -178.69,
+   "yaw": 1.23,
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
@@ -9627,17 +9636,17 @@
    },
    "name": "Soul Spore",
    "position": [
-    3368.0,
-    -771.5,
-    -3352.0
+    3473.88,
+    -771.21,
+    -3351.12
    ],
-   "yaw": 0.0,
+   "yaw": 101.73,
    "role": "object",
    "objective": 497,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess",
-   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: a place on open ground 20 m from the Gorger ssm-moldwood-18-1, as retail's lay (https://youtu.be/5E-aCD8zy0k?t=1041); which place is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "provenance": "reference",
+   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: the place is a community tester's in-game place (/loc) of retail's. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
@@ -9677,7 +9686,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: a place on open ground 21 m from the Gorger ssm-moldwood-20-1, as retail's lay (https://youtu.be/5E-aCD8zy0k?t=1041); which place is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: a place on open ground 20 m from the Gorger ssm-moldwood-20-1, as retail's lay (https://youtu.be/5E-aCD8zy0k?t=1041); which place is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   }
  ],

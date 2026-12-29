@@ -25332,7 +25332,7 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **More of the tester's places in the Moldwood:** three Crawlers patrol 12405, the two Corruptors that walked it stand at
   (3704, -3329); three Crawlers each stand at (3667, -3277) and (3570, -3148); nobody walks 13322. Basis: reference (the
   tester); the distances in a group are guesses. Status: designed.
-- **On the way to the Moldwood a Corrupted Deathbringer stands with two Corrupted Predators at (4037, -3684).** Basis:
+- **On the way to the Moldwood a Corrupted Deathbringer stands with two Corrupted Predators at (4036, -3684).** Basis:
   reference (the tester: three creatures there in a retail video); which they are is read off the archive's sightings 14 to
   30 m off, and one of the first with two of the second is a guess. Status: designed.
 - **The members of a patrol set out together** (`spline.from`, the way's first point, and under way from the spawn): by the
@@ -25417,9 +25417,13 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   own; https://youtu.be/5E-aCD8zy0k?t=600).
 - **Soul Spores (objective 497): a player takes one up (80451, 2 s), has the aura 80449 for 30 s, whose bar (1640) holds
   Throw Soul Spore (80450, a line of 30 m), and a Gorger the throw hits is destroyed 1.5 s later (80476's signal).** Basis:
-  derived. A Spore that is held too long or hits no Gorger lies in its place again (guess; the explosion 80475 is not
-  modelled). Each lies on open ground 20 to 24 m from its Gorger, as retail's lay
+  derived. The flight 80476 (7.5 m up) is the Spore's: the script flies 70958 "Passing Unit" to the Gorger, and an override
+  of 80450's row 213172 keeps it off the thrower. A Spore that is held too long or hits no Gorger lies in its place again (guess; the explosion 80475 is not
+  modelled). One lies at (3474, -3351) (reference, the tester), the others on open ground 20 to 24 m from their Gorgers, as retail's lay
   (https://youtu.be/5E-aCD8zy0k?t=1041, the kill counts by https://youtu.be/5E-aCD8zy0k?t=1060); which place is a guess.
+  Status: designed.
+- **A Moldwood Gorger stands in place of a prop of the map** (ActivePropId 2348207, 2348199, 2348202:
+  PRP_Strain_Spawner_000, the model of its own display 27901), with that prop's place, turn and scale 0.8. Basis: derived.
   Status: designed.
 - **Kill credit of the cluster objectives (501, 503, 505, 630, 641) names its
   creatures; 505 "Free the Spirits" also counts the Torine sisters (bosses and
