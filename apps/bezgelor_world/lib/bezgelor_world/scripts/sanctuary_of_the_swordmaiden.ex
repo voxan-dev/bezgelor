@@ -16,7 +16,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       Blood, Ondu Body, Skash Spirit, Rayna Mind); activating one is objective 481
       (a run has three), the holder in the hub takes them (482);
       a teleporter pad (71112..71114) appears where a wing boss fell and takes
-      the player back to the hub;
+      the player back to the hub (on normal only Ondu's: its hub is shut);
     * the **Spiritual Revival** (event 202): placing the relics starts it; speaking
       to Selene's Echo begins four waves of the Revival (holdout creatures), one
       every 50 s while a totem charges; a wave not cleared when its totem
@@ -26,11 +26,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     * the **escort** (662): the freed Selene walks from the hub through the door of her room, which opens for her; at the
       end of the walk she is the corrupted one (event phase 1);
     * the **walls** of the four boss rooms stand open and shut while their boss fights; the **vine doors** on the ways
-      between the areas open with the stage that sends the group along them (the ways of the other wing stay shut);
+      between the areas open with the stage that sends the group along them (the ways of the other wing stay shut,
+      on normal those into the hub too);
     * a **pack** of the instance data pulls together, and on some places a Battlemaiden or a Lifesinger stands by lot;
     * Skash's **prisoner** (objective 1504) stands from the moment the group reaches the Moldwood until Skash is down;
     * the **Soul Spores** (objective 497): activating one destroys the nearest
-      Moldwood Gorger;
+      Moldwood Gorger (veteran only);
     * the **challenges**: a death fails 1506, Resonance
       stacks over 24 fail 2383, a Molten Wave that hits fails 2384, the first pulse of
       Plague Splatter 2385, a Corruption Heartseeker hit 2386, a Totem of Flame's
@@ -182,6 +183,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     temple: %{way: [:approach_hub, :approach_temple, :temple_hub], terrace: [:temple_terrace, :terrace_hub]}
   }
 
+  # The ways into the middle of the map open on veteran only (a community tester, retail; which of the four is not known).
+  @hub_ways [:approach_hub, :moldwood_hub, :temple_hub, :terrace_hub]
+
   @relics %{"shallaos" => 28_652, "ondu" => 28_638, "skash" => 28_643, "rayna" => 28_644}
   @relic_items Map.values(@relics)
   # WorldLocation2 22116, 22113, 22114 and 22115: one unnamed anchor beside each boss (derived; that they are the relics' is
@@ -271,7 +275,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       started_at: Context.now(ctx),
       wing: wing,
       stage: :start,
-      picks: Map.new(Map.put(@wings, :terrace, @terrace), fn {area, %{one_of: ids}} -> {area, Enum.random(ids)} end),
+      picks: Map.new(Map.put(@wings, :terrace, @terrace), fn {area, %{one_of: ids}} -> {area, pick(ids, difficulty)} end),
       open: MapSet.new(),
       lost: MapSet.new(),
       deaths: 0,
@@ -297,6 +301,10 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
      ] ++ thresholds ++ challenge ++ door() ++ walls_and_vines() ++ either(state) ++ enter_wing(state) ++ [{:timer, :links, @link_poll_ms}], state}
   end
 
+  # The Gorgers of objective 497 stand on veteran only (a community tester).
+  defp pick(ids, 0), do: Enum.random(ids -- [@spores_objective])
+  defp pick(ids, _veteran), do: Enum.random(ids)
+
   # The unit of the door to Selene's room, shut until her escort.
   defp door do
     for %{"active_prop_id" => prop, "creature_id" => id, "position" => [x, y, z]} <- BezgelorData.Instances.for_world(@world)["doors"] || [] do
@@ -318,7 +326,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   end
 
   defp walls(boss, state) when is_map_key(@boss_walls, boss), do: {:door, {:spawned, {:walls, boss}}, state}
-  defp open_ways(state, stage), do: for(way <- @ways[state.wing][stage] || [], do: {:door, {:spawned, {:way, way}}, :open})
+
+  defp open_ways(state, stage) do
+    ways = @ways[state.wing][stage] || []
+    for way <- if(veteran?(state), do: ways, else: ways -- @hub_ways), do: {:door, {:spawned, {:way, way}}, :open}
+  end
+
 
   # The places on which a Battlemaiden or a Lifesinger stands (a community tester, retail): the instance data's phase 4
   # has both on each, one of them comes.
@@ -645,7 +658,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     ]
 
     pad =
-      case @pads[boss] do
+      # (normal's hub is shut: a pad of a wing boss would lead into a dead end, Ondu's is the way to Selene)
+      case if(veteran?(state) or boss == "ondu", do: @pads[boss]) do
         nil ->
           []
 

@@ -3847,46 +3847,6 @@
    "basis": "Pack at (4376, -3544), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6843. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm-moldwood-1-1",
-   "creature_id": {
-    "normal": 29303,
-    "veteran": 29304
-   },
-   "name": "Corrupted Deathbringer",
-   "position": [
-    3895.0,
-    -784.5,
-    -3657.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-1",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3896, -3656), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15656. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
-   "id": "ssm-moldwood-1-2",
-   "creature_id": {
-    "normal": 41214,
-    "veteran": 41215
-   },
-   "name": "Corrupted Predator",
-   "position": [
-    3896.0,
-    -784.5,
-    -3665.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-1",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3896, -3656), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15687. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
    "id": "ssm-moldwood-3-1",
    "creature_id": {
     "normal": 30208,
@@ -4007,46 +3967,6 @@
    "phase": 2
   },
   {
-   "id": "ssm-moldwood-11-1",
-   "creature_id": {
-    "normal": 28878,
-    "veteran": 28892
-   },
-   "name": "Moldwood Skurge Tactician",
-   "position": [
-    3572.0,
-    -807.5,
-    -3197.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-11",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3572, -3196), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6851. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
-   "id": "ssm-moldwood-11-2",
-   "creature_id": {
-    "normal": 28929,
-    "veteran": 28930
-   },
-   "name": "Moldwood Skurge Slasher",
-   "position": [
-    3577.0,
-    -806.5,
-    -3207.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-11",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3572, -3196), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 1 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6850. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
    "id": "ssm-moldwood-12-1",
    "creature_id": {
     "normal": 30208,
@@ -4089,7 +4009,7 @@
   {
    "id": "ssm-moldwood-13-1",
    "creature_id": {
-    "normal": 29804,
+    "normal": null,
     "veteran": 29805
    },
    "name": "Moldwood Peep",
@@ -4103,13 +4023,13 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "reference",
-   "basis": "Pack at (3368, -3335), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19188. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Pack at (3368, -3335), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19188. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md). Veteran only (a community tester).",
    "phase": 2
   },
   {
    "id": "ssm-moldwood-13-2",
    "creature_id": {
-    "normal": 29804,
+    "normal": null,
     "veteran": 29805
    },
    "name": "Moldwood Peep",
@@ -4123,13 +4043,13 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "reference",
-   "basis": "Pack at (3368, -3335), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16157. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Pack at (3368, -3335), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16157. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md). Veteran only (a community tester).",
    "phase": 2
   },
   {
    "id": "ssm-moldwood-15-1",
    "creature_id": {
-    "normal": 29804,
+    "normal": null,
     "veteran": 29805
    },
    "name": "Moldwood Peep",
@@ -4143,13 +4063,13 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "reference",
-   "basis": "Pack at (3370, -3530), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 11 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16157. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Pack at (3370, -3530), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 11 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16157. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md). Veteran only (a community tester).",
    "phase": 2
   },
   {
    "id": "ssm-moldwood-15-2",
    "creature_id": {
-    "normal": 29804,
+    "normal": null,
     "veteran": 29805
    },
    "name": "Moldwood Peep",
@@ -4163,13 +4083,13 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "reference",
-   "basis": "Pack at (3370, -3530), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19188. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Pack at (3370, -3530), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19188. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md). Veteran only (a community tester).",
    "phase": 2
   },
   {
    "id": "ssm-moldwood-16-1",
    "creature_id": {
-    "normal": 29804,
+    "normal": null,
     "veteran": 29805
    },
    "name": "Moldwood Peep",
@@ -4183,13 +4103,13 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "reference",
-   "basis": "Pack at (3460, -3465), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19188. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Pack at (3460, -3465), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19188. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md). Veteran only (a community tester).",
    "phase": 2
   },
   {
    "id": "ssm-moldwood-16-2",
    "creature_id": {
-    "normal": 29804,
+    "normal": null,
     "veteran": 29805
    },
    "name": "Moldwood Peep",
@@ -4203,7 +4123,7 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "reference",
-   "basis": "Pack at (3460, -3465), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16157. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Pack at (3460, -3465), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/16157. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md). Veteran only (a community tester).",
    "phase": 2
   },
   {
@@ -4229,7 +4149,7 @@
   {
    "id": "ssm-moldwood-18-1",
    "creature_id": {
-    "normal": 43138,
+    "normal": null,
     "veteran": 43139
    },
    "name": "Moldwood Gorger",
@@ -4243,13 +4163,13 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "reference",
-   "basis": "Pack at (3350, -3343), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Pack at (3350, -3343), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md). Veteran only (a community tester).",
    "phase": 2
   },
   {
    "id": "ssm-moldwood-18-2",
    "creature_id": {
-    "normal": 43138,
+    "normal": null,
     "veteran": 43139
    },
    "name": "Moldwood Gorger",
@@ -4263,13 +4183,13 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
-   "basis": "Pack at (3350, -3343), a dense spot of the sightings; too few sightings of its kind at the site: a ring point of 3 m around the leader (guess). The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Pack at (3350, -3343), a dense spot of the sightings; too few sightings of its kind at the site: a ring point of 3 m around the leader (guess). The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md). Veteran only (a community tester).",
    "phase": 2
   },
   {
    "id": "ssm-moldwood-19-1",
    "creature_id": {
-    "normal": 43138,
+    "normal": null,
     "veteran": 43139
    },
    "name": "Moldwood Gorger",
@@ -4283,13 +4203,13 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "reference",
-   "basis": "Pack at (3383, -3531), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Pack at (3383, -3531), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md). Veteran only (a community tester).",
    "phase": 2
   },
   {
    "id": "ssm-moldwood-20-1",
    "creature_id": {
-    "normal": 43138,
+    "normal": null,
     "veteran": 43139
    },
    "name": "Moldwood Gorger",
@@ -4303,7 +4223,7 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "reference",
-   "basis": "Pack at (3460, -3478), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Pack at (3460, -3478), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/19190. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md). Veteran only (a community tester).",
    "phase": 2
   },
   {
@@ -5378,21 +5298,16 @@
    },
    "name": "Zealous Clawsister",
    "position": [
-    4401.3,
+    4399.41,
     -808.68,
-    -3810.93
+    -3810.28
    ],
    "yaw": 0.0,
    "pack": "ssm-approach-14",
    "spline": {
     "id": 12399,
     "mode": 8,
-    "speed": 3.0,
-    "formation": [
-     -2.0,
-     0.0,
-     0.0
-    ]
+    "speed": 3.0
    },
    "faction1": 1306,
    "faction2": 1306,
@@ -5407,9 +5322,9 @@
    },
    "name": "Silent Predator",
    "position": [
-    4397.52,
+    4403.2,
     -808.68,
-    -3809.64
+    -3811.57
    ],
    "yaw": 0.0,
    "pack": "ssm-approach-14",
@@ -5418,7 +5333,36 @@
     "mode": 8,
     "speed": 3.0,
     "formation": [
-     2.0,
+     -4.0,
+     0.0,
+     0.0
+    ]
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12399 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess."
+  },
+  {
+   "id": "ssm-approach-14-3",
+   "creature_id": {
+    "normal": 28660,
+    "veteran": 28661
+   },
+   "name": "Silent Predator",
+   "position": [
+    4395.62,
+    -808.68,
+    -3808.99
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-14",
+   "spline": {
+    "id": 12399,
+    "mode": 8,
+    "speed": 3.0,
+    "formation": [
+     4.0,
      0.0,
      0.0
     ]
@@ -5436,26 +5380,21 @@
    },
    "name": "Zealous Clawsister",
    "position": [
-    4108.74,
+    4107.15,
     -808.73,
-    -3802.26
+    -3803.47
    ],
    "yaw": 0.0,
    "pack": "ssm-approach-15",
    "spline": {
     "id": 12400,
     "mode": 8,
-    "speed": 3.0,
-    "formation": [
-     -2.0,
-     0.0,
-     0.0
-    ]
+    "speed": 3.0
    },
    "faction1": 1306,
    "faction2": 1306,
    "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12400 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess."
+   "basis": "Patrol. The way is the client's Spline2 12400 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it, side by side, is retail's (a community tester)."
   },
   {
    "id": "ssm-approach-15-2",
@@ -5465,9 +5404,9 @@
    },
    "name": "Silent Predator",
    "position": [
-    4105.55,
+    4110.33,
     -808.73,
-    -3804.68
+    -3801.05
    ],
    "yaw": 0.0,
    "pack": "ssm-approach-15",
@@ -5476,7 +5415,7 @@
     "mode": 8,
     "speed": 3.0,
     "formation": [
-     2.0,
+     -4.0,
      0.0,
      0.0
     ]
@@ -5484,7 +5423,36 @@
    "faction1": 1306,
    "faction2": 1306,
    "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12400 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess."
+   "basis": "Patrol. The way is the client's Spline2 12400 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it, side by side, is retail's (a community tester)."
+  },
+  {
+   "id": "ssm-approach-15-3",
+   "creature_id": {
+    "normal": 28660,
+    "veteran": 28661
+   },
+   "name": "Silent Predator",
+   "position": [
+    4103.96,
+    -808.73,
+    -3805.89
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-approach-15",
+   "spline": {
+    "id": 12400,
+    "mode": 8,
+    "speed": 3.0,
+    "formation": [
+     4.0,
+     0.0,
+     0.0
+    ]
+   },
+   "faction1": 1306,
+   "faction2": 1306,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12400 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it, side by side, is retail's (a community tester)."
   },
   {
    "id": "ssm-hub-2-1",
@@ -5860,7 +5828,67 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 13321 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Patrol. The way is the client's Spline2 13321 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it, side by side, is retail's (a community tester). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-2-2",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3951.08,
+    -797.09,
+    -3743.88
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-2",
+   "spline": {
+    "id": 13321,
+    "mode": 8,
+    "speed": 3.0,
+    "formation": [
+     -4.0,
+     0.0,
+     0.0
+    ]
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13321 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it, side by side, is retail's (a community tester). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-2-3",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3953.91,
+    -797.09,
+    -3751.36
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-2",
+   "spline": {
+    "id": 13321,
+    "mode": 8,
+    "speed": 3.0,
+    "formation": [
+     4.0,
+     0.0,
+     0.0
+    ]
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13321 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it, side by side, is retail's (a community tester). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
@@ -5915,7 +5943,7 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 13323 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Patrol. The way is the client's Spline2 13323 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it, side by side, is retail's (a community tester). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
@@ -5945,7 +5973,7 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 13323 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Patrol. The way is the client's Spline2 13323 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it, side by side, is retail's (a community tester). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
@@ -7299,6 +7327,286 @@
    "pack": "ssm-approach-24"
   },
   {
+   "id": "ssm-moldwood-26-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3955.05,
+    -784.08,
+    -3667.64
+   ],
+   "yaw": 102.51,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-26",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-26-2",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3957.11,
+    -784.08,
+    -3672.19
+   ],
+   "yaw": 102.51,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-26",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-26-3",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3958.85,
+    -784.08,
+    -3664.38
+   ],
+   "yaw": 102.51,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-26",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-27-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3882.09,
+    -784.08,
+    -3601.43
+   ],
+   "yaw": -9.51,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-27",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-27-2",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3885.54,
+    -784.08,
+    -3597.81
+   ],
+   "yaw": -9.51,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-27",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-27-3",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3877.65,
+    -784.08,
+    -3599.13
+   ],
+   "yaw": -9.51,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-27",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-28-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3493.08,
+    -788.77,
+    -3131.64
+   ],
+   "yaw": 47.41,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-28",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-28-2",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3498.0,
+    -788.77,
+    -3132.55
+   ],
+   "yaw": 47.41,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-28",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-28-3",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3492.58,
+    -788.77,
+    -3126.66
+   ],
+   "yaw": 47.41,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-28",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-29-1",
+   "creature_id": {
+    "normal": 28878,
+    "veteran": 28892
+   },
+   "name": "Moldwood Skurge Tactician",
+   "position": [
+    3571.38,
+    -802.74,
+    -3217.49
+   ],
+   "yaw": -121.81,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-29",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-29-2",
+   "creature_id": {
+    "normal": 28929,
+    "veteran": 28930
+   },
+   "name": "Moldwood Skurge Slasher",
+   "position": [
+    3571.98,
+    -803.04,
+    -3232.62
+   ],
+   "yaw": -96.5,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-29",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-30-1",
+   "creature_id": {
+    "normal": 28878,
+    "veteran": 28892
+   },
+   "name": "Moldwood Skurge Tactician",
+   "position": [
+    3355.55,
+    -766.92,
+    -3408.27
+   ],
+   "yaw": 3.56,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-30",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-30-2",
+   "creature_id": {
+    "normal": 28929,
+    "veteran": 28930
+   },
+   "name": "Moldwood Skurge Slasher",
+   "position": [
+    3353.92,
+    -770.41,
+    -3422.71
+   ],
+   "yaw": 177.68,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-30",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-17-2",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3483.89,
+    -736.7,
+    -3572.59
+   ],
+   "yaw": -63.22,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-17",
+   "phase": 2
+  },
+  {
    "id": "ssm-either-1-bm",
    "creature_id": {
     "normal": 28580,
@@ -8010,7 +8318,8 @@
   {
    "id": "ssm-spore-1",
    "creature_id": {
-    "normal": 70947
+    "normal": null,
+    "veteran": 70947
    },
    "name": "Soul Spore",
    "position": [
@@ -8030,7 +8339,8 @@
   {
    "id": "ssm-spore-2",
    "creature_id": {
-    "normal": 70947
+    "normal": null,
+    "veteran": 70947
    },
    "name": "Soul Spore",
    "position": [
@@ -8050,7 +8360,8 @@
   {
    "id": "ssm-spore-3",
    "creature_id": {
-    "normal": 70947
+    "normal": null,
+    "veteran": 70947
    },
    "name": "Soul Spore",
    "position": [
@@ -8070,7 +8381,8 @@
   {
    "id": "ssm-spore-4",
    "creature_id": {
-    "normal": 70947
+    "normal": null,
+    "veteran": 70947
    },
    "name": "Soul Spore",
    "position": [

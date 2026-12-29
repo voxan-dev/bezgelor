@@ -756,7 +756,7 @@ choices: `docs/design/designed-values.md`, "Sanctuary of the Swordmaiden").
 | Spiritual Revival | event 202: the Echo, four waves, the buffs, the totems; challenge 2212; when it ends her door opens and Selene walks to her room (662) |
 | Patrols | 41 packs, the Lifeweaver Guardian and Dareia walk the client's Spline2 ways of the map (which kinds: the sightings along each way) |
 | Datacubes | the five datacubes and six journals of the dungeon, on their retail sightings |
-| Walls and doors | the boss rooms' walls stand open and shut for the fight; the twelve vine doors open along the way of the drawn wing (when each opens: guess) |
+| Walls and doors | the boss rooms' walls stand open and shut for the fight; the twelve vine doors open along the way of the drawn wing, those into the middle of the map on veteran only (when each opens: guess) |
 | Challenges | 1503 Totems of Flame, 1504 Skash's prisoner, 1506 deaths, 2212 the Echo, 2383 Resonance, 2384 Molten Wave, 2385 Splatter, 2386 Heartseeker, 2387 Lights Out!; timer bonus 3204 |
 
 Not built (labelled in the data, filed as enhancement issues): the Phonic Concordance pull

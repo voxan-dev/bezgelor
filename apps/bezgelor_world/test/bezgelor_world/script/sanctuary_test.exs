@@ -113,7 +113,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
         end
       end
 
-      for s <- doc()["spawns"], id <- Map.values(creature_map(s["creature_id"])) do
+      for s <- doc()["spawns"], id <- Map.values(creature_map(s["creature_id"])), id != nil do
         assert {:ok, _} = BezgelorData.Store.get_creature_full(id), "spawn #{s["id"]} creature #{id}"
         assert is_binary(s["basis"]) and s["provenance"] in ["derived", "reference", "guess"], "spawn #{s["id"]}"
       end
@@ -180,7 +180,10 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       end
 
       # objective 497 (Soul Spores on Gorgers) is a script count of 3
-      assert count.([70_947]) >= 3 and count.([43_138]) >= 3
+      # on veteran, where its Gorgers stand; normal has neither them nor the Peeps nor the spores, and never draws it
+      veteran = Enum.frequencies_by(Instances.spawns(doc(), :veteran), & &1.creature_id)
+      assert veteran[70_947] >= 3 and veteran[43_139] >= 3 and veteran[29_805] >= 1
+      assert count.([70_947, 43_138, 43_139, 29_804, 29_805]) == 0
       # the relics come from the four relic-carrying bosses (481 needs 3), the holder stands in the hub (482 needs 3)
       assert count.([28_459]) == 1
     end
@@ -871,6 +874,9 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       defs = BezgelorWorld.Zone.InstanceHooks.spawn_defs(doc(), :normal)
       on = fn spline -> for d <- defs, d[:patrol_path_id] == spline, do: {d.creature_id, d[:patrol_formation]} end
       for spline <- [12_395, 12_398], do: assert(on.(spline) == [{28_612, nil}, {28_660, {-5.0, 0.0, 0.0}}, {28_660, {5.0, 0.0, 0.0}}])
+      for spline <- [12_399, 12_400], do: assert([{28_612, nil}, {28_660, _}, {28_660, _}] = on.(spline))
+      crawlers = for %{"spline" => %{"id" => 13_321} = way, "creature_id" => %{"normal" => 41_203}} <- doc()["spawns"], do: way["formation"]
+      assert crawlers == [nil, [-4.0, 0.0, 0.0], [4.0, 0.0, 0.0]]
       for spline <- [13_318, 13_317], do: assert([{_, {-2.0, 0.0, 0.0}}, {_, {2.0, 0.0, 0.0}}] = on.(spline))
     end
 
@@ -933,9 +939,9 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     end
 
     for {wing, other, boss, area} <- [{:moldwood, :temple, "skash", 614}, {:temple, :moldwood, "rayna", 615}] do
-      test "the vine doors open along the way of a #{wing} run, the other wing's stay shut" do
+      test "veteran: the vine doors open along the way of a #{wing} run, the other wing's stay shut" do
         wing = unquote(wing)
-        zone = dungeon_zone(0, wing)
+        zone = dungeon_zone(1, wing)
           open? = fn way -> Enum.all?(door_states(zone, {:way, way}), &(&1 == :open)) end
         ways = fn names -> Enum.map(names, &:"#{&1}") end
         to_wing = ways.(["approach_hub", "approach_#{wing}", "#{wing}_hub"])
@@ -955,6 +961,26 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
         refute Enum.any?(others, open?)
         assert script_errors(zone) == []
       end
+    end
+
+    test "normal: the ways into the middle of the map stay shut, no wing boss leaves a pad into it, Ondu does" do
+      zone = dungeon_zone(0, :moldwood)
+      open? = fn way -> Enum.all?(door_states(zone, {:way, way}), &(&1 == :open)) end
+      hub = [:approach_hub, :moldwood_hub, :temple_hub, :terrace_hub]
+      for way <- [:approach_moldwood, :moldwood_terrace | hub], do: assert(eventually(fn -> door_states(zone, {:way, way}) != [] end, 3_000))
+
+      down(zone, "shallaos")
+      assert eventually(fn -> open?.(:approach_moldwood) end, 3_000)
+      Instance.scripts(zone, {:signal_maps, "entered", 614})
+      down(zone, "skash")
+      assert eventually(fn -> open?.(:moldwood_terrace) end, 3_000)
+      assert eventually(fn -> creature_count(zone, 28_643, {3581.77, -727.21, -3552.24}, 3.0) == 1 end, 3_000), "the relic"
+      assert creature_count(zone, 71_112, {3590.63, -727.37, -3545.5}, 3.0) == 0, "no pad"
+      refute Enum.any?(hub, open?)
+      down(zone, "ondu")
+      assert eventually(fn -> creature_count(zone, 71_113, {4033.42, -772.88, -2521.22}, 3.0) == 1 end, 3_000), "Ondu's pad"
+      refute Enum.any?(hub, open?)
+      assert script_errors(zone) == []
     end
 
     test "both wings are drawn" do
@@ -982,6 +1008,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
         assert eventually(fn -> status_of(zone, entry) == :succeeded end, 4_000), "the entry"
         assert eventually(fn -> all?(zone, [boss_objective | inside], :active) end, 3_000)
         assert Enum.count(one_of, &(status_of(zone, &1) == :active)) == 1, "one of the wing's objectives"
+        assert status_of(zone, 497) == :inactive, "its Gorgers are veteran's"
         assert all?(zone, [613, terrace], :inactive)
 
         down(zone, boss)
@@ -1072,7 +1099,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       zone =
         eventually(
           fn ->
-            zone = dungeon_zone()
+            zone = dungeon_zone(1)
             if dungeon_state(zone).picks.moldwood == 497, do: zone
           end,
           60_000

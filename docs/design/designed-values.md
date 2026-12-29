@@ -25310,6 +25310,15 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   seven places a Battlemaiden or a Lifesinger by lot (even odds, a guess), the two patrols of the start are a Clawsister
   between two Predators, the two before Shallaos walk in pairs. Basis: reference (the tester). The groups the archive's
   sightings had suggested there are gone, except the two at the first bend (`ssm-approach-1`, `-2`). Status: designed.
+- **The Moldwood has more of the same tester's places:** three groups of three Blighted Moldwood Crawlers (4 m apart, a
+  guess), two pairs of a Skurge Tactician and a Slasher, a second Corruptor at (3484, -3573); three Crawlers walk the way
+  from the Approach. Basis: reference (the tester). Status: designed.
+- **Moldwood Peeps, Gorgers and the Soul Spores stand on veteran only; normal never draws objective 497.** Basis:
+  reference (the tester, not sure of it). Against it: a recorded run taken for normal has 497 on its tracker
+  (https://www.youtube.com/watch?v=0FZhfBwTlug). Status: designed.
+- **The four vine doors into the middle of the map open on veteran only** (`@hub_ways`). Basis: reference (the tester);
+  which of them veteran opens, and when, is a guess. On normal Skash and Rayna leave no teleporter pad, which would lead
+  into the shut middle, and Ondu's is the way to Selene (guess). Status: designed.
 - **A pack pulls together:** when one of it fights, the others take on the same target. Basis: reference (the tester) for
   the two packs of three beside the ramps; for every other pack a guess. Status: designed.
 - **The members of a patrol walk side by side** by the client's own formation vector of SetPositionSpline (x to the right,
