@@ -172,12 +172,12 @@ TESTER = 'a community tester\'s in-game place (/loc) of retail\'s'
 SIDE = 5.0
 
 
-def trio(x, y, z, yaw):
-    """A Clawsister with a Predator 5 m to each side."""
+def trio(x, y, z, yaw, leader=CS, member=SP):
+    """A leader, a Clawsister if none is named, with a Predator 5 m to each side."""
     a = math.radians(yaw)
-    out = [(CS, x, y, z, yaw)]
+    out = [(leader, x, y, z, yaw)]
     for side in (SIDE, -SIDE):
-        out.append((SP, round(x + side * math.cos(a), 2), y, round(z - side * math.sin(a), 2), yaw))
+        out.append((member, round(x + side * math.cos(a), 2), y, round(z - side * math.sin(a), 2), yaw))
     return out
 
 
@@ -233,6 +233,9 @@ TESTER_PLACES = [
     (None, HUB, [(INI, 4121.62, -777.93, -2598.64, -108.68)]),
     (None, HUB, [(INI, 4131.26, -779.75, -2553.88, -70.05)]),
     (None, HUB, [(BIN, 4122.60, -781.17, -2574.77, -77.66)]),
+    # (three in a retail video, too far off to tell which: the archive has Corrupted Deathbringers and Predators there, 14 to
+    # 30 m off, and no other trash within 60 m, as at the mirror image on the Temple's side)
+    ('ssm-moldwood-32', MOLDWOOD, trio(4037.33, -808.32, -3683.71, -178.69, DEA, PRE)),
     ('ssm-moldwood-17', MOLDWOOD, [(COR, 3483.89, -736.70, -3572.59, -63.22)]),
 ]
 # A Battlemaiden or a Lifesinger, by lot (the map script): both stand in phase EITHER, which no event phase brings.
@@ -396,6 +399,11 @@ DOUBTED_BASIS = ('Designed, probably not retail: a community tester put it here 
                  'for objective 495.')
 
 
+READ_OFF_BASIS = ('The place: a community tester, after a retail video that shows three creatures there, too far off to name. '
+                  'The kinds are those of the Jabbithole archive\'s sightings 14 to 30 m off (reference); one Deathbringer with '
+                  'two Predators is a guess.')
+
+
 def tester_spawns():
     def spawn(sid, name, pos, yaw, pack, basis, phase=0):
         normal, veteran, faction = TRASH[name]
@@ -407,6 +415,8 @@ def tester_spawns():
             s.update(provenance='guess', basis=ADDED_BASIS)
         if sid in DOUBTED:
             s.update(provenance='guess', basis=DOUBTED_BASIS)
+        if pack == 'ssm-moldwood-32':
+            s.update(provenance='guess', basis=READ_OFF_BASIS)
         if phase == EITHER:
             s['phase'] = phase
         return phased(s, phase) if phase in WING else s
@@ -485,6 +495,9 @@ def patrol_spawns(splines):
             if pack in TESTER_PATROLS:
                 many = 'How many walk it, side by side, is retail\'s (a community tester)'
             walk = way(sid, closed)
+            if len(names) > 1:
+                # (all set out from one point: beside a bend each has another point of the way nearest to it)
+                walk['from'] = [round(v, 2) for v in line[0]]
             if sides[i]:
                 walk['formation'] = [sides[i], 0.0, 0.0]
             x, y, z = line[0]

@@ -214,7 +214,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert encounters.(3) == ~w(dareia demon moldjaw rayna)
 
       # the wings lie on the two sides of the hub
-      assert Enum.all?(Instances.phase_spawns(doc(), :normal, 2), &(elem(&1.position, 0) < 4040.0))
+      assert Enum.all?(Instances.phase_spawns(doc(), :normal, 2), &(elem(&1.position, 0) < 4050.0))
       assert Enum.all?(Instances.phase_spawns(doc(), :normal, 3), &(elem(&1.position, 0) > 4400.0))
     end
 
@@ -889,6 +889,27 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
           assert length(creatures_of(zone, maiden, at, 1.0) ++ creatures_of(zone, singer, at, 1.0)) == 1
         end
       end
+    end
+
+    test "the members of a patrol set out from the same point of their way" do
+      for {pack, [_, _ | _] = ways} <- Enum.group_by(for(s <- doc()["spawns"], s["spline"], do: s), & &1["pack"], & &1["spline"]), pack != nil do
+        assert [[_, _, _]] = Enum.uniq(Enum.map(ways, & &1["from"])), pack
+      end
+
+      # in the zone: those of the Moldwood's 12409 stood on either side of the way's first point, and so at both its ends
+      zone = dungeon_zone()
+
+      starts =
+        for %{"pack" => "ssm-moldwood-14"} = s <- doc()["spawns"] do
+          at = List.to_tuple(s["position"])
+          walker = fn -> Enum.find(Instance.creatures_in_range(zone, at, 60.0, true), &(&1.ai.spawn_position == at)) end
+          ai = eventually(walker, 3_000).ai
+          assert ai.state == :patrol
+          ai.movement_start_time
+        end
+
+      assert length(starts) == 2
+      assert Enum.max(starts) - Enum.min(starts) < 500, inspect(starts)
     end
 
     test "a pack pulls together" do

@@ -25329,6 +25329,11 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **Three Moldwood Gorgers with a Soul Spore beside each stand on both difficulties**, as many as objective 497 needs (the
   tester; a normal run has it: https://www.youtube.com/watch?v=0FZhfBwTlug). A Gorger killed without a spore does not
   count. Status: designed.
+- **On the way to the Moldwood a Corrupted Deathbringer stands with two Corrupted Predators at (4037, -3684).** Basis:
+  reference (the tester: three creatures there in a retail video); which they are is read off the archive's sightings 14 to
+  30 m off, and one of the first with two of the second is a guess. Status: designed.
+- **The members of a patrol set out together** (`spline.from`, the way's first point, and under way from the spawn): by the
+  point nearest to each, those beside a bend were up to 7 m apart on it. Basis: designed. Status: designed.
 - **The four vine doors into the middle of the map open on veteran only** (`@hub_ways`). Basis: reference (the tester);
   which of them veteran opens, and when, is a guess. On normal Skash and Rayna leave no teleporter pad, which would lead
   into the shut middle, and Ondu's is the way to Selene (guess). Status: designed.

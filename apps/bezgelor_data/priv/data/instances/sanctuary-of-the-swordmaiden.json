@@ -4600,7 +4600,12 @@
    "spline": {
     "id": 12395,
     "mode": 2,
-    "speed": 3.0
+    "speed": 3.0,
+    "from": [
+     4182.49,
+     -841.21,
+     -4151.77
+    ]
    },
    "faction1": 1306,
    "faction2": 1306,
@@ -4625,6 +4630,11 @@
     "id": 12395,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4182.49,
+     -841.21,
+     -4151.77
+    ],
     "formation": [
      -5.0,
      0.0,
@@ -4654,6 +4664,11 @@
     "id": 12395,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4182.49,
+     -841.21,
+     -4151.77
+    ],
     "formation": [
      5.0,
      0.0,
@@ -4682,7 +4697,12 @@
    "spline": {
     "id": 12398,
     "mode": 2,
-    "speed": 3.0
+    "speed": 3.0,
+    "from": [
+     4316.95,
+     -839.52,
+     -4166.09
+    ]
    },
    "faction1": 1306,
    "faction2": 1306,
@@ -4707,6 +4727,11 @@
     "id": 12398,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4316.95,
+     -839.52,
+     -4166.09
+    ],
     "formation": [
      -5.0,
      0.0,
@@ -4736,6 +4761,11 @@
     "id": 12398,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4316.95,
+     -839.52,
+     -4166.09
+    ],
     "formation": [
      5.0,
      0.0,
@@ -4765,6 +4795,11 @@
     "id": 13318,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4139.34,
+     -824.46,
+     -4027.34
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -4794,6 +4829,11 @@
     "id": 13318,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4139.34,
+     -824.46,
+     -4027.34
+    ],
     "formation": [
      2.0,
      0.0,
@@ -4823,6 +4863,11 @@
     "id": 13317,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4347.29,
+     -822.76,
+     -4027.01
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -4852,6 +4897,11 @@
     "id": 13317,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4347.29,
+     -822.76,
+     -4027.01
+    ],
     "formation": [
      2.0,
      0.0,
@@ -4881,6 +4931,11 @@
     "id": 16642,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4352.54,
+     -794.82,
+     -3860.81
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -4910,6 +4965,11 @@
     "id": 16642,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4352.54,
+     -794.82,
+     -3860.81
+    ],
     "formation": [
      2.0,
      0.0,
@@ -4938,7 +4998,12 @@
    "spline": {
     "id": 16641,
     "mode": 2,
-    "speed": 3.0
+    "speed": 3.0,
+    "from": [
+     4455.71,
+     -810.73,
+     -4000.52
+    ]
    },
    "faction1": 1306,
    "faction2": 1306,
@@ -4963,6 +5028,11 @@
     "id": 16641,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4455.71,
+     -810.73,
+     -4000.52
+    ],
     "formation": [
      -4.0,
      0.0,
@@ -4992,6 +5062,11 @@
     "id": 16641,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4455.71,
+     -810.73,
+     -4000.52
+    ],
     "formation": [
      4.0,
      0.0,
@@ -5020,7 +5095,12 @@
    "spline": {
     "id": 12399,
     "mode": 8,
-    "speed": 3.0
+    "speed": 3.0,
+    "from": [
+     4399.41,
+     -808.68,
+     -3810.28
+    ]
    },
    "faction1": 1306,
    "faction2": 1306,
@@ -5045,6 +5125,11 @@
     "id": 12399,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4399.41,
+     -808.68,
+     -3810.28
+    ],
     "formation": [
      -4.0,
      0.0,
@@ -5074,6 +5159,11 @@
     "id": 12399,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4399.41,
+     -808.68,
+     -3810.28
+    ],
     "formation": [
      4.0,
      0.0,
@@ -5102,7 +5192,12 @@
    "spline": {
     "id": 12400,
     "mode": 8,
-    "speed": 3.0
+    "speed": 3.0,
+    "from": [
+     4107.15,
+     -808.73,
+     -3803.47
+    ]
    },
    "faction1": 1306,
    "faction2": 1306,
@@ -5127,6 +5222,11 @@
     "id": 12400,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4107.15,
+     -808.73,
+     -3803.47
+    ],
     "formation": [
      -4.0,
      0.0,
@@ -5156,6 +5256,11 @@
     "id": 12400,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4107.15,
+     -808.73,
+     -3803.47
+    ],
     "formation": [
      4.0,
      0.0,
@@ -5209,6 +5314,11 @@
     "id": 12431,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3967.33,
+     -816.52,
+     -3265.02
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -5238,6 +5348,11 @@
     "id": 12431,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3967.33,
+     -816.52,
+     -3265.02
+    ],
     "formation": [
      2.0,
      0.0,
@@ -5267,6 +5382,11 @@
     "id": 12433,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4247.15,
+     -820.7,
+     -3095.96
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -5296,6 +5416,11 @@
     "id": 12433,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4247.15,
+     -820.7,
+     -3095.96
+    ],
     "formation": [
      2.0,
      0.0,
@@ -5325,6 +5450,11 @@
     "id": 12435,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4520.19,
+     -811.41,
+     -3356.77
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -5354,6 +5484,11 @@
     "id": 12435,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4520.19,
+     -811.41,
+     -3356.77
+    ],
     "formation": [
      2.0,
      0.0,
@@ -5383,6 +5518,11 @@
     "id": 12429,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4185.66,
+     -820.13,
+     -3578.26
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -5412,6 +5552,11 @@
     "id": 12429,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4185.66,
+     -820.13,
+     -3578.26
+    ],
     "formation": [
      2.0,
      0.0,
@@ -5536,7 +5681,12 @@
    "spline": {
     "id": 13321,
     "mode": 8,
-    "speed": 3.0
+    "speed": 3.0,
+    "from": [
+     3952.5,
+     -797.09,
+     -3747.62
+    ]
    },
    "faction1": 978,
    "faction2": 978,
@@ -5562,6 +5712,11 @@
     "id": 13321,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3952.5,
+     -797.09,
+     -3747.62
+    ],
     "formation": [
      -4.0,
      0.0,
@@ -5592,6 +5747,11 @@
     "id": 13321,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3952.5,
+     -797.09,
+     -3747.62
+    ],
     "formation": [
      4.0,
      0.0,
@@ -5647,6 +5807,11 @@
     "id": 13323,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3832.58,
+     -807.95,
+     -3152.04
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -5677,6 +5842,11 @@
     "id": 13323,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3832.58,
+     -807.95,
+     -3152.04
+    ],
     "formation": [
      2.0,
      0.0,
@@ -5707,6 +5877,11 @@
     "id": 12405,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3738.46,
+     -805.07,
+     -3308.32
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -5737,6 +5912,11 @@
     "id": 12405,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3738.46,
+     -805.07,
+     -3308.32
+    ],
     "formation": [
      2.0,
      0.0,
@@ -5767,6 +5947,11 @@
     "id": 12406,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3787.14,
+     -808.59,
+     -3291.19
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -5797,6 +5982,11 @@
     "id": 12406,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3787.14,
+     -808.59,
+     -3291.19
+    ],
     "formation": [
      2.0,
      0.0,
@@ -5852,6 +6042,11 @@
     "id": 12408,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     3467.95,
+     -787.05,
+     -3169.61
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -5882,6 +6077,11 @@
     "id": 12408,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     3467.95,
+     -787.05,
+     -3169.61
+    ],
     "formation": [
      2.0,
      0.0,
@@ -5912,6 +6112,11 @@
     "id": 12409,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     3377.96,
+     -770.71,
+     -3381.18
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -5942,6 +6147,11 @@
     "id": 12409,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     3377.96,
+     -770.71,
+     -3381.18
+    ],
     "formation": [
      2.0,
      0.0,
@@ -5972,6 +6182,11 @@
     "id": 13324,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     3617.99,
+     -805.39,
+     -3125.08
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -6002,6 +6217,11 @@
     "id": 13324,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     3617.99,
+     -805.39,
+     -3125.08
+    ],
     "formation": [
      2.0,
      0.0,
@@ -6032,6 +6252,11 @@
     "id": 13325,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3489.36,
+     -738.21,
+     -3523.5
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -6062,6 +6287,11 @@
     "id": 13325,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     3489.36,
+     -738.21,
+     -3523.5
+    ],
     "formation": [
      2.0,
      0.0,
@@ -6091,7 +6321,12 @@
    "spline": {
     "id": 16892,
     "mode": 8,
-    "speed": 3.0
+    "speed": 3.0,
+    "from": [
+     4031.21,
+     -807.86,
+     -2908.35
+    ]
    },
    "faction1": 978,
    "faction2": 978,
@@ -6117,6 +6352,11 @@
     "id": 16892,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4031.21,
+     -807.86,
+     -2908.35
+    ],
     "formation": [
      -4.0,
      0.0,
@@ -6147,6 +6387,11 @@
     "id": 16892,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4031.21,
+     -807.86,
+     -2908.35
+    ],
     "formation": [
      4.0,
      0.0,
@@ -6177,6 +6422,11 @@
     "id": 13340,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4461.58,
+     -808.52,
+     -3729.55
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -6207,6 +6457,11 @@
     "id": 13340,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4461.58,
+     -808.52,
+     -3729.55
+    ],
     "formation": [
      2.0,
      0.0,
@@ -6237,6 +6492,11 @@
     "id": 12423,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4705.11,
+     -809.87,
+     -3285.67
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -6267,6 +6527,11 @@
     "id": 12423,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4705.11,
+     -809.87,
+     -3285.67
+    ],
     "formation": [
      2.0,
      0.0,
@@ -6297,6 +6562,11 @@
     "id": 12424,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4700.37,
+     -809.99,
+     -3359.13
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -6327,6 +6597,11 @@
     "id": 12424,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4700.37,
+     -809.99,
+     -3359.13
+    ],
     "formation": [
      2.0,
      0.0,
@@ -6357,6 +6632,11 @@
     "id": 12425,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4905.74,
+     -779.11,
+     -3445.71
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -6387,6 +6667,11 @@
     "id": 12425,
     "mode": 2,
     "speed": 3.0,
+    "from": [
+     4905.74,
+     -779.11,
+     -3445.71
+    ],
     "formation": [
      2.0,
      0.0,
@@ -6416,7 +6701,12 @@
    "spline": {
     "id": 12427,
     "mode": 8,
-    "speed": 3.0
+    "speed": 3.0,
+    "from": [
+     4817.25,
+     -789.96,
+     -3226.69
+    ]
    },
    "faction1": 978,
    "faction2": 978,
@@ -6442,6 +6732,11 @@
     "id": 12427,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4817.25,
+     -789.96,
+     -3226.69
+    ],
     "formation": [
      -4.0,
      0.0,
@@ -6472,6 +6767,11 @@
     "id": 12427,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4817.25,
+     -789.96,
+     -3226.69
+    ],
     "formation": [
      4.0,
      0.0,
@@ -6527,6 +6827,11 @@
     "id": 16773,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4979.44,
+     -763.09,
+     -3392.55
+    ],
     "formation": [
      -2.0,
      0.0,
@@ -6557,6 +6862,11 @@
     "id": 16773,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4979.44,
+     -763.09,
+     -3392.55
+    ],
     "formation": [
      2.0,
      0.0,
@@ -6586,7 +6896,12 @@
    "spline": {
     "id": 16914,
     "mode": 8,
-    "speed": 3.0
+    "speed": 3.0,
+    "from": [
+     4411.24,
+     -808.26,
+     -2875.36
+    ]
    },
    "faction1": 978,
    "faction2": 978,
@@ -6612,6 +6927,11 @@
     "id": 16914,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4411.24,
+     -808.26,
+     -2875.36
+    ],
     "formation": [
      -4.0,
      0.0,
@@ -6642,6 +6962,11 @@
     "id": 16914,
     "mode": 8,
     "speed": 3.0,
+    "from": [
+     4411.24,
+     -808.26,
+     -2875.36
+    ],
     "formation": [
      4.0,
      0.0,
@@ -7908,6 +8233,66 @@
    "faction2": 978,
    "provenance": "reference",
    "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's."
+  },
+  {
+   "id": "ssm-moldwood-32-1",
+   "creature_id": {
+    "normal": 29303,
+    "veteran": 29304
+   },
+   "name": "Corrupted Deathbringer",
+   "position": [
+    4037.33,
+    -808.32,
+    -3683.71
+   ],
+   "yaw": -178.69,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a community tester, after a retail video that shows three creatures there, too far off to name. The kinds are those of the Jabbithole archive's sightings 14 to 30 m off (reference); one Deathbringer with two Predators is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-32",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-32-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4032.33,
+    -808.32,
+    -3683.6
+   ],
+   "yaw": -178.69,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a community tester, after a retail video that shows three creatures there, too far off to name. The kinds are those of the Jabbithole archive's sightings 14 to 30 m off (reference); one Deathbringer with two Predators is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-32",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-32-3",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4042.33,
+    -808.32,
+    -3683.82
+   ],
+   "yaw": -178.69,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a community tester, after a retail video that shows three creatures there, too far off to name. The kinds are those of the Jabbithole archive's sightings 14 to 30 m off (reference); one Deathbringer with two Predators is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-32",
+   "phase": 2
   },
   {
    "id": "ssm-moldwood-17-2",
