@@ -1342,12 +1342,16 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # shape as the class abilities' rows that stay out, so it is taken by id.
   @acerbic_injection 60_841
   @acerbic_injection_root 147_526
+  # And that of "Holding a Spirit Bomb" (80449, row 213109, 30 s): "You are rooted." (text 685889) on who holds a
+  # Soul Spore (Scripts.SanctuaryOfTheSwordmaiden). The row names Snare; spell_effect_overrides.json makes it the Root.
+  @holding_spirit_bomb 80_449
+  @holding_spirit_bomb_root 213_109
+  @own_roots [{@acerbic_injection, @acerbic_injection_root}, {@holding_spirit_bomb, @holding_spirit_bomb_root}]
   @cc_root 2
   defp own_root?(t, effect, spell4, caster),
     do:
       t.unit.guid == caster.guid and Map.get(caster, :type) == :player and
-        Map.get(spell4, :id) == @acerbic_injection and
-        Map.get(effect, :id) == @acerbic_injection_root and
+        {Map.get(spell4, :id), Map.get(effect, :id)} in @own_roots and
         Map.get(effect, :dataBits00) == @cc_root
 
   # Tank Root (40961, "Q7664": a Root of 15 s on its target) holds the Flank Tank its pilot sits in: the quest's script has
@@ -1384,7 +1388,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # Nine spells have a timed one. Only the Webbed Wood's two land so (`@timed_own_slows`): the entrails'
   # 45479 "Slowed by sticky spider entrails!" (8 s, Scripts.Housing.SpiderEntrails; a recording shows it
   # slow the player) and 46021, its 12 s twin. The others (Raid Key 69898, Short-Term Fortune 55245,
-  # Holding a Spirit Bomb 80449, the Cupcake Disguises 88661 to 88664) are left out: no source we have
+  # Holding a Spirit Bomb 80449 (a Root, `own_root?/4`), the Cupcake Disguises 88661 to 88664) are left out: no source we have
   # shows them slow their caster.
   @self_or_ally 4
   @timed_own_slows [45_479, 46_021]

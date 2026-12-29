@@ -25415,11 +25415,15 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   prisoner (52539) stands at WL32477 from the moment the group reaches the Moldwood
   until he is down; challenge 1504 opens then (its 1200 s limit is the objective's
   own; https://youtu.be/5E-aCD8zy0k?t=600).
-- **Soul Spores (objective 497): a player takes one up (80451, 2 s), has the aura 80449 for 30 s, whose bar (1640) holds
-  Throw Soul Spore (80450, a line of 30 m), and a Gorger the throw hits is destroyed 1.5 s later (80476's signal).** Basis:
-  derived. The flight 80476 (7.5 m up) is the Spore's: the script flies 70958 "Passing Unit" to the Gorger, and an override
-  of 80450's row 213172 keeps it off the thrower. A Spore that is held too long or hits no Gorger lies in its place again (guess; the explosion 80475 is not
-  modelled). One lies at (3474, -3351) (reference, the tester), the others on open ground 20 to 24 m from their Gorgers, as retail's lay
+- **Soul Spores (objective 497): a player takes one up (80451, 2 s), has the aura 80449 for 30 s, which roots them and
+  whose bar (1640) holds Throw Soul Spore (80450, a line of 30 m); a Gorger the throw hits is destroyed 1.5 s later
+  (80476's signal).** Basis: derived. The Root is what the aura's text says ("You are rooted. Pass the Soul Spore and throw
+  it onto a Moldwood Gorger!", 685889); its row 213109 names a Snare of 80 %, which an override makes the Root (2). The flight 80476 (7.5 m up) is the Spore's: the script flies 70958 "Passing Unit" to the Gorger, and an override
+  of 80450's row 213172 keeps it off the thrower. It is passed on to allies ("Use to pass the Soul Spore to nearby allies until in range of a Moldwood Gorger", 685890):
+  whoever is within 5 m of where it comes down holds it next, for 10 s from then (Pickup Aura 80473, derived), and a Gorger
+  within 5 m is destroyed. Its thrower takes up none for 10 s (Residual Spirit Essence 80472, text 687220, derived). Ours
+  (guess): it flies to the selected ally, else to the first one within 5 m of the throw's line, up to 40 m, at 10 m/s, else
+  30 m ahead; and one held too long or caught by nobody lies in its place again. The explosion 80475 is not modelled. One lies at (3474, -3351) (reference, the tester), the others on open ground 20 to 24 m from their Gorgers, as retail's lay
   (https://youtu.be/5E-aCD8zy0k?t=1041, the kill counts by https://youtu.be/5E-aCD8zy0k?t=1060); which place is a guess.
   Status: designed.
 - **A Moldwood Gorger stands in place of a prop of the map** (ActivePropId 2348207, 2348199, 2348202:

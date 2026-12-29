@@ -1159,7 +1159,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> creature_count(zone, 52_539, {3584.0, -728.6, -3458.7}, 5.0) == 0 end, 3_000)
     end
 
-    test "a Soul Spore is taken up, thrown from its bar at a Gorger and advances objective 497; one that misses lies there again" do
+    test "a Soul Spore is taken up, thrown from its bar at a Gorger and advances objective 497; an ally catches one and throws it on" do
       zone = dungeon_zone()
       Instance.scripts(zone, {:signal_maps, "goal_corruptors", nil})
       down(zone, "shallaos")
@@ -1192,10 +1192,32 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert {6, 80_450} = BezgelorData.Store.action_bar_shortcut(1640, 0)
       assert creature_count(zone, 43_138, gorger_at, 5.0) == 1, "taking one up destroys nothing"
 
-      # a throw that hits no Gorger
+      state_of = fn -> :sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))) end
+      rooted? = fn guid -> Enum.any?(state_of.().player_info[guid][:auras] || %{}, fn {_, aura} -> aura[:cc_state] == 2 end) end
+      face = fn guid, yaw -> Instance.update_entity(zone, guid, &%{&1 | rotation: {yaw, 0.0, 0.0}}) end
+      assert rooted?.(player), "\"You are rooted.\""
+
+      # thrown the other way, to an ally 20 m off, 3 m beside its line: they hold it next, and its thrower cannot take it back
+      ally = join(zone, id: 7_705, position: {13.0, 0.0, 30.0})
+      face.(player, :math.pi())
       Instance.scripts(zone, {:signal_maps, "spore_thrown", %{player: player, hit: []}})
-      assert eventually(lies?, 3_000), "it lies there again"
-      assert eventually(fn -> 80_449 not in held(zone, player) end, 3_000)
+      assert eventually(fn -> 80_449 not in held(zone, player) and not rooted?.(player) end, 1_000), "free again"
+      assert eventually(fn -> 80_472 in held(zone, player) end, 1_000), "the Residual Essence"
+      assert eventually(fn -> 80_449 in held(zone, ally) and rooted?.(ally) end, 5_000), "caught"
+      refute lies?.()
+      assert creature_count(zone, 70_958, {13.0, 0.0, 30.0}, 60.0) == 0
+      assert Map.keys(dungeon_state(zone).spores) == [ally]
+
+      # back at its thrower, who is still under the Residual Essence: nobody catches it, and it lies in its place again
+      face.(ally, :math.pi())
+      Instance.update_entity(zone, player, &%{&1 | position: {13.0, 0.0, 60.0}})
+      Instance.scripts(zone, {:signal_maps, "spore_thrown", %{player: ally, hit: []}})
+      assert eventually(fn -> 80_449 not in held(zone, ally) end, 1_000)
+      assert eventually(fn -> creature_count(zone, 70_958, {13.0, 0.0, 60.0}, 6.0) == 1 end, 5_000), "it waits where it came down"
+      assert 80_449 not in held(zone, player)
+      Instance.update_entity(zone, player, &%{&1 | position: {10.0, 0.0, 10.0}})
+      face.(player, 0.0)
+      assert eventually(lies?, 15_000), "it lies there again"
 
       # the throw itself, the button's own cast, towards the Gorger
       take.()

@@ -31,8 +31,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       on normal those into the hub too);
     * a **pack** of the instance data pulls together, and on some places a Battlemaiden or a Lifesinger stands by lot;
     * Skash's **prisoner** (objective 1504) stands from the moment the group reaches the Moldwood until Skash is down;
-    * the **Soul Spores** (objective 497): who takes one up has 30 s to throw it (a bar of its own, 30 m) at a
-      Moldwood Gorger, which it destroys; one that hits none lies in its place again;
+    * the **Soul Spores** (objective 497): who takes one up is rooted for 30 s and throws it (a bar of its own,
+      30 m) at a Moldwood Gorger, which it destroys, or to an ally within 5 m of where it comes down, who holds it next
+      (its thrower cannot for 10 s); one that nobody catches lies in its place again;
     * the **challenges**: a death fails 1506, Resonance
       stacks over 24 fail 2383, a Molten Wave that hits fails 2384, the first pulse of
       Plague Splatter 2385, a Corruption Heartseeker hit 2386, a Totem of Flame's
@@ -213,6 +214,16 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   @holding_spore 80_449
   @spore_held_ms 30_500
   @spore_flight_ms 1_500
+  # Thrown at no Gorger it goes 30 m (80476, derived) or to an ally up to 40 m away (its ForcedMove's longest, derived),
+  # 10 m a second, and for 10 s whoever is within 5 m of it catches it (Pickup Aura 80473, derived).
+  @spore_throw 30.0
+  @spore_reach 40.0
+  @spore_ms_per_m 100
+  @spore_catch 5.0
+  @spore_catch_ms 10_000
+  # Its thrower cannot take one up for 10 s: "The Residual Essence of the Soul Spore ..." (text 687220, derived).
+  @residual_essence 80_472
+  @residual_essence_ms 10_000
   # The Spore in the air, "Spirit Bomb 1 - Passing Unit", 7.5 m up an arc (80476's ForcedMove, derived).
   @flying_spore 70_958
   @spore_arc 7.5
@@ -297,8 +308,10 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       lights_out: nil,
       echo_hurt: false,
       links: nil,
-      # who holds a Soul Spore, and where it lay
-      spores: %{}
+      # who holds a Soul Spore, and where it lay; those thrown, by number; until when a thrower takes up none
+      spores: %{},
+      thrown: %{},
+      essence: %{}
     }
 
     {challenge, state} = if veteran?(state), do: open(state, @deathless), else: {[], state}
@@ -778,15 +791,38 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     end
   end
 
-  def on_timer({:spore_lands, gorger}, _data, ctx) do
-    gone = {:despawn, {:spawned, {:flying_spore, gorger}}}
+  # Down (or lying there): a Gorger within reach is destroyed, else a player catches it, else it waits for one.
+  def on_timer({:spore_down, n}, _data, ctx) do
+    state = state(ctx)
+    gone = {:despawn, {:spawned, {:flying_spore, n}}}
 
-    if match?(%{alive?: true}, Context.creature(ctx, gorger)) do
-      # (a run whose Moldwood objective is another one has spores all the same: they do not open this one)
-      counted = if state(ctx).picks.moldwood == @spores_objective, do: [{:public_event, :advance, @event, @spores_objective, 1}], else: []
-      [gone, {:kill, gorger} | counted]
-    else
-      [gone]
+    case Map.pop(state.thrown, n) do
+      {nil, _thrown} ->
+        :ok
+
+      {%{place: place, at: at, until: until}, thrown} ->
+        gorger = ctx |> gorgers() |> near(at) |> Enum.find(&(&1.alive? and Context.distance(&1.position, at) <= @spore_catch))
+        catcher = ctx |> Context.players_in_range(at, @spore_catch) |> near(at) |> Enum.find(&catches?(&1.guid, state, ctx))
+
+        cond do
+          gorger ->
+            mechanic(ctx, "soul_spore", "player", "hit")
+            # (a run whose Moldwood objective is another one has spores all the same: they do not open this one)
+            counted = if state.picks.moldwood == @spores_objective, do: [{:public_event, :advance, @event, @spores_objective, 1}], else: []
+            {[gone, {:kill, gorger.guid} | counted], %{state | thrown: thrown}}
+
+          catcher ->
+            mechanic(ctx, "soul_spore", catcher.name || "player", "caught")
+            {held, state} = hold(catcher.guid, place, %{state | thrown: thrown})
+            {[gone | held], state}
+
+          Context.now(ctx) >= until ->
+            mechanic(ctx, "soul_spore", "player", "missed")
+            {[gone, spore_at(place)], %{state | thrown: thrown}}
+
+          true ->
+            [{:timer, {:spore_down, n}, 250}]
+        end
     end
   end
 
@@ -968,56 +1004,106 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   def on_activate(_player, _unit, _kind, _ctx), do: :ok
 
-  # A player takes up a Soul Spore (Picking Up 80451, the unit's own 2 s activation): for 30 s they walk slower and their
-  # client shows the bar with Throw Soul Spore (80449: ActionBarSet 1640, derived). A second one waits until the first is gone.
+  # A player takes up a Soul Spore (Picking Up 80451, the unit's own 2 s activation). A second one waits until the first is
+  # gone, and none can be had under the Residual Essence of the last throw.
   defp pick_up(player, unit, state, ctx) do
-    if Map.has_key?(state.spores, player.guid) do
-      :ok
-    else
+    if catches?(player.guid, state, ctx) do
       mechanic(ctx, "soul_spore", player.name || "player", "picked_up")
-
-      {[{:apply_aura, player.guid, @holding_spore}, {:despawn, unit.guid}, {:timer, {:spore_spent, player.guid}, @spore_held_ms}],
-       %{state | spores: Map.put(state.spores, player.guid, unit.position)}}
+      {actions, state} = hold(player.guid, unit.position, state)
+      {[{:despawn, unit.guid} | actions], state}
+    else
+      :ok
     end
   end
 
-  # Thrown (80450, a line of 30 m): a Gorger it hits is destroyed when it lands. One that hits none lies in its place again.
+  # For 30 s they are rooted and their client shows the bar with Throw Soul Spore (80449: ActionBarSet 1640, derived).
+  defp hold(player, place, state) do
+    {[{:apply_aura, player, @holding_spore}, {:timer, {:spore_spent, player}, @spore_held_ms}],
+     %{state | spores: Map.put(state.spores, player, place)}}
+  end
+
+  defp catches?(player, state, ctx),
+    do: not Map.has_key?(state.spores, player) and Context.now(ctx) >= Map.get(state.essence, player, Context.now(ctx))
+
+  # Thrown (80450): at the Gorger its line hits or passes within reach of, else to an ally, else as far as it goes.
   defp thrown(player, hit, state, ctx) do
-    case Map.pop(state.spores, player) do
-      {nil, _spores} ->
-        :ok
+    with {place, spores} when place != nil <- Map.pop(state.spores, player),
+         %{position: from} = thrower <- Context.player(ctx, player) do
+      now = Context.now(ctx)
+      state = %{state | spores: spores, essence: Map.put(state.essence, player, now + @residual_essence_ms)}
+      {at, ms} = aim(thrower, hit, state, ctx)
+      n = "#{player}-#{now}"
 
-      {place, spores} ->
-        gorger = Enum.find(hit, &match?(%{alive?: true, creature_id: id} when id in @gorgers, Context.creature(ctx, &1)))
-        landed = if gorger, do: flight(player, gorger, ctx), else: [spore_at(place)]
-        mechanic(ctx, "soul_spore", "player", if(gorger, do: "hit", else: "missed"))
-        {[{:cancel_timer, {:spore_spent, player}}, {:remove_aura, player, @holding_spore} | landed], %{state | spores: spores}}
+      {[
+         {:cancel_timer, {:spore_spent, player}},
+         {:remove_aura, player, @holding_spore},
+         {:apply_aura, player, @residual_essence} | flight(from, at, ms, n)
+       ], %{state | thrown: Map.put(state.thrown, n, %{place: place, at: at, until: now + ms + @spore_catch_ms})}}
+    else
+      {nil, _spores} -> :ok
+      nil -> [{:cancel_timer, {:spore_spent, player}}, {:timer, {:spore_spent, player}, 0}]
     end
   end
 
-  # The Spore flies to the Gorger, not the player (80476 is its flight; spell_effect_overrides.json keeps it off the thrower).
-  defp flight(player, gorger, ctx) do
-    spore = {:spawned, {:flying_spore, gorger}}
-    lands = {:timer, {:spore_lands, gorger}, @spore_flight_ms}
+  defp aim(%{position: {x, y, z} = from} = thrower, hit, state, ctx) do
+    standing = gorgers(ctx)
+    struck = Enum.find(standing, &(&1.guid in hit)) || ahead(standing, thrower, @spore_throw)
 
-    case {Context.player(ctx, player), Context.creature(ctx, gorger)} do
-      {%{position: {x, y, z}}, %{position: {gx, gy, gz} = at}} ->
-        samples =
-          for n <- 0..6 do
-            t = n / 6
-            {round(t * @spore_flight_ms), {x + (gx - x) * t, y + 1.5 + (gy - y) * t + 4 * @spore_arc * t * (1 - t), z + (gz - z) * t}, at}
-          end
+    allies = Enum.filter(Context.players(ctx), &(&1.alive? and &1.guid != thrower.guid and catches?(&1.guid, state, ctx)))
+    chosen = Enum.find(allies, &(&1.guid == thrower.target and Context.distance(from, &1.position) <= @spore_reach))
+    ally = chosen || ahead(allies, thrower, @spore_reach)
 
-        [
-          {:spawn, @flying_spore, {x, y + 1.5, z}, tag: {:flying_spore, gorger}, keep_height: true, credit: false},
-          {:set_flags, spore, %{passive: true, stationary: true, invulnerable: true}},
-          {:pose, spore, samples, :off_ground},
-          lands
-        ]
+    cond do
+      struck ->
+        {struck.position, @spore_flight_ms}
 
-      _ ->
-        [lands]
+      ally ->
+        {ally.position, max(@spore_flight_ms, round(Context.distance(from, ally.position) * @spore_ms_per_m))}
+
+      true ->
+        {dx, dz} = facing(thrower)
+        {tx, tz} = {x + dx * @spore_throw, z + dz * @spore_throw}
+        ground = BezgelorData.Terrain.height_at(ctx.world_id, tx, tz)
+        # (a rock or a stair that is no terrain: there the thrower's own height is the better guess)
+        ty = if is_number(ground) and abs(ground - y) <= @spore_arc, do: ground, else: y
+        {{tx, ty, tz}, round(@spore_throw * @spore_ms_per_m)}
     end
+  end
+
+  # The nearest of `units` the throw passes within the Pickup Aura's reach of.
+  defp ahead(units, %{position: {x, _, z}} = thrower, range) do
+    {dx, dz} = facing(thrower)
+
+    units
+    |> near(thrower.position)
+    |> Enum.find(fn %{position: {ux, _, uz} = at} ->
+      along = (ux - x) * dx + (uz - z) * dz
+      along > 0 and Context.distance(thrower.position, at) <= range and abs((ux - x) * dz - (uz - z) * dx) <= @spore_catch
+    end)
+  end
+
+  defp facing(%{rotation: {yaw, _, _}}) when is_number(yaw), do: {-:math.sin(yaw), -:math.cos(yaw)}
+  defp facing(_unit), do: {0.0, -1.0}
+
+  defp gorgers(ctx), do: Enum.flat_map(@gorgers, &Context.creatures(ctx, &1))
+  defp near(units, at), do: units |> Enum.filter(&(Context.distance(&1.position, at) <= @spore_reach)) |> Enum.sort_by(&Context.distance(&1.position, at))
+
+  # The Spore flies, not the player (80476 is its flight; spell_effect_overrides.json keeps it off the thrower).
+  defp flight({x, y, z}, {gx, gy, gz} = at, ms, n) do
+    spore = {:spawned, {:flying_spore, n}}
+
+    samples =
+      for i <- 0..6 do
+        t = i / 6
+        {round(t * ms), {x + (gx - x) * t, y + 1.5 + (gy - y) * t + 4 * @spore_arc * t * (1 - t), z + (gz - z) * t}, at}
+      end
+
+    [
+      {:spawn, @flying_spore, {x, y + 1.5, z}, tag: {:flying_spore, n}, keep_height: true, credit: false},
+      {:set_flags, spore, %{passive: true, stationary: true, invulnerable: true}},
+      {:pose, spore, samples, :off_ground},
+      {:timer, {:spore_down, n}, ms}
+    ]
   end
 
   defp spore_at(place), do: {:spawn, @spore, place, tag: :"phase_#{@wings.moldwood.phase}"}
