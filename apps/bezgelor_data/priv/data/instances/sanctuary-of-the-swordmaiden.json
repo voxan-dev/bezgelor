@@ -19118,7 +19118,7 @@
     "provenance": "guess",
     "basis": "Spell4 \"Trash - ...\" rows (derived); which mob uses which is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the cadence is a guess",
     "encounter": {
-     "leash_range": 45.0,
+     "leash_range": 150.0,
      "auto_attack": true,
      "events": false,
      "abilities": [
@@ -19173,7 +19173,7 @@
     "provenance": "guess",
     "basis": "Spell4 \"Trash - ...\" rows (derived); which mob uses which is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the cadence is a guess",
     "encounter": {
-     "leash_range": 45.0,
+     "leash_range": 150.0,
      "auto_attack": true,
      "events": false,
      "abilities": [
@@ -19229,7 +19229,7 @@
     "provenance": "guess",
     "basis": "Spell4 \"Trash - ...\" rows (derived); which mob uses which is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the cadence is a guess",
     "encounter": {
-     "leash_range": 45.0,
+     "leash_range": 150.0,
      "auto_attack": true,
      "events": false,
      "abilities": [
@@ -19285,7 +19285,7 @@
     "provenance": "guess",
     "basis": "Spell4 \"Trash - ...\" rows (derived); which mob uses which is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the cadence is a guess",
     "encounter": {
-     "leash_range": 45.0,
+     "leash_range": 150.0,
      "auto_attack": true,
      "events": false,
      "abilities": [
@@ -19340,7 +19340,7 @@
     "provenance": "guess",
     "basis": "Spell4 \"Trash - ...\" rows (derived); which mob uses which is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the cadence is a guess",
     "encounter": {
-     "leash_range": 45.0,
+     "leash_range": 150.0,
      "auto_attack": true,
      "events": false,
      "abilities": [
@@ -19386,7 +19386,7 @@
     "provenance": "guess",
     "basis": "Spell4 \"Trash - ...\" rows (derived); which mob uses which is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the cadence is a guess",
     "encounter": {
-     "leash_range": 45.0,
+     "leash_range": 150.0,
      "auto_attack": true,
      "events": false,
      "abilities": [
@@ -19432,7 +19432,7 @@
     "provenance": "guess",
     "basis": "Spell4 \"Trash - ...\" rows (derived); which mob uses which is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the cadence is a guess",
     "encounter": {
-     "leash_range": 45.0,
+     "leash_range": 150.0,
      "auto_attack": true,
      "events": false,
      "abilities": [
@@ -19478,7 +19478,7 @@
     "provenance": "guess",
     "basis": "Spell4 \"Trash - ...\" rows (derived); which mob uses which is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the cadence is a guess",
     "encounter": {
-     "leash_range": 45.0,
+     "leash_range": 150.0,
      "auto_attack": true,
      "events": false,
      "abilities": [
@@ -19540,7 +19540,7 @@
     "provenance": "guess",
     "basis": "Spell4 \"Trash - ...\" rows (derived); which mob uses which is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the cadence is a guess",
     "encounter": {
-     "leash_range": 45.0,
+     "leash_range": 150.0,
      "auto_attack": true,
      "events": false,
      "abilities": [

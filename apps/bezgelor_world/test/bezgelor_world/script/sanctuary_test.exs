@@ -1333,7 +1333,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     end
   end
 
-  @wave_sizes %{1 => 3, 2 => 4, 3 => 3, 4 => 3}
+  @wave_sizes %{1 => 3, 2 => 4, 3 => 3, 4 => 2}
 
   describe "the Spiritual Revival" do
     test "the hub's air orbs throw a player on foot, and the second of a row throws on from the first's flight" do
@@ -1463,27 +1463,32 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       Instance.scripts(zone, {:signal_maps, "relics_placed", nil})
       assert eventually(fn -> public_events(zone)[202] end, 3_000), "the ritual event started"
       Instance.scripts(zone, {:signal_maps, "echo_spoken", nil})
+      # the Echo kneels and channels through it
+      assert_action(zone, {:cast, {:creature_id, 29_562}, 33_857, :self}, 3_000)
+      assert await_spell_start(33_857, 3_000)
 
       for n <- 1..4 do
         # the wave's creatures are the holdout copies (No XP), at the waves' places
         expected = @wave_sizes[n]
         assert eventually(fn -> length(wave_creatures(zone)) >= expected end, 5_000), "wave #{n}: #{expected} creatures, got #{inspect(wave_creatures(zone) |> Enum.map(& &1.entity.creature_id))}"
 
+        assert length(wave_creatures(zone)) == expected
         for c <- wave_creatures(zone), do: damage(zone, c.entity.guid, player, 1_000_000_000)
         buff = Enum.at([81_636, 81_637, 81_638, 81_639], n - 1)
         assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:apply_aura, ^player, ^buff}}, &1)) end, 5_000),
                "wave #{n} cleared? #{inspect(script_state(zone, "SanctuaryOfTheSwordmaiden"), limit: 20)} #{inspect(script_errors(zone), limit: 3)}"
-
-        if n < 4 do
-          # the totem charges, the next wave comes (shortened: the 50 s is the module attribute)
-          trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:charge, n}, nil])
-        end
       end
 
-      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:charge, 4}, nil])
+      # nobody waited for a totem: each wave came as the one before it was down
       assert eventually(fn -> match?(%{status: :success}, public_events(zone)[202]) end, 3_000), "the ritual is done"
       assert eventually(fn -> status_of(zone, 655) == :succeeded end, 3_000), "objective 655"
       assert status_of(zone, 2212) == :succeeded, "no wave was standing when its totem finished"
+
+      assert eventually(
+               fn -> creature_count(zone, 29_562, {4165.5, -786.6, -3427.7}, 10.0) == 0 end,
+               3_000
+             ),
+             "the Echo is Selene now"
 
       # her escort: the freed Selene starts in the hub, her door opens, and at the end of the walk she is the corrupted one
       assert eventually(fn -> status_of(zone, 662) == :active end, 3_000), "objective 662"
@@ -1498,6 +1503,25 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> status_of(zone, 662) == :succeeded and status_of(zone, 492) == :active end, 3_000)
       assert eventually(fn -> creature_count(zone, @selene, {4248.0, -785.0, -3312.0}, 5.0) == 1 end, 4_000), "Selene arrives"
       assert eventually(fn -> creature_count(zone, 29_479, {4240.0, -785.0, -3400.0}, 200.0) == 0 end, 3_000)
+    end
+
+    test "a wave comes all the way from its places to the group at the holders" do
+      zone = dungeon_zone()
+      at = {4170.0, -787.0, -3445.0}
+      join(zone, position: at)
+      begin_revival(zone)
+      assert eventually(fn -> length(wave_creatures(zone)) == 3 end, 5_000)
+      wave = for c <- wave_creatures(zone), do: c.entity.guid
+
+      near = fn guid ->
+        {x, _, z} = Instance.get_creature(zone, guid).entity.position
+        :math.sqrt((x - elem(at, 0)) ** 2 + (z - elem(at, 2)) ** 2) < 12.0
+      end
+
+      assert eventually(fn -> Enum.any?(wave, near) end, 12_000),
+             "none came: #{inspect(for g <- wave, do: Instance.get_creature(zone, g).entity.position)}"
+
+      assert script_errors(zone) == []
     end
 
     test "a wave still standing when its totem charges hurts the Echo, who cannot die, and loses 2212" do
@@ -1675,15 +1699,20 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     Instance.scripts(zone, {:signal_maps, "echo_spoken", nil})
   end
 
-  # Wave `n` comes, is killed, and its totem charges (the 50 s are not waited for).
-  defp clear_wave(zone, player, n, before_the_charge \\ fn -> :ok end) do
+  # Wave `n` comes and is killed, which charges its totem and brings the next.
+  defp clear_wave(zone, player, n, before_it_is_down \\ fn -> :ok end) do
     assert eventually(fn -> length(wave_creatures(zone)) >= @wave_sizes[n] end, 5_000),
            "wave #{n}"
 
-    for c <- wave_creatures(zone), do: damage(zone, c.entity.guid, player, 1_000_000_000)
-    assert eventually(fn -> wave_creatures(zone) == [] end, 5_000), "wave #{n} is down"
-    before_the_charge.()
-    trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:charge, n}, nil])
+    before_it_is_down.()
+    wave = for c <- wave_creatures(zone), do: c.entity.guid
+    for guid <- wave, do: damage(zone, guid, player, 1_000_000_000)
+
+    assert eventually(
+             fn -> not Enum.any?(wave_creatures(zone), &(&1.entity.guid in wave)) end,
+             5_000
+           ),
+           "wave #{n} is down"
   end
 
   defp wave_creatures(zone) do

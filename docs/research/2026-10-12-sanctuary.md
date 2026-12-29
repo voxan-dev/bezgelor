@@ -28,7 +28,7 @@ checklist below are brought up to it, the rest is the first pass.
 | Rayna Darkspeaker | 2 | the safe-spot markers (80442..80446) are not cast; the order of the wall variants is a guess; 1503 (Totem of Flame) fails when the totems' Righteous Fire (43610) hits a player before Rayna is down |
 | Spiritmother Selene | 2 | thresholds, durations and her armor are guesses; the light zones are 2 moving circles, Blackout is cast around her |
 | Seven minibosses (Torian, Khalee, Dareia, Moldjaw, Guardian, Demon, Ravager) | 2 | Blade Dance's blade auras, the Demon's summon (c32199) and Khalee's Tainted Radiance armor are not modelled |
-| The Spiritual Revival (event 202) | 2 | wave places, 50 s cadence and the Echo's damage are guesses |
+| The Spiritual Revival (event 202) | 2 | wave places, the 50 s limit of a wave and the Echo's damage are guesses |
 | Loot (F5, Group Prime / Superior tiers) | 1 | no dungeon tables exist in the client; the creatures have no model, so a ranked creature without one is a humanoid for loot (designed) |
 | Medals (points: bronze 3800 / silver 5000 / gold 6200, veteran gold 7100) | 2 | thresholds are a guess after two recorded runs |
 | Adventure branches | n/a | the dungeon has none; the wing of a run is drawn |

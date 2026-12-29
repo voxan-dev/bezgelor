@@ -25388,12 +25388,22 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   boss's relic and take the player to WL32019 in the hub.** Basis: [RL] (a
   teleporter spawns next to the Echo after each wing boss); the creatures and the
   hub anchor are derived, the wing-to-pad mapping and the direction are guesses.
-- **Spiritual Revival: four waves, one every 50 s, each with a totem that
-  charges when the next begins; a wave still alive when its totem finishes hurts
-  the Echo by 8% of her health per enemy (she cannot die, she is left with 1);
+- **Spiritual Revival: four waves, each on its way half a second after the one
+  before it is down; a wave still alive after 50 s charges its totem all the
+  same, brings the next and hurts the Echo by 8% of her health per enemy (she cannot die, she is left with 1);
   each cleared wave buffs the group (Prowess, Luck, Benevolence, Tenacity); with
   four totems charged and wave 4 down the ritual ends and Selene arrives.**
-  Basis: waves and buffs [W] and derived (Spell4 54578..54583 / 81636..81639);
+  Basis: buffs [W] and derived (Spell4 54578..54583 / 81636..81639); the waves'
+  creatures and pace are a veteran run's: 2 Deathbringers + Tactician
+  (https://youtu.be/GraHN30eqZ8?t=1922), 3 Crawlers + Elder Priestess
+  (https://youtu.be/GraHN30eqZ8?t=1945), 2 Slashers + Veteran Swordmaiden
+  (https://youtu.be/GraHN30eqZ8?t=1975), Mauler + Hive Defender
+  (https://youtu.be/GraHN30eqZ8?t=1996); [W] names Corruptors in waves 2
+  and 4. Each came the second the last of the one before fell, all four took
+  about 95 s. They run to the group at 12 m/s (guess, from the minimap's dots:
+  some 80 m in about 6 s) and follow for 150 m (ours). The Echo kneels and casts
+  33857 "Selene - Holdout Channel" (derived), again every 46 s (guess), and is
+  gone when Selene appears (guess). The same waves on normal,
   the 50 s, the damage, the no-death rule and that normal uses the smaller
   81636..81639 rows (veteran 54578..) are guesses. The spawn places are the unassigned
   anchors WL22786..22789. Challenge 2212 is lost by any damage to the Echo.

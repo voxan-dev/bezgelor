@@ -3580,7 +3580,7 @@
       "id": 202,
       "name": "Spiritual Revival (Sanctuary of the Swordmaiden)",
       "provenance": "guess",
-      "basis": "designed. Speak to Selene's Echo (678), then defend her while she charges four totems (677: one every 50 s, designed), a wave of the Revival (holdout creatures) with each: a wave not cleared when its totem finishes hurts the Echo. Each cleared wave gives a buff (Blademother's Prowess, Blademother's Luck, Vitara's Benevolence, Selene's Tenacity: Spell4 54578..54583 / 81636..81639, derived). The waves are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the timers and the Echo's damage are guesses. The map script drives it (Scripts.SanctuaryOfTheSwordmaiden).",
+      "basis": "designed. Speak to Selene's Echo (678), then defend her while she charges four totems (677), a wave of the Revival (holdout creatures) with each: the next comes as the one before is down (https://youtu.be/GraHN30eqZ8?t=1941, reference) or after 50 s (guess), and a wave still standing then hurts the Echo. Each cleared wave gives a buff (Blademother's Prowess, Blademother's Luck, Vitara's Benevolence, Selene's Tenacity: Spell4 54578..54583 / 81636..81639, derived). The waves are those of https://youtu.be/GraHN30eqZ8?t=1922 (reference); the timers and the Echo's damage are guesses. The map script drives it (Scripts.SanctuaryOfTheSwordmaiden).",
       "start": {
         "kind": "script"
       },

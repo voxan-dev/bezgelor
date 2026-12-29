@@ -19,9 +19,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       a teleporter pad (71112..71114) appears where a wing boss fell and takes
       the player back to the hub (on normal, whose hub is shut until Ondu is down, the first use of Skash's or Rayna's opens its way to the terrace);
     * the **Spiritual Revival** (event 202): placing the relics starts it; speaking
-      to Selene's Echo begins four waves of the Revival (holdout creatures), one
-      every 50 s while a totem charges; a wave not cleared when its totem
-      finishes hurts the Echo (she cannot die); each cleared wave gives the
+      to Selene's Echo begins four waves of the Revival (holdout creatures),
+      each as the one before it is down; a wave still standing after 50 s
+      hurts the Echo (she cannot die) and the next comes all the same; each cleared wave gives the
       group a buff; with all four totems charged and the last wave down the
       ritual is done and objective 655 completes;
     * the **escort** (662): the freed Selene walks from the hub through the door of her room, which opens for her; at the
@@ -249,14 +249,27 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     {4252.8, -786.0, -3470.0},
     {4250.9, -789.0, -3479.5}
   ]
+  # The longest a totem takes to charge (guess): a wave that is down charges it at once, as in retail
+  # (https://youtu.be/GraHN30eqZ8?t=1941: the next wave is on its way the second the last one of a wave falls).
   @charge_ms 50_000
+  # The waves come over from their places, some 80 m, in about 6 s (the red dots of the minimap, same recording at
+  # 31:59 to 32:05): faster than their models run (guess, to about 2 m/s).
+  @wave_speed 12.0
+  # Their places are 80 to 95 m from the holders, so they follow farther than the usual 40 m (their encounters'
+  # `leash_range` says the same).
+  @wave_leash 150.0
+  # "e489 - Selene - Holdout Channel" (derived): the Echo kneels (its caster visual 17162 is the kneel, model
+  # sequence 1628) and heals for 45 s; taken up again until the ritual is over (guess).
+  @holdout_channel 33_857
+  @channel_ms 46_000
   @echo_hurt_pct 0.08
-  # {holdout creature normal, veteran, count}
+  # {holdout creature normal, veteran, count}: what a veteran group meets, by the nameplates and the bodies left
+  # (https://youtu.be/GraHN30eqZ8?t=1922, 1945, 1975 and 1996); the same on normal (guess).
   @waves %{
     1 => [{72_983, 72_995, 2}, {72_987, 72_993, 1}],
-    2 => [{72_992, 73_001, 3}, {72_984, 72_997, 1}],
+    2 => [{72_986, 72_996, 3}, {72_984, 72_997, 1}],
     3 => [{72_990, 72_994, 2}, {72_985, 72_998, 1}],
-    4 => [{72_988, 72_999, 1}, {72_992, 73_001, 1}, {72_989, 73_000, 1}]
+    4 => [{72_988, 72_999, 1}, {72_989, 73_000, 1}]
   }
   # Blademother's Prowess, Blademother's Luck, Vitara's Benevolence, Selene's Tenacity: 81636..81639 on
   # normal (the smaller rows of the same names, guess), 54578/54579/54581/54583 on veteran.
@@ -621,7 +634,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   defp signal("echo_spoken", _data, %{ritual: :ready} = state, ctx) do
     mechanic(ctx, "revival", "selene", "started")
-    {[{:public_event, :activate, @ritual, 677}, {:timer, {:wave, 1}, 500}], %{state | ritual: :running}}
+
+    {[{:public_event, :activate, @ritual, 677}, {:timer, {:wave, 1}, 500}, {:timer, :holdout_channel, 0}], %{state | ritual: :running}}
   end
 
   defp signal("spore_thrown", %{player: player, hit: hit}, state, ctx), do: thrown(player, hit, state, ctx)
@@ -748,25 +762,34 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
       mechanic(ctx, "wave_#{n}", "selene", "spawned")
       Logger.info("[Dungeon] Sanctuary: Spiritual Revival wave #{n} (#{length(creatures)} creatures)", zone_id: elem(Context.zone(ctx), 0))
-      spawns ++ [{:timer, {:charge, n}, @charge_ms}]
+      wave = {:spawned, {:wave, n}}
+      spawns ++ [{:set_leash, wave, @wave_leash}, {:set_run_speed, wave, @wave_speed}, {:timer, {:charge, n}, @charge_ms}]
     end
   end
 
-  # Totem n has charged: the objective advances; a wave still standing hurts the Echo; the next wave comes.
+  def on_timer(:holdout_channel, _data, ctx) do
+    if state(ctx).ritual == :running,
+      do: [
+        {:cast, {:creature_id, @echo}, @holdout_channel, :self},
+        {:timer, :holdout_channel, @channel_ms}
+      ]
+  end
+
+  # Totem n has charged, by the clock: a wave still standing hurts the Echo, and the next one comes all the same.
+  # Nothing if its wave went down first and charged it (`wave_cleared/3`).
   def on_timer({:charge, n}, _data, ctx) do
     state = state(ctx)
 
-    if state.ritual == :running do
+    if state.ritual == :running and state.charged < n do
       standing = standing(ctx, n)
       {hurt, state} = echo_damage(state, standing, ctx)
-      state = %{state | charged: state.charged + 1}
-      next = if n < 4, do: [{:timer, {:wave, n + 1}, 500}], else: []
+      {charged, state} = charge(state, n)
 
       {lost, state} =
         if standing > 0, do: fail(state, @full_health, "the Echo was hurt (#{standing} enemies standing)", ctx), else: {[], state}
 
       {done, state} = done_check(state, ctx)
-      {[{:public_event, :advance, @ritual, 677, 1}] ++ hurt ++ lost ++ next ++ done, state}
+      {charged ++ hurt ++ lost ++ done, state}
     end
   end
 
@@ -847,6 +870,14 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   def on_timer(_name, _data, _ctx), do: :ok
 
+  # Totem n is charged: the objective advances and the next wave comes.
+  defp charge(%{charged: charged} = state, n) when charged >= n, do: {[], state}
+
+  defp charge(state, n) do
+    next = if n < 4, do: [{:timer, {:wave, n + 1}, 500}], else: []
+    {[{:public_event, :advance, @ritual, 677, 1}] ++ next, %{state | charged: n}}
+  end
+
   defp standing(ctx, n) do
     ctx
     |> Context.spawned({:wave, n})
@@ -917,10 +948,10 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       buffs = @buffs[if(state.difficulty == 1, do: :veteran, else: :normal)]
       buff = Enum.at(buffs, n - 1)
       mechanic(ctx, "wave_#{n}", "selene", "cleared")
-      state = %{state | cleared: MapSet.put(state.cleared, n)}
+      {charged, state} = charge(%{state | cleared: MapSet.put(state.cleared, n)}, n)
       {done, state} = done_check(state, ctx)
 
-      {for(p <- Context.players(ctx), p.alive?, do: {:apply_aura, p.guid, buff}) ++ done, state}
+      {for(p <- Context.players(ctx), p.alive?, do: {:apply_aura, p.guid, buff}) ++ charged ++ done, state}
     else
       _ -> :ok
     end
@@ -947,7 +978,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
       {[
          {:public_event, :complete, @ritual, :success},
-         {:public_event, :advance, @event, @ritual_objective, 1}
+         {:public_event, :advance, @event, @ritual_objective, 1},
+         # the Echo is Selene in the flesh from here on (guess: she is not seen beside her)
+         {:despawn, {:creature_id, @echo}}
        ] ++ win(state, @full_health) ++ escort(state) ++ helped, %{state | ritual: :done}}
     else
       {[], state}

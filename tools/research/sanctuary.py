@@ -561,7 +561,7 @@ def trash(tid, name, ids, spells, armor=None, note=None, auto=True, stationary=F
                             basis='Spell4 %s "%s": cast, telegraph and effects are the spell\'s own (derived); that this creature uses it is %s; first cast, repeat and target are guesses.'
                                   % (spell if not isinstance(spell, dict) else '/'.join(str(x) for x in spell.values()), nm,
                                      'from the guides (' + W + ', ' + RL + ', reference)'), **extra))
-    enc = {'leash_range': 45.0, 'auto_attack': auto, 'events': False, 'abilities': abilities,
+    enc = {'leash_range': 150.0, 'auto_attack': auto, 'events': False, 'abilities': abilities,
            'tuning': {'normal': {'damage_scale': DAMAGE_SCALE_NORMAL}},
            'phases': [ph(1, 100, 'one phase: trash has no thresholds', 'derived')]}
     if stationary:

@@ -82,9 +82,10 @@ Flow (reference, [W], [RL]; matching the objectives, derived):
    (PublicEvent 202, derived): talk to the Echo (678), defend her while she charges
    4 totems (677); 4 waves, each cleared wave gives a buff, and late waves stack
    when a totem finishes before its wave is dead (reference, [W]). Waves: (1) 2
-   Corrupted Deathbringers + 1 Skurge Tactician; (2) 3 Blighted Moldwood Corruptors
+   Corrupted Deathbringers + 1 Skurge Tactician; (2) 3 Blighted Moldwood Crawlers
    + 1 Corrupted Elder Priestess; (3) 2 Skurge Slashers + 1 Corrupted Veteran
-   Swordmaiden; (4) Mauler + Corruptor + Deathsting Hive Defender (reference, [W]).
+   Swordmaiden; (4) Mauler + Deathsting Hive Defender (reference, [C 32:02](https://youtu.be/GraHN30eqZ8?t=1922); [W] names
+   Corruptors in 2 and 4). A wave sets off as soon as the one before it is down.
    The four buffs are Blademother's Prowess, Blademother's Luck, Vitara's
    Benevolence and Selene's Tenacity (derived, Spell4 54578-54583).
 4. Escort Selene into the Sanctum (662) and kill Spiritmother Selene the Corrupted
