@@ -584,9 +584,9 @@
       "basis": "Creature2 43514 '[TS] e166 - Featherlight Totem - Hub' and Spell4 43331 'e166 - Featherlight - Hub - Torine Sanctuary': the same tag in their internal names, the air orbs between the platforms of the Sanctuary of the Swordmaiden's hub. The spell's ForcedMove (kind 11) throws 25 m along the player's facing, up an arc of 10 m, for whoever is not in combat (its Prerequisite 403). Retail: https://youtu.be/4IhmjnZMPHM?t=1357.",
       "trigger": {
         "radius": 3.0,
-        "center_height": 0.0,
+        "center_height": 5.0,
         "provenance": "guess",
-        "basis": "The rings round the orb in the recordings are about 3 m to each side; the unit has no body to measure."
+        "basis": "The rings round the orb in the recordings are about 3 m to each side; the unit has no body to measure. The orb is drawn about 5 m over the unit (a community tester's estimate in the client): its effect (VisualEffect 23302, scale 4) hangs on attachment 9 of the invisible model, at the creature's scale 3."
       }
     },
     {"creature_id": 68923, "spell4_id": 78054, "kind": "shop_speed_pad", "script_opened": true, "on_foot": true, "trigger": {"radius": 0.7, "center_height": 0.0, "provenance": "derived", "basis": "Spell4 80273 (the pad's Speed Boost Aura) has telegraphs 15180 and 15181, circles of radius 0.2 m (param00). The player's hit radius is 0.5 m, so 0.2 + 0.5 = 0.7 m: a touch. Centred on the spawn point on the ground."}, "provenance": "derived", "basis": "Creature2 68923 (Shop/Drop speed pad). Its aura Spell4 80273 sits on the pad (effect 212413, type 17, target flag 1 = the caster; effect 212414, type 81 RavelSignal, target flag 4 = everybody in the telegraph). A shopper who touches the 0.7 m trigger sets off the signal, and the rider gets Spell4 78054 (type 11, property 100, 1.5 for 5 s) cast on itself, as the other on-foot pads do. Derived from those rows; the closed-station gating is the Shop's."},

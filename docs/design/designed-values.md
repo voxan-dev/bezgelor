@@ -25347,7 +25347,8 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   throws 25 m along the facing up an arc of 10 m, out of combat only (derived). Which gaps have them, and that a row of two
   or three hangs over some: reference (https://youtu.be/5E-aCD8zy0k?t=2370 to 2505, https://youtu.be/4IhmjnZMPHM?t=1342 to
   1465, https://youtu.be/0FZhfBwTlug?t=811 to 868). The places are read off the recordings' minimaps, about 5 m; the heights (2 m over the edge, 8 to 9 m between two)
-  and the trigger of 3 m are guesses. The north-west of the hub is on no recording and has none. Status: designed.
+  and the trigger of 3 m are guesses. The orb is drawn on an invisible unit's attachment about 5 m over it (a community
+  tester's estimate in the client), so the units stand 5 m lower and `center_height` 5 puts the trigger on the orb. The north-west of the hub is on no recording and has none. Status: designed.
 - **The third relic takes the air orbs away, and from then on the dead wake beside the relic holders** (4190, -786, -3433;
   `routes.holocrypts`). Basis: reference (https://youtu.be/0FZhfBwTlug?t=867: the last orb fades as the tracker goes to 3/3, a
   player writes "both of you jump off again and wait for rez", and who then falls wakes there). Before that, with Ondu

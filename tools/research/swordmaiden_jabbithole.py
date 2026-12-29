@@ -291,7 +291,9 @@ TOTEMS = 8  # objective 499's count (derived)
 # way over the gap (x, z, x, z), [(metres along it, height)]): the way is the player's, measured by laying the recording's
 # minimap over the zone map (about 5 m), the gaps on it are those of the client's platforms (collision meshes of
 # Map/TorineDungeon). A gap has one orb or a row of two or three (as in the recordings): the first about 4 m off the edge and
-# 2 m over it, the next ones where the throw of the one before passes (about 8 to 9 m higher).
+# 2 m over it, the next ones where the throw of the one before passes (about 8 to 9 m higher). The heights are those of the orb a
+# player sees: it is drawn on the chest of an invisible unit three times a man's size, so the unit itself stands ORB_RISE lower.
+ORB_RISE = 5.0
 RUN_A, RUN_E, RUN_F = '4IhmjnZMPHM', '5E-aCD8zy0k', '0FZhfBwTlug'
 ORBS = [
     (RUN_A, 1342, (4243, -2985, 4243, -3037), [(8, -818)]),
@@ -572,12 +574,13 @@ def object_spawns(by_name, gorgers):
             part = along / math.hypot(x1 - x0, z1 - z0)
             out.append(phased({
                 'id': 'ssm-orb-%d-%d' % (i + 1, n + 1), 'creature_id': {N: 43514}, 'name': 'Featherlight Totem',
-                'position': [round(x0 + (x1 - x0) * part, 1), float(y), round(z0 + (z1 - z0) * part, 1)], 'yaw': 0.0,
+                'position': [round(x0 + (x1 - x0) * part, 1), y - ORB_RISE, round(z0 + (z1 - z0) * part, 1)], 'yaw': 0.0,
                 'role': 'object', 'entity_type': 10, 'keep_height': True, 'faction1': 219, 'faction2': 219, 'provenance': 'guess',
                 'basis': 'Creature2 43514 "[TS] e166 - Featherlight Totem - Hub" (derived; creation type 10), an air orb that throws '
                          'players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: '
                          'https://youtu.be/%s?t=%d (reference), its edges and heights the client\'s collision meshes (derived). The '
-                         'place is measured from the recording\'s minimap, to about 5 m, and set where the throws pass (guess).'
+                         'place is measured from the recording\'s minimap, to about 5 m, and set where the throws pass (guess). '
+                         'The unit stands 5 m under the orb it shows (guess: a community tester\'s estimate in the client).'
                          % (video, at)}, HUB))
     for i, g in enumerate(gorgers):
         x, y, z = SPORES[g['id']]

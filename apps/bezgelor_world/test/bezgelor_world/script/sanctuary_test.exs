@@ -1358,7 +1358,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
         )
 
       assert creature_count(zone, 43_514, first, 15.0) == 2
-      player = join(zone, position: {x1, y1, z1 + 9.0})
+      player = join(zone, position: {x1, y1 + 5.0, z1 + 9.0})
       collect_packets(300)
 
       # what each cast hands the client: the units whose ForcedMove 11 it lists
@@ -1367,8 +1367,9 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       :erlang.trace(GenServer.whereis(Instance.via_tuple(elem(zone, 0), elem(zone, 1))), true, [:call])
       on_exit(fn -> :erlang.trace_pattern({support, :apply, 9}, false, []) end)
 
-      for at <- [first, second] do
-        Instance.player_moved(zone, player, at, nil)
+      # a player touches the orb it sees, 5 m over the unit
+      for {x, y, z} <- [first, second] do
+        Instance.player_moved(zone, player, {x, y + 5.0, z}, nil)
         await_packet(:server_spell_go, 5_000)
         assert_receive {:trace, _, :return_from, {^support, :apply, 9}, {targets, _, _}}, 5_000
         assert [{^player, [%{entry: %{spellId: 43_331, dataBits00: 11}}]}] = for(t <- targets, do: {t.unit.guid, t.effects})
