@@ -390,6 +390,12 @@ ADDED_BASIS = ('Designed, not retail: nothing stood at this camp in retail (a co
                'walk past them. The Clawsisters count for objective 495, which can make a Temple run a little faster.')
 
 
+# A single Clawsister across from the camp, which the tester takes for not retail's either.
+DOUBTED = {'ssm-single-5'}
+DOUBTED_BASIS = ('Designed, probably not retail: a community tester put it here and takes it for not one of retail\'s. It counts '
+                 'for objective 495.')
+
+
 def tester_spawns():
     def spawn(sid, name, pos, yaw, pack, basis, phase=0):
         normal, veteran, faction = TRASH[name]
@@ -399,6 +405,8 @@ def tester_spawns():
             s['pack'] = pack
         if sid in ADDED:
             s.update(provenance='guess', basis=ADDED_BASIS)
+        if sid in DOUBTED:
+            s.update(provenance='guess', basis=DOUBTED_BASIS)
         if phase == EITHER:
             s['phase'] = phase
         return phased(s, phase) if phase in WING else s

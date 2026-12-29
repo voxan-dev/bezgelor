@@ -25313,6 +25313,7 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **The camp at the first fire has seven creatures retail did not have** (`ADDED`: two Clawsisters with two Predators each
   and a Clawsister alone, around (4165, -4128)). A community tester put them there because the place looked empty; groups
   can leave them standing. The Clawsisters count for objective 495, so a Temple run can be a little faster than retail's.
+  The single Clawsister across from it at (4363, -4120) is probably not retail's either (`DOUBTED`, the tester).
   Basis: designed, no retail source. Status: designed.
 - **24 Chimes (52378 / 71126) hang in six rows of four on the Approach** (`CHIMES`). Basis: reference (the tester; rows 1,
   3 and 4 have sightings of the archive within 2 m). Who hits one takes Percussion (54613) and Resonance (54609), at most
