@@ -44,7 +44,7 @@ defmodule BezgelorWorld.Scripts.DungeonFinale do
     * `shots` - the camera's shots in order, each with its side (1 right, -1 left): `BezgelorWorld.Cinematic.DungeonFinale`
     * `boss` - `%{creature:, scale:, effects:}`: who plays it, and the boss's own glow (VisualEffect)
     * `strikes` - `[{at, spell}]` (ms into the film), each at one of the five
-    * `real` - the dungeon's own boss (Creature2, normal and veteran)
+    * `real` - the dungeon's own boss (Creature2, normal and veteran), and others who would be in the picture
     * `film` - the cinematic
   """
   @type stage :: map()
@@ -284,37 +284,36 @@ defmodule BezgelorWorld.Scripts.DungeonFinale do
     },
     1271 => %{
       tier: 5,
-      center: {4_262.0, -786.0, -3_354.0},
-      ahead: 20,
+      # On the pavement of the terrace.
+      center: {4_245.0, -785.46, -3_278.0},
+      ahead: 350,
       reach: 2.0,
       height: 5.5,
       near: [
-        {-3.2, 0.0, -0.2},
-        {-2.2, 0.0, -2.3},
-        {0.0, 0.0, -3.2},
-        {2.2, 0.0, -2.3},
-        {3.2, 0.0, -0.2},
+        {-3.2, -0.01, -0.2},
+        {-2.2, 0.01, -2.3},
+        {0.0, 0.03, -3.2},
+        {2.2, 0.03, -2.3},
+        {3.2, 0.01, -0.2},
         {-4.6, 0.0, -1.5},
-        {-3.3, 0.0, -3.5},
-        {-1.2, 0.0, -4.7},
-        {1.2, 0.0, -4.7},
-        {3.3, 0.0, -3.5},
-        {4.6, 0.0, -1.5}
+        {-3.3, 0.02, -3.5},
+        {-1.2, 0.04, -4.7},
+        {1.2, 0.05, -4.7},
+        {3.3, 0.05, -3.5},
+        {4.6, 0.03, -1.5}
       ],
       far: [
-        {-4.4, 0.0, -4.9},
-        {-2.3, 0.0, -6.2},
-        {0.0, 0.0, -6.6},
-        {2.3, 0.0, -6.2},
-        {4.4, 0.0, -4.9},
-        {5.9, 0.0, -3.0},
-        {-5.5, 0.0, -6.8},
-        {-3.5, 0.0, -8.1},
-        {-1.2, 0.0, -8.7},
-        {1.2, 0.0, -8.7},
-        {3.5, 0.0, -8.1},
-        {5.5, 0.0, -6.8},
-        {7.2, 0.0, -5.1}
+        {-2.3, 0.22, -6.2},
+        {0.0, 0.07, -6.6},
+        {2.3, 0.07, -6.2},
+        {4.4, 0.07, -4.9},
+        {5.9, 0.05, -3.0},
+        {-5.5, 0.21, -6.8},
+        {-1.2, 0.08, -8.7},
+        {1.2, 0.09, -8.7},
+        {3.5, 0.10, -8.1},
+        {5.5, 0.09, -6.8},
+        {7.2, 0.08, -5.1}
       ],
       shots: [{:line, -1}, {:wide, 1}, {:low, -1}, {:last, 1}],
       # Her body, outfit and sword on a Creature2 of 1.6 of the model; hers is 3.0.
@@ -327,7 +326,8 @@ defmodule BezgelorWorld.Scripts.DungeonFinale do
         {5_900, 42_534},
         {7_500, 42_379}
       ],
-      real: [28_735, 28_736],
+      # Selene, and the Moldwood Maulers and Corrupted Veteran Swordmaidens round the terrace.
+      real: [28_735, 28_736, 29_310, 29_311, 29_266, 29_267],
       film: BezgelorWorld.Cinematic.DungeonFinale.SanctuaryOfTheSwordmaiden
     },
     2980 => %{
