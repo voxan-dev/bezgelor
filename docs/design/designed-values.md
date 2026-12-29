@@ -9546,6 +9546,17 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   faces as the spline's first travelled node does. Where: `designed_lifts.json`. Provenance guess (the movement and
   33523's place), reference (the units, their splines, three captured places). Status: designed; not yet tried in a client.
 
+- **Lifts: Skullcano's Redmoon Hauling Platform (2026-12-22).** Creature2 25365 ("[SK] e372 - Redmoon Hauling
+  Platform") has CreationType 11; it was spawned as an ordinary object, which players fall through and which never
+  moved. The client's Spline2 7037 (world 1263) starts at the marker of its objective 372 (WorldLocation2 18879) and
+  flies to the Redmoon camp in 22.0 s, turning from 77.8 to 13.7 degrees by its nodes' facings (derived). Retail: it
+  leaves once the whole group is aboard (https://www.youtube.com/watch?v=fbCG4jB6G2U&t=696s, reference). Three options
+  of a lift record, all off for the other lifts: `locked` (it waits for its instance's script, the action
+  `{:lift, creature_id, :go}`), `turns` (SetRotationSpline beside the position), `band_above` (6 m: its deck lies 3 to
+  4 m above the unit's origin). Chosen: it leaves 3 s after everyone is aboard; after that flight the Arboretum
+  lift's rules apply (back after 15 s with nobody aboard, called by standing at a landing), so a player who died gets
+  across. `reach` 9 m is the size of its deck. An instance now loads the lifts of its world (`Zone.InstanceHooks`).
+  Status: designed; not yet tried in a client.
 - **Lifts: the Elder Vault's platform, "Hacking the Grid" (2026-12-13, player report 2515).** The Explorer vista
   "SURVEILLANCE: Hacking the Grid" (1340, Levian Bay, world 1387) needs the upper floor of The Elder Vault (the vista,
   WorldLocation2 20055, at y -1309.2), about 21 m above its Platform Control Panel (Creature2 48259, captured at
@@ -16100,8 +16111,25 @@ spawn carries its own label and basis.
 - **The branch (339 Molten Chasm / 340 Molten Cavern) is chosen at random when
   Thunderfoot dies; `!script signal branch_chasm|branch_cavern` forces it.** Basis:
   guess (the research does not know whether retail chose by the group or at
-  random; the two Branch Doors are objectives 339 and 340). Where:
+  random; the two paths are objectives 339 and 340). Where:
   `Scripts.Skullcano`. Status: designed.
+- **The gates (2026-12-22): the two paths and Mordechai's arena are shut by gates of the client's own map (props
+  1138023, 1138004 and 1383494), each opened by a door unit bound to it (`active_prop_id`): the "Cave Door" 32942 for
+  both paths, 32943 for Mordechai.** Basis: derived (props, places, the door units), guess (32942 at the chasm's gate).
+  The units the path selectors name (24695 and 24694) are drawn as monitors and open nothing; they are not spawned
+  any more. Where: `doors` of `skullcano.json`.
+- **The tracker (2026-12-22) follows retail's after the free-to-play patch.** Start: Tugga, Thunderfoot, the Lopp,
+  Deathless, the timer bonus. Thunderfoot dead: the chasm's crossing with Laveka's challenge, or in the cavern first
+  362 "Find Chief Kaskalak" (everyone, within 10 m: guess), then his escort with the heat challenge. Path crossed:
+  Octog, 334, 336; what was left on the path and the Lopp go. Octog dead: 372, everyone on the platform. Aboard: 376,
+  440, 365; 336 goes. Gruh'ar dead: the ten minutes (841), at the latest at the Terraformer. Terraformer reached (zone
+  1912, or 45 m from Mordechai's marker: guess): Mordechai. The bosses' challenges 941-944 are shown from veteran on,
+  each from its boss's pull; Kill Enemies (5345), the essences and lava cores (337 / 338) and the shiny objects (333,
+  on entering zone 1692) are shown on prime (`prime_level` above 0). Basis: reference, videos
+  https://www.youtube.com/watch?v=TeImta1Dn2s (normal), https://www.youtube.com/watch?v=fbCG4jB6G2U (normal),
+  https://www.youtube.com/watch?v=wQER8kemrgw, https://www.youtube.com/watch?v=eIXyhPeoxqo and
+  https://www.youtube.com/watch?v=uU2DkevB5dA (prime), and a community tester. Chosen: a run that is not asked for a prime goal is given
+  its points at the end, so the medal thresholds stay. Where: event 148, `Scripts.Skullcano`. Status: designed.
 - **The path's creatures are the event's phase 1 (chasm) or 2 (cavern), spawned
   when 339 / 340 succeed; the other path's creatures never exist.** Basis: designed
   (saves the zone from an unreachable area's creatures). Where: `phase_on` of
@@ -16113,8 +16141,8 @@ spawn carries its own label and basis.
   (optional boss); 942: a Seismic Tremor hit a player who was not in the air; 943:
   Octog died with fewer than ten Broken Armor; 944: a player was blinded by the
   overcharge, or an overload did not blind Mordechai; 841: the objective's own
-  600 s timer (derived failureTimeMs) started when Mordechai is pulled, passed
-  by his death. Objectives 820, 362, 372, 376, 364, 1989 and 5179 (no points)
+  600 s timer (derived failureTimeMs) started when Gruh'ar dies, passed
+  by Mordechai's death. Objectives 820, 364, 1989 and 5179 (no points)
   are not built. Basis: derived objectives, designed scripts. Status: designed.
 - **The timer bonus (3203) is earned when Mordechai falls within 45 minutes of
   the zone loading** (derived: the objective's text; the clock starts at the load,
@@ -16158,6 +16186,10 @@ spawn carries its own label and basis.
   50%), the spores in the second half, three Moodies on veteran.** Basis: derived
   spells, reference mechanics, guess the geometry, heights and numbers (the jump is
   a question for the client). Where: `Skullcano.Thunderfoot`.
+- **Thunderfoot's place and meal (2026-12-22): he stands in the middle of his floor (114, -494) before a Colossal
+  Mushroom, one of the two of the pull, bent over it (StandState 3), and gets up when he is pulled.** Basis: reference
+  (https://www.youtube.com/watch?v=TeImta1Dn2s&t=190s; Jabbithole's sightings for the place), guess the mushroom's
+  anchor (WorldLocation2 30327) and that State0 of his model is that pose. Where: `Skullcano.Thunderfoot`.
 - **Octog: he has no interrupt armor except 1 while he casts Shred, which always
   follows Hookshot 2.2 s later on the player pulled, until the 2.5 s Multiphase cast
   completes (`on_cast_completed`; the 5.6 s window of the guides' "cast + 3 s channel"
@@ -16186,14 +16218,14 @@ spawn carries its own label and basis.
   kills; Molten Gold falls on two players every 9 s. The overcharge (every 42 s in the boss
   phases): a warning, 6 s later whoever looks within 80 degrees of the Terraformer is blinded
   (63397), a tenth of everyone's health is lost, and if he looks at it he is blinded
-  and stands still 5 s. The Terraformer stands at the unassigned anchor WL26951 (128 m
-  radius) as the arena's centre.** Basis: derived spells, texts and the Moment of
+  and stands still 5 s. The Terraformer stands at the unassigned anchor WL26952, 5 m from the
+  machine of the client's own map (until 2026-12-22 WL26951, 30 m off).** Basis: derived spells, texts and the Moment of
   Opportunity, reference mechanics, guess the geometry (the client has no rotating
   telegraph), thresholds, durations and the facing test (the client's yaw
   convention is assumed). Where: `Skullcano.Mordechai`.
 - **The Molten Cavern: Kaskalak walks a route of the lava tube's unassigned anchors
   (the order is a guess) at 3.5 m/s when a player is within 30 m, waits otherwise, starts
-  when one comes within 15 m; a player more than 10 m from him gains heat and, after 4 s,
+  when everyone has found him (362); a player more than 10 m from him gains heat and, after 4 s,
   loses 6% of their health a second (Molten Heat, whose own coefficient is 0).
   Vents and cave-ins are creatures with their spells; the arrival finishes 328.** Basis:
   derived places and spells, reference mechanics, guess the numbers. Where: `Scripts.Skullcano`.

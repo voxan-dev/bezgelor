@@ -18,6 +18,11 @@ defmodule BezgelorWorld.Scripts.Skullcano.Thunderfoot do
       a player hit who was not airborne tells the map script (`tremor_hit`,
       challenge 942 "Jump... Jump Around").
 
+    * **Before the pull** he sits at a Colossal Mushroom and eats it (retail videos), one of the two that
+      stand in his arena at the pull. His model has no eating emote; State0 (StandState 3) is the
+      only idle look of its own besides the plain one (guess). He gets up when he is pulled and goes back to
+      his meal after a reset.
+
   Signals: `boss_engaged` / `boss_reset` / `boss_down` (the JSON's), `tremor_hit` to the
   map. Events: `encounter.mechanic`.
   """
@@ -36,11 +41,38 @@ defmodule BezgelorWorld.Scripts.Skullcano.Thunderfoot do
   @pound_reach 16.0
   @pulverize_reach 15.0
   @jump_clearance 0.8
+  # The mushroom he eats: the unassigned anchor WorldLocation2 30327, 7 m from him (derived place, use a guess).
+  @meal {120.32, -923.35, -491.32}
+  @meal_opts [tag: "mushrooms", faction: 856]
+  @eating 3
+  @standing 0
 
   @impl true
   def on_load(ctx) do
-    Encounter.chain(super(ctx), ctx, fn ctx -> {[], Map.merge(state(ctx), %{baseline: %{}, aimed: nil})} end)
+    Encounter.chain(super(ctx), ctx, fn ctx ->
+      {eat(), Map.merge(state(ctx), %{baseline: %{}, aimed: nil})}
+    end)
   end
+
+  @impl true
+  def on_enter_combat(target, ctx),
+    do:
+      Encounter.chain(super(target, ctx), ctx, fn _ctx ->
+        [{:stand_state, :self, @standing, 0, :held}]
+      end)
+
+  # The reset has taken the mushrooms away (the encounter's `on_reset`): back to a fresh one.
+  @impl true
+  def on_reset(ctx),
+    do:
+      Encounter.chain(super(ctx), ctx, fn _ctx ->
+        [{:despawn, {:spawned, "mushrooms"}} | eat()]
+      end)
+
+  @doc "The place of the mushroom he eats."
+  def meal, do: @meal
+
+  defp eat, do: [{:spawn, @mushroom, @meal, @meal_opts}, {:stand_state, :self, @eating, 0, :held}]
 
   # An attack that is followed by a tremor: remember where the players stood and where it was aimed.
   @impl true

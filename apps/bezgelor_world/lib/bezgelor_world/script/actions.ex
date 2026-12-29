@@ -145,6 +145,8 @@ defmodule BezgelorWorld.Script.Actions do
       scripted kill)
     * `{:door, who, :open | :close}` - a door's StandState (State1 open, State0
       closed; NF `DoorEntity`)
+    * `{:lift, creature_id, :go}` - the zone's lifts of that Creature2 (`Zone.Lifts`) go to their other end; one the
+      data keeps `locked` is unlocked for good (Skullcano's hauling platform, once the group is aboard)
     * `{:stand_state, who, state, emote_id}` - a StandState with the Emotes row whose animation it holds
     * `{:stand_state, who, state, emote_id, :held}` - the same, and the unit keeps it: a player who
       comes into view later is sent it too (a trap that lies in the ground until it springs)

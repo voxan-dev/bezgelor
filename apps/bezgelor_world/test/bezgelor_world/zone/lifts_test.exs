@@ -253,6 +253,88 @@ defmodule BezgelorWorld.Zone.LiftsTest do
     end
   end
 
+  describe "a lift its script sends (Skullcano's hauling platform)" do
+    defp platform do
+      {:ok, lift} = Lifts.build(0x4000_0002, hd(Lifts.for_world(1263)))
+      lift
+    end
+
+    test "its spline runs from the marker of objective 372 to the Redmoon camp in 22 s, turning on the way" do
+      lift = platform()
+      {:ok, marker} = BezgelorData.get_world_location(18_879)
+      assert dist(lift.bottom, {marker.position0, marker.position1, marker.position2}) < 0.1
+      assert dist(lift.top, {-1271.46, -725.35, -794.89}) < 0.1
+      assert_in_delta lift.up.cycle_ms, 22_000.0, 50.0
+      assert_in_delta Lifts.yaw(lift, 0), 1.358, 0.01
+      assert_in_delta Lifts.yaw(%{lift | at: :top}, 0), 0.239, 0.01
+      # the unit is placed as the spline starts
+      assert_in_delta hd(hd(Lifts.for_world(1263))["rotation"]), Lifts.yaw(lift, 0), 0.01
+    end
+
+    test "a player on it does not start it; sent off it leaves with its turn and faces as it arrives; then it can be called" do
+      {x, y, z} = platform().bottom
+      # on the deck, 4 m above the unit's origin, 8 m from its middle
+      aboard = %{1 => {x + 8.0, y + 4.0, z}}
+      [spawn_def] = Lifts.spawn_defs(1263)
+      {1, cs} = Creatures.load_spawns(Creatures.new(1263), spawns: [spawn_def])
+      state = %{zone_creatures: cs, lifts: Lifts.index(cs), players: MapSet.new(), entities: %{}}
+      assert %{at: :bottom, locked: true} = the_lift(state)
+
+      {state, sent} = tick_state(state, aboard, [0, 1_500, 60_000])
+      assert sent == []
+
+      me = self()
+
+      state =
+        Lifts.send_off(state, 25_365, 60_000, fn _guid, commands ->
+          send(me, {:sent, commands})
+        end)
+
+      assert [
+               [
+                 _,
+                 _,
+                 %{type: :set_rotation_spline, spline_id: 7037, mode: 0},
+                 %{type: :set_position_spline, spline_id: 7037, mode: 0}
+               ]
+             ] = drain()
+
+      [creature] = Map.values(state.zone_creatures.creatures)
+      assert_in_delta elem(creature.entity.rotation, 0), 0.239, 0.01
+
+      # a second order during the trip changes nothing
+      assert Lifts.send_off(state, 25_365, 61_000, fn _guid, commands ->
+               send(me, {:sent, commands})
+             end) == state
+
+      assert drain() == []
+
+      {state, _} = tick_state(state, %{}, [82_100])
+      assert %{at: :top, locked: false} = the_lift(state)
+
+      # a late player at the first landing calls it back
+      {state, sent} = tick_state(state, aboard, [86_200, 87_800])
+
+      assert [
+               [
+                 _,
+                 _,
+                 %{type: :set_rotation_spline, mode: 3},
+                 %{type: :set_position_spline, mode: 3}
+               ]
+             ] = sent
+
+      assert %{moving: %{to: :bottom}} = the_lift(state)
+    end
+
+    test "the other lifts keep their band: 4 m above one is not aboard, and their trips do not turn" do
+      lift = lift()
+      {l, nil} = Lifts.step(lift, 0, %{1 => at(lift, 4.0)})
+      assert l.waiting == %{}
+      refute Enum.any?(Lifts.trip_commands(lift.up), &(&1.type == :set_rotation_spline))
+    end
+  end
+
   defp the_lift(state), do: state |> Lifts.lifts() |> Map.values() |> hd()
 
   # Runs the zone's tick at each of `times` on a state holding `lift` (or an earlier state) and the

@@ -133,15 +133,15 @@ def A(wl):
 
 START = A(17870)
 TUGGA = A(18090)
-THUNDERFOOT = A(18091)
+THUNDERFOOT = A(18091)            # objective 322's marker, at the way in (the trash before him); he stands at THUNDERFOOT_AT
+THUNDERFOOT_AT = [114.0, -923.4, -494.0]
 OCTOG = A(18092)
 MORDECHAI = A(18093)
 CAVERN = A(18110)
 CHASM = A(18109)
 KASKALAK = A(18273)
 GRUHAR = A(19718)
-ARENA = A(26951)                  # the unassigned anchor of 128 m radius around the Terraformer's floor (guess: its centre)
-TERRAFORMER = ARENA
+TERRAFORMER = A(26952)            # the unassigned anchor beside the client map's own machine (guess that it is the unit's)
 FOE_CAMP = A(18124)               # unassigned, 160 m radius between Tugga and Thunderfoot (guess: the Foe Sack camp)
 ENTRENCH = A(18120)
 SHIPPING = A(18127)
@@ -238,7 +238,8 @@ def tugga_totem_kit():
 
 
 def thunderfoot_script():
-    mushrooms_first = [{'spawn': 33071, 'at': MUSHROOM_POINTS[:2], 'tag': 'mushrooms', 'faction': 856, 'level': LEVEL}]
+    # (the second of the two at the pull is the one he eats: Scripts.Skullcano.Thunderfoot)
+    mushrooms_first = [{'spawn': 33071, 'at': MUSHROOM_POINTS[:1], 'tag': 'mushrooms', 'faction': 856, 'level': LEVEL}]
     mushroom_more = [{'spawn': 33071, 'count': 1, 'radius': 18.0, 'tag': 'mushrooms', 'faction': 856, 'level': LEVEL}]
     spores = [{'spawn': nv(33079, 59974), 'count': 2, 'radius': 14.0, 'tag': 'spores', 'faction': 242, 'level': LEVEL}]
     moodies = [{'spawn': 33172, 'at': MOODIE_POINTS, 'tag': 'moodies', 'faction': 868, 'level': LEVEL}]
@@ -727,6 +728,44 @@ ROUTES = {
     },
 }
 
+# The gates of the client's own map that the door units speak for (the script opens one by its key). The hauling platform
+# is a lift: designed_lifts.json.
+DOORS = [{'key': 'chasm',
+  'creature_id': 32942,
+  'name': 'Chasm Branch Gate',
+  'opens_on_objective': 339,
+  'position': [104.7, -920.49, -552.07],
+  'yaw': -137.8,
+  'active_prop_id': 1138023,
+  'basis': 'Creature2 32942 "[SK] e340 - Cave Door" is the door unit (creation type 4, invisible) that speaks for a gate of the client\'s own map '
+           "(`active_prop_id`), prop 1138023, whose model opens and closes with the unit. Place and yaw: that prop's. The units the path selectors "
+           'name (24695, 24694) are drawn as monitors (PRP_Monitor_Marauder_000), no Jabbithole player ever recorded one, and none opens the way, so '
+           'they are not spawned. That the same unit serves this gate too is a guess: the tables name none for it. Closed until Thunderfoot is down; '
+           'the script opens the gate of the chosen path.',
+  'provenance': 'guess'},
+ {'key': 'cavern',
+  'creature_id': 32942,
+  'name': 'Cave Branch Gate',
+  'opens_on_objective': 340,
+  'position': [74.88, -921.86, -534.23],
+  'yaw': -96.3,
+  'active_prop_id': 1138004,
+  'basis': 'Creature2 32942 "[SK] e340 - Cave Door" is the door unit (creation type 4, invisible) that speaks for a gate of the client\'s own map '
+           "(`active_prop_id`), prop 1138004, whose model opens and closes with the unit. Place and yaw: that prop's. The units the path selectors "
+           'name (24695, 24694) are drawn as monitors (PRP_Monitor_Marauder_000), no Jabbithole player ever recorded one, and none opens the way, so '
+           'they are not spawned. Closed until Thunderfoot is down; the script opens the gate of the chosen path.',
+  'provenance': 'derived'},
+ {'key': 'mordechai',
+  'creature_id': 32943,
+  'name': 'Mordechai Door',
+  'opens_on_objective': 323,
+  'position': [-834.74, -697.6, -463.94],
+  'yaw': -86.1,
+  'active_prop_id': 1383494,
+  'basis': 'Creature2 32943 "[SK] e324 - Mordechai Redmoon - Door", bound to the round door of the client\'s own map at the arena\'s entrance (prop '
+           "1383494): place and yaw are that prop's. Closed until Bosun Octog is down (guess).",
+  'provenance': 'derived'}]
+
 ENTRANCES = [
     {'kind': 'open_world_portal', 'label': 'Travel to Skullcano (Whitevale)', 'world_id': 51, 'creature_id': 32444,
      'instance_portal_id': 28, 'position': [3383.78, -949.58, -390.75], 'yaw': -62.0, 'source': 'derived',
@@ -750,20 +789,21 @@ REDMOON = [37751, 24578, 24579, 24580, 24581, 24618, 37752, 24913, 24914, 24916,
 EVENT_148 = {
     'id': 148,
     'name': 'No Merrier Place Than Hell (Skullcano, world 1263)',
-    'label': ('designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order '
-              '(Thunderfoot, a branch, Octog, Mordechai) follows ' + SCW + ' and the anchors. Medals by points like the other dungeons: bosses 3 x 500 = 1500; '
-              'optionals 321 Tugga 500, 440 Gruh\'ar 500, six of 300 (333, 334, 335, 336, 365 and the path\'s own 337 or 338) and Kill Enemies 5345 2000 = 4800; '
-              'the timer bonus 3203 2500; challenges 300 each: 841, 941-944 and the path\'s 838 or 839 = 1800 (840 has no points in the table). The two paths are worth '
-              'the same, so the thresholds do not depend on the branch (guess: bronze = every boss and optional, the launch rule of ' + SCW + '): bronze 6300; '
-              'silver 8800 = bronze + the 45-minute bonus; gold 10600 = silver + the challenges. The branch (339 Chasm / 340 Cavern) is chosen at random when Thunderfoot dies (the '
-              'research does not know how retail chose; guess) and its objectives, the other path\'s challenge failing, follow.'),
+    'label': "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order is that of the retail trackers after the free-to-play patch, read from videos (https://www.youtube.com/watch?v=fbCG4jB6G2U normal, https://www.youtube.com/watch?v=wQER8kemrgw and https://www.youtube.com/watch?v=eIXyhPeoxqo veteran, https://www.youtube.com/watch?v=uU2DkevB5dA prime): Thunderfoot, his branch, the way across, Bosun Octog with the prisoners and the marauders, everyone on the hauling platform, the way to the Terraformer with Gruh'ar and the missile consoles, Mordechai. On the cavern path everyone first has to find Chief Kaskalak (362, https://www.youtube.com/watch?v=TeImta1Dn2s&t=345s, normal); he is found within the 10 m of his heat field (guess), then the escort begins; 820 (speak to him) is on no tracker and stays closed. Which objective opens when is told in Scripts.Skullcano (323, 328, 329, 333, 841 and the challenges are opened by the script; the order was confirmed by a community tester). 941 to 944 (one per boss) are on no normal tracker (videos, a community tester): they stay hidden there and the script opens them on veteran. 333, 337, 338 and 5345 are goals of prime runs only (a community tester): the script opens them there, and gives their points at the end of any other run, so that the medals ask for the same everywhere (guess). The platform's circle (372) is its deck, 9 m round and 3 to 4 m above its marker (the model beside the ramp at its foot); the Terraformer (376) is reached inside its zone 1912 or 45 m from Mordechai's marker, the distance of the arena's door (guess). Medals by points like the other dungeons: bosses 3 x 500 = 1500; optionals 321 Tugga 500, 440 Gruh'ar 500, six of 300 (333, 334, 335, 336, 365 and the path's own 337 or 338) and Kill Enemies 5345 2000 = 4800; the timer bonus 3203 2500; challenges 300 each: 841, 941-944 and the path's 838 or 839 = 1800 (840 has no points in the table). The two paths are worth the same, so the thresholds do not depend on the branch (guess: bronze = every boss and optional, the launch rule of https://wildstaronline-archive.fandom.com/wiki/Skullcano): bronze 6300; silver 8800 = bronze + the 45-minute bonus; gold 10600 = silver + the challenges. The branch (339 Chasm / 340 Cavern) is chosen at random when Thunderfoot dies (the research does not know how retail chose; guess) and its objectives, the other path's challenge failing, follow. 328 is the escort: its table row would count anyone within 160 m of the tube's middle, so its area is switched off (0) and the script ends it when Kaskalak arrives.",
     'start': {'kind': 'script'},
     'scope': 'instance',
     'medal': 'points',
     'thresholds': [6300, 8800, 10600],
-    'sequence': [[322], [323], [324]],
-    'bonus': [321, 333, 334, 335, 336, 365, 440, 3203, 5345, 840, 941, 942, 943, 944],
+    'sequence': [[322], [323], [372], [376], [324]],
+    'script_activates': [323, 5345],
+    'alongside': {'323': [334, 336], '376': [365, 440]},
+    'bonus': [321, 335, 840, 3203],
     'hold_unless_failed': [838, 839, 840, 941, 942, 943, 944],
+    'hidden_challenges': [941, 942, 943, 944],
+    'enter_zones': {'376': 1912},
+    'enter': [376],
+    'centers': {'372': [-712.02, -876.0, -1000.97]},
+    'radii': {'328': 0, '362': 10, '372': 9, '376': 45},
     'counts': {'3203': 1, '339': 1, '340': 1, '5345': 19},
     'credit': {
         '334': {'kill': REDMOON},
@@ -796,7 +836,7 @@ def main():
 
     # Spawns: the bosses and helpers of the research stay (the Kaskalak and Laveka entries move to the paths' phases);
     # the packs, objects and path creatures are written here.
-    keep_ids = {'sk-tugga', 'sk-tugga-pot', 'sk-thunderfoot', 'sk-octog', 'sk-hauling-platform', 'sk-gruhar', 'sk-stash',
+    keep_ids = {'sk-tugga', 'sk-tugga-pot', 'sk-thunderfoot', 'sk-octog', 'sk-gruhar', 'sk-stash',
                 'sk-mordechai', 'sk-terraformer', 'sk-exit'}
     keep = [s for s in doc['spawns'] if s['id'] in keep_ids]
     boat = spawn_entry('sk-exit-boat', {N: 32419}, 'Leave Skullcano', [637.22, -997.55, -219.49], 167.7,
@@ -813,8 +853,11 @@ def main():
             s['faction2'] = f
         if s['id'] == 'sk-terraformer':
             s['position'] = list(TERRAFORMER)
-            s['basis'] = ('Creature2 34647 "e324 - Skullcano Terraformer": the centre of the arena, the unassigned anchor WL26951 of 128 m radius (derived position; that it is the Terraformer\'s is a guess). '
-                          + 'The lasers fire from here (Scripts.Skullcano.Mordechai)')
+            s['basis'] = 'Creature2 34647 "e324 - Skullcano Terraformer": the unassigned anchor WL26952 (radius 1 m) in the Terraformer\'s zone 1912, 5 m from the machine the client\'s own map draws there (prop 1048191 at -753.6 -685.8 -445.8). That the anchor is the unit\'s is a guess. The lasers fire from here (Scripts.Skullcano.Mordechai)'
+        if s['id'] == 'sk-thunderfoot':
+            s['position'] = list(THUNDERFOOT_AT)
+            s['yaw'] = -113.0
+            s['basis'] = "Middle of the mushroom floor (zone 4793), where the retail players who recorded him stood closest together (Jabbithole's sightings of Creature2 24475 and 24893) and where a retail screenshot shows him eating a mushroom before the pull. Objective 322's marker WL18091 lies 47 m away at the way in. He faces the mushroom at WL30327 (Scripts.Skullcano.Thunderfoot). Height: the floor anchors around him"
         if s['id'] == 'sk-exit' and 'entity_type' not in s:
             s['entity_type'] = 14
             s['display_info'] = 22237
@@ -824,12 +867,7 @@ def main():
             s['basis'] += ' Tugga always spawns (reference ' + SCW + ').'
     doc['spawns'] = spawns
 
-    for d in doc['doors']:
-        if d['creature_id'] == 32943:
-            d['opens_on_objective'] = 323
-            d['basis'] = 'Creature2 32943 "e324 - Mordechai Redmoon - Door": closed until Bosun Octog is down (guess: the door stands at the arena entrance, 20 m east of WL18093)'
-        if d['creature_id'] in (24695, 24694):
-            d['basis'] += ' Closed until Thunderfoot is down; the script opens the door of the chosen path.'
+    doc['doors'] = DOORS
     doc['routes'] = ROUTES
     doc['entrances'] = [e for e in doc['entrances'] if e.get('kind') == 'start'] + ENTRANCES
     doc['lockout'] = {

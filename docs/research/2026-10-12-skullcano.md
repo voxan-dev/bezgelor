@@ -116,17 +116,19 @@ Tester: Exile Warrior, a group of any size, GM commands on.
    Plume crosses from two totems). At 75% (`!script damage 25`) "enters a
    feeding frenzy!", meat on the floor: use it. Interrupt Into the Stew (a
    player is rooted if you do not).
-3. Thunderfoot (153.9, -922.3, -519.8): Thunder Pound / Pulverize, then a 100 m
+3. Thunderfoot (114, -923, -494), eating a mushroom until he is pulled: Thunder Pound / Pulverize, then a 100 m
    tremor: jump. Stand a mushroom in the pound's circles: he is stunned
    (Vulnerability).
-4. `!script damage 100` on Thunderfoot: a branch door opens and its path's creatures
+4. `!script damage 100` on Thunderfoot: the gate of a path opens and its path's creatures
    appear. `!script signal branch_chasm` / `branch_cavern` before he dies forces a path.
 5. Cavern: walk up to Chief Kaskalak (-42, -904, -460), follow him; stay beyond
    10 m and you burn. Chasm: Laveka's circles under your feet, fissures, Flame
-   Walls; jump through the seven essences.
+   Walls; on prime, jump through the seven essences. Once across, Octog's objective opens.
 6. Octog (-670.8, -877.2, -1003.2): Hookshot then Shred (interrupt it), Scab Stab
    lines, Razooki's pod. `!script damage 32`: the Ink Shield and the Squirgs; kill
    them before they explode (10 s).
+   Octog dead: stand on the hauling platform (-712, -876, -1001) with everyone; it flies to the
+   Redmoon camp in 22 s.
 7. Gruh'ar (-1187, -692, -360.5) and the Redmoon Entrenchment (35 kills).
 8. Mordechai (-787.3, -692.7, -457.9): a laser phase (crosses around the
    Terraformer in the middle of the arena, the centre kills), then the boss phase;

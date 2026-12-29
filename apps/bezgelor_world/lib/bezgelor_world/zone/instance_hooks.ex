@@ -85,7 +85,12 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
 
         opts =
           if doc != nil and not Data.world_spawns?(doc) and Data.spawns(doc, :normal) != [] do
-            [spawns: spawn_defs(doc, Rules.difficulty_name(instance[:difficulty] || 0)), exclude: exclude]
+            # (with the world's lifts, which the open world's list brings itself: `Zone.Lifts`)
+            spawns =
+              spawn_defs(doc, Rules.difficulty_name(instance[:difficulty] || 0)) ++
+                BezgelorWorld.Zone.Lifts.spawn_defs(state.zone_id)
+
+            [spawns: spawns, exclude: exclude]
           else
             [exclude: exclude]
           end

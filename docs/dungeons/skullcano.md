@@ -66,11 +66,14 @@ Storehouse (Gruh'ar), 1912 Redmoon Terraformer (Mordechai).
    WL18090 (508.5, -978.9, -367.9) (derived, objective 321): optional, always
    spawns (reference, [SCW]). Free 8 Lopp from Grim-Grim Foe Sacks (objective 335,
    derived).
-2. **Thunderfoot** at WL18091 (153.9, -922.3, -519.8) (derived, objective 322:
+2. **Thunderfoot**, eating a mushroom in the middle of his floor (114, -923, -494)
+   (reference, https://www.youtube.com/watch?v=TeImta1Dn2s&t=190s and Jabbithole);
+   objective 322's marker WL18091 (153.9, -922.3, -519.8) is at the way in (derived:
    "Defeat Thunderfoot to open the way up to the volcano").
-3. **Branch** (derived): objective 339 opens the Chasm Branch Door (24695, WL18143)
-   or objective 340 the Cave Branch Door (24694, WL18153); TargetGroup 2616/2617 are
-   labelled "e340 Path Selector". One of two paths opens (reference, [SCW]):
+3. **Branch** (derived): objective 339 opens the gate of the chasm (map prop 1138023)
+   or objective 340 that of the cavern (map prop 1138004), both through the door unit
+   32942 "Cave Door"; TargetGroup 2616/2617 are
+   labelled "e340 Path Selector" (their units 24695 / 24694 are drawn as monitors). One of two paths opens (reference, [SCW]):
    - **Molten Cavern**: find and escort Chief Kaskalak (objectives 362/820/328,
      WL18273 and WL18110 r160, derived). A Molten Heat meter fills outside his
      bubble (Heat Dissipation Field 31223, 10 m, derived); vent flames (Heat Vent
@@ -85,7 +88,9 @@ Storehouse (Gruh'ar), 1912 Redmoon Terraformer (Mordechai).
 4. **Redmoon Central Shipping**: free prisoners by killing Jailors (objective 336,
    WL18127 r160); Bosun Octog at WL18092 (-670.8, -877.2, -1003.2) (derived,
    objective 323: "Defeat Bosun Octog to reach the volcano's summit"). Then gather
-   on the Redmoon Hauling Platform (objective 372, WL18879, derived).
+   on the Redmoon Hauling Platform (objective 372, WL18879, derived), which flies to
+   the Redmoon Entrenchment (Spline2 7037, 22 s, derived) once everyone is aboard
+   (reference, https://www.youtube.com/watch?v=fbCG4jB6G2U&t=696s).
 5. **Redmoon Entrenchment** (WL18120 r160): 35 Redmoon kills (objective 334),
    cluster missile consoles (365, 3), the Golden Cavern Storehouse with
    Quartermaster Gruh'ar (440, WL19718) and his stash (441), and shiny objects
@@ -97,6 +102,22 @@ Storehouse (Gruh'ar), 1912 Redmoon Terraformer (Mordechai).
 
 Order: Tugga (optional) -> Thunderfoot -> Molten Cavern or Lava Field -> Octog ->
 Gruh'ar (optional) -> Mordechai (reference, [SCW]).
+
+**When each objective is on the tracker** (reference: videos after the free-to-play patch and a
+community tester; docs/design/designed-values.md, "Skullcano"):
+
+| Moment | Opens |
+|---|---|
+| Start | 321 Tugga, 322 Thunderfoot, 335 Lopp, 840 Deathless, 3203 Timer Bonus; prime: 5345 Kill Enemies |
+| Thunderfoot dead, chasm | 329 Cross, 839 Laveka; prime: 337 Essences |
+| Thunderfoot dead, cavern | 362 Find Kaskalak ([normal](https://www.youtube.com/watch?v=TeImta1Dn2s&t=345s)), then 328 Escort, 838 Heat; prime: 338 Lava Cores ([video](https://www.youtube.com/watch?v=wQER8kemrgw&t=65s)) |
+| Path crossed | 323 Octog, 334 Marauders, 336 Prisoners ([prime](https://www.youtube.com/watch?v=uU2DkevB5dA&t=660s)) |
+| Octog dead | 372 Everyone on the platform ([prime](https://www.youtube.com/watch?v=uU2DkevB5dA&t=900s)) |
+| Aboard | 376 Terraformer, 440 Gruh'ar, 365 Consoles ([normal](https://www.youtube.com/watch?v=fbCG4jB6G2U&t=820s)) |
+| Gruh'ar dead | 841 ten minutes |
+| Golden cave | prime: 333 Shiny Objects ([video](https://www.youtube.com/watch?v=eIXyhPeoxqo&t=4870s)) |
+| Terraformer reached | 324 Mordechai |
+| A boss pulled, from veteran on | 941 Tugga, 942 Thunderfoot, 943 Octog, 944 Mordechai |
 
 **Public event objectives (derived, PublicEvent / PublicEventObjective / TargetGroup):**
 

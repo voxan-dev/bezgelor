@@ -5161,7 +5161,7 @@
   "32932": {"guesses":[{"what":"drops"}]},
   "32933": {"guesses":[{"what":"drops"}]},
   "32941": {"guesses":[{"what":"drops"}]},
-  "32943": {"instance":"skullcano","guesses":[{"what":{"text_id":291618},"basis":"Creature2 32943 \"e324 - Mordechai Redmoon - Door\": closed until Bosun Octog is down (guess: the door stands at the arena entrance, 20 m east of WL18093)"}],"name":{"text_id":291618}},
+  "32942": {"instance":"skullcano","guesses":[{"what":"Chasm Branch Gate","basis":"That the same unit serves this gate too is a guess: the tables name none for it. the script opens the gate of the chosen path."}],"name":{"text_id":291616}},
   "32970": {"guesses":[{"what":"drops"}]},
   "32971": {"guesses":[{"what":"drops"}]},
   "32973": {"guesses":[{"what":"drops"}]},

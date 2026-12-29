@@ -28,7 +28,7 @@ defmodule BezgelorWorld.E2E.SkullcanoSessionTest do
   @northern_wilds {4150.8, -724.1, -5382.8}
   @skullcano 1263
   @tugga_at {508.51, -978.86, -367.9}
-  @thunderfoot_at {153.87, -922.26, -519.82}
+  @thunderfoot_at {114.0, -923.4, -494.0}
   @tugga 24_493
   @thunderfoot 24_475
   @unchecked [:server_entity_create, :server_entity_command, :server_item_add]
@@ -182,8 +182,27 @@ defmodule BezgelorWorld.E2E.SkullcanoSessionTest do
     # The event runs; the branch doors stand; neither path's creatures are there.
     assert eventually(fn -> event(key) end), "event 148 did not start: #{inspect(Instance.scripts(key, :errors), limit: 3)}"
     assert eventually(fn -> status(key, 321) == :active end), "Tugga's objective"
-    assert creatures(key, 24_695, {106.22, -921.66, -550.41}, 5.0) != [], "the Chasm Branch Door"
-    assert creatures(key, 24_488, {133.21, -897.33, -797.83}, 200.0) == [], "Laveka is a path creature"
+    assert creatures(key, 32_942, {104.7, -920.49, -552.07}, 5.0) != [], "the gate of the chasm"
+
+    # The hauling platform waits at Octog's end with a player on it until the script sends it, and arrives in the camp.
+    platform =
+      eventually(fn -> List.first(creatures(key, 25_365, {-712.02, -879.71, -1000.97}, 5.0)) end)
+
+    assert platform, "no hauling platform"
+    assert platform.entity.type != nil and platform.spawn_def.entity_type == 11
+    Instance.player_moved(key, guid, {-708.0, -876.0, -999.0}, {0.0, 0.0, 0.0})
+    Process.sleep(2_500)
+
+    assert creatures(key, 25_365, {-712.02, -879.71, -1000.97}, 5.0) != [],
+           "it left before the group was aboard"
+
+    client = chat(client, "!script signal platform")
+
+    assert eventually(fn -> creatures(key, 25_365, {-1271.46, -725.35, -794.89}, 5.0) != [] end),
+           "it did not leave"
+
+    assert creatures(key, 24_488, {133.21, -897.33, -797.83}, 200.0) == [],
+           "Laveka is a path creature"
 
     # Tugga: the group walks to him, he is pulled.
     boss = eventually(fn -> List.first(creatures(key, @tugga, @tugga_at, 20.0)) end)
@@ -227,11 +246,15 @@ defmodule BezgelorWorld.E2E.SkullcanoSessionTest do
     assert eventually(fn -> status(key, 339) == :succeeded or status(key, 340) == :succeeded end), "a path opens"
 
     if status(key, 339) == :succeeded do
-      assert eventually(fn -> creatures(key, 24_488, {133.21, -897.33, -797.83}, 50.0) != [] end), "Laveka arrives with the chasm"
-      assert status(key, 337) == :active and status(key, 839) == :active
+      assert eventually(fn -> creatures(key, 24_488, {133.21, -897.33, -797.83}, 50.0) != [] end),
+             "Laveka arrives with the chasm"
+
+      assert status(key, 329) == :active and status(key, 839) == :active
     else
-      assert eventually(fn -> creatures(key, 33_452, {-42.0, -904.22, -460.54}, 50.0) != [] end), "Kaskalak arrives with the cavern"
-      assert status(key, 338) == :active and status(key, 838) == :active
+      assert eventually(fn -> creatures(key, 33_452, {-42.0, -904.22, -460.54}, 50.0) != [] end),
+             "Kaskalak arrives with the cavern"
+
+      assert status(key, 362) == :active and status(key, 838) == :inactive
     end
 
     {client, _} = TestClient.collect(client, 500)

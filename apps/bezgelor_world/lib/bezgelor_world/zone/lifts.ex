@@ -24,6 +24,11 @@ defmodule BezgelorWorld.Zone.Lifts do
   on a trip to its other end (`control_used/4`). The Elder Vault's Platform Control Panel (48259, "Hacking
   the Grid", Levian Bay) sends its platform (48235) up spline 14767.
 
+  A lift may also belong to an instance's script (the record's `locked`): it rests at its spline's start,
+  whoever stands on it, until the script sends it (`send_off/4`, the `{:lift, creature_id, :go}` action).
+  From then on the rules above run it, so a player who comes late can call it. Skullcano's Redmoon Hauling
+  Platform (25365) leaves when the whole group is aboard.
+
   ## How it moves
 
   One SetPositionSpline command to the unit's viewers (mode 0 up, mode 3 down, speed -1: timed by the
@@ -31,6 +36,9 @@ defmodule BezgelorWorld.Zone.Lifts do
   animates it; the server keeps the position for the zone's view and for the riders. The unit is
   moved in the zone's records at the start of a trip, so a player who comes into range during it
   sees the lift where it will be.
+
+  A path that also turns the unit (the record's `turns`: the Redmoon Hauling Platform flies a curve) sends
+  SetRotationSpline for the same spline beside it: the unit faces as the spline's nodes do.
 
   ## The riders
 
@@ -58,7 +66,8 @@ defmodule BezgelorWorld.Zone.Lifts do
   @state_moving 0x0002
   @state_rest 0
 
-  # The vertical band around a lift end in which a player counts as standing there.
+  # The vertical band around a lift end in which a player counts as standing there (a record's `band_above`
+  # replaces the upper one where the deck lies high above the unit's origin).
   @band_below 2.5
   @band_above 3.0
 
@@ -77,6 +86,10 @@ defmodule BezgelorWorld.Zone.Lifts do
           board_ms: non_neg_integer(),
           return_ms: non_neg_integer(),
           reach: float(),
+          band_above: float(),
+          locked: boolean(),
+          turns: boolean(),
+          facings: [{vec(), float()}],
           at: :bottom | :top,
           moving: nil | %{to: :bottom | :top, started: integer(), duration_ms: float()},
           ready_at: nil | integer(),
@@ -187,6 +200,10 @@ defmodule BezgelorWorld.Zone.Lifts do
          board_ms: record["board_ms"] || 1500,
          return_ms: record["return_ms"] || 15_000,
          reach: (record["reach"] || 2.5) / 1,
+         band_above: (record["band_above"] || @band_above) / 1,
+         locked: record["locked"] == true,
+         turns: record["turns"] == true,
+         facings: if(record["turns"] == true, do: node_facings(spline), else: []),
          at: :bottom,
          moving: nil,
          # nil until it first arrives: the zone's clock (System.monotonic_time) is negative, so
@@ -213,6 +230,16 @@ defmodule BezgelorWorld.Zone.Lifts do
     end)
   end
 
+  # `{position, yaw}` of each node with a facing quaternion (the convention of `Zone.Platforms.facing/2`).
+  defp node_facings(spline) do
+    for %{facing1: qy, facing3: qw} = node when is_number(qy) and is_number(qw) <- spline.nodes do
+      yaw = 2 * :math.atan2(qy, qw)
+
+      {{node.position0, node.position1, node.position2},
+       :math.atan2(:math.sin(yaw), :math.cos(yaw))}
+    end
+  end
+
   ## Where a lift is
 
   @doc "The lift's place at `now`: an end, or on its spline during a trip."
@@ -225,13 +252,28 @@ defmodule BezgelorWorld.Zone.Lifts do
     Spline.position_at(spline, max(0, now - started))
   end
 
+  @doc "The lift's yaw at `now`: its record's, or that of the spline node nearest to it where the path turns it (`turns`)."
+  @spec yaw(lift(), integer()) :: float()
+  def yaw(%{facings: [_ | _]} = lift, now), do: yaw_at(lift, position(lift, now))
+  def yaw(%{yaw: yaw}, _now), do: yaw
+
+  defp yaw_at(%{facings: facings}, {x, y, z}) do
+    {_, yaw} =
+      Enum.min_by(facings, fn {{nx, ny, nz}, _} ->
+        (nx - x) ** 2 + (ny - y) ** 2 + (nz - z) ** 2
+      end)
+
+    yaw
+  end
+
   @doc """
   A rider's position relative to the platform `lift` as the zone's: the platform's place plus the
   offset turned by the platform's yaw (see the moduledoc on the sign).
   """
   @spec to_world(lift(), integer(), vec()) :: vec()
-  def to_world(%{yaw: yaw} = lift, now, {rx, ry, rz}) do
+  def to_world(lift, now, {rx, ry, rz}) do
     {px, py, pz} = position(lift, now)
+    yaw = yaw(lift, now)
     {sin, cos} = {:math.sin(yaw), :math.cos(yaw)}
     {px + rx * cos + rz * sin, py + ry, pz - rx * sin + rz * cos}
   end
@@ -299,6 +341,24 @@ defmodule BezgelorWorld.Zone.Lifts do
     end)
   end
 
+  @doc """
+  A script sends off the lifts of Creature2 `creature_id` (`{:lift, creature_id, :go}`): a `locked` one is
+  unlocked for good, and one that is not on a trip goes to its other end. `broadcast` as for `tick/3`.
+  """
+  @spec send_off(map(), non_neg_integer(), integer(), (non_neg_integer(), [map()] -> any())) ::
+          map()
+  def send_off(state, creature_id, now, broadcast \\ &broadcast/2) do
+    lifts(state)
+    |> Map.values()
+    |> Enum.filter(&(&1.creature_id == creature_id))
+    |> Enum.reduce(state, fn lift, state ->
+      lift = %{lift | locked: false}
+      state = put_lifts(state, Map.put(lifts(state), lift.guid, lift))
+      to = if lift.at == :bottom, do: :top, else: :bottom
+      if lift.moving, do: state, else: apply_action(state, lift, {:go, to}, now, broadcast)
+    end)
+  end
+
   defp player_positions(state) do
     for guid <- state.players,
         %{position: {_, _, _} = position} <- [Map.get(state.entities, guid)],
@@ -320,14 +380,21 @@ defmodule BezgelorWorld.Zone.Lifts do
     end
   end
 
+  # It waits for its script.
+  def step(%{locked: true} = lift, _now, _players), do: {lift, nil}
+
   def step(lift, now, players) do
     here = position(lift, now)
     other = if lift.at == :bottom, do: lift.top, else: lift.bottom
 
     # Standing on it: its platform riders, or anyone within reach of where it is.
-    aboard = for {guid, p} <- players, near?(p, here, lift.reach) or MapSet.member?(lift.platform_riders, guid), do: guid
+    aboard =
+      for {guid, p} <- players,
+          near?(p, here, lift) or MapSet.member?(lift.platform_riders, guid),
+          do: guid
+
     # Standing at the landing at the other end: a call.
-    calling = for {guid, p} <- players, near?(p, other, lift.reach), do: guid
+    calling = for {guid, p} <- players, near?(p, other, lift), do: guid
 
     waiting = track(lift.waiting, aboard ++ calling, now)
     lift = %{lift | waiting: waiting}
@@ -357,9 +424,11 @@ defmodule BezgelorWorld.Zone.Lifts do
   # guid => the moment it was first seen at the lift (only while it stays).
   defp track(waiting, guids, now), do: Map.new(guids, fn guid -> {guid, Map.get(waiting, guid, now)} end)
 
-  defp near?({x, y, z}, {lx, ly, lz}, reach) do
+  defp near?({x, y, z}, {lx, ly, lz}, %{reach: reach, band_above: band_above}) do
     dy = y - ly
-    dy >= -@band_below and dy <= @band_above and (x - lx) * (x - lx) + (z - lz) * (z - lz) <= reach * reach
+
+    dy >= -@band_below and dy <= band_above and
+      (x - lx) * (x - lx) + (z - lz) * (z - lz) <= reach * reach
   end
 
   defp apply_action(state, _lift, nil, _now, _broadcast), do: state
@@ -372,14 +441,23 @@ defmodule BezgelorWorld.Zone.Lifts do
   defp apply_action(state, lift, {:go, to}, now, broadcast) do
     spline = if to == :top, do: lift.up, else: lift.down
 
-    broadcast.(lift.guid, trip_commands(spline))
+    broadcast.(lift.guid, trip_commands(spline, lift.turns))
 
     # The zone's record of the unit goes to where the trip ends.
     destination = if to == :top, do: lift.top, else: lift.bottom
 
     zone_creatures =
       Creatures.update(state.zone_creatures, lift.guid, fn c ->
-        %{c | entity: %{c.entity | position: destination}}
+        entity = %{c.entity | position: destination}
+
+        %{
+          c
+          | entity:
+              if(lift.turns,
+                do: %{entity | rotation: {yaw_at(lift, destination), 0.0, 0.0}},
+                else: entity
+              )
+        }
       end)
 
     state = %{state | zone_creatures: zone_creatures}
@@ -392,24 +470,43 @@ defmodule BezgelorWorld.Zone.Lifts do
     put_lifts(state, lifts)
   end
 
-  @doc "The commands of a trip along `spline`."
-  @spec trip_commands(Spline.t()) :: [map()]
-  def trip_commands(%Spline{} = spline) do
+  @doc "The commands of a trip along `spline`; with `turns?` the unit also faces as the spline's nodes do."
+  @spec trip_commands(Spline.t(), boolean()) :: [map()]
+  def trip_commands(%Spline{} = spline, turns? \\ false) do
+    turn =
+      if turns?,
+        do: [
+          %{
+            type: :set_rotation_spline,
+            spline_id: spline.spline_id,
+            speed: spline.speed,
+            position: 0.0,
+            mode: spline.mode,
+            offset: 0,
+            blend: false,
+            adjust_speed_to_length: true
+          }
+        ],
+        else: []
+
     [
       %{type: :set_state, state: @state_moving},
-      %{type: :set_move_defaults, blend: false},
-      %{
-        type: :set_position_spline,
-        spline_id: spline.spline_id,
-        speed: spline.speed,
-        position: 0.0,
-        mode: spline.mode,
-        offset: 0,
-        blend: false,
-        is_continuing: false,
-        adjust_speed_to_length: true
-      }
-    ]
+      %{type: :set_move_defaults, blend: false}
+    ] ++
+      turn ++
+      [
+        %{
+          type: :set_position_spline,
+          spline_id: spline.spline_id,
+          speed: spline.speed,
+          position: 0.0,
+          mode: spline.mode,
+          offset: 0,
+          blend: false,
+          is_continuing: false,
+          adjust_speed_to_length: true
+        }
+      ]
   end
 
   defp put_lifts(state, lifts), do: Map.put(state, :lifts, lifts)

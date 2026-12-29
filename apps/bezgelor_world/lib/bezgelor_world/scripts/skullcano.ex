@@ -5,23 +5,35 @@ defmodule BezgelorWorld.Scripts.Skullcano do
   Runs once per instance. Research and the label of every value:
   `docs/research/2026-10-12-skullcano.md`, `docs/dungeons/skullcano.md`.
 
-    * starts public event 148 "No Merrier Place Than Hell" (medals by points); Tugga,
-      Thunderfoot, Octog and Mordechai are its objectives;
-    * the **branch**: when Thunderfoot dies the Molten Chasm (objective 339, the
-      Chasm Branch Door) or the Molten Cavern (340, the Cave Branch Door) opens, at random
+    * starts public event 148 "No Merrier Place Than Hell" (medals by points). Its tracker follows the
+      retail one after the free-to-play patch (videos: `docs/dungeons/skullcano.md`): Tugga, Thunderfoot
+      and the Lopp (335) from the start; the path Thunderfoot's death opens; Octog (323), the prisoners
+      (336) and the marauders (334) once the path is behind the group; everyone on the hauling platform
+      (372); the way to the Terraformer (376) with Gruh'ar and the missile consoles; the ten minutes (841) from
+      Gruh'ar's death; Mordechai. The definition's `sequence` and `alongside` do what follows an objective, this
+      script what follows a place or a path.
+      A **prime** run (`prime_level` above 0) has more to do: Kill Enemies (5345) from the start, the path's
+      essences or lava cores (337 / 338), the shiny objects (333) in the golden cave. Any other run never sees
+      them and is given their points when it ends, so that the medal thresholds hold for both;
+    * the **branch**: when Thunderfoot dies the gate of the Molten Chasm (objective 339) or that of the
+      Molten Cavern (340) opens, at random
       (the research does not know how retail chose: guess; `/c script signal
       branch_chasm|branch_cavern` forces it before he dies). The event's phase 1 (chasm)
-      or 2 (cavern) brings that path's creatures (`Skullcano.Event`) and its optional objective
-      (337 / 338) and challenge (839 / 838) become active;
+      or 2 (cavern) brings that path's creatures (`Skullcano.Event`) and its step (329 / 328) and its
+      challenge (839 / 838) become active, in the cavern once everyone has found Chief Kaskalak (362). When it is crossed the challenge is
+      won and what was left undone there (335 too) leaves the tracker;
     * the **Molten Cavern** gauntlet: Chief Kaskalak walks the lava tube (a route of the
-      unassigned anchors) when a player is near him and waits for the group; a player more
+      unassigned anchors) once he is found and while a player is near him and waits for the group; a player more
       than 10 m from him (his Heat Dissipation Field, 31223) gains heat and, after 4 s of it,
       loses 6% of their health a second (Molten Heat, designed: the spell's own
       coefficient is 0); arriving finishes objective 328;
     * the **Molten Chasm** gauntlet: Laveka's fireballs, fissures, totems and the flame
       walls are creatures of the phase; reaching the far end finishes objective 329;
-    * Octog's death opens Mordechai's door; Mordechai's engagement starts challenge 841's 600 s;
-    * the **challenges**: a death fails 840 (and 838 in the cavern), Tugga eating meat 941,
+    * Octog's death opens Mordechai's door;
+    * the **hauling platform** (25365, a lift of `Zone.Lifts` that waits for this script) leaves
+      3 s after everybody stands on it (372); `/c script signal platform` sends it at once;
+    * the **challenges**: those of the bosses (941 to 944) are on the tracker from veteran on, each from its
+      boss's pull to his death, and hidden on normal. A death fails 840 (and 838 in the cavern), Tugga eating meat 941,
       a tremor that hit a player on the ground 942, Octog dying with fewer than ten Broken
       Armor 943, a blinded player or an overload that did not blind Mordechai 944, a Dark
       Fireball that hit a player 839; Tugga skipped fails 941 at the end;
@@ -51,12 +63,17 @@ defmodule BezgelorWorld.Scripts.Skullcano do
   @obj_mordechai 324
   @obj_chasm_crossed 329
   @obj_escort 328
+  @obj_find_kaskalak 362
+  @obj_lopp 335
   @obj_jailors 336
   @obj_essences 337
   @obj_nodes 338
   @obj_cavern_heat 838
   @obj_laveka 839
   @obj_deathless 840
+  @obj_shinies 333
+  @obj_platform 372
+  @obj_terraformer 376
   @obj_time 841
   @obj_tugga_diet 941
   @obj_jump 942
@@ -66,16 +83,17 @@ defmodule BezgelorWorld.Scripts.Skullcano do
   @challenges [838, 839, 840, 841, 941, 942, 943, 944]
 
   @kaskalak [33_452, 24_788]
-  @chasm_door 24_695
-  @cave_door 24_694
-  @mordechai_door 32_943
+  @platform 25_365
+  # From everybody being aboard to the platform leaving (guess).
+  @platform_delay_ms 3_000
+  # WorldZone "Golden Cavern Storehouse": the shiny objects begin on the way into it.
+  @golden_cave 1_692
   @dark_fireball [31_067, 39_422]
 
   # Kaskalak: walking speed, how close the group must be for him to move on, the field.
   @kaskalak_speed 3.5
   @follow_range 30.0
   @field_range 10.0
-  @start_range 15.0
   @heat_grace_s 4
   @heat_share 0.06
   @arrive_range 6.0
@@ -106,7 +124,8 @@ defmodule BezgelorWorld.Scripts.Skullcano do
 
     Logger.info("[Dungeon] Skullcano started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})", zone_id: @world)
 
-    {[{:public_event, :start, @event}] ++ door_spawns(), state}
+    {[{:public_event, :start, @event}] ++ door_spawns() ++ prime_goal(ctx, @obj_kill_enemies),
+     state}
   end
 
   # -- signals ---------------------------------------------------------------------------------
@@ -120,9 +139,21 @@ defmodule BezgelorWorld.Scripts.Skullcano do
 
   defp signal("boss_engaged", data, state, ctx) do
     case boss(data) do
+      "tugga" ->
+        {boss_challenge(ctx, @obj_tugga_diet), state}
+
+      "thunderfoot" ->
+        {boss_challenge(ctx, @obj_jump), state}
+
+      # (his step may still be closed: a group that got past the paths without crossing one)
+      "octog" ->
+        {ensure_active(ctx, @obj_octog) ++ boss_challenge(ctx, @obj_bosun), state}
+
       "mordechai" ->
-        Logger.info("[Dungeon] Skullcano: Mordechai engaged (challenge 841 runs)", zone_id: @world)
-        {ensure_active(ctx, @obj_time), state}
+        Logger.info("[Dungeon] Skullcano: Mordechai engaged", zone_id: @world)
+
+        {ensure_active(ctx, @obj_mordechai) ++
+           ensure_active(ctx, @obj_time) ++ boss_challenge(ctx, @obj_starin), state}
 
       _ ->
         {[], state}
@@ -131,11 +162,25 @@ defmodule BezgelorWorld.Scripts.Skullcano do
 
   defp signal("boss_down", data, state, ctx) do
     case boss(data) do
-      "tugga" -> {[], %{state | tugga: true}}
-      "thunderfoot" -> thunderfoot_down(state, ctx)
-      "octog" -> {ensure(ctx, @obj_octog) ++ [door(@mordechai_door, :open)], state}
-      "mordechai" -> finish(state, ctx)
-      _ -> {[], state}
+      "tugga" ->
+        {won(state, @obj_tugga_diet, ctx), %{state | tugga: true}}
+
+      "thunderfoot" ->
+        thunderfoot_down(state, ctx)
+
+      "octog" ->
+        {ensure(ctx, @obj_octog) ++ won(state, @obj_bosun, ctx) ++ [door("mordechai", :open)],
+         state}
+
+      # (the ten minutes to stop Mordechai run from here: a community tester)
+      "gruhar" ->
+        {ensure_active(ctx, @obj_time), state}
+
+      "mordechai" ->
+        finish(state, ctx)
+
+      _ ->
+        {[], state}
     end
   end
 
@@ -156,13 +201,16 @@ defmodule BezgelorWorld.Scripts.Skullcano do
   defp signal("branch_chasm", _data, state, ctx), do: force(state, :chasm, ctx)
   defp signal("branch_cavern", _data, state, ctx), do: force(state, :cavern, ctx)
 
+  # A GM sends the hauling platform (a group that skipped its objective).
+  defp signal("platform", _data, state, _ctx), do: {[{:lift, @platform, :go}], state}
+
   defp signal(_name, _data, state, _ctx), do: {[], state}
 
   # -- the branch ---------------------------------------------------------------------------------
 
   defp thunderfoot_down(state, ctx) do
     {branch_actions, state} = choose(state, state.forced || Enum.random([:chasm, :cavern]), ctx)
-    {ensure(ctx, @obj_thunderfoot) ++ branch_actions, state}
+    {ensure(ctx, @obj_thunderfoot) ++ won(state, @obj_jump, ctx) ++ branch_actions, state}
   end
 
   # A GM forcing the path: before Thunderfoot dies it picks it, after it (no branch yet) it opens it now.
@@ -178,23 +226,69 @@ defmodule BezgelorWorld.Scripts.Skullcano do
   defp force(state, _branch, _ctx), do: {[], state}
 
   defp choose(%{branch: nil} = state, branch, ctx) do
-    {objective, door, optional, challenge} =
-      case branch do
-        :chasm -> {@chasm, @chasm_door, @obj_essences, @obj_laveka}
-        :cavern -> {@cavern, @cave_door, @obj_nodes, @obj_cavern_heat}
-      end
+    {objective, _way, _optional, _challenge} = path(branch)
 
     Logger.info("[Dungeon] Skullcano: the #{branch} path opens", zone_id: @world)
     Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Skullcano", mechanic: "branch", outcome: to_string(branch)})
 
     actions =
       ensure(ctx, objective) ++
-        [door(door, :open), {:public_event, :activate, @event, optional}, {:public_event, :activate, @event, challenge}, {:timer, :tick, @tick_ms}]
+        [door(to_string(branch), :open)] ++
+        if(branch == :cavern,
+          do: [{:public_event, :activate, @event, @obj_find_kaskalak}],
+          else: enter_path(branch, ctx)
+        ) ++
+        [{:timer, :tick, @tick_ms}]
 
     {actions, %{state | branch: branch, gauntlet: :running}}
   end
 
   defp choose(state, _branch, _ctx), do: {[], state}
+
+  # A path's objectives: the selector its opening completes, the way across, the optional, the challenge.
+  defp path(:chasm), do: {@chasm, @obj_chasm_crossed, @obj_essences, @obj_laveka}
+  defp path(:cavern), do: {@cavern, @obj_escort, @obj_nodes, @obj_cavern_heat}
+
+  # The way across, its challenge and, on a prime run, its optional. The cavern's begin when Kaskalak is found.
+  defp enter_path(branch, ctx) do
+    {_selector, way, optional, challenge} = path(branch)
+
+    for(id <- [way, challenge], do: {:public_event, :activate, @event, id}) ++
+      prime_goal(ctx, optional)
+  end
+
+  # The path is behind the group: its challenge is won, what it left undone goes from the tracker, Octog's step opens
+  # (with him the prisoners and the marauders, the definition's `alongside`).
+  defp crossed(state, ctx) do
+    {_selector, way, optional, challenge} = path(state.branch)
+
+    ensure(ctx, way) ++
+      won(state, challenge, ctx) ++
+      close(ctx, optional) ++ close(ctx, @obj_lopp) ++ ensure_active(ctx, @obj_octog)
+  end
+
+  # -- the event's steps that depend on a place -----------------------------------------------------------
+
+  # Everybody is aboard: the prisoners stay behind, the platform leaves.
+  @impl true
+  def on_public_event_objective(@event, @obj_platform, :succeeded, _count, ctx) do
+    Logger.info("[Dungeon] Skullcano: everyone is on the hauling platform", zone_id: @world)
+    close(ctx, @obj_jailors) ++ [{:timer, :platform, @platform_delay_ms}]
+  end
+
+  # Everybody has found Chief Kaskalak: he sets out (`cavern_tick/2`).
+  def on_public_event_objective(@event, @obj_find_kaskalak, :succeeded, _count, ctx),
+    do: enter_path(:cavern, ctx)
+
+  # (a group that left the quartermaster alive: the ten minutes begin here at the latest)
+  def on_public_event_objective(@event, @obj_terraformer, :succeeded, _count, ctx),
+    do: prime_goal(ctx, @obj_shinies) ++ ensure_active(ctx, @obj_time)
+
+  def on_public_event_objective(_event, _objective, _status, _count, _ctx), do: :ok
+
+  @impl true
+  def on_enter_zone(_player, @golden_cave, ctx), do: prime_goal(ctx, @obj_shinies)
+  def on_enter_zone(_player, _zone, _ctx), do: :ok
 
   # -- timers: the gauntlets ------------------------------------------------------------------------
 
@@ -209,6 +303,7 @@ defmodule BezgelorWorld.Scripts.Skullcano do
     end
   end
 
+  def on_timer(:platform, _data, _ctx), do: [{:lift, @platform, :go}]
   def on_timer(_name, _data, _ctx), do: :ok
 
   defp chasm_tick(state, ctx) do
@@ -216,7 +311,7 @@ defmodule BezgelorWorld.Scripts.Skullcano do
 
     if Enum.any?(Context.players_in_range(ctx, {x, y, z}, @chasm_end_range), & &1.alive?) do
       Logger.info("[Dungeon] Skullcano: the Molten Chasm is crossed", zone_id: @world)
-      {ensure(ctx, @obj_chasm_crossed), %{state | gauntlet: :done}}
+      {crossed(state, ctx), %{state | gauntlet: :done}}
     else
       {[{:timer, :tick, @tick_ms}], state}
     end
@@ -233,7 +328,7 @@ defmodule BezgelorWorld.Scripts.Skullcano do
 
       %{guid: guid, position: position} ->
         near = Enum.any?(players, &(Context.distance(&1.position, position) <= @follow_range))
-        started = state.escort.started or Enum.any?(players, &(Context.distance(&1.position, position) <= @start_range))
+        started = state.escort.started or objective_status(ctx, @obj_find_kaskalak) == :succeeded
 
         # He has reached the furthest waypoint he stands at (he may be moved past some: a GM, a knockback).
         reached =
@@ -249,8 +344,13 @@ defmodule BezgelorWorld.Scripts.Skullcano do
 
         cond do
           target == nil ->
-            Logger.info("[Dungeon] Skullcano: Chief Kaskalak has led the group through the Molten Cavern", zone_id: @world)
-            {ensure(ctx, @obj_escort) ++ [{:stop, guid}], %{state | gauntlet: :done, heat: %{}, escort: %{escort | started: true}}}
+            Logger.info(
+              "[Dungeon] Skullcano: Chief Kaskalak has led the group through the Molten Cavern",
+              zone_id: @world
+            )
+
+            {crossed(state, ctx) ++ [{:stop, guid}],
+             %{state | gauntlet: :done, heat: %{}, escort: %{escort | started: true}}}
 
           not started ->
             {[{:timer, :tick, @tick_ms}], state}
@@ -350,6 +450,7 @@ defmodule BezgelorWorld.Scripts.Skullcano do
       diet ++
         ensure(ctx, @obj_mordechai) ++
         [{:public_event, :advance, @event, @obj_time, 1}] ++
+        unasked(state, ctx) ++
         if(in_time?, do: [{:public_event, :advance, @event, @timer_bonus, 1}], else: []) ++
         [{:public_event, :complete, @event, :success}, {:cancel_timers}]
 
@@ -403,6 +504,47 @@ defmodule BezgelorWorld.Scripts.Skullcano do
     end
   end
 
+  # A boss's own challenge: on the tracker from veteran on. On normal it stays hidden (the definition's
+  # `hidden_challenges`): it can still be lost, and counts at the end if it was not.
+  defp boss_challenge(ctx, objective) do
+    if ((Context.instance(ctx) || %{})[:difficulty] || 0) >= 1,
+      do: ensure_active(ctx, objective),
+      else: []
+  end
+
+  # A goal of prime runs only.
+  defp prime_goal(ctx, objective),
+    do: if(prime?(ctx), do: ensure_active(ctx, objective), else: [])
+
+  defp prime?(ctx), do: ((Context.instance(ctx) || %{})[:prime_level] || 0) > 0
+
+  # What only a prime run is asked for counts as done elsewhere: the thresholds include its points (guess).
+  defp unasked(state, ctx) do
+    {_selector, _way, optional, _challenge} = path(state.branch || :chasm)
+
+    if prime?(ctx),
+      do: [],
+      else:
+        for(
+          id <- [@obj_kill_enemies, @obj_shinies, optional],
+          do: {:public_event, :succeed, @event, id}
+        )
+  end
+
+  # A challenge that can no longer be lost.
+  defp won(state, objective, ctx) do
+    if not MapSet.member?(state.lost, objective) and objective_status(ctx, objective) == :active,
+      do: [{:public_event, :succeed, @event, objective}],
+      else: []
+  end
+
+  # An optional objective the group has left behind: off the tracker, without its points.
+  defp close(ctx, objective) do
+    if objective_status(ctx, objective) == :active,
+      do: [{:public_event, :deactivate, @event, objective}],
+      else: []
+  end
+
   defp objective_status(ctx, objective) do
     with %{} = event <- BezgelorWorld.Zone.PublicEvents.get(ctx.z).events[@event],
          %{status: status} <- event.objectives[objective],
@@ -438,11 +580,16 @@ defmodule BezgelorWorld.Scripts.Skullcano do
     end
   end
 
-  defp door(id, state), do: {:door, {:spawned, {:door, id}}, state}
+  # A gate by its `key` in the instance data: "chasm", "cavern", "mordechai".
+  defp door(key, state), do: {:door, {:spawned, {:door, key}}, state}
 
   defp door_spawns do
-    for %{"creature_id" => id, "position" => [x, y, z]} = d <- doors() do
-      {:spawn, id, {x / 1, y / 1, z / 1}, door: true, tag: {:door, id}, yaw: (d["yaw"] || 0) / 1 * :math.pi() / 180}
+    for %{"key" => key, "creature_id" => id, "position" => [x, y, z]} = d <- doors() do
+      {:spawn, id, {x / 1, y / 1, z / 1},
+       door: true,
+       tag: {:door, key},
+       yaw: (d["yaw"] || 0) / 1 * :math.pi() / 180,
+       active_prop_id: d["active_prop_id"]}
     end
   end
 

@@ -1777,6 +1777,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     state
   end
 
+  defp apply_action(state, _key, {:lift, creature_id, :go}, _e),
+    do: BezgelorWorld.Zone.Lifts.send_off(state, creature_id, System.monotonic_time(:millisecond))
+
   defp apply_action(state, key, {:door, who, open_or_close}, _e) do
     open? = open_or_close == :open
     guids = units(state, key, who)

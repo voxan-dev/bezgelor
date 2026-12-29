@@ -2942,43 +2942,49 @@
  ],
  "doors": [
   {
-   "creature_id": 24695,
-   "name": "Chasm Branch Door",
+   "key": "chasm",
+   "creature_id": 32942,
+   "name": "Chasm Branch Gate",
    "opens_on_objective": 339,
    "position": [
-    106.22,
-    -921.66,
-    -550.41
+    104.7,
+    -920.49,
+    -552.07
    ],
-   "yaw": 0,
-   "basis": "Objective 339 (Script, TG2616 \"e340 Path Selector\" -> Creature2 24695 Chasm Branch Door) anchored at WorldLocation2 18143. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
-   "provenance": "derived"
+   "yaw": -137.8,
+   "active_prop_id": 1138023,
+   "basis": "Creature2 32942 \"[SK] e340 - Cave Door\" is the door unit (creation type 4, invisible) that speaks for a gate of the client's own map (`active_prop_id`), prop 1138023, whose model opens and closes with the unit. Place and yaw: that prop's. The units the path selectors name (24695, 24694) are drawn as monitors (PRP_Monitor_Marauder_000), no Jabbithole player ever recorded one, and none opens the way, so they are not spawned. That the same unit serves this gate too is a guess: the tables name none for it. Closed until Thunderfoot is down; the script opens the gate of the chosen path.",
+   "provenance": "guess"
   },
   {
-   "creature_id": 24694,
-   "name": "Cave Branch Door",
+   "key": "cavern",
+   "creature_id": 32942,
+   "name": "Cave Branch Gate",
    "opens_on_objective": 340,
    "position": [
-    76.74,
-    -920.73,
-    -533.77
+    74.88,
+    -921.86,
+    -534.23
    ],
-   "yaw": 0,
-   "basis": "Objective 340 (TG2617 -> Creature2 24694 Cave Branch Door) anchored at WorldLocation2 18153. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
+   "yaw": -96.3,
+   "active_prop_id": 1138004,
+   "basis": "Creature2 32942 \"[SK] e340 - Cave Door\" is the door unit (creation type 4, invisible) that speaks for a gate of the client's own map (`active_prop_id`), prop 1138004, whose model opens and closes with the unit. Place and yaw: that prop's. The units the path selectors name (24695, 24694) are drawn as monitors (PRP_Monitor_Marauder_000), no Jabbithole player ever recorded one, and none opens the way, so they are not spawned. Closed until Thunderfoot is down; the script opens the gate of the chosen path.",
    "provenance": "derived"
   },
   {
+   "key": "mordechai",
    "creature_id": 32943,
    "name": "Mordechai Door",
    "opens_on_objective": 323,
    "position": [
-    -767.34,
-    -692.7,
-    -457.93
+    -834.74,
+    -697.6,
+    -463.94
    ],
-   "yaw": 0,
-   "basis": "Creature2 32943 \"e324 - Mordechai Redmoon - Door\": closed until Bosun Octog is down (guess: the door stands at the arena entrance, 20 m east of WL18093)",
-   "provenance": "guess"
+   "yaw": -86.1,
+   "active_prop_id": 1383494,
+   "basis": "Creature2 32943 \"[SK] e324 - Mordechai Redmoon - Door\", bound to the round door of the client's own map at the arena's entrance (prop 1383494): place and yaw are that prop's. Closed until Bosun Octog is down (guess).",
+   "provenance": "derived"
   }
  ],
  "spawns": [
@@ -3029,14 +3035,14 @@
    },
    "name": "Thunderfoot",
    "position": [
-    153.87,
-    -922.26,
-    -519.82
+    114.0,
+    -923.4,
+    -494.0
    ],
-   "yaw": 0.0,
+   "yaw": -113.0,
    "encounter": "thunderfoot",
    "role": "boss",
-   "basis": "Objective 322 anchor (derived).; Thunderfoot (boss 1)",
+   "basis": "Middle of the mushroom floor (zone 4793), where the retail players who recorded him stood closest together (Jabbithole's sightings of Creature2 24475 and 24893) and where a retail screenshot shows him eating a mushroom before the pull. Objective 322's marker WL18091 lies 47 m away at the way in. He faces the mushroom at WL30327 (Scripts.Skullcano.Thunderfoot). Height: the floor anchors around him",
    "provenance": "guess",
    "faction1": 242,
    "faction2": 242
@@ -3060,24 +3066,6 @@
    "provenance": "guess",
    "faction1": 390,
    "faction2": 390
-  },
-  {
-   "id": "sk-hauling-platform",
-   "creature_id": {
-    "normal": 25365
-   },
-   "name": "Redmoon Hauling Platform",
-   "position": [
-    -712.02,
-    -879.71,
-    -1000.97
-   ],
-   "yaw": 77.8,
-   "role": "object",
-   "basis": "Objective 372 anchored at WorldLocation2 18879; Creature2 25365 \"e372 - Redmoon Hauling Platform\".; Redmoon Hauling Platform",
-   "provenance": "guess",
-   "faction1": 219,
-   "faction2": 219
   },
   {
    "id": "sk-gruhar",
@@ -3144,14 +3132,14 @@
    },
    "name": "Skullcano Terraformer",
    "position": [
-    -722.71,
-    -682.5,
-    -444.62
+    -753.43,
+    -690.62,
+    -445.46
    ],
    "yaw": 67.7,
    "encounter": "mordechai",
    "role": "helper",
-   "basis": "Creature2 34647 \"e324 - Skullcano Terraformer\": the centre of the arena, the unassigned anchor WL26951 of 128 m radius (derived position; that it is the Terraformer's is a guess). The lasers fire from here (Scripts.Skullcano.Mordechai)",
+   "basis": "Creature2 34647 \"e324 - Skullcano Terraformer\": the unassigned anchor WL26952 (radius 1 m) in the Terraformer's zone 1912, 5 m from the machine the client's own map draws there (prop 1048191 at -753.6 -685.8 -445.8). That the anchor is the unit's is a guess. The lasers fire from here (Scripts.Skullcano.Mordechai)",
    "provenance": "guess",
    "faction1": 219,
    "faction2": 219
@@ -8015,11 +8003,6 @@
          140.2,
          -923.77,
          -467.07
-        ],
-        [
-         127.69,
-         -921.9,
-         -463.8
         ]
        ],
        "tag": "mushrooms",

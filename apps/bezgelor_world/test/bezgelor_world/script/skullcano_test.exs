@@ -27,6 +27,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
   import BezgelorWorld.CombatCase, only: [cast: 4]
 
   alias BezgelorData.Instances
+  alias BezgelorProtocol.Packets.World.ServerEntityCreate
   alias BezgelorWorld.PublicEvent
   alias BezgelorWorld.PublicEvent.Definitions
   alias BezgelorWorld.Script.{Encounter, Registry}
@@ -45,7 +46,11 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
   @mordechai 24_489
   @mordechai_vet 24_895
   @sturdy 100_000_000
-  @terraformer {-722.71, -682.5, -444.62}
+  @terraformer {-753.43, -690.62, -445.46}
+  # The gates of the client's own map (its props' places), the deck of the hauling platform.
+  @chasm_gate {104.7, -920.49, -552.07}
+  @cave_gate {74.88, -921.86, -534.23}
+  @deck {-708.0, -876.0, -999.0}
   # the Warrior's Kick (Spell4Base), an interrupt
   @kick 38_017
 
@@ -284,8 +289,18 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       d = Definitions.get(148)
       assert d.medal == :points
       assert Enum.sort(d.hold_unless_failed) == [838, 839, 840, 941, 942, 943, 944]
-      assert d.sequence == [[322], [323], [324]]
-      assert d.phase_on == [%{phase: 1, on: {:succeeded, 339}}, %{phase: 2, on: {:succeeded, 340}}]
+      assert d.sequence == [[322], [323], [372], [376], [324]]
+
+      assert d.script_activates == [323, 5345] and
+               Enum.sort(d.hidden_challenges) == [941, 942, 943, 944]
+
+      assert d.alongside == %{323 => [334, 336], 376 => [365, 440]}
+
+      assert d.phase_on == [
+               %{phase: 1, on: {:succeeded, 339}},
+               %{phase: 2, on: {:succeeded, 340}}
+             ]
+
       # the other dungeons' events are still there
       assert Definitions.get(145).medal == :points and Definitions.get(161).medal == :points
     end
@@ -511,6 +526,31 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert [far] = creatures_of(zone, 33_071, {0.0, 0.0, 0.0}, 100.0)
       assert elem(far.entity.position, 0) > 50.0
       assert_receive {:encounter_event, :mechanic, %{name: "Thunderfoot", mechanic: "mushroom", outcome: "destroyed"}}, 2_000
+    end
+
+    test "before the pull he eats a mushroom; pulled he stands up, and after a reset he eats again" do
+      {zone, player, guid} =
+        fight(
+          @thunderfoot,
+          spec(@thunderfoot, abilities: []),
+          {114.0, -923.4, -494.0},
+          {150.0, -923.0, -494.0}
+        )
+
+      meal = fn -> length(creatures_of(zone, 33_071, Thunderfoot.meal(), 1.0)) end
+      pose = fn -> Map.get(Instance.get_creature(zone, guid), :held_stand) end
+      assert eventually(fn -> meal.() == 1 and pose.() == {3, 0} end, 3_000)
+
+      pull({zone, player, guid})
+      assert eventually(fn -> pose.() == {0, 0} end, 3_000), "he gets up"
+
+      assert length(creatures_of(zone, 33_071, Thunderfoot.meal(), 60.0)) == 2,
+             "two mushrooms at the pull"
+
+      trigger(zone, script_name(zone, guid), :on_evade, [])
+      trigger(zone, script_name(zone, guid), :on_reset, [])
+      assert eventually(fn -> meal.() == 1 and pose.() == {3, 0} end, 3_000), "back to his meal"
+      assert length(creatures_of(zone, 33_071, Thunderfoot.meal(), 60.0)) == 1
     end
 
     test "Enraging Fury (his cry) and the phase below half: Fury twice as often; the veteran has none of the new mushrooms" do
@@ -762,12 +802,22 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
   defp count_of(zone, objective), do: public_events(zone)[148].objectives[objective]
   defp lost?(zone, objective), do: status_of(zone, objective) == :failed
 
-  defp dungeon_zone(difficulty \\ 0, extra \\ []) do
+  defp dungeon_zone(difficulty \\ 0, extra \\ [], prime_level \\ 0) do
     zone =
       start_zone(
         scripts:
-          [{:map, :all, Spawner, nil}, {:map, :all, Dungeon, nil}, {:public_event, [148], BezgelorWorld.Scripts.Skullcano.Event, nil}] ++ extra,
-        instance: %{kind: :dungeon, owner: nil, difficulty: difficulty, defeated: []}
+          [
+            {:map, :all, Spawner, nil},
+            {:map, :all, Dungeon, nil},
+            {:public_event, [148], BezgelorWorld.Scripts.Skullcano.Event, nil}
+          ] ++ extra,
+        instance: %{
+          kind: :dungeon,
+          owner: nil,
+          difficulty: difficulty,
+          prime_level: prime_level,
+          defeated: []
+        }
       )
 
     assert eventually(fn -> public_events(zone)[148] end, 3_000),
@@ -781,42 +831,98 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
   describe "the map script" do
     test "starts the event; the branch doors and Mordechai's door stand closed; the path creatures are not there yet" do
       zone = dungeon_zone()
-      assert status_of(zone, 321) == :active and status_of(zone, 3203) == :active and status_of(zone, 5345) == :active
+      assert status_of(zone, 321) == :active and status_of(zone, 3203) == :active
       assert status_of(zone, 322) == :active, "Thunderfoot's objective opens the sequence"
-      assert length(creatures_of(zone, 24_695, {106.22, -921.66, -550.41}, 5.0)) == 1
-      assert length(creatures_of(zone, 24_694, {76.74, -920.73, -533.77}, 5.0)) == 1
-      assert length(creatures_of(zone, 32_943, {-767.34, -692.7, -457.93}, 5.0)) == 1
+
+      # each is a door unit bound to the gate the client's own map draws there
+      for {creature, at, prop} <- [
+            {32_942, @chasm_gate, 1_138_023},
+            {32_942, @cave_gate, 1_138_004},
+            {32_943, {-834.74, -697.6, -463.94}, 1_383_494}
+          ] do
+        assert [gate] = creatures_of(zone, creature, at, 5.0)
+
+        assert gate.spawn_def.active_prop_id == prop and
+                 gate.spawn_def.entity_type == ServerEntityCreate.door_type()
+
+        refute Map.get(gate, :door_open)
+      end
+
+      # the units drawn as monitors are gone
+      for id <- [24_694, 24_695], do: assert(creatures_of(zone, id, @chasm_gate, 60.0) == [])
       assert creatures_of(zone, 24_488, {133.21, -897.33, -797.83}, 100.0) == []
     end
 
-    test "Thunderfoot down, the Molten Chasm chosen: 322 and 339 done, its door opens, its creatures arrive, 337 and 839 become active, the cavern's do not" do
+    test "Thunderfoot down, the Molten Chasm chosen: 322 and 339 done, its door opens, its creatures arrive, 839 becomes active, the cavern's does not" do
       capture_events(~w(mechanic)a)
       zone = dungeon_zone()
       _player = join(zone, position: {0.0, 0.0, 0.0})
       Instance.scripts(zone, {:signal_maps, "branch_chasm", nil})
       boss_down(zone, "thunderfoot")
 
-      assert eventually(fn -> status_of(zone, 322) == :succeeded and status_of(zone, 339) == :succeeded end, 3_000)
-      assert_action(zone, {:door, {:spawned, {:door, 24_695}}, :open})
-      assert eventually(fn -> creatures_of(zone, 24_488, {133.21, -897.33, -797.83}, 10.0) != [] end, 3_000), "Laveka arrives with the phase"
-      assert eventually(fn -> length(creatures_of(zone, 51_861, {75.0, -905.0, -790.0}, 80.0)) == 7 end, 3_000), "seven Primal Fire Essences"
-      assert status_of(zone, 337) == :active and status_of(zone, 839) == :active
-      assert status_of(zone, 340) in [nil, :inactive] and status_of(zone, 338) in [nil, :inactive] and status_of(zone, 838) in [nil, :inactive]
-      assert creatures_of(zone, 33_452, {-42.0, -904.22, -460.54}, 20.0) == [], "no Kaskalak on the chasm path"
-      assert_receive {:encounter_event, :mechanic, %{name: "Skullcano", mechanic: "branch", outcome: "chasm"}}, 2_000
+      assert eventually(
+               fn ->
+                 status_of(zone, 322) == :succeeded and status_of(zone, 339) == :succeeded
+               end,
+               3_000
+             )
+
+      assert_action(zone, {:door, {:spawned, {:door, "chasm"}}, :open})
+      assert [%{door_open: true}] = creatures_of(zone, 32_942, @chasm_gate, 5.0)
+      assert [cave] = creatures_of(zone, 32_942, @cave_gate, 5.0)
+      refute Map.get(cave, :door_open), "the other path stays shut"
+
+      assert eventually(
+               fn -> creatures_of(zone, 24_488, {133.21, -897.33, -797.83}, 10.0) != [] end,
+               3_000
+             ),
+             "Laveka arrives with the phase"
+
+      assert eventually(
+               fn -> length(creatures_of(zone, 51_861, {75.0, -905.0, -790.0}, 80.0)) == 7 end,
+               3_000
+             ),
+             "seven Primal Fire Essences"
+
+      assert status_of(zone, 839) == :active
+
+      assert status_of(zone, 340) in [nil, :inactive] and status_of(zone, 338) in [nil, :inactive] and
+               status_of(zone, 838) in [nil, :inactive]
+
+      assert creatures_of(zone, 33_452, {-42.0, -904.22, -460.54}, 20.0) == [],
+             "no Kaskalak on the chasm path"
+
+      assert_receive {:encounter_event, :mechanic,
+                      %{name: "Skullcano", mechanic: "branch", outcome: "chasm"}},
+                     2_000
     end
 
-    test "the Molten Cavern chosen: Kaskalak arrives, 338 and 838 active; he walks when the group is near, waits when it is not, and arriving finishes 328" do
+    test "the Molten Cavern chosen: Kaskalak arrives, 838 active; he walks when the group is near, waits when it is not, and arriving finishes 328" do
       zone = dungeon_zone()
       near = join(zone, id: 7_701, position: {-42.0, -904.22, -458.0})
       Instance.scripts(zone, {:signal_maps, "branch_cavern", nil})
       boss_down(zone, "thunderfoot")
 
       assert eventually(fn -> status_of(zone, 340) == :succeeded end, 3_000)
-      assert_action(zone, {:door, {:spawned, {:door, 24_694}}, :open})
-      assert eventually(fn -> creatures_of(zone, 33_452, {-42.0, -904.22, -460.54}, 5.0) != [] end, 3_000), "Chief Kaskalak"
-      assert status_of(zone, 338) == :active and status_of(zone, 838) == :active and status_of(zone, 839) in [nil, :inactive]
-      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:move_to, _, _, 3.5}}, &1)) end, 4_000), "he walks to the first waypoint"
+      assert_action(zone, {:door, {:spawned, {:door, "cavern"}}, :open})
+
+      assert eventually(
+               fn -> creatures_of(zone, 33_452, {-42.0, -904.22, -460.54}, 5.0) != [] end,
+               3_000
+             ),
+             "Chief Kaskalak"
+
+      assert eventually(fn -> status_of(zone, 362) == :succeeded end, 3_000),
+             "everyone is with him"
+
+      assert eventually(fn -> status_of(zone, 328) == :active end, 2_000)
+      assert status_of(zone, 838) == :active and status_of(zone, 839) in [nil, :inactive]
+
+      assert eventually(
+               fn -> Enum.any?(actions(zone), &match?({_, {:move_to, _, _, 3.5}}, &1)) end,
+               4_000
+             ),
+             "he walks to the first waypoint"
 
       # carried to the end of the tube (the walk itself is 600 m): the escort is done
       [_ | _] = route = Dungeon.routes().cavern
@@ -829,9 +935,11 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
     test "the heat: a player more than 10 m from Kaskalak loses a share of their health a second after a few seconds; one at his side does not" do
       zone = dungeon_zone()
       beside = join(zone, id: 7_701, position: {-42.0, -904.22, -458.0})
-      far = join(zone, id: 7_702, position: {-42.0, -904.22, -415.0})
+      far = join(zone, id: 7_702, position: {-42.0, -904.22, -459.0})
       Instance.scripts(zone, {:signal_maps, "branch_cavern", nil})
       boss_down(zone, "thunderfoot")
+      assert eventually(fn -> status_of(zone, 362) == :succeeded end, 3_000)
+      Instance.player_moved(zone, far, {-42.0, -904.22, -415.0}, {0.0, 0.0, 0.0})
 
       assert eventually(fn -> player_health(zone, far) < @sturdy end, 14_000), "the far player burns"
       assert player_health(zone, beside) == @sturdy
@@ -843,17 +951,192 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       Instance.scripts(zone, {:signal_maps, "branch_chasm", nil})
       boss_down(zone, "thunderfoot")
       assert eventually(fn -> status_of(zone, 339) == :succeeded end, 3_000)
-      assert status_of(zone, 329) in [nil, :inactive, :active]
+      assert status_of(zone, 329) == :active
 
       Instance.player_moved(zone, player, Dungeon.routes().chasm_end, {0.0, 0.0, 0.0})
       assert eventually(fn -> status_of(zone, 329) == :succeeded end, 5_000), "objective 329"
+    end
+
+    test "the tracker follows retail's order: what opens at the start, on the path, after it, on the platform and before Mordechai" do
+      zone = dungeon_zone()
+      open = fn ids -> Enum.filter(ids, &(status_of(zone, &1) == :active)) end
+
+      later = [
+        323,
+        324,
+        333,
+        334,
+        336,
+        337,
+        338,
+        365,
+        372,
+        376,
+        440,
+        838,
+        839,
+        841,
+        941,
+        942,
+        943,
+        944,
+        5345
+      ]
+
+      player = join(zone, position: {0.0, 0.0, 0.0})
+      assert open.([321, 322, 335, 840, 3203]) == [321, 322, 335, 840, 3203]
+      assert open.(later) == []
+
+      Instance.scripts(zone, {:signal_maps, "branch_chasm", nil})
+      boss_down(zone, "thunderfoot")
+
+      assert eventually(fn -> open.(later ++ [329]) == [839, 329] end, 3_000),
+             "the path: #{inspect(open.(later))}"
+
+      assert status_of(zone, 335) == :active, "the Lopp can still be freed"
+
+      Instance.player_moved(zone, player, Dungeon.routes().chasm_end, {0.0, 0.0, 0.0})
+
+      assert eventually(fn -> open.(later) == [323, 334, 336] end, 5_000),
+             "after the path: #{inspect(open.(later))}"
+
+      assert status_of(zone, 839) == :succeeded and status_of(zone, 335) == :inactive
+
+      boss_down(zone, "octog")
+
+      assert eventually(fn -> open.(later) == [334, 336, 372] end, 3_000),
+             "Octog down: #{inspect(open.(later))}"
+
+      # on the ramp beside the platform nobody counts, on its deck they do; it leaves
+      Instance.player_moved(zone, player, {-697.0, -876.0, -1001.0}, {0.0, 0.0, 0.0})
+      Process.sleep(1_500)
+      assert status_of(zone, 372) == :active
+      Instance.player_moved(zone, player, @deck, {0.0, 0.0, 0.0})
+
+      assert eventually(fn -> open.(later) == [334, 365, 376, 440] end, 4_000),
+             "aboard: #{inspect(open.(later))}"
+
+      assert_action(zone, {:lift, 25_365, :go}, 5_000)
+
+      boss_down(zone, "gruhar")
+
+      assert eventually(fn -> status_of(zone, 841) == :active end, 3_000),
+             "the ten minutes run from the quartermaster's death"
+
+      Instance.zone_entered(zone, player, 1_912)
+
+      assert eventually(
+               fn -> status_of(zone, 376) == :succeeded and status_of(zone, 324) == :active end,
+               3_000
+             ),
+             "the Terraformer"
+
+      for boss <- ~w(tugga thunderfoot octog mordechai),
+          do: Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => boss}})
+
+      Process.sleep(300)
+
+      assert open.([333, 337, 338, 941, 942, 943, 944, 5345]) == [],
+             "no normal tracker shows them"
+
+      # they are worth their points all the same, the other path's are not
+      boss_down(zone, "mordechai")
+      assert eventually(fn -> public_events(zone)[148].status == :success end, 5_000)
+
+      assert for(id <- [333, 337, 942, 5345], do: status_of(zone, id)) == [
+               :succeeded,
+               :succeeded,
+               :succeeded,
+               :succeeded
+             ]
+
+      assert status_of(zone, 338) == :inactive
+    end
+
+    test "a prime run also has Kill Enemies, the path's essences and the shiny objects of the golden cave; undone they are not given" do
+      zone = dungeon_zone(1, [], 1)
+      player = join(zone, position: {0.0, 0.0, 0.0})
+      assert eventually(fn -> status_of(zone, 5345) == :active end, 3_000)
+      Instance.scripts(zone, {:signal_maps, "branch_chasm", nil})
+      boss_down(zone, "thunderfoot")
+      assert eventually(fn -> status_of(zone, 337) == :active end, 3_000)
+      assert status_of(zone, 338) == :inactive and status_of(zone, 333) == :inactive
+
+      Instance.player_moved(zone, player, Dungeon.routes().chasm_end, {0.0, 0.0, 0.0})
+
+      assert eventually(fn -> status_of(zone, 337) == :inactive end, 5_000),
+             "left behind with the path"
+
+      Instance.zone_entered(zone, player, 1_692)
+      assert eventually(fn -> status_of(zone, 333) == :active end, 3_000), "the golden cave"
+
+      boss_down(zone, "mordechai")
+      assert eventually(fn -> public_events(zone)[148].status == :success end, 5_000)
+      assert Enum.all?([333, 337, 5345], &(status_of(zone, &1) != :succeeded))
+    end
+
+    test "every member has to be on the platform" do
+      zone = dungeon_zone()
+      _aboard = join(zone, id: 7_701, position: @deck)
+      late = join(zone, id: 7_702, position: {-660.0, -877.0, -1003.0})
+      boss_down(zone, "octog")
+      assert eventually(fn -> status_of(zone, 372) == :active end, 3_000)
+      Process.sleep(1_500)
+      assert status_of(zone, 372) == :active, "one of two aboard"
+      Instance.player_moved(zone, late, @deck, {0.0, 0.0, 0.0})
+      assert eventually(fn -> status_of(zone, 372) == :succeeded end, 3_000)
+    end
+
+    test "the escort is not done by standing in the tube: 328 waits for Kaskalak, who has to be found first (362)" do
+      zone = dungeon_zone()
+      player = join(zone, position: {-224.7, -869.5, -517.9})
+      Instance.scripts(zone, {:signal_maps, "branch_cavern", nil})
+      boss_down(zone, "thunderfoot")
+
+      # first he has to be found, by everyone: until then neither the escort nor the heat is on the tracker, nor does he walk
+      assert eventually(fn -> status_of(zone, 362) == :active end, 3_000)
+      Process.sleep(2_500)
+
+      assert status_of(zone, 362) == :active and status_of(zone, 328) == :inactive and
+               status_of(zone, 838) == :inactive
+
+      refute Enum.any?(actions(zone), &match?({_, {:move_to, _, _, 3.5}}, &1))
+
+      Instance.player_moved(zone, player, {-42.0, -904.22, -458.0}, {0.0, 0.0, 0.0})
+      assert eventually(fn -> status_of(zone, 328) == :active end, 3_000)
+      Instance.player_moved(zone, player, {-224.7, -869.5, -517.9}, {0.0, 0.0, 0.0})
+      Process.sleep(1_500)
+      assert status_of(zone, 328) == :active
+    end
+
+    test "veteran: each boss's challenge opens with his pull and is won with his death" do
+      zone = dungeon_zone(1)
+      _player = join(zone, position: {0.0, 0.0, 0.0})
+
+      for {boss, challenge} <- [
+            {"tugga", 941},
+            {"thunderfoot", 942},
+            {"octog", 943},
+            {"mordechai", 944}
+          ] do
+        assert status_of(zone, challenge) == :inactive
+        Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => boss}})
+
+        assert eventually(fn -> status_of(zone, challenge) == :active end, 3_000),
+               "#{boss} pulled"
+
+        boss_down(zone, boss)
+
+        assert eventually(fn -> status_of(zone, challenge) == :succeeded end, 5_000),
+               "#{boss} down"
+      end
     end
 
     test "Octog down opens Mordechai's door" do
       zone = dungeon_zone()
       boss_down(zone, "octog")
       assert eventually(fn -> status_of(zone, 323) == :succeeded end, 3_000)
-      assert_action(zone, {:door, {:spawned, {:door, 32_943}}, :open})
+      assert_action(zone, {:door, {:spawned, {:door, "mordechai"}}, :open})
     end
 
     test "a death loses Deathless (840), once; in the cavern also Survive the heat (838)" do
@@ -907,7 +1190,18 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
     end
 
     test "every trash kill counts for Kill Enemies (5345); a Jailor frees three prisoners (336)" do
-      zone = dungeon_zone(0, [{:creature, [24_510, 24_908], BezgelorWorld.Scripts.Skullcano.Jailor, nil}, {:creature, [24_507, 24_508, 24_509], BezgelorWorld.Scripts.Skullcano.Prisoner, nil}])
+      zone =
+        dungeon_zone(
+          1,
+          [
+            {:creature, [24_510, 24_908], BezgelorWorld.Scripts.Skullcano.Jailor, nil},
+            {:creature, [24_507, 24_508, 24_509], BezgelorWorld.Scripts.Skullcano.Prisoner, nil}
+          ],
+          1
+        )
+
+      # (the prisoners' objective opens with Octog's)
+      Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => "octog"}})
       player = join(zone, position: {0.0, 0.0, 0.0})
       Instance.scripts(zone, {:signal_maps, :spawn_add, {24_510, {5.0, 0.0, 0.0}}})
       Instance.scripts(zone, {:signal_maps, :spawn_add, {24_507, {7.0, 0.0, 0.0}}})
@@ -924,7 +1218,9 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
     end
 
     test "a Primal Fire Essence within 4 m is gathered (337)" do
-      zone = dungeon_zone(0, [{:creature, [51_861], BezgelorWorld.Scripts.Skullcano.Essence, nil}])
+      zone =
+        dungeon_zone(1, [{:creature, [51_861], BezgelorWorld.Scripts.Skullcano.Essence, nil}], 1)
+
       player = join(zone, position: {30.0, 0.0, 0.0})
       Instance.scripts(zone, {:signal_maps, "branch_chasm", nil})
       boss_down(zone, "thunderfoot")

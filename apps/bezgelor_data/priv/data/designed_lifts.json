@@ -103,6 +103,24 @@
    "reach": 2.5,
    "provenance": "guess",
    "basis": "Creature2 48235 ('Eldan Platform - Levian Bay - Act 2 - m1340 - Explorer Vista') is a Platform unit of the Explorer vista 'SURVEILLANCE: Hacking the Grid' (1340) that no capture has; the Platform Control Panel of the same mission (48259, captured at -2746.7 -1330.5 -6122.9) has an activate spell (Spell4 46659) of Activate, SetBusy and RavelSignal rows, nothing that brings a platform, so retail's server did. The client's Spline2 14767 (world 1387) starts 9.8 m from the panel on the vault floor, waits 5 s, rises 19.6 m to the upper floor (y -1310.1; the vista, WorldLocation2 20055, is at y -1309.2) and waits 5 s; its facing is the identity. Chosen: the platform rests at the start of that spline, using the panel sends it to the other end, and the Arboretum lift's rules (standing on it or at its landing for 1.5 s, the 4 s wait, the return after 15 s) apply as well, so a player at the top can call it down."
+  },
+  {
+   "world_id": 1263,
+   "creature_id": 25365,
+   "name": "Skullcano: the Redmoon Hauling Platform",
+   "entity_type": 11,
+   "position": [-712.02, -879.71, -1000.97],
+   "rotation": [1.358, 0.0, 0.0],
+   "spline": 7037,
+   "locked": true,
+   "turns": true,
+   "dwell_ms": 4000,
+   "board_ms": 1500,
+   "return_ms": 15000,
+   "reach": 9.0,
+   "band_above": 6.0,
+   "provenance": "guess",
+   "basis": "Creature2 25365 ('[SK] e372 - Redmoon Hauling Platform') has CreationType 11, a Platform unit, and the client's Spline2 7037 (world 1263) starts at the marker of its objective 372 (WorldLocation2 18879) to the centimetre and flies in 22.0 s to the Redmoon camp (-1271.5 -725.4 -794.9), turning from 77.8 to 13.7 degrees on the way (its nodes' facings, `turns`). Retail: it leaves once the whole group is aboard (https://www.youtube.com/watch?v=fbCG4jB6G2U&t=696s), so it waits for the script of the dungeon (`locked`), which sends it when objective 372 succeeds. Its deck is a landing pad about 9 m round whose floor lies 3 to 4 m above the unit's origin, hence `reach` and `band_above`. What is not in any data: how a player who died or came late gets across. Chosen as for the Arboretum lift: after the first flight it goes back when nobody has been aboard for 15 s and carries whoever stands on it, or waits at a landing, for 1.5 s."
   }
  ]
 }

@@ -2427,24 +2427,34 @@
           323
         ],
         [
+          372
+        ],
+        [
+          376
+        ],
+        [
           324
         ]
       ],
+      "script_activates": [
+        323,
+        5345
+      ],
+      "alongside": {
+        "323": [
+          334,
+          336
+        ],
+        "376": [
+          365,
+          440
+        ]
+      },
       "bonus": [
         321,
-        333,
-        334,
         335,
-        336,
-        365,
-        440,
-        3203,
-        5345,
         840,
-        941,
-        942,
-        943,
-        944
+        3203
       ],
       "hold_unless_failed": [
         838,
@@ -2455,6 +2465,25 @@
         943,
         944
       ],
+      "enter_zones": {
+        "376": 1912
+      },
+      "enter": [
+        376
+      ],
+      "centers": {
+        "372": [
+          -712.02,
+          -876.0,
+          -1000.97
+        ]
+      },
+      "radii": {
+        "328": 0,
+        "362": 10,
+        "372": 9,
+        "376": 45
+      },
       "counts": {
         "3203": 1,
         "339": 1,
@@ -2523,7 +2552,13 @@
         }
       ],
       "provenance": "guess",
-      "basis": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order (Thunderfoot, a branch, Octog, Mordechai) follows https://wildstaronline-archive.fandom.com/wiki/Skullcano and the anchors. Medals by points like the other dungeons: bosses 3 x 500 = 1500; optionals 321 Tugga 500, 440 Gruh'ar 500, six of 300 (333, 334, 335, 336, 365 and the path's own 337 or 338) and Kill Enemies 5345 2000 = 4800; the timer bonus 3203 2500; challenges 300 each: 841, 941-944 and the path's 838 or 839 = 1800 (840 has no points in the table). The two paths are worth the same, so the thresholds do not depend on the branch (guess: bronze = every boss and optional, the launch rule of https://wildstaronline-archive.fandom.com/wiki/Skullcano): bronze 6300; silver 8800 = bronze + the 45-minute bonus; gold 10600 = silver + the challenges. The branch (339 Chasm / 340 Cavern) is chosen at random when Thunderfoot dies (the research does not know how retail chose; guess) and its objectives, the other path's challenge failing, follow."
+      "basis": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order is that of the retail trackers after the free-to-play patch, read from videos (https://www.youtube.com/watch?v=fbCG4jB6G2U normal, https://www.youtube.com/watch?v=wQER8kemrgw and https://www.youtube.com/watch?v=eIXyhPeoxqo veteran, https://www.youtube.com/watch?v=uU2DkevB5dA prime): Thunderfoot, his branch, the way across, Bosun Octog with the prisoners and the marauders, everyone on the hauling platform, the way to the Terraformer with Gruh'ar and the missile consoles, Mordechai. On the cavern path everyone first has to find Chief Kaskalak (362, https://www.youtube.com/watch?v=TeImta1Dn2s&t=345s, normal); he is found within the 10 m of his heat field (guess), then the escort begins; 820 (speak to him) is on no tracker and stays closed. Which objective opens when is told in Scripts.Skullcano (323, 328, 329, 333, 841 and the challenges are opened by the script; the order was confirmed by a community tester). 941 to 944 (one per boss) are on no normal tracker (videos, a community tester): they stay hidden there and the script opens them on veteran. 333, 337, 338 and 5345 are goals of prime runs only (a community tester): the script opens them there, and gives their points at the end of any other run, so that the medals ask for the same everywhere (guess). The platform's circle (372) is its deck, 9 m round and 3 to 4 m above its marker (the model beside the ramp at its foot); the Terraformer (376) is reached inside its zone 1912 or 45 m from Mordechai's marker, the distance of the arena's door (guess). Medals by points like the other dungeons: bosses 3 x 500 = 1500; optionals 321 Tugga 500, 440 Gruh'ar 500, six of 300 (333, 334, 335, 336, 365 and the path's own 337 or 338) and Kill Enemies 5345 2000 = 4800; the timer bonus 3203 2500; challenges 300 each: 841, 941-944 and the path's 838 or 839 = 1800 (840 has no points in the table). The two paths are worth the same, so the thresholds do not depend on the branch (guess: bronze = every boss and optional, the launch rule of https://wildstaronline-archive.fandom.com/wiki/Skullcano): bronze 6300; silver 8800 = bronze + the 45-minute bonus; gold 10600 = silver + the challenges. The branch (339 Chasm / 340 Cavern) is chosen at random when Thunderfoot dies (the research does not know how retail chose; guess) and its objectives, the other path's challenge failing, follow. 328 is the escort: its table row would count anyone within 160 m of the tube's middle, so its area is switched off (0) and the script ends it when Kaskalak arrives.",
+      "hidden_challenges": [
+        941,
+        942,
+        943,
+        944
+      ]
     },
     {
       "id": 151,
