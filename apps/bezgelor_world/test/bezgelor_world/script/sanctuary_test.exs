@@ -1196,6 +1196,10 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       rooted? = fn guid -> Enum.any?(state_of.().player_info[guid][:auras] || %{}, fn {_, aura} -> aura[:cc_state] == 2 end) end
       face = fn guid, yaw -> Instance.update_entity(zone, guid, &%{&1 | rotation: {yaw, 0.0, 0.0}}) end
       assert rooted?.(player), "\"You are rooted.\""
+      # the client takes up a state only when its own row of the effect names it
+      assert [%{effect_id: row}] = for({_, %{cc_state: 2} = aura} <- state_of.().player_info[player].auras, do: aura)
+      assert %{dataBits00: 2, effectType: 4} = Enum.find(BezgelorData.Store.get_spell4_effects(25_781), &(&1.id == row))
+      refute Enum.any?(BezgelorData.Store.get_spell4_effects(80_449), &(&1.effectType == 4 and &1[:dataBits00] == 2))
 
       # thrown the other way, to an ally 20 m off, 3 m beside its line: they hold it next, and its thrower cannot take it back
       ally = join(zone, id: 7_705, position: {13.0, 0.0, 30.0})
@@ -1218,6 +1222,11 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       Instance.update_entity(zone, player, &%{&1 | position: {10.0, 0.0, 10.0}})
       face.(player, 0.0)
       assert eventually(lies?, 15_000), "it lies there again"
+
+      # a holder who dies drops it and is held no longer
+      take.()
+      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_unit_death, [%{type: :player, guid: player}, nil])
+      assert eventually(fn -> lies?.() and not rooted?.(player) and 80_449 not in held(zone, player) end, 2_000), "dropped"
 
       # the throw itself, the button's own cast, towards the Gorger
       take.()

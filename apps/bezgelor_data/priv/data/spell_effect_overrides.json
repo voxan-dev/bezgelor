@@ -119,16 +119,6 @@
       "basis": "Amplified Augmentation's Proxy row has no dataBits00 and names its spell, Augmented Strength (75430), in dataBits02; the server reads a Proxy's spell from dataBits00. See docs/design/designed-values.md, 'Power of the Resonator'."
     },
     {
-      "effect_id": 213109,
-      "spell4_id": 80449,
-      "fields": {
-        "dataBits00": 2,
-        "dataBits07": 0
-      },
-      "provenance": "derived",
-      "basis": "The aura of who holds a Soul Spore tells them \"You are rooted. Pass the Soul Spore and throw it onto a Moldwood Gorger!\" (text 685889). Its CCStateSet row (30 s) names Snare with the 80 % of CCStateAdditionalData 256; as Root (2) it does what the text says. See docs/design/designed-values.md, 'Sanctuary of the Swordmaiden'."
-    },
-    {
       "effect_id": 213172,
       "spell4_id": 80450,
       "fields": {

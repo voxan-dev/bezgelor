@@ -212,7 +212,11 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   # Its holder's aura (30 s, derived), and what follows: the place comes back a little after it, a throw lands after 1.5 s
   # (80476's signal, derived).
   @holding_spore 80_449
-  @spore_held_ms 30_500
+  # What roots them: "NPC Permanent Root Hidden Buff". The aura's text says "You are rooted" (685889, derived), but its own
+  # row names Snare (21), and the client takes up a crowd control only when the state sent is the one of the effect's row
+  # (0x45d440: the row's dataBits00), so a Root must come from a spell whose row is a Root.
+  @hidden_root 25_781
+  @spore_held_ms 30_000
   @spore_flight_ms 1_500
   # Thrown at no Gorger it goes 30 m (80476, derived) or to an ally up to 40 m away (its ForcedMove's longest, derived),
   # 10 m a second, and for 10 s whoever is within 5 m of it catches it (Pickup Aura 80473, derived).
@@ -787,7 +791,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
     case Map.pop(state.spores, player) do
       {nil, _spores} -> :ok
-      {place, spores} -> {[spore_at(place)], %{state | spores: spores}}
+      {place, spores} -> {let_go(player) ++ [spore_at(place)], %{state | spores: spores}}
     end
   end
 
@@ -855,9 +859,13 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   # -- unit deaths: the waves, the players -------------------------------------------------------------
 
   @impl true
-  def on_unit_death(%{type: :player}, _killer, ctx) do
+  def on_unit_death(%{type: :player, guid: guid}, _killer, ctx) do
     state = %{state(ctx) | deaths: state(ctx).deaths + 1}
-    fail(state, @deathless, "a player died", ctx)
+    # (a holder who dies drops the Spore: the Root lasts until it is taken off)
+    dropped = if Map.has_key?(state.spores, guid), do: [{:timer, {:spore_spent, guid}, 0}], else: []
+
+    {actions, state} = fail(state, @deathless, "a player died", ctx)
+    {actions ++ dropped, state}
   end
 
   def on_unit_death(%{type: :creature, guid: guid}, killer, ctx) do
@@ -1018,9 +1026,11 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   # For 30 s they are rooted and their client shows the bar with Throw Soul Spore (80449: ActionBarSet 1640, derived).
   defp hold(player, place, state) do
-    {[{:apply_aura, player, @holding_spore}, {:timer, {:spore_spent, player}, @spore_held_ms}],
+    {[{:apply_aura, player, @holding_spore}, {:apply_aura, player, @hidden_root}, {:timer, {:spore_spent, player}, @spore_held_ms}],
      %{state | spores: Map.put(state.spores, player, place)}}
   end
+
+  defp let_go(player), do: [{:remove_aura, player, @holding_spore}, {:remove_aura, player, @hidden_root}]
 
   defp catches?(player, state, ctx),
     do: not Map.has_key?(state.spores, player) and Context.now(ctx) >= Map.get(state.essence, player, Context.now(ctx))
@@ -1036,8 +1046,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
       {[
          {:cancel_timer, {:spore_spent, player}},
-         {:remove_aura, player, @holding_spore},
-         {:apply_aura, player, @residual_essence} | flight(from, at, ms, n)
+         {:apply_aura, player, @residual_essence} | let_go(player) ++ flight(from, at, ms, n)
        ], %{state | thrown: Map.put(state.thrown, n, %{place: place, at: at, until: now + ms + @spore_catch_ms})}}
     else
       {nil, _spores} -> :ok
