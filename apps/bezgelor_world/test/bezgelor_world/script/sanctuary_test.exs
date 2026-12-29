@@ -186,6 +186,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert count.([70_947]) == 3 and count.([43_138]) == 3
       # the relics come from the four relic-carrying bosses (481 needs 3), the four holders stand in the hub (482 needs 3)
       assert count.([28_459]) == 4
+      # the air orbs over the hub's gaps
+      assert count.([43_514]) == 26
     end
 
     test "Level 1: entrance portal, exit portal, start, no lockout, bosses in group-boss loot tier, Selene arrives with the ritual" do
@@ -1334,6 +1336,47 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
   @wave_sizes %{1 => 3, 2 => 4, 3 => 3, 4 => 3}
 
   describe "the Spiritual Revival" do
+    test "the hub's air orbs throw a player on foot, and the second of a row throws on from the first's flight" do
+      row = for %{"id" => "ssm-orb-2-" <> _, "position" => [x, y, z]} <- doc()["spawns"], do: {x, y, z}
+      assert [{x1, y1, z1} = first, {x2, y2, z2} = second] = row
+      assert %{spell4_id: 43_331, kind: "trampoline"} = BezgelorWorld.Zone.SpeedPads.record(43_514)
+      # the throw is the spell's ForcedMove 11, an arc along the player's facing, 25 m far and 10 m high
+      assert [%{targetFlags: _, dataBits01: far, dataBits06: high}] =
+               for(e <- BezgelorData.Store.get_spell4_effects(43_331), e.effectType == 3, e.dataBits00 == 11, do: e)
+
+      metres = fn bits -> with(<<v::float-32>> <- <<bits::32>>, do: v) end
+      assert {metres.(far), metres.(high)} == {25.0, 10.0}
+      # the second hangs inside the first's arc
+      assert y2 - y1 < 10.0 and :math.sqrt((x2 - x1) ** 2 + (z2 - z1) ** 2) < 25.0
+
+      # the dungeon's own zone, with the orbs where the data has them
+      zone =
+        start_zone(
+          world_id: 1271,
+          instance_id: 870_000 + System.unique_integer([:positive]),
+          instance: %{kind: :dungeon, owner: nil, difficulty: 0, defeated: []}
+        )
+
+      assert creature_count(zone, 43_514, first, 15.0) == 2
+      player = join(zone, position: {x1, y1, z1 + 9.0})
+      collect_packets(300)
+
+      # what each cast hands the client: the units whose ForcedMove 11 it lists
+      support = BezgelorWorld.Spell.SupportEffects
+      :erlang.trace_pattern({support, :apply, 9}, [{[3 | List.duplicate(:_, 8)], [], [{:return_trace}]}], [])
+      :erlang.trace(GenServer.whereis(Instance.via_tuple(elem(zone, 0), elem(zone, 1))), true, [:call])
+      on_exit(fn -> :erlang.trace_pattern({support, :apply, 9}, false, []) end)
+
+      for at <- [first, second] do
+        Instance.player_moved(zone, player, at, nil)
+        await_packet(:server_spell_go, 5_000)
+        assert_receive {:trace, _, :return_from, {^support, :apply, 9}, {targets, _, _}}, 5_000
+        assert [{^player, [%{entry: %{spellId: 43_331, dataBits00: 11}}]}] = for(t <- targets, do: {t.unit.guid, t.effects})
+      end
+
+      assert script_errors(zone) == []
+    end
+
     test "each of the four holders takes one relic: one used twice counts once, three of them start the ritual" do
       zone = dungeon_zone()
       player = join(zone, position: {4162.0, -787.0, -3441.0})

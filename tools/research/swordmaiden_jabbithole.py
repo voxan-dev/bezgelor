@@ -287,6 +287,30 @@ OBJECTS = [
       ((4828.0, -789.5, -3178.0), 'a Corrupted Elder Priestess was seen here, so it is floor')]),
 ]
 TOTEMS = 8  # objective 499's count (derived)
+# The air orbs that throw a player over the gaps between the platforms of the hub. (video, second it is jumped into, the
+# way over the gap (x, z, x, z), [(metres along it, height)]): the way is the player's, measured by laying the recording's
+# minimap over the zone map (about 5 m), the gaps on it are those of the client's platforms (collision meshes of
+# Map/TorineDungeon). A gap has one orb or a row of two or three (as in the recordings): the first about 4 m off the edge and
+# 2 m over it, the next ones where the throw of the one before passes (about 8 to 9 m higher).
+RUN_A, RUN_E = '4IhmjnZMPHM', '5E-aCD8zy0k'
+ORBS = [
+    (RUN_A, 1342, (4243, -2985, 4243, -3037), [(8, -818)]),
+    (RUN_A, 1357, (4250, -3095, 4282, -3147), [(21, -818), (33, -809)]),
+    (RUN_E, 2377, (4322, -3147, 4357, -3127), [(23, -799)]),
+    (RUN_E, 2388, (4427, -3117, 4467, -3147), [(6, -818), (24, -810)]),
+    (RUN_E, 2396, (4482, -3182, 4480, -3227), [(9, -816), (20, -807)]),
+    (RUN_E, 2408, (4538, -3257, 4505, -3300), [(9, -812), (27, -804)]),
+    (RUN_E, 2426, (4487, -3357, 4477, -3402), [(13, -807), (29, -799)]),
+    (RUN_E, 2440, (4462, -3447, 4427, -3482), [(6, -801)]),
+    (RUN_E, 2447, (4412, -3487, 4377, -3482), [(14, -810)]),
+    (RUN_E, 2454, (4372, -3502, 4377, -3537), [(11, -806)]),
+    (RUN_E, 2464, (4350, -3572, 4307, -3537), [(9, -812), (27, -804)]),
+    (RUN_E, 2472, (4302, -3547, 4272, -3572), [(6, -821)]),
+    (RUN_E, 2504, (4258, -3545, 4252, -3492), [(29, -817), (37, -808), (45, -799)]),
+    (RUN_A, 1417, (4212, -3177, 4152, -3217), [(8, -806), (26, -798)]),
+    (RUN_A, 1454, (4172, -3120, 4135, -3102), [(8, -816)]),
+    (RUN_A, 1465, (4072, -3157, 4077, -3192), [(5, -827), (15, -818)]),
+]
 # The four relic holders of the hub, in a row 7 m apart: their sightings in the archive (x, y, z).
 RELIC_HOLDERS = [(4159.0, -787.0, -3430.0), (4159.0, -787.0, -3438.0), (4159.0, -787.0, -3445.0), (4159.0, -787.0, -3452.0)]
 # The Soul Spores (70947) came with free-to-play, after the archive. Retail's lay on open ground, away from the Gorgers
@@ -542,6 +566,18 @@ def object_spawns(by_name, gorgers):
             'basis': 'Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of '
                      'the four do. The place is its sighting in %s. That it faces east, to WorldLocation2 22069 to 22071 '
                      'before three of them, and which has which checklist entry is a guess.' % ARCHIVE}, HUB))
+    for i, (video, at, (x0, z0, x1, z1), row) in enumerate(ORBS):
+        for n, (along, y) in enumerate(row):
+            part = along / math.hypot(x1 - x0, z1 - z0)
+            out.append(phased({
+                'id': 'ssm-orb-%d-%d' % (i + 1, n + 1), 'creature_id': {N: 43514}, 'name': 'Featherlight Totem',
+                'position': [round(x0 + (x1 - x0) * part, 1), float(y), round(z0 + (z1 - z0) * part, 1)], 'yaw': 0.0,
+                'role': 'object', 'entity_type': 10, 'keep_height': True, 'faction1': 219, 'faction2': 219, 'provenance': 'guess',
+                'basis': 'Creature2 43514 "[TS] e166 - Featherlight Totem - Hub" (derived; creation type 10), an air orb that throws '
+                         'players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: '
+                         'https://youtu.be/%s?t=%d (reference), its edges and heights the client\'s collision meshes (derived). The '
+                         'place is measured from the recording\'s minimap, to about 5 m, and set where the throws pass (guess).'
+                         % (video, at)}, HUB))
     for i, g in enumerate(gorgers):
         x, y, z = SPORES[g['id']]
         placed = g['id'] in TESTER_SPORES

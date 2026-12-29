@@ -25341,6 +25341,13 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   Basis: reference (the tester); which of them, and when on veteran, is a guess (all but the other wing's). The teleporter pads lead there on normal too (reference, the tester
   and patch 09/29/2015); so that nobody is caught in the shut middle, the first use of Skash's or Rayna's opens the
   middle's way to the terrace (ours). Status: designed.
+- **26 air orbs (43514) hang over 16 gaps between the hub's platforms and throw a player on foot who touches one**
+  (`speed_pads.json`, kind `trampoline`; `ORBS` in `tools/research/swordmaiden_jabbithole.py`). Unit and spell share a tag:
+  "[TS] e166 - Featherlight Totem - Hub" and 43331 "e166 - Featherlight - Hub - Torine Sanctuary", whose ForcedMove 11
+  throws 25 m along the facing up an arc of 10 m, out of combat only (derived). Which gaps have them, and that a row of two
+  or three hangs over some: reference (https://youtu.be/5E-aCD8zy0k?t=2370 to 2505, https://youtu.be/4IhmjnZMPHM?t=1342 to
+  1465). The places are read off the recordings' minimaps, about 5 m; the heights (2 m over the edge, 8 to 9 m between two)
+  and the trigger of 3 m are guesses. The north-west of the hub is on no recording and has none. Status: designed.
 - **A pack pulls together:** when one of it fights or is killed by a single blow, the others take on the same target. Basis: reference (the tester) for
   the two packs of three beside the ramps; for every other pack a guess. Status: designed.
 - **The members of a patrol walk side by side** by the client's own formation vector of SetPositionSpline (x to the right,

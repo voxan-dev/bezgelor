@@ -757,15 +757,15 @@ choices: `docs/design/designed-values.md`, "Sanctuary of the Swordmaiden").
 | Patrols | 39 packs, the Lifeweaver Guardian and Dareia walk the client's Spline2 ways of the map (which kinds: the sightings along each way) |
 | Datacubes | the five datacubes and six journals of the dungeon, on their retail sightings |
 | Walls and doors | the boss rooms' walls stand open and shut for the fight; the twelve vine doors open along the way of the drawn wing, those into the middle of the map on normal only once Ondu is down (when each opens: guess) |
+| Air orbs | 26 orbs (43514) over 16 gaps between the hub's platforms throw a player on foot 25 m along their facing, 10 m up (Spell4 43331); where a gap needs more, a second or third one hangs in the throw's way. Places from two recordings' minimaps, about 5 m |
 | Challenges | 1503 Totems of Flame, 1504 Skash's prisoner, 1506 deaths, 2212 the Echo, 2383 Resonance, 2384 Molten Wave, 2385 Splatter, 2386 Heartseeker, 2387 Lights Out!; timer bonus 3204 |
 
 Not built (labelled in the data, filed as enhancement issues): the Phonic Concordance pull
-and Shallaos' targeting by Resonance, per-spell interrupt armor (Tentacle Wrath), the hub's air
-orbs.
+and Shallaos' targeting by Resonance, per-spell interrupt armor (Tentacle Wrath).
 
 ## Open questions
 
-1. The hub geometry (air orbs, platforms).
+1. Air orbs in the north-west of the hub: no recording found shows that corner.
 2. How the excluded wing is chosen (we draw it; both recorded normal runs had the Moldwood).
 3. Which relic goes with which wing (objective 481 lists four relic creatures:
    28638 Body, 28643 Spirit, 28652 Blood, 28644 Mind).
