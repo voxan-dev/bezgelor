@@ -1495,11 +1495,18 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> creature_count(zone, 29_479, {4179.0, -787.0, -3444.0}, 15.0) == 1 end, 3_000), "the freed Selene"
       assert_action(zone, {:door, {:spawned, :sanctum_door}, :open})
       assert creature_count(zone, @selene, {4248.0, -785.0, -3312.0}, 30.0) == 0
-      assert_action(zone, {:follow_spline, {:spawned, :spirit}, 8761, 3.0}, 5_000)
+      assert_action(zone, {:follow_spline, {:spawned, :spirit}, 8761, 6.0}, 5_000)
       assert eventually(fn -> creature_count(zone, 29_479, {4195.9, -787.0, -3449.7}, 8.0) == 1 end, 8_000), "she is on her way"
       trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:walk, 1}, nil])
-      assert_action(zone, {:follow_spline, {:spawned, :spirit}, 8762, 3.0})
+      assert_action(zone, {:follow_spline, {:spawned, :spirit}, 8762, 6.0})
+      # at the sword: she tries to cleanse the Sanctuary, and fails
       trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:walk, 2}, nil])
+      await_spell_start(64_816, 3_000)
+      assert_action(zone, {:say, {:spawned, :spirit}, {:line, 545_694}}, 7_000)
+      assert status_of(zone, 662) == :active
+      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [:sword_fails, nil])
+      await_spell_start(64_823, 3_000)
+      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [:corrupted, nil])
       assert eventually(fn -> status_of(zone, 662) == :succeeded and status_of(zone, 492) == :active end, 3_000)
       assert eventually(fn -> creature_count(zone, @selene, {4248.0, -785.0, -3312.0}, 5.0) == 1 end, 4_000), "Selene arrives"
       assert eventually(fn -> creature_count(zone, 29_479, {4240.0, -785.0, -3400.0}, 200.0) == 0 end, 3_000)
@@ -1679,9 +1686,9 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     )
   end
 
-  # Her walk from the hub (71 s) is not waited for.
+  # Her walk from the hub and the sword (62 s) are not waited for.
   defp defeat_selene(zone, player, creature_id \\ @selene) do
-    trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [{:walk, 2}, nil])
+    trigger(zone, "SanctuaryOfTheSwordmaiden", :on_timer, [:corrupted, nil])
 
     boss =
       eventually(

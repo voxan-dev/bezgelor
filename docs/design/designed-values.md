@@ -25300,8 +25300,10 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   guess. Left out: 502, 627, 628, 2211 (on no recorded tracker) and 5346 (hidden in the
   client). Status: designed.
 - **Selene's escort (662): the freed Selene (29479) follows the client's Spline2 ways 8761 and 8762 from beside the
-  Echo to her room at 3 m/s, 71 s, and cannot be hurt; the corrupted Selene stands there when she arrives.** Basis:
-  the objective and the walk are reference (https://youtu.be/GraHN30eqZ8?t=2030, done at t=2100, 70 s later); the ways
+  Echo to her room at 6 m/s, 36 s, and cannot be hurt; there she casts Purify (64816, 25 s) at the sword with her three
+  lines, the Intro Knockdown (64823) as it fails, and the corrupted Selene stands there 26 s after she arrived.** Basis:
+  the objective and the walk are reference (https://youtu.be/GraHN30eqZ8?t=2016 thanks, t=2054 at the sword, lines at t=2056, 2064 and 2069, dark burst at t=2075);
+  the exact moments between those are guesses; the ways
   are derived and all her sightings of the Jabbithole archive lie on them. The unit and that nothing attacks her are
   guesses. Her
   door is unit 39856 on the map's prop 1294653 (the unit is a guess), shut until the

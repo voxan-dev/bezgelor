@@ -24,8 +24,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       hurts the Echo (she cannot die) and the next comes all the same; each cleared wave gives the
       group a buff; with all four totems charged and the last wave down the
       ritual is done and objective 655 completes;
-    * the **escort** (662): the freed Selene walks from the hub through the door of her room, which opens for her; at the
-      end of the walk she is the corrupted one (event phase 1);
+    * the **escort** (662): the freed Selene walks from the hub through the door of her room, which opens for her; there she
+      tries to cleanse the Sanctuary with the Blademother's sword, and 26 s later she is the corrupted one (event phase 1);
     * the **walls** of the four boss rooms stand open and shut while their boss fights; the **vine doors** on the ways
       between the areas open with the stage that sends the group along them (the ways of the other wing stay shut,
       on normal those into the hub too until Ondu is down);
@@ -147,12 +147,20 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   @either_phase 4
 
   # Selene's escort: "Spirit-Mother Selene" (Creature2 29479) goes along the client's two Spline2 ways from the hub to the
-  # middle of her room, 8761 and 8762 (derived; all her sightings of the Jabbithole archive lie on them). At 3 m/s that
-  # takes 71 s, as long as the recorded escort (https://youtu.be/GraHN30eqZ8?t=2030 to t=2100). `{spline, its length in ms}`
+  # middle of her room, 8761 and 8762 (derived; all her sightings of the Jabbithole archive lie on them). At 6 m/s that
+  # takes 36 s: she thanks the group at https://youtu.be/GraHN30eqZ8?t=2016 and stands at the sword by t=2054; a
+  # community tester remembers her twice as fast as 3 m/s, too. `{spline, its length in ms}`
   @spirit 29_479
   @spirit_start {4179.32, -786.68, -3444.25}
-  @walk [{8761, 22_100}, {8762, 48_900}]
-  @walk_speed 3.0
+  @walk [{8761, 11_050}, {8762, 24_450}]
+  @walk_speed 6.0
+  @whole_again 256_166
+  # At the sword: "e492 - Selene - Intro - Purify" (25 s cast) and "Intro Knockdown" as it fails (derived), her lines
+  # at t=2056, 2064 and 2069, the dark burst at t=2075 of the same recording. `{ms after she gets there, text}`
+  @purify 64_816
+  @purify_ms 25_000
+  @knockdown 64_823
+  @sword_lines [{5_000, 545_694}, {13_000, 545_687}, {18_500, 545_695}]
   @door_tag :sanctum_door
   # "[TS] e166 - Torine Route Door" (derived; that it is the unit of all of them is a guess).
   @door_unit 39_856
@@ -812,15 +820,25 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     {fallen(ctx) ++ engage ++ [{:timer, :links, @link_poll_ms}], %{state | links: links}}
   end
 
-  def on_timer({:walk, n}, _data, ctx) do
+  def on_timer({:walk, n}, _data, _ctx) do
     case Enum.at(@walk, n) do
       nil ->
-        mechanic(ctx, "escort", "selene", "completed")
-        succeed(@escort_objective) ++ [{:despawn, {:spawned, :spirit}}, {:public_event, :phase, @event, 1}]
+        [{:cast, {:spawned, :spirit}, @purify, :self}] ++
+          for({ms, text} <- @sword_lines, do: {:timer, {:spirit_says, text}, ms}) ++
+          [{:timer, :sword_fails, @purify_ms}, {:timer, :corrupted, @purify_ms + 1_200}]
 
       {spline, ms} ->
         [{:follow_spline, {:spawned, :spirit}, spline, @walk_speed}, {:timer, {:walk, n + 1}, ms}]
     end
+  end
+
+  def on_timer({:spirit_says, text}, _data, _ctx), do: [{:say, {:spawned, :spirit}, {:line, text}}]
+  def on_timer(:sword_fails, _data, _ctx), do: [{:cast, {:spawned, :spirit}, @knockdown, :self}]
+
+  # The sword was not enough: she is the corrupted one.
+  def on_timer(:corrupted, _data, ctx) do
+    mechanic(ctx, "escort", "selene", "completed")
+    succeed(@escort_objective) ++ [{:despawn, {:spawned, :spirit}}, {:public_event, :phase, @event, 1}]
   end
 
   # Held too long: the Soul Spore lies in its place again.
@@ -993,6 +1011,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       {:spawn, @spirit, @spirit_start, tag: :spirit, faction: @neutral, level: level(state)},
       {:set_flags, {:spawned, :spirit}, %{passive: true, invulnerable: true}},
       {:auto_attack, {:spawned, :spirit}, false},
+      {:say, {:spawned, :spirit}, {:line, @whole_again}},
       {:timer, {:walk, 0}, 2_000}
     ]
   end
