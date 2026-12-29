@@ -25312,8 +25312,11 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   sightings had suggested there are gone. Status: designed.
 - **The camp at the first fire has seven creatures retail did not have** (`ADDED`: two Clawsisters with two Predators each
   and a Clawsister alone, around (4165, -4128)). A community tester put them there because the place looked empty; groups
-  leave them standing, so a run does not change. The Clawsisters count for objective 495 if killed. Basis: designed, no
-  retail source. Status: designed.
+  can leave them standing. The Clawsisters count for objective 495, so a Temple run can be a little faster than retail's.
+  Basis: designed, no retail source. Status: designed.
+- **24 Chimes (52378 / 71126) hang in six rows of four on the Approach** (`CHIMES`). Basis: reference (the tester; rows 1,
+  3 and 4 have sightings of the archive within 2 m). Who hits one takes Percussion (54613) and Resonance (54609), at most
+  once in 500 ms. Basis: derived (their proc 54612); that both go to the attacker is a guess. Status: designed.
 - **The Moldwood has more of the same tester's places:** three groups of three Blighted Moldwood Crawlers (4 m apart, a
   guess), two pairs of a Skurge Tactician and a Slasher, a second Corruptor at (3484, -3573); three Crawlers walk the way
   from the Approach. Basis: reference (the tester). Status: designed.
@@ -25328,7 +25331,7 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **The four vine doors into the middle of the map open on veteran only** (`@hub_ways`). Basis: reference (the tester);
   which of them veteran opens, and when, is a guess. On normal Skash and Rayna leave no teleporter pad, which would lead
   into the shut middle, and Ondu's is the way to Selene (guess). Status: designed.
-- **A pack pulls together:** when one of it fights, the others take on the same target. Basis: reference (the tester) for
+- **A pack pulls together:** when one of it fights or is killed by a single blow, the others take on the same target. Basis: reference (the tester) for
   the two packs of three beside the ramps; for every other pack a guess. Status: designed.
 - **The members of a patrol walk side by side** by the client's own formation vector of SetPositionSpline (x to the right,
   z behind, in the unit's axes): 2 m to either side for two, 4 m for three, 5 m for the start's. Basis: derived (the
@@ -25343,7 +25346,7 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   drawn wing and that wing's and the approach's doors to the hub; the wing boss's death opens the way to the terrace
   and the terrace's door to the hub; the other wing's ways stay shut. The ids and places are derived; which door opens
   when is a guess after the order of the recorded runs. Status: designed.
-- **41 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
+- **40 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
   Dareia (13339).** Basis: the ways are derived; the table names no unit, so a way has the kinds whose sightings in the
   Jabbithole archive lie along it (reference). Seven ways with hardly a sighting (13317, 16641, 12437, 12432, 12434,
   12423, 12425) have the kinds of their surroundings or mirror image: guesses, as are how many walk each way, 3 m/s and

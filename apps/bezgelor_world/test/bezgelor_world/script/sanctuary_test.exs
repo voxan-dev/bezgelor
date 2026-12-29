@@ -903,6 +903,40 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert script_errors(zone) == []
     end
 
+    test "a pack comes for its first one too when a single blow kills it" do
+      zone = dungeon_zone()
+      pack = for %{"pack" => "ssm-moldwood-26"} = s <- doc()["spawns"], do: {s["creature_id"]["normal"], List.to_tuple(s["position"])}
+      [one | others] = for {id, at} <- pack, do: hd(eventually(fn -> with([] <- creatures_of(zone, id, at, 1.0), do: nil) end, 3_000)).entity.guid
+      assert length(others) == 2
+      # (the map script knows its packs from its first look at them, half a second in)
+      assert eventually(fn -> Enum.any?(dungeon_state(zone).links || [], &(one in &1)) end, 3_000)
+      {x, y, z} = elem(hd(pack), 1)
+      player = join(zone, position: {x + 60.0, y, z})
+      damage(zone, one, player, 100_000_000)
+      assert eventually(fn -> Enum.all?(others, &(Instance.get_creature(zone, &1).ai.state == :combat)) end, 4_000), "both others come"
+      assert script_errors(zone) == []
+    end
+
+    test "24 Chimes hang in rows of four; who hits one takes Resonance and Percussion, once in half a second" do
+      chimes = for %{"id" => "ssm-chime-" <> _} = s <- doc()["spawns"], do: s
+      assert length(chimes) == 24
+      assert Enum.all?(chimes, &(&1["creature_id"] == %{"normal" => 52_378, "veteran" => 71_126}))
+
+      # (the test's zone holds only the spawns of the map script's phases: it brings its own chime)
+      zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [52_378], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.TrashChime, nil}])
+      assert [{BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.TrashChime, _}] = Registry.lookup(:creature, 71_126)
+      at = List.to_tuple(hd(chimes)["position"])
+      Instance.scripts(zone, {:signal_maps, :spawn, {52_378, at, 40}})
+      chime = hd(eventually(fn -> with([] <- creatures_of(zone, 52_378, at, 1.0), do: nil) end, 3_000)).entity.guid
+      {x, y, z} = at
+      player = join(zone, position: {x + 4.0, y, z})
+      for _ <- 1..3, do: damage(zone, chime, player, 1)
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:apply_aura, ^player, 54_609, ^chime}}, &1)) end, 3_000), "Resonance"
+      assert Enum.count(actions(zone), &match?({_, {:cast, :self, 54_613, ^player}}, &1)) == 1
+      assert Instance.get_creature(zone, chime).ai.state != :dead
+      assert script_errors(zone) == []
+    end
+
     test "the eleven datacubes and journals are the dungeon's lore" do
       cubes = for %{"id" => "ssm-datacube-" <> _, "creature_id" => %{"normal" => id}} <- doc()["spawns"], do: id
       assert length(cubes) == 11

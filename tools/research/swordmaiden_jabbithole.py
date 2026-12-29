@@ -125,9 +125,8 @@ PATROLS = [
     ('ssm-approach-10', HUB, 12398, CS, [SP, SP], True),
     ('ssm-approach-5', HUB, 13318, BM, [LS], True),
     ('ssm-approach-11', HUB, 13317, BM, [LS], False),
-    ('ssm-approach-8', HUB, 16644, BM, [BM, LS], True),
     ('ssm-approach-12', HUB, 16642, BM, [LS], True),
-    ('ssm-approach-13', HUB, 16641, CS, [SP], False),
+    ('ssm-approach-13', HUB, 16641, CS, [SP, SP], False),
     ('ssm-approach-14', HUB, 12399, CS, [SP, SP], True),
     ('ssm-approach-15', HUB, 12400, CS, [SP, SP], True),
     ('ssm-hub-2', HUB, 12436, MAU, [], True),
@@ -164,7 +163,8 @@ PATROLS = [
     ('ssm-terrace-4', HUB, 21356, BIN, [], True),
 ]
 # Seen in retail by a community tester: which kinds and how many walk these, side by side.
-TESTER_PATROLS = {'ssm-approach-3', 'ssm-approach-10', 'ssm-approach-5', 'ssm-approach-11', 'ssm-approach-15', 'ssm-moldwood-2',
+TESTER_PATROLS = {'ssm-approach-3', 'ssm-approach-10', 'ssm-approach-5', 'ssm-approach-11', 'ssm-approach-15', 'ssm-approach-13',
+                  'ssm-moldwood-2',
                   'ssm-moldwood-22', 'ssm-moldwood-25', 'ssm-terrace-4'}
 # Places of a community tester (/loc in game: x, y, z, yaw in degrees), the Approach, the Moldwood and the terrace as they are in retail. A pack pulls
 # together. `(pack id or None, phase, [(name, x, y, z, yaw), ...])`
@@ -241,6 +241,16 @@ TESTER_EITHER = [
     (4277.87, -841.00, -4085.66, 23.32), (4237.51, -841.09, -4084.67, -6.12), (4184.98, -822.24, -3999.23, 22.72),
     (4165.38, -821.08, -3994.08, -52.26), (4138.67, -793.56, -3857.74, -52.05), (4155.79, -793.54, -3834.99, -37.95),
     (4336.07, -792.21, -3904.27, -99.25),
+]
+# Rows of four Chimes (52378 / 71126 "Basepop - Chime"), the first and the last of each by a community tester (/loc: x, y,
+# z, yaw), the other two evenly between them. The fourth row is the third 17 m further south (+z).
+CHIMES = [
+    ((4152.11, -793.17, -3917.55, -51.81), (4163.41, -794.61, -3902.64, -53.60)),
+    ((4125.68, -793.67, -3907.48, -57.18), (4143.64, -793.99, -3886.51, -50.02)),
+    ((4246.43, -823.68, -4021.99, 6.71), (4274.83, -823.92, -4023.57, 10.96)),
+    ((4246.43, -823.68, -4004.99, 6.71), (4274.83, -823.92, -4006.57, 10.96)),
+    ((4383.94, -794.26, -3904.71, 58.41), (4372.21, -793.76, -3885.25, 58.41)),
+    ((4367.80, -792.93, -3918.06, -127.58), (4353.64, -792.28, -3898.35, -127.81)),
 ]
 # archive name -> (Creature2, phase, place): the lore the dungeon holds. The archive saw each at one place, two at two:
 # there the one it saw last (for the Song the first, the second is the entrance itself).
@@ -376,8 +386,8 @@ def ways(folder):
 ADDED = {'ssm-approach-20-1', 'ssm-approach-20-2', 'ssm-approach-20-3', 'ssm-single-2', 'ssm-approach-21-1',
          'ssm-approach-21-2', 'ssm-approach-21-3'}
 ADDED_BASIS = ('Designed, not retail: nothing stood at this camp in retail (a community tester; the Jabbithole archive has no '
-               'sighting there either). The tester added the creatures because the place looked empty; groups walk past them, so '
-               'they do not change a run.')
+               'sighting there either). The tester added the creatures because the place looked empty; groups can '
+               'walk past them. The Clawsisters count for objective 495, which can make a Temple run a little faster.')
 
 
 def tester_spawns():
@@ -404,6 +414,20 @@ def tester_spawns():
             out.append(spawn('ssm-either-%d-%s' % (i + 1, short), name, (x, y, z), yaw, None,
                              'The place: %s. A Battlemaiden or a Lifesinger stands on it by lot (the same tester); the map '
                              'script brings one of the two in.' % TESTER, EITHER))
+    return out
+
+
+def chimes(by_name):
+    seen, out = [p for p, _ in by_name['Chime']], []
+    for r, (first, last) in enumerate(CHIMES):
+        for i in range(4):
+            pos = [round(a + (b - a) * i / 3, 2) for a, b in zip(first, last)]
+            near = min(flat(pos, p) for p in seen)
+            out.append({
+                'id': 'ssm-chime-%d-%d' % (r + 1, i + 1), 'creature_id': {N: 52378, V: 71126}, 'name': 'Chime',
+                'position': pos[:3], 'yaw': pos[3], 'faction1': 1306, 'faction2': 1306, 'provenance': 'reference',
+                'basis': 'Creature2 52378 / 71126 "Basepop - Chime" (derived). Row %d of four: %s for its ends, the two between '
+                         'them evenly spaced. The nearest Chime sighting of the Jabbithole archive is %.0f m away.' % (r + 1, TESTER, near)})
     return out
 
 
@@ -544,7 +568,7 @@ def main():
                       position=[4259.0, -825.5, -4264.0], yaw=176.5, provenance='reference',
                       basis='Creature2 52412 (InstancePortal 51); the place is its sighting in %s. Entity type 14 (portal) with '
                             'the display of the entrance portal (guess).' % ARCHIVE)
-    trash = trash_spawns(by_name) + patrol_spawns(splines) + tester_spawns() + datacubes(by_name)
+    trash = trash_spawns(by_name) + patrol_spawns(splines) + tester_spawns() + chimes(by_name) + datacubes(by_name)
     gorgers = [s for s in trash if s['name'] == GOR]
     doc['spawns'] = kept + [start_exit] + trash + object_spawns(by_name, gorgers)
     doc['doors'] = [{

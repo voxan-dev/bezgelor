@@ -171,6 +171,40 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Chime do
   def on_signal(name, data, ctx), do: super(name, data, ctx)
 end
 
+defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.TrashChime do
+  @moduledoc """
+  The Chimes that hang in rows on the Approach (52378 / 71126 "Basepop - Chime"): they do nothing by themselves; who hits
+  one takes Percussion (54613) and a stack of Resonance (54609: more damage taken for 30 s). Their "Percussion Chime"
+  (54612, derived) is a proc of both on damage taken (trigger 16), at most once in 500 ms; that its two targets are the
+  attacker is a guess. That they hover is the model's own standing animation.
+  """
+  use BezgelorWorld.Script, creature: [52_378, 71_126]
+
+  alias BezgelorWorld.Script.Context
+
+  @resonance 54_609
+  @percussion 54_613
+  @window_ms 500
+
+  @impl true
+  def on_load(_ctx), do: {[], %{rung_at: nil}}
+
+  @impl true
+  def on_add_to_map(_ctx), do: [{:set_flags, :self, %{passive: true, stationary: true}}, {:auto_attack, :self, false}]
+
+  @impl true
+  def on_damaged(attacker, amount, ctx) do
+    now = Context.now(ctx)
+    %{rung_at: rung_at} = ctx.state
+
+    if amount > 0 and Context.player(ctx, attacker) != nil and (rung_at == nil or now - rung_at >= @window_ms) do
+      {[{:apply_aura, attacker, @resonance, Context.owner(ctx).guid}, {:cast, :self, @percussion, attacker}], %{rung_at: now}}
+    else
+      :ok
+    end
+  end
+end
+
 defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.ReverberationUnit do
   @moduledoc """
   A shrine's Reverberation unit (40434): casts the cone wave (42042: 28 m, 60 degrees, a

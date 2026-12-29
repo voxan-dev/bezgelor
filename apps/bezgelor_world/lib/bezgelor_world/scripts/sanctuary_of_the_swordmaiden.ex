@@ -778,12 +778,24 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     fail(state, @deathless, "a player died", ctx)
   end
 
-  def on_unit_death(%{type: :creature, guid: guid}, _killer, ctx) do
+  def on_unit_death(%{type: :creature, guid: guid}, killer, ctx) do
     state = state(ctx)
-    if state.ritual == :running, do: wave_cleared(state, guid, ctx), else: :ok
+    if state.ritual == :running, do: wave_cleared(state, guid, ctx), else: avenged(state, guid, killer, ctx)
   end
 
   def on_unit_death(_unit, _killer, _ctx), do: :ok
+
+  # One of a pack that dies before the next look at the packs (a single blow) brings the others all the same.
+  defp avenged(state, dying, killer, ctx) when is_integer(killer) do
+    links = state.links || pack_groups(ctx, state)
+
+    engage =
+      for group <- links, dying in group, guid <- group, guid != dying, c = Context.creature(ctx, guid), c != nil and c.alive? and not c.in_combat?, do: {:engage, guid, killer}
+
+    {engage, %{state | links: links}}
+  end
+
+  defp avenged(_state, _dying, _killer, _ctx), do: :ok
 
   defp wave_cleared(state, dying, ctx) do
     found = Enum.find(1..4, fn n -> dying in Context.spawned(ctx, {:wave, n}) end)
