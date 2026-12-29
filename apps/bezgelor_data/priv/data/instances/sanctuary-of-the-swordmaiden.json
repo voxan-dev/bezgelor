@@ -9661,7 +9661,7 @@
    "position": [
     4243.0,
     -823.0,
-    -2993.0
+    -2989.0
    ],
    "yaw": 0.0,
    "role": "object",
@@ -9670,7 +9670,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1342 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1342 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-2-1",
@@ -9690,7 +9690,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1357 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1357 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-2-2",
@@ -9700,7 +9700,7 @@
    "name": "Featherlight Totem",
    "position": [
     4267.3,
-    -814.0,
+    -812.0,
     -3123.1
    ],
    "yaw": 0.0,
@@ -9710,7 +9710,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1357 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1357 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-3-1",
@@ -9730,7 +9730,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2377 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2377 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-4-1",
@@ -9750,7 +9750,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2388 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2388 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-4-2",
@@ -9760,7 +9760,7 @@
    "name": "Featherlight Totem",
    "position": [
     4446.2,
-    -815.0,
+    -813.0,
     -3131.4
    ],
    "yaw": 0.0,
@@ -9770,7 +9770,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2388 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2388 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-5-1",
@@ -9790,7 +9790,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2396 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2396 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-5-2",
@@ -9800,7 +9800,7 @@
    "name": "Featherlight Totem",
    "position": [
     4481.1,
-    -812.0,
+    -810.0,
     -3202.0
    ],
    "yaw": 0.0,
@@ -9810,7 +9810,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2396 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2396 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-6-1",
@@ -9830,7 +9830,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2408 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2408 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-6-2",
@@ -9840,7 +9840,7 @@
    "name": "Featherlight Totem",
    "position": [
     4521.6,
-    -809.0,
+    -807.0,
     -3278.4
    ],
    "yaw": 0.0,
@@ -9850,7 +9850,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2408 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2408 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-7-1",
@@ -9870,7 +9870,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2426 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2426 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-7-2",
@@ -9880,7 +9880,7 @@
    "name": "Featherlight Totem",
    "position": [
     4480.7,
-    -804.0,
+    -802.0,
     -3385.3
    ],
    "yaw": 0.0,
@@ -9890,7 +9890,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2426 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2426 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-8-1",
@@ -9910,7 +9910,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2440 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2440 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-9-1",
@@ -9930,7 +9930,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2447 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2447 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-10-1",
@@ -9950,7 +9950,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2454 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2454 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-11-1",
@@ -9970,7 +9970,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2464 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2464 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-11-2",
@@ -9980,7 +9980,7 @@
    "name": "Featherlight Totem",
    "position": [
     4329.1,
-    -809.0,
+    -807.0,
     -3555.0
    ],
    "yaw": 0.0,
@@ -9990,7 +9990,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2464 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2464 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-12-1",
@@ -10010,7 +10010,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2472 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2472 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-13-1",
@@ -10030,7 +10030,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2504 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2504 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-13-2",
@@ -10040,7 +10040,7 @@
    "name": "Featherlight Totem",
    "position": [
     4253.8,
-    -813.0,
+    -811.0,
     -3508.2
    ],
    "yaw": 0.0,
@@ -10050,7 +10050,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2504 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2504 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-13-3",
@@ -10060,7 +10060,7 @@
    "name": "Featherlight Totem",
    "position": [
     4252.9,
-    -804.0,
+    -800.0,
     -3500.3
    ],
    "yaw": 0.0,
@@ -10070,7 +10070,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2504 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/5E-aCD8zy0k?t=2504 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-14-1",
@@ -10090,7 +10090,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1417 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1417 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-14-2",
@@ -10100,7 +10100,7 @@
    "name": "Featherlight Totem",
    "position": [
     4190.4,
-    -803.0,
+    -801.0,
     -3191.4
    ],
    "yaw": 0.0,
@@ -10110,7 +10110,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1417 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1417 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-15-1",
@@ -10130,7 +10130,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/0FZhfBwTlug?t=826 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/0FZhfBwTlug?t=826 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-16-1",
@@ -10150,7 +10150,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1465 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1465 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-16-2",
@@ -10160,7 +10160,7 @@
    "name": "Featherlight Totem",
    "position": [
     4074.1,
-    -823.0,
+    -821.0,
     -3171.8
    ],
    "yaw": 0.0,
@@ -10170,7 +10170,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1465 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1465 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-17-1",
@@ -10190,7 +10190,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/0FZhfBwTlug?t=822 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/0FZhfBwTlug?t=822 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-orb-17-2",
@@ -10200,7 +10200,7 @@
    "name": "Featherlight Totem",
    "position": [
     4196.3,
-    -817.0,
+    -815.0,
     -3098.6
    ],
    "yaw": 0.0,
@@ -10210,7 +10210,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/0FZhfBwTlug?t=822 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess). The unit stands 5 m under the orb it shows (guess: a community tester's estimate in the client)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/0FZhfBwTlug?t=822 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess), the first of a gap about 3 m under the edge (a community tester's estimate in the client)."
   },
   {
    "id": "ssm-spore-1",

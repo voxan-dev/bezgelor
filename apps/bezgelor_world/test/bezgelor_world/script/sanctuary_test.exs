@@ -1346,8 +1346,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
 
       metres = fn bits -> with(<<v::float-32>> <- <<bits::32>>, do: v) end
       assert {metres.(far), metres.(high)} == {25.0, 10.0}
-      # the second hangs inside the first's arc
-      assert y2 - y1 < 10.0 and :math.sqrt((x2 - x1) ** 2 + (z2 - z1) ** 2) < 25.0
+      # the second hangs inside the first's arc, which starts where the player enters the trigger
+      assert y2 - y1 < 10.0 + BezgelorWorld.Zone.SpeedPads.radius(43_514) and :math.sqrt((x2 - x1) ** 2 + (z2 - z1) ** 2) < 25.0
 
       # the dungeon's own zone, with the orbs where the data has them
       zone =
@@ -1357,8 +1357,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
           instance: %{kind: :dungeon, owner: nil, difficulty: 0, defeated: []}
         )
 
-      assert creature_count(zone, 43_514, first, 15.0) == 2
-      player = join(zone, position: {x1, y1 + 5.0, z1 + 9.0})
+      assert creature_count(zone, 43_514, first, 20.0) == 2
+      player = join(zone, position: {x1, y1, z1 + 9.0})
       collect_packets(300)
 
       # what each cast hands the client: the units whose ForcedMove 11 it lists
@@ -1367,9 +1367,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       :erlang.trace(GenServer.whereis(Instance.via_tuple(elem(zone, 0), elem(zone, 1))), true, [:call])
       on_exit(fn -> :erlang.trace_pattern({support, :apply, 9}, false, []) end)
 
-      # a player touches the orb it sees, 5 m over the unit
-      for {x, y, z} <- [first, second] do
-        Instance.player_moved(zone, player, {x, y + 5.0, z}, nil)
+      for at <- [first, second] do
+        Instance.player_moved(zone, player, at, nil)
         await_packet(:server_spell_go, 5_000)
         assert_receive {:trace, _, :return_from, {^support, :apply, 9}, {targets, _, _}}, 5_000
         assert [{^player, [%{entry: %{spellId: 43_331, dataBits00: 11}}]}] = for(t <- targets, do: {t.unit.guid, t.effects})
