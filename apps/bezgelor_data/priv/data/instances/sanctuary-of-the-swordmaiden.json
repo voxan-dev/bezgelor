@@ -5765,31 +5765,6 @@
    "phase": 2
   },
   {
-   "id": "ssm-moldwood-21-1",
-   "creature_id": {
-    "normal": 41203,
-    "veteran": 41204
-   },
-   "name": "Blighted Moldwood Crawler",
-   "position": [
-    3845.31,
-    -807.66,
-    -3507.7
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-21",
-   "spline": {
-    "id": 13322,
-    "mode": 8,
-    "speed": 3.0
-   },
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 13322 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
    "id": "ssm-moldwood-22-1",
    "creature_id": {
     "normal": 28878,
@@ -5862,14 +5837,14 @@
   {
    "id": "ssm-moldwood-6-1",
    "creature_id": {
-    "normal": 30208,
-    "veteran": 30209
+    "normal": 41203,
+    "veteran": 41204
    },
-   "name": "Moldwood Corruptor",
+   "name": "Blighted Moldwood Crawler",
    "position": [
-    3736.5,
+    3738.46,
     -805.07,
-    -3308.73
+    -3308.32
    ],
    "yaw": 0.0,
    "pack": "ssm-moldwood-6",
@@ -5881,30 +5856,25 @@
      3738.46,
      -805.07,
      -3308.32
-    ],
-    "formation": [
-     -2.0,
-     0.0,
-     0.0
     ]
    },
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12405 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Patrol. The way is the client's Spline2 12405 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it, side by side, is retail's (a community tester). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
    "id": "ssm-moldwood-6-2",
    "creature_id": {
-    "normal": 30208,
-    "veteran": 30209
+    "normal": 41203,
+    "veteran": 41204
    },
-   "name": "Moldwood Corruptor",
+   "name": "Blighted Moldwood Crawler",
    "position": [
-    3740.42,
+    3734.54,
     -805.07,
-    -3307.91
+    -3309.14
    ],
    "yaw": 0.0,
    "pack": "ssm-moldwood-6",
@@ -5918,7 +5888,7 @@
      -3308.32
     ],
     "formation": [
-     2.0,
+     -4.0,
      0.0,
      0.0
     ]
@@ -5926,7 +5896,42 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12405 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Patrol. The way is the client's Spline2 12405 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it, side by side, is retail's (a community tester). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-6-3",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3742.38,
+    -805.07,
+    -3307.5
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-moldwood-6",
+   "spline": {
+    "id": 12405,
+    "mode": 8,
+    "speed": 3.0,
+    "from": [
+     3738.46,
+     -805.07,
+     -3308.32
+    ],
+    "formation": [
+     4.0,
+     0.0,
+     0.0
+    ]
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 12405 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it, side by side, is retail's (a community tester). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
@@ -8295,6 +8300,166 @@
    "phase": 2
   },
   {
+   "id": "ssm-moldwood-33-1",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3702.53,
+    -799.96,
+    -3327.82
+   ],
+   "yaw": -126.15,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-33",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-33-2",
+   "creature_id": {
+    "normal": 30208,
+    "veteran": 30209
+   },
+   "name": "Moldwood Corruptor",
+   "position": [
+    3704.89,
+    -799.96,
+    -3331.04
+   ],
+   "yaw": -126.15,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-33",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-34-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3666.77,
+    -804.65,
+    -3276.73
+   ],
+   "yaw": 126.03,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-34",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-34-2",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3666.84,
+    -804.65,
+    -3281.73
+   ],
+   "yaw": 126.03,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-34",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-34-3",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3671.55,
+    -804.65,
+    -3275.26
+   ],
+   "yaw": 126.03,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-34",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-35-1",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3570.35,
+    -805.79,
+    -3148.24
+   ],
+   "yaw": 108.65,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-35",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-35-2",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3571.91,
+    -805.79,
+    -3152.99
+   ],
+   "yaw": 108.65,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-35",
+   "phase": 2
+  },
+  {
+   "id": "ssm-moldwood-35-3",
+   "creature_id": {
+    "normal": 41203,
+    "veteran": 41204
+   },
+   "name": "Blighted Moldwood Crawler",
+   "position": [
+    3574.47,
+    -805.79,
+    -3145.41
+   ],
+   "yaw": 108.65,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-moldwood-35",
+   "phase": 2
+  },
+  {
    "id": "ssm-moldwood-17-2",
    "creature_id": {
     "normal": 30208,
@@ -9462,9 +9627,9 @@
    },
    "name": "Soul Spore",
    "position": [
-    3355.0,
-    -769.5,
-    -3343.0
+    3368.0,
+    -771.5,
+    -3352.0
    ],
    "yaw": 0.0,
    "role": "object",
@@ -9472,7 +9637,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: 5 m beside the Gorger ssm-moldwood-18-1 (guess). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: a place on open ground 20 m from the Gorger ssm-moldwood-18-1, as retail's lay (https://youtu.be/5E-aCD8zy0k?t=1041); which place is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
@@ -9482,9 +9647,9 @@
    },
    "name": "Soul Spore",
    "position": [
-    3388.0,
+    3400.0,
     -741.5,
-    -3531.0
+    -3514.0
    ],
    "yaw": 0.0,
    "role": "object",
@@ -9492,7 +9657,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: 5 m beside the Gorger ssm-moldwood-19-1 (guess). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: a place on open ground 24 m from the Gorger ssm-moldwood-19-1, as retail's lay (https://youtu.be/5E-aCD8zy0k?t=1041); which place is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
@@ -9502,9 +9667,9 @@
    },
    "name": "Soul Spore",
    "position": [
-    3465.0,
-    -739.5,
-    -3478.0
+    3476.0,
+    -738.5,
+    -3492.0
    ],
    "yaw": 0.0,
    "role": "object",
@@ -9512,7 +9677,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: 5 m beside the Gorger ssm-moldwood-20-1 (guess). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: a place on open ground 21 m from the Gorger ssm-moldwood-20-1, as retail's lay (https://youtu.be/5E-aCD8zy0k?t=1041); which place is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   }
  ],

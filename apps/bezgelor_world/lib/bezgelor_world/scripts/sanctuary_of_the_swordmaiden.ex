@@ -30,8 +30,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       on normal those into the hub too);
     * a **pack** of the instance data pulls together, and on some places a Battlemaiden or a Lifesinger stands by lot;
     * Skash's **prisoner** (objective 1504) stands from the moment the group reaches the Moldwood until Skash is down;
-    * the **Soul Spores** (objective 497): activating one destroys the nearest
-      Moldwood Gorger;
+    * the **Soul Spores** (objective 497): who takes one up has 30 s to throw it (a bar of its own, 30 m) at a
+      Moldwood Gorger, which it destroys; one that hits none lies in its place again;
     * the **challenges**: a death fails 1506, Resonance
       stacks over 24 fail 2383, a Molten Wave that hits fails 2384, the first pulse of
       Plague Splatter 2385, a Corruption Heartseeker hit 2386, a Totem of Flame's
@@ -207,7 +207,11 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   @gazes [40_402, 40_404]
   @spore 70_947
   @gorgers [43_138, 43_139]
-  @spore_reach 60.0
+  # Its holder's aura (30 s, derived), and what follows: the place comes back a little after it, a throw lands after 1.5 s
+  # (80476's signal, derived).
+  @holding_spore 80_449
+  @spore_held_ms 30_500
+  @spore_flight_ms 1_500
 
   @echo 29_562
   @hostile 978
@@ -288,7 +292,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       cleared: MapSet.new(),
       lights_out: nil,
       echo_hurt: false,
-      links: nil
+      links: nil,
+      # who holds a Soul Spore, and where it lay
+      spores: %{}
     }
 
     {challenge, state} = if veteran?(state), do: open(state, @deathless), else: {[], state}
@@ -571,6 +577,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     {[{:public_event, :activate, @ritual, 677}, {:timer, {:wave, 1}, 500}], %{state | ritual: :running}}
   end
 
+  defp signal("spore_thrown", %{player: player, hit: hit}, state, ctx), do: thrown(player, hit, state, ctx)
   defp signal(_name, _data, _state, _ctx), do: :ok
 
   # The step of a boss: his objective, whether it was open or not (the kill's own credit may have come first).
@@ -744,6 +751,26 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     end
   end
 
+  # Held too long: the Soul Spore lies in its place again.
+  def on_timer({:spore_spent, player}, _data, ctx) do
+    state = state(ctx)
+
+    case Map.pop(state.spores, player) do
+      {nil, _spores} -> :ok
+      {place, spores} -> {[spore_at(place)], %{state | spores: spores}}
+    end
+  end
+
+  def on_timer({:spore_lands, gorger}, _data, ctx) do
+    if match?(%{alive?: true}, Context.creature(ctx, gorger)) do
+      # (a run whose Moldwood objective is another one has spores all the same: they do not open this one)
+      counted = if state(ctx).picks.moldwood == @spores_objective, do: [{:public_event, :advance, @event, @spores_objective, 1}], else: []
+      [{:kill, gorger} | counted]
+    else
+      :ok
+    end
+  end
+
   def on_timer(_name, _data, _ctx), do: :ok
 
   defp standing(ctx, n) do
@@ -913,7 +940,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
         [{:teleport, player.guid, {:world_location, @hub_location}}]
 
       unit.creature_id == @spore ->
-        spore(player, unit, ctx)
+        pick_up(player, unit, state, ctx)
 
       true ->
         :ok
@@ -922,22 +949,34 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   def on_activate(_player, _unit, _kind, _ctx), do: :ok
 
-  # A Soul Spore destroys the nearest Moldwood Gorger within reach (objective 497).
-  defp spore(player, unit, ctx) do
-    gorgers =
-      for id <- @gorgers, g <- Context.creatures(ctx, id), g.alive?, Context.distance(g.position, unit.position) <= @spore_reach, do: g
+  # A player takes up a Soul Spore (Picking Up 80451, the unit's own 2 s activation): for 30 s they walk slower and their
+  # client shows the bar with Throw Soul Spore (80449: ActionBarSet 1640, derived). A second one waits until the first is gone.
+  defp pick_up(player, unit, state, ctx) do
+    if Map.has_key?(state.spores, player.guid) do
+      :ok
+    else
+      mechanic(ctx, "soul_spore", player.name || "player", "picked_up")
 
-    case Enum.sort_by(gorgers, &Context.distance(&1.position, unit.position)) do
-      [gorger | _] ->
-        mechanic(ctx, "soul_spore", player.name || "player", "used")
-        # (a run whose Moldwood objective is another one has spores all the same: they do not open this one)
-        counted = if state(ctx).picks.moldwood == @spores_objective, do: [{:public_event, :advance, @event, @spores_objective, 1}], else: []
-        [{:despawn, unit.guid}, {:kill, gorger.guid}] ++ counted
-
-      [] ->
-        [{:log, :debug, "#{player.name} used a Soul Spore with no Gorger in reach"}]
+      {[{:apply_aura, player.guid, @holding_spore}, {:despawn, unit.guid}, {:timer, {:spore_spent, player.guid}, @spore_held_ms}],
+       %{state | spores: Map.put(state.spores, player.guid, unit.position)}}
     end
   end
+
+  # Thrown (80450, a line of 30 m): a Gorger it hits is destroyed when it lands. One that hits none lies in its place again.
+  defp thrown(player, hit, state, ctx) do
+    case Map.pop(state.spores, player) do
+      {nil, _spores} ->
+        :ok
+
+      {place, spores} ->
+        gorger = Enum.find(hit, &match?(%{alive?: true, creature_id: id} when id in @gorgers, Context.creature(ctx, &1)))
+        landed = if gorger, do: [{:timer, {:spore_lands, gorger}, @spore_flight_ms}], else: [spore_at(place)]
+        mechanic(ctx, "soul_spore", "player", if(gorger, do: "hit", else: "missed"))
+        {[{:cancel_timer, {:spore_spent, player}}, {:remove_aura, player, @holding_spore} | landed], %{state | spores: spores}}
+    end
+  end
+
+  defp spore_at(place), do: {:spawn, @spore, place, tag: :"phase_#{@wings.moldwood.phase}"}
 
   # -- the end: Selene down ---------------------------------------------------------------------------
 
@@ -1012,4 +1051,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: boss, mechanic: mechanic, outcome: outcome})
     ctx
   end
+end
+
+defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.ThrowSoulSpore do
+  @moduledoc "Throw Soul Spore (80450), the button of the bar its holder has: the map script hears whom it hit."
+  use BezgelorWorld.Script, spell: 80_450
+
+  @impl true
+  def on_cast(player, _spell4_id, hit, _ctx), do: [{:signal, :map, "spore_thrown", %{player: player, hit: hit}}]
 end

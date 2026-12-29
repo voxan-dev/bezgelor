@@ -25326,9 +25326,12 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   Soulbinders and the Warcaller. Three Terrorantulas walk the way 16892 (16914, its mirror: a guess). Basis: reference
   (the tester); the distances in a group are guesses. Many of the tester's places in all areas have no sighting of
   their kind within 15 m in the Jabbithole archive, which ends before free-to-play. Status: designed.
-- **Three Moldwood Gorgers with a Soul Spore beside each stand on both difficulties**, as many as objective 497 needs (the
+- **Three Moldwood Gorgers with a Soul Spore for each stand on both difficulties**, as many as objective 497 needs (the
   tester; a normal run has it: https://www.youtube.com/watch?v=0FZhfBwTlug). A Gorger killed without a spore does not
   count. Status: designed.
+- **More of the tester's places in the Moldwood:** three Crawlers patrol 12405, the two Corruptors that walked it stand at
+  (3704, -3329); three Crawlers each stand at (3667, -3277) and (3570, -3148); nobody walks 13322. Basis: reference (the
+  tester); the distances in a group are guesses. Status: designed.
 - **On the way to the Moldwood a Corrupted Deathbringer stands with two Corrupted Predators at (4037, -3684).** Basis:
   reference (the tester: three creatures there in a retail video); which they are is read off the archive's sightings 14 to
   30 m off, and one of the first with two of the second is a guess. Status: designed.
@@ -25352,7 +25355,7 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   drawn wing and that wing's and the approach's doors to the hub; the wing boss's death opens the way to the terrace
   and the terrace's door to the hub; the other wing's ways stay shut. The ids and places are derived; which door opens
   when is a guess after the order of the recorded runs. Status: designed.
-- **40 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
+- **39 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
   Dareia (13339).** Basis: the ways are derived; the table names no unit, so a way has the kinds whose sightings in the
   Jabbithole archive lie along it (reference). Seven ways with hardly a sighting (13317, 16641, 12437, 12432, 12434,
   12423, 12425) have the kinds of their surroundings or mirror image: guesses, as are how many walk each way, 3 m/s and
@@ -25412,10 +25415,12 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   prisoner (52539) stands at WL32477 from the moment the group reaches the Moldwood
   until he is down; challenge 1504 opens then (its 1200 s limit is the objective's
   own; https://youtu.be/5E-aCD8zy0k?t=600).
-- **Soul Spores (objective 497): activating one destroys the nearest Moldwood
-  Gorger within 60 m.** Basis: the objective text (derived); the spells (pick up,
-  throw 80450, explosion 80475) are not modelled. A Spore lies
-  5 m beside each Gorger (guess: they came with free-to-play, after the archive).
+- **Soul Spores (objective 497): a player takes one up (80451, 2 s), has the aura 80449 for 30 s, whose bar (1640) holds
+  Throw Soul Spore (80450, a line of 30 m), and a Gorger the throw hits is destroyed 1.5 s later (80476's signal).** Basis:
+  derived. A Spore that is held too long or hits no Gorger lies in its place again (guess; the explosion 80475 is not
+  modelled). Each lies on open ground 20 to 24 m from its Gorger, as retail's lay
+  (https://youtu.be/5E-aCD8zy0k?t=1041, the kill counts by https://youtu.be/5E-aCD8zy0k?t=1060); which place is a guess.
+  Status: designed.
 - **Kill credit of the cluster objectives (501, 503, 505, 630, 641) names its
   creatures; 505 "Free the Spirits" also counts the Torine sisters (bosses and
   minibosses) and the Revival's holdout copies.** Basis: the cluster target

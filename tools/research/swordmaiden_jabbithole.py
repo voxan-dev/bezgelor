@@ -139,9 +139,8 @@ PATROLS = [
     ('ssm-hub-13', HUB, 12432, SWM, [], False),
     ('ssm-hub-14', HUB, 12434, SWM, [], False),
     ('ssm-moldwood-2', MOLDWOOD, 13321, CRA, [CRA, CRA], True),
-    ('ssm-moldwood-21', MOLDWOOD, 13322, CRA, [], True),
     ('ssm-moldwood-22', MOLDWOOD, 13323, TAC, [SLA], True),
-    ('ssm-moldwood-6', MOLDWOOD, 12405, COR, [COR], True),
+    ('ssm-moldwood-6', MOLDWOOD, 12405, CRA, [CRA, CRA], False),
     ('ssm-moldwood-4', MOLDWOOD, 12406, CRA, [CRA], True),
     ('ssm-moldwood-10', MOLDWOOD, 12407, CRA, [], True),
     ('ssm-moldwood-23', MOLDWOOD, 12408, COR, [COR], True),
@@ -163,7 +162,7 @@ PATROLS = [
     ('ssm-terrace-4', HUB, 21356, BIN, [], True),
 ]
 # Seen in retail by a community tester: which kinds and how many walk these, side by side.
-TESTER_PATROLS = {'ssm-approach-3', 'ssm-approach-10', 'ssm-approach-5', 'ssm-approach-11', 'ssm-approach-15', 'ssm-approach-13',
+TESTER_PATROLS = {'ssm-moldwood-6', 'ssm-approach-3', 'ssm-approach-10', 'ssm-approach-5', 'ssm-approach-11', 'ssm-approach-15', 'ssm-approach-13',
                   'ssm-moldwood-2',
                   'ssm-moldwood-22', 'ssm-moldwood-25', 'ssm-terrace-4'}
 # Places of a community tester (/loc in game: x, y, z, yaw in degrees), the Approach, the Moldwood and the terrace as they are in retail. A pack pulls
@@ -236,6 +235,9 @@ TESTER_PLACES = [
     # (three in a retail video, too far off to tell which: the archive has Corrupted Deathbringers and Predators there, 14 to
     # 30 m off, and no other trash within 60 m, as at the mirror image on the Temple's side)
     ('ssm-moldwood-32', MOLDWOOD, trio(4037.33, -808.32, -3683.71, -178.69, DEA, PRE)),
+    ('ssm-moldwood-33', MOLDWOOD, two(COR, 3703.71, -799.96, -3329.43, -126.15)),
+    ('ssm-moldwood-34', MOLDWOOD, three(CRA, 3666.77, -804.65, -3276.73, 126.03)),
+    ('ssm-moldwood-35', MOLDWOOD, three(CRA, 3570.35, -805.79, -3148.24, 108.65)),
     ('ssm-moldwood-17', MOLDWOOD, [(COR, 3483.89, -736.70, -3572.59, -63.22)]),
 ]
 # A Battlemaiden or a Lifesinger, by lot (the map script): both stand in phase EITHER, which no event phase brings.
@@ -286,8 +288,10 @@ OBJECTS = [
       ((4828.0, -789.5, -3178.0), 'a Corrupted Elder Priestess was seen here, so it is floor')]),
 ]
 TOTEMS = 8  # objective 499's count (derived)
-# The Soul Spores (70947) came with free-to-play, after the archive: one 5 m beside each Moldwood Gorger (guess).
-SPORE_GAP = 5.0
+# The Soul Spores (70947) came with free-to-play, after the archive. Retail's lay on open ground, away from the Gorgers
+# (https://youtu.be/5E-aCD8zy0k?t=1041): one 20 to 24 m from each, where the archive saw a creature walk (guess).
+SPORES = {'ssm-moldwood-18-1': (3368.0, -771.5, -3352.0), 'ssm-moldwood-19-1': (3400.0, -741.5, -3514.0),
+          'ssm-moldwood-20-1': (3476.0, -738.5, -3492.0)}
 BOSS_PHASE = {'ssm-skash': MOLDWOOD, 'ssm-torian': MOLDWOOD, 'ssm-khalee': MOLDWOOD, 'ssm-ravager': MOLDWOOD,
                   'ssm-rayna': TEMPLE, 'ssm-moldjaw': TEMPLE, 'ssm-dareia': TEMPLE, 'ssm-demon': TEMPLE}
 WINGS = ('Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six '
@@ -523,13 +527,14 @@ def object_spawns(by_name, gorgers):
                 'faction1': 219, 'faction2': 219, 'provenance': provenance,
                 'basis': 'Creature2 %d, objective %d %s (derived); %s.' % (creature, objective, what, place)}, phase))
     for i, g in enumerate(gorgers):
-        x, y, z = g['position']
+        x, y, z = SPORES[g['id']]
         out.append(phased({
             'id': 'ssm-spore-%d' % (i + 1), 'creature_id': {N: 70947}, 'name': 'Soul Spore',
-            'position': [round(x + SPORE_GAP, 2), y, z], 'yaw': 0.0, 'role': 'object', 'objective': 497,
+            'position': [x, y, z], 'yaw': 0.0, 'role': 'object', 'objective': 497,
             'faction1': 219, 'faction2': 219, 'provenance': 'guess',
             'basis': 'Creature2 70947, objective 497 e497 "Use the Soul Spore on Moldwood Gorgers" (derived). It came with '
-                     'free-to-play, after the archive: %.0f m beside the Gorger %s (guess).' % (SPORE_GAP, g['id'])}, MOLDWOOD))
+                     'free-to-play, after the archive: a place on open ground %.0f m from the Gorger %s, as retail\'s lay (https://youtu.be/5E-aCD8zy0k?t=1041); '
+                     'which place is a guess.' % (flat((x, y, z), g['position']), g['id'])}, MOLDWOOD))
     return out
 
 

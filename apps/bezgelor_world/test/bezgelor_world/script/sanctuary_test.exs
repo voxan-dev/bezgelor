@@ -803,6 +803,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
         scripts: [
           {:map, :all, Spawner, nil},
           {:map, :all, Dungeon, nil},
+          {:spell, [80_450], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.ThrowSoulSpore, nil},
           {:public_event, [166], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Event, nil},
           {:public_event, [202], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.RevivalEvent, nil}
         ],
@@ -815,6 +816,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     zone
   end
 
+  defp held(zone, player), do: for(a <- (Instance.spell_state(zone, player) || %{auras: []}).auras, do: a.spell4_id)
   defp dungeon_state(zone), do: script_state(zone, "SanctuaryOfTheSwordmaiden")
   defp down(zone, boss), do: Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => boss}})
   defp all?(zone, ids, status), do: Enum.all?(ids, &(status_of(zone, &1) == status))
@@ -1157,24 +1159,44 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> creature_count(zone, 52_539, {3584.0, -728.6, -3458.7}, 5.0) == 0 end, 3_000)
     end
 
-    test "a Soul Spore destroys the nearest Gorger and advances objective 497 in the run that drew it" do
-      zone =
-        eventually(
-          fn ->
-            zone = dungeon_zone()
-            if dungeon_state(zone).picks.moldwood == 497, do: zone
-          end,
-          60_000
-        )
-
+    test "a Soul Spore is taken up, thrown from its bar at a Gorger and advances objective 497; one that misses lies there again" do
+      spored = fn zone -> dungeon_state(zone).picks.moldwood == 497 end
+      zone = eventually(fn -> with(zone <- dungeon_zone(), true <- spored.(zone), do: zone) end, 60_000)
+      at = {12.0, 0.0, 10.0}
+      gorger_at = {30.0, 0.0, 10.0}
       player = join(zone, position: {10.0, 0.0, 10.0})
-      Instance.scripts(zone, {:signal_maps, :spawn, {43_138, {20.0, 0.0, 10.0}, 40}})
-      Instance.scripts(zone, {:signal_maps, :spawn, {70_947, {12.0, 0.0, 10.0}, 40}})
-      assert eventually(fn -> creature_count(zone, 43_138, {20.0, 0.0, 10.0}, 5.0) == 1 and creature_count(zone, 70_947, {12.0, 0.0, 10.0}, 5.0) == 1 end, 3_000)
-      spore = hd(creatures_of(zone, 70_947, {12.0, 0.0, 10.0}, 5.0)).entity
-      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_activate, [%{guid: player, name: "p"}, %{guid: spore.guid, creature_id: 70_947, position: spore.position}, :activate])
-      assert eventually(fn -> (status_of(zone, 497) in [:active, :succeeded]) and Enum.any?(public_events(zone)[166].objective_states, &(&1.id == 497 and &1.count == 1)) end, 3_000), "497 advanced"
-      assert eventually(fn -> creature_count(zone, 43_138, {20.0, 0.0, 10.0}, 5.0) == 0 end, 3_000), "the Gorger is destroyed"
+      Instance.scripts(zone, {:signal_maps, :spawn, {43_138, gorger_at, 40}})
+      Instance.scripts(zone, {:signal_maps, :spawn, {70_947, at, 40}})
+      lies? = fn -> creature_count(zone, 70_947, at, 5.0) == 1 end
+      count = fn -> Enum.find_value(public_events(zone)[166].objective_states, &(&1.id == 497 and &1.count)) end
+      assert eventually(fn -> creature_count(zone, 43_138, gorger_at, 5.0) == 1 and lies?.() end, 3_000)
+
+      take = fn ->
+        spore = hd(creatures_of(zone, 70_947, at, 5.0)).entity
+        trigger(zone, "SanctuaryOfTheSwordmaiden", :on_activate, [%{guid: player, name: "p"}, %{guid: spore.guid, creature_id: 70_947, position: spore.position}, :activate])
+        assert eventually(fn -> not lies?.() and Map.has_key?(dungeon_state(zone).spores, player) end, 3_000), "taken up"
+        assert eventually(fn -> 80_449 in held(zone, player) end, 3_000), "its aura"
+      end
+
+      assert [{BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.ThrowSoulSpore, _}] = Registry.lookup(:spell, 80_450)
+      # the aura brings the bar whose first button is the throw
+      take.()
+      assert {6, 80_450} = BezgelorData.Store.action_bar_shortcut(1640, 0)
+      assert creature_count(zone, 43_138, gorger_at, 5.0) == 1, "taking one up destroys nothing"
+
+      # a throw that hits no Gorger
+      Instance.scripts(zone, {:signal_maps, "spore_thrown", %{player: player, hit: []}})
+      assert eventually(lies?, 3_000), "it lies there again"
+      assert eventually(fn -> 80_449 not in held(zone, player) end, 3_000)
+
+      # the throw itself, the button's own cast, towards the Gorger
+      take.()
+      gorger = hd(creatures_of(zone, 43_138, gorger_at, 5.0)).entity
+      assert :cast = Instance.bar_button(zone, player, %{index: 0, set: 7, target: gorger.guid, position: gorger_at, client_cast_id: 1})
+      assert eventually(fn -> creature_count(zone, 43_138, gorger_at, 5.0) == 0 end, 6_000), "the Gorger is destroyed"
+      assert eventually(fn -> count.() == 1 end, 3_000), "497 advanced"
+      refute lies?.()
+      assert script_errors(zone) == []
     end
 
     test "the boss challenges (veteran) open with the pull, are lost to the spell they name and won by the kill; a miss is no loss" do
