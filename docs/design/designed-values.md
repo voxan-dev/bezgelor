@@ -25267,9 +25267,8 @@ spawn carries its own label and basis.
   finishes 329; a Primal Fire Essence within 4 m is gathered (the jump is not read).**
   Basis: derived spells and places, guess the geometry. Where: `Scripts.Skullcano`, `Skullcano.Essence`,
   `Skullcano.FlameWall`.
-- **Doors: the Branch Doors (24695, 24694) and Mordechai's door (32943, 20 m east of his
-  anchor) stand closed; the chosen path's opens when Thunderfoot dies, Mordechai's when
-  Octog does.** Basis: guess (the geometry is unknown). Where: map script, `doors`.
+- **Doors: the gates of the two paths (32942) and Mordechai's (32943) stand closed (their places: "The gates" above); the chosen path's opens when Thunderfoot dies, Mordechai's when
+  Octog does.** Basis: guess. Where: map script, `doors`.
 - **Entry and exit: the Whitevale boat 32444 (InstancePortal 28), the exit portal 40772
   behind Mordechai and the boat 32419 at the landing; no lockout.** Basis: derived
   portals, guess the exit places. Veteran creatures use the veteran Creature2 rows.
