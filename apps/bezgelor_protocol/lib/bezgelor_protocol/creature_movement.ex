@@ -110,6 +110,7 @@ defmodule BezgelorProtocol.CreatureMovement do
         spline_id: spline.spline_id,
         speed: spline.speed,
         position: within_period(t, spline.mode),
+        formation: spline.formation,
         mode: spline.mode,
         offset: 0,
         blend: false,

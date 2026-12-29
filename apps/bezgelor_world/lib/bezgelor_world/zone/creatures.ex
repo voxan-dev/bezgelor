@@ -3932,7 +3932,7 @@ defmodule BezgelorWorld.Zone.Creatures do
       spline_id = Map.get(spawn_def, :patrol_path_id) ->
         mode = Map.get(spawn_def, :patrol_mode) || 0
         speed = Map.get(spawn_def, :patrol_speed) || -1.0
-        table_spline_opts(spline_id, position, mode, speed)
+        spline_id |> table_spline_opts(position, mode, speed) |> in_formation(Map.get(spawn_def, :patrol_formation))
 
       spline_id = Map.get(spawn_def, :spline_id) ->
         case Store.get_spline_as_patrol(spline_id) do
@@ -4020,6 +4020,10 @@ defmodule BezgelorWorld.Zone.Creatures do
         []
     end
   end
+
+  # A place beside or behind the way, for the members of a group that walks it (`patrol_formation`, `Spline`'s `formation`).
+  defp in_formation([_ | _] = opts, {_, _, _} = formation), do: Keyword.update!(opts, :patrol_spline, &%{&1 | formation: formation})
+  defp in_formation(opts, _none), do: opts
 
   # Opt-in: the nearest spline to the spawn position (15 units balances coverage
   # with accuracy). The spatial index is built once, on first use.

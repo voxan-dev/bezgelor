@@ -27,6 +27,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       end of the walk she is the corrupted one (event phase 1);
     * the **walls** of the four boss rooms stand open and shut while their boss fights; the **vine doors** on the ways
       between the areas open with the stage that sends the group along them (the ways of the other wing stay shut);
+    * a **pack** of the instance data pulls together, and on some places a Battlemaiden or a Lifesinger stands by lot;
     * Skash's **prisoner** (objective 1504) stands from the moment the group reaches the Moldwood until Skash is down;
     * the **Soul Spores** (objective 497): activating one destroys the nearest
       Moldwood Gorger;
@@ -130,6 +131,10 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   @resonance_limit 25
   @hub_location 32_019
+
+  # A pack pulls together: how often it is looked whether one of it fights (as in the Ruins of Kel Voreth).
+  @link_poll_ms 500
+  @either_phase 4
 
   # Selene's escort: "Spirit-Mother Selene" (Creature2 29479) goes along the client's two Spline2 ways from the hub to the
   # middle of her room, 8761 and 8762 (derived; all her sightings of the Jabbithole archive lie on them). At 3 m/s that
@@ -278,7 +283,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       charged: 0,
       cleared: MapSet.new(),
       lights_out: nil,
-      echo_hurt: false
+      echo_hurt: false,
+      links: nil
     }
 
     {challenge, state} = if veteran?(state), do: open(state, @deathless), else: {[], state}
@@ -288,7 +294,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
        {:public_event, :start, @event},
        {:log, :info,
         "Sanctuary of the Swordmaiden started (difficulty #{difficulty}, #{@wing_names[wing]}, #{inspect(instance && instance.owner)})"}
-     ] ++ thresholds ++ challenge ++ door() ++ walls_and_vines() ++ enter_wing(state), state}
+     ] ++ thresholds ++ challenge ++ door() ++ walls_and_vines() ++ either(state) ++ enter_wing(state) ++ [{:timer, :links, @link_poll_ms}], state}
   end
 
   # The unit of the door to Selene's room, shut until her escort.
@@ -314,6 +320,30 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   defp walls(boss, state) when is_map_key(@boss_walls, boss), do: {:door, {:spawned, {:walls, boss}}, state}
   defp open_ways(state, stage), do: for(way <- @ways[state.wing][stage] || [], do: {:door, {:spawned, {:way, way}}, :open})
 
+  # The places on which a Battlemaiden or a Lifesinger stands (a community tester, retail): the instance data's phase 4
+  # has both on each, one of them comes.
+  defp either(state) do
+    Expedition.phase_actions(@world, @either_phase, if(veteran?(state), do: :veteran, else: :normal))
+    |> Enum.group_by(fn {:spawn, _id, at, _opts} -> at end)
+    |> Enum.map(fn {_at, spawns} -> Enum.random(spawns) end)
+  end
+
+  # The packs of the instance data (`pack`), as the guids that stand in this run: two or more.
+  defp pack_groups(ctx, state) do
+    for {_pack, members} <- Enum.group_by(Enum.filter(BezgelorData.Instances.for_world(@world)["spawns"], & &1["pack"]), & &1["pack"]),
+        guids = Enum.flat_map(members, &pack_member(ctx, state, &1)),
+        length(guids) > 1,
+        do: guids
+  end
+
+  defp pack_member(ctx, state, %{"creature_id" => ids, "position" => [x, y, z]}) do
+    ctx
+    |> Context.creatures(ids[if(veteran?(state), do: "veteran", else: "normal")])
+    |> Enum.filter(&(Context.distance(&1.spawn_position || &1.position, {x / 1, y / 1, z / 1}) <= 1.0))
+    |> Enum.map(& &1.guid)
+    |> Enum.take(1)
+  end
+
   # -- the wing ------------------------------------------------------------------------------------
 
   # The run's wing comes in: its creatures (the instance data's spawns of its phase) and what it opens from the start.
@@ -332,7 +362,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   defp force_wing(%{stage: :start} = state, wing) do
     Logger.info("[Dungeon] Sanctuary of the Swordmaiden: the wing will be the #{@wing_names[wing]} (GM)", zone_id: @world)
-    swapped = %{state | wing: wing}
+    swapped = %{state | wing: wing, links: nil}
     {leave_wing(state) ++ enter_wing(swapped), swapped}
   end
 
@@ -675,6 +705,24 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   end
 
   # The escort: Selene is at a point of her walk and goes on to the next; at the last she is the corrupted one.
+  # When one of a pack fights, the others take on the same target.
+  def on_timer(:links, _data, ctx) do
+    state = state(ctx)
+    links = state.links || pack_groups(ctx, state)
+
+    engage =
+      for group <- links,
+          members = for(g <- group, c = Context.creature(ctx, g), c != nil and c.alive?, do: c),
+          fighting = Enum.find(members, &(&1.in_combat? and is_integer(&1.target))),
+          fighting != nil,
+          target = Context.tank(ctx, fighting.guid),
+          idle <- members,
+          not idle.in_combat?,
+          do: {:engage, idle.guid, target}
+
+    {engage ++ [{:timer, :links, @link_poll_ms}], %{state | links: links}}
+  end
+
   def on_timer({:walk, n}, _data, ctx) do
     case Enum.at(@walk, n) do
       nil ->

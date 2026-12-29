@@ -224,6 +224,14 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
 
   @doc "A spawn's `spline` (`Instances`: the Spline2 it follows, its mode and speed) as the keys `Zone.Creatures` reads."
   @spec spline_walk(map() | nil) :: map()
-  def spline_walk(%{"id" => id, "mode" => mode, "speed" => speed}), do: %{patrol_path_id: id, patrol_mode: mode, patrol_speed: speed / 1}
+  def spline_walk(%{"id" => id, "mode" => mode, "speed" => speed} = spline) do
+    walk = %{patrol_path_id: id, patrol_mode: mode, patrol_speed: speed / 1}
+
+    case spline["formation"] do
+      [x, y, z] -> Map.put(walk, :patrol_formation, {x / 1, y / 1, z / 1})
+      _ -> walk
+    end
+  end
+
   def spline_walk(_none), do: %{}
 end

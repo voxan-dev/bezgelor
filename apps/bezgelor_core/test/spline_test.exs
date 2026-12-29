@@ -271,4 +271,20 @@ defmodule BezgelorCore.SplineTest do
       assert route.cycle_ms == 10_000.0
     end
   end
+
+  describe "formation" do
+    test "a unit beside the way walks to its right, one behind it behind, and both turn with it" do
+      nodes = for x <- [0, 0, 20, 20], do: %{position: {x, 0, 0}, delay: 0.0}
+      {:ok, spline} = Spline.new(1, nodes, 0, 1, 2.0)
+      {x, _, z} = Spline.position_at(%{spline | formation: {3.0, 0.0, 1.0}}, 5_000)
+      # east: the right hand is south (+z)
+      assert_in_delta x, 9.0, 0.01
+      assert_in_delta z, 3.0, 0.01
+      {x, _, z} = Spline.position_at(%{spline | formation: {3.0, 0.0, 1.0}}, 15_000)
+      assert_in_delta x, 11.0, 0.01
+      assert_in_delta z, -3.0, 0.01
+      {on_way, _, _} = Spline.position_at(spline, 5_000)
+      assert_in_delta on_way, 10.0, 0.01
+    end
+  end
 end

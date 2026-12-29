@@ -213,7 +213,8 @@ defmodule BezgelorData.Instances do
         # (the way the unit walks, at its model's pace: points [x, y, z], and whether it goes round or back and forth)
         patrol: s["patrol"],
         patrol_mode: if(s["patrol_mode"] == "back_and_forth", do: :back_and_forth, else: :cyclic),
-        # (or a way of the client's, Spline2 `id`, that it follows in `mode` at `speed` m/s from its point nearest the spawn)
+        # (or a way of the client's, Spline2 `id`, that it follows in `mode` at `speed` m/s from its point nearest the spawn;
+        # `formation` [x, y, z]: its place in a group on that way, x metres to its right, z behind)
         spline: s["spline"],
         # (sent at its own height: a console on a wall, which the client would otherwise set on the floor)
         keep_height: s["keep_height"] == true,

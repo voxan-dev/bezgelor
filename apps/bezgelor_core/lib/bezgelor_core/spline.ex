@@ -39,7 +39,10 @@ defmodule BezgelorCore.Spline do
           depart: [float()],
           cycle_ms: float(),
           first_delay: float(),
-          last_delay: float()
+          last_delay: float(),
+          # A place in a group on the way (SetPositionSpline's formation vector), in the unit's own axes:
+          # x to its right, z behind it.
+          formation: position()
         }
 
   defstruct spline_id: 0,
@@ -52,7 +55,8 @@ defmodule BezgelorCore.Spline do
             depart: [],
             cycle_ms: 0.0,
             first_delay: 0.0,
-            last_delay: 0.0
+            last_delay: 0.0,
+            formation: {0.0, 0.0, 0.0}
 
   @linear 0
   @samples_per_segment 16
@@ -182,10 +186,36 @@ defmodule BezgelorCore.Spline do
 
   @doc "Position on the spline after `elapsed_ms`."
   @spec position_at(t(), number()) :: position()
-  def position_at(%__MODULE__{} = spline, elapsed_ms) do
+  def position_at(%__MODULE__{formation: {x, y, z}} = spline, elapsed_ms) when x != 0 or y != 0 or z != 0 do
+    {px, py, pz} = on_way(spline, elapsed_ms)
+
+    case heading(spline, elapsed_ms) do
+      nil -> {px, py + y, pz}
+      # forward is {hx, hz}: right of it {-hz, hx}, behind it {-hx, -hz}
+      {hx, hz} -> {px - x * hz - z * hx, py + y, pz + x * hx - z * hz}
+    end
+  end
+
+  def position_at(%__MODULE__{} = spline, elapsed_ms), do: on_way(spline, elapsed_ms)
+
+  defp on_way(spline, elapsed_ms) do
     spline
     |> offset_for_t(t_at(spline, elapsed_ms))
     |> then(&position_at_offset(spline, &1))
+  end
+
+  # The way a unit walks at `elapsed_ms`, on the ground; the way it came while it stands. `nil`: neither.
+  @heading_ms 100
+  defp heading(spline, elapsed_ms) do
+    here = on_way(spline, elapsed_ms)
+
+    direction(here, on_way(spline, elapsed_ms + @heading_ms)) ||
+      direction(on_way(spline, max(elapsed_ms - @heading_ms, 0)), here)
+  end
+
+  defp direction({x1, _, z1}, {x2, _, z2}) do
+    length = :math.sqrt((x2 - x1) ** 2 + (z2 - z1) ** 2)
+    if length > 0.001, do: {(x2 - x1) / length, (z2 - z1) / length}
   end
 
   @doc """

@@ -17,6 +17,8 @@ This tool patches apps/bezgelor_data/priv/data/instances/sanctuary-of-the-swordm
     its kind within SITE_RADIUS of the site, the members on the next most-seen places of theirs (a ring
     of 3 m around the leader where the archive has too few);
   * the patrols walk the client's own ways (PATROLS, Spline2), and so do two minibosses (BOSS_PATROLS);
+  * the Approach has the creatures and places a community tester noted in retail (TESTER_PLACES, TESTER_EITHER);
+  * the datacubes and journals stand on their sightings (DATACUBES);
   * the objects of the optional objectives (Totems of Flame, Tech Clusters) stand on their sightings;
   * every spawn of the Moldwood Corruption has phase 2 and every spawn of the Temple of the Life-Speaker
     phase 3: a run has one of the two wings, and the map script brings in the one it drew;
@@ -80,9 +82,6 @@ PACKS = [
     # Sanctuary's Approach, from the start to Shallaos and on to the hub.
     ('ssm-approach-1', HUB, 4258, -4184, SP, [CS]),
     ('ssm-approach-2', HUB, 4234, -4155, CS, [CS, SP]),
-    ('ssm-approach-4', HUB, 4244, -4092, BM, [BM, LS]),
-    ('ssm-approach-6', HUB, 4100, -3990, CS, [SP]),
-    ('ssm-approach-7', HUB, 4132, -3977, SP, [CS]),
     ('ssm-approach-9', HUB, 4250, -3771, LS, [BM, BM]),
     # The paths around the Inner Sanctum.
     ('ssm-hub-1', HUB, 4361, -3480, MAU, []),
@@ -130,9 +129,9 @@ PACKS = [
 # It does not name the unit of a way; `seen` True: the kinds are those whose sightings lie along it (within 5 m, spread over
 # its length), False: too few or none, the kinds are those of its mirror image or its surroundings (guess).
 PATROLS = [
-    ('ssm-approach-3', HUB, 12395, CS, [SP], True),
-    ('ssm-approach-10', HUB, 12398, CS, [CS], True),
-    ('ssm-approach-5', HUB, 13318, BM, [BM, LS], True),
+    ('ssm-approach-3', HUB, 12395, CS, [SP, SP], True),
+    ('ssm-approach-10', HUB, 12398, CS, [SP, SP], True),
+    ('ssm-approach-5', HUB, 13318, BM, [LS], True),
     ('ssm-approach-11', HUB, 13317, BM, [LS], False),
     ('ssm-approach-8', HUB, 16644, BM, [BM, LS], True),
     ('ssm-approach-12', HUB, 16642, BM, [LS], True),
@@ -172,10 +171,65 @@ PATROLS = [
     ('ssm-terrace-15', HUB, 21355, WAR, [], True),
     ('ssm-terrace-4', HUB, 21356, BIN, [INI], True),
 ]
+# Seen in retail by a community tester: which kinds and how many walk these, side by side.
+TESTER_PATROLS = {'ssm-approach-3', 'ssm-approach-10', 'ssm-approach-5', 'ssm-approach-11'}
+# Places of a community tester (/loc in game: x, y, z, yaw in degrees), the Approach as it is in retail. A pack pulls
+# together. `(pack id or None, [(name, x, y, z, yaw), ...])`
+TESTER = 'a community tester\'s in-game place (/loc) of retail\'s'
+SIDE = 5.0
+
+
+def trio(x, y, z, yaw):
+    """A Clawsister with a Predator 5 m to each side."""
+    a = math.radians(yaw)
+    out = [(CS, x, y, z, yaw)]
+    for side in (SIDE, -SIDE):
+        out.append((SP, round(x + side * math.cos(a), 2), y, round(z - side * math.sin(a), 2), yaw))
+    return out
+
+
+TESTER_PLACES = [
+    ('ssm-approach-20', trio(4167.57, -841.06, -4157.41, -124.64)),
+    (None, [(CS, 4157.54, -840.99, -4128.91, 83.69)]),
+    ('ssm-approach-21', trio(4165.01, -841.10, -4100.33, -37.28)),
+    ('ssm-approach-22', trio(4329.07, -841.07, -4107.96, -8.24)),
+    (None, [(CS, 4362.90, -841.20, -4120.45, -109.40)]),
+    (None, [(CS, 4344.62, -824.33, -3993.23, 42.90)]),
+    (None, [(SP, 4342.50, -824.33, -4002.51, 175.62)]),
+    (None, [(SP, 4336.51, -824.30, -3995.56, -78.97)]),
+    ('ssm-approach-23', [(CS, 4088.85, -814.57, -3990.09, -96.35), (SP, 4100.78, -813.14, -3965.42, 6.16),
+                         (SP, 4125.86, -812.99, -3978.42, 40.40)]),
+    ('ssm-approach-24', [(CS, 4430.41, -814.84, -4000.59, 78.04), (SP, 4402.11, -813.47, -3971.99, -20.66),
+                         (SP, 4423.30, -812.38, -3959.29, -21.55)]),
+]
+# A Battlemaiden or a Lifesinger, by lot (the map script): both stand in phase EITHER, which no event phase brings.
+EITHER = 4
+TESTER_EITHER = [
+    (4277.87, -841.00, -4085.66, 23.32), (4237.51, -841.09, -4084.67, -6.12), (4184.98, -822.24, -3999.23, 22.72),
+    (4165.38, -821.08, -3994.08, -52.26), (4138.67, -793.56, -3857.74, -52.05), (4155.79, -793.54, -3834.99, -37.95),
+    (4336.07, -792.21, -3904.27, -99.25),
+]
+# archive name -> (Creature2, phase, place): the lore the dungeon holds. The archive saw each at one place, two at two:
+# there the one it saw last (for the Song the first, the second is the entrance itself).
+DATACUBES = {
+    'DATACUBE: The Laws of the Sword': (62382, HUB, 4234, -4183),
+    'DATACUBE: A Place Where No Fire Shall Burn': (62383, TEMPLE, 4892, -3319),
+    'DATACUBE: Kingdom of the Goddess of Life': (62384, MOLDWOOD, 3649, -3470),
+    'DATACUBE: Servants of the Grove Guardian': (62385, HUB, 4077, -2752),
+    'DATACUBE: The Edge Between Strength and Oblivion': (62386, HUB, 4226, -3363),
+    'MY LEGS!': (60333, HUB, 4356, -3398),
+    'Corruption in Hive-Mind Insects: A Hypothesis': (60362, TEMPLE, 4702, -3364),
+    'Darkspeaker Diary': (60363, TEMPLE, 5082, -3307),
+    "I'm Being Watched": (60364, MOLDWOOD, 3498, -3556),
+    'Hunting the Ravager': (60365, MOLDWOOD, 3625, -3059),
+    'Song of the Lifeweavers': (60366, HUB, 4082, -2779),
+}
+# In-game places for some of them: (x, y, z, yaw).
+DATACUBE_LOC = {'DATACUBE: The Laws of the Sword': (4234.59, -836.99, -4182.03, -97.11)}
+
 # The minibosses whose sightings lie along a whole way.
 BOSS_PATROLS = {'ssm-guardian': 12413, 'ssm-dareia': 13339}
 PATROL_SPEED = 3.0
-PATROL_GAP = 4.0
 
 # (id prefix, archive name, Creature2, objective, phase, what, places the archive lacks: x, y, z, why)
 OBJECTS = [
@@ -285,6 +339,46 @@ def ways(folder):
     return out
 
 
+def tester_spawns():
+    def spawn(sid, name, pos, yaw, pack, basis, phase=0):
+        normal, veteran, faction = TRASH[name]
+        s = {'id': sid, 'creature_id': {N: normal, V: veteran}, 'name': name, 'position': list(pos), 'yaw': yaw,
+             'faction1': faction, 'faction2': faction, 'provenance': 'reference', 'basis': basis}
+        if pack:
+            s['pack'] = pack
+        if phase:
+            s['phase'] = phase
+        return s
+
+    out = []
+    for n, (pack, members) in enumerate(TESTER_PLACES):
+        for i, (name, x, y, z, yaw) in enumerate(members):
+            out.append(spawn('%s-%d' % (pack, i + 1) if pack else 'ssm-single-%d' % (n + 1), name, (x, y, z), yaw, pack,
+                             'The kind and the place: %s%s.' % (TESTER, '; the pack pulls together' if pack else '')))
+    for i, (x, y, z, yaw) in enumerate(TESTER_EITHER):
+        for name, short in ((BM, 'bm'), (LS, 'ls')):
+            out.append(spawn('ssm-either-%d-%s' % (i + 1, short), name, (x, y, z), yaw, None,
+                             'The place: %s. A Battlemaiden or a Lifesinger stands on it by lot (the same tester); the map '
+                             'script brings one of the two in.' % TESTER, EITHER))
+    return out
+
+
+def datacubes(by_name):
+    out = []
+    for name, (creature, phase, x, z) in DATACUBES.items():
+        pos, jh = next((p, i) for p, i in by_name[name] if (p[0], p[2]) == (x, z))
+        yaw, basis = 0.0, 'the place is its sighting in %s, Datacube https://datacube.nexus/#/creatures/%d' % (ARCHIVE, jh)
+        if name in DATACUBE_LOC:
+            *pos, yaw = DATACUBE_LOC[name]
+            basis = 'the place is %s, a metre from its sighting in the Jabbithole archive' % TESTER
+        out.append(phased({
+            'id': 'ssm-datacube-%d' % creature, 'creature_id': {N: creature, V: creature}, 'name': name,
+            'position': [float(c) for c in pos], 'yaw': yaw, 'entity_type': 10, 'keep_height': True, 'faction1': 219,
+            'faction2': 219, 'provenance': 'reference',
+            'basis': 'Creature2 %d (derived; creation type 10); %s.' % (creature, basis)}, phase))
+    return out
+
+
 def way(sid, closed):
     """How it is walked: as retail's captured walkers do (entity_splines.json: closed ways mostly mode 2, open ones
     mode 8, out and back with a pause at each end, both mostly at 3 m/s)."""
@@ -300,22 +394,29 @@ def patrol_spawns(splines):
     out = []
     for pack, phase, sid, leader, members, seen in PATROLS:
         line, closed = splines[sid]
-        # one behind the other: the leader ahead, the last member at the way's first point
-        dist, marks = 0.0, [line[0]]
-        for a, b in zip(line, line[1:]):
-            dist += math.dist(a, b)
-            if dist >= PATROL_GAP * len(marks):
-                marks.append(b)
         names = [leader] + members
+        # side by side, as retail's captured walkers mostly are (entity_splines.json: the formation vector, x 4 m or 2 m):
+        # two 2 m to either side of the way, the leader of three on it and the others 4 m (the tester's trios 5 m) to its sides
+        step = SIDE if pack in ('ssm-approach-3', 'ssm-approach-10') else 4.0
+        sides = {1: [0.0], 2: [-2.0, 2.0], 3: [0.0, -step, step]}[len(names)]
+        hx, hz = next((b[0] - line[0][0], b[2] - line[0][2]) for b in line if flat(b, line[0]) > 0.5)
+        h = math.hypot(hx, hz)
         for i, name in enumerate(names):
             normal, veteran, faction = TRASH[name]
             who = ('the kinds are those whose sightings in the Jabbithole archive lie along it (reference)' if seen else
                    'hardly any sighting lies along it: its kinds are a guess')
+            many = 'How many walk it and how they are placed is a guess'
+            if pack in TESTER_PATROLS:
+                many = 'How many walk it, side by side, is retail\'s (a community tester)'
+            walk = way(sid, closed)
+            if sides[i]:
+                walk['formation'] = [sides[i], 0.0, 0.0]
+            x, y, z = line[0]
             out.append(phased({
                 'id': '%s-%d' % (pack, i + 1), 'creature_id': {N: normal, V: veteran}, 'name': name,
-                'position': [round(c, 2) for c in marks[len(names) - 1 - i]], 'yaw': 0.0, 'pack': pack,
-                'spline': way(sid, closed), 'faction1': faction, 'faction2': faction,
-                'provenance': 'guess', 'basis': 'Patrol. %s; %s. How many walk it is a guess.' % (way_basis(sid), who)}, phase))
+                'position': [round(x - sides[i] * hz / h, 2), round(y, 2), round(z + sides[i] * hx / h, 2)], 'yaw': 0.0,
+                'pack': pack, 'spline': walk, 'faction1': faction, 'faction2': faction,
+                'provenance': 'guess', 'basis': 'Patrol. %s; %s. %s.' % (way_basis(sid), who, many)}, phase))
     return out
 
 
@@ -397,7 +498,7 @@ def main():
                       position=[4259.0, -825.5, -4264.0], yaw=176.5, provenance='reference',
                       basis='Creature2 52412 (InstancePortal 51); the place is its sighting in %s. Entity type 14 (portal) with '
                             'the display of the entrance portal (guess).' % ARCHIVE)
-    trash = trash_spawns(by_name) + patrol_spawns(splines)
+    trash = trash_spawns(by_name) + patrol_spawns(splines) + tester_spawns() + datacubes(by_name)
     gorgers = [s for s in trash if s['name'] == GOR]
     doc['spawns'] = kept + [start_exit] + trash + object_spawns(by_name, gorgers)
     doc['doors'] = [{
@@ -413,7 +514,7 @@ def main():
                  'within the 60 minutes of the timer bonus 3204 (derived), silver with four optional objectives, gold with '
                  'nearly every objective and challenge of the run'}
     json.dump(canonicalise(doc), open(DOC_PATH, 'w'), indent=1, ensure_ascii=False)
-    print('patched sanctuary-of-the-swordmaiden.json: %d spawns (%d of packs)' % (len(doc['spawns']), len(trash)))
+    print('patched sanctuary-of-the-swordmaiden.json: %d spawns (%d of packs)' % (len(doc['spawns']), sum(1 for s in trash if s.get('pack'))))
 
 
 if __name__ == '__main__':

@@ -25306,6 +25306,17 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   guesses. Her
   door is unit 39856 on the map's prop 1294653 (the unit is a guess), shut until the
   escort. Status: designed.
+- **The Approach's creatures up to Shallaos stand where a community tester noted them in retail** (`TESTER_PLACES`): on
+  seven places a Battlemaiden or a Lifesinger by lot (even odds, a guess), the two patrols of the start are a Clawsister
+  between two Predators, the two before Shallaos walk in pairs. Basis: reference (the tester). The groups the archive's
+  sightings had suggested there are gone, except the two at the first bend (`ssm-approach-1`, `-2`). Status: designed.
+- **A pack pulls together:** when one of it fights, the others take on the same target. Basis: reference (the tester) for
+  the two packs of three beside the ramps; for every other pack a guess. Status: designed.
+- **The members of a patrol walk side by side** by the client's own formation vector of SetPositionSpline (x to the right,
+  z behind, in the unit's axes): 2 m to either side for two, 4 m for three, 5 m for the start's. Basis: derived (the
+  vector), reference for the four patrols the tester named; the rest and the distances are guesses. Status: designed.
+- **The dungeon's eleven datacubes and journals stand on their sightings** (62382..62386, 60333, 60362..60366), on both
+  difficulties. Basis: derived (the creatures), reference (the places); that normal has them is a guess. Status: designed.
 - **The walls of the boss rooms (Shallaos, Skash, Rayna, Ondu) stand open, shut at the pull and open again after a
   wipe or the kill.** The map draws them (`PRP_Walls_Generic_BossIndicator_Hexagon_001`) and keeps them shut until a
   door unit bound to them opens them; the props' ids and places are derived. That they follow the fight is a guess

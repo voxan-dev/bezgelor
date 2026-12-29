@@ -867,6 +867,45 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert %{patrol_path_id: 12_413, patrol_mode: 8, patrol_speed: 3.0} = Enum.find(defs, &(&1.creature_id == 28_774))
     end
 
+    test "the patrols of the start walk three abreast, a Clawsister between two Predators; those before Shallaos two" do
+      defs = BezgelorWorld.Zone.InstanceHooks.spawn_defs(doc(), :normal)
+      on = fn spline -> for d <- defs, d[:patrol_path_id] == spline, do: {d.creature_id, d[:patrol_formation]} end
+      for spline <- [12_395, 12_398], do: assert(on.(spline) == [{28_612, nil}, {28_660, {-5.0, 0.0, 0.0}}, {28_660, {5.0, 0.0, 0.0}}])
+      for spline <- [13_318, 13_317], do: assert([{_, {-2.0, 0.0, 0.0}}, {_, {2.0, 0.0, 0.0}}] = on.(spline))
+    end
+
+    test "on each of the seven places by lot stands a Battlemaiden or a Lifesinger" do
+      for difficulty <- [0, 1] do
+        zone = dungeon_zone(difficulty)
+        {maiden, singer} = if difficulty == 0, do: {28_580, 28_646}, else: {28_585, 28_647}
+        places = for %{"phase" => 4, "position" => [x, y, z]} <- doc()["spawns"], uniq: true, do: {x, y, z}
+        assert length(places) == 7
+
+        for at <- places do
+          assert eventually(fn -> creatures_of(zone, maiden, at, 1.0) != [] or creatures_of(zone, singer, at, 1.0) != [] end, 3_000)
+          assert length(creatures_of(zone, maiden, at, 1.0) ++ creatures_of(zone, singer, at, 1.0)) == 1
+        end
+      end
+    end
+
+    test "a pack pulls together" do
+      zone = dungeon_zone()
+      pack = for %{"pack" => "ssm-moldwood-3"} = s <- doc()["spawns"], do: {s["creature_id"]["normal"], List.to_tuple(s["position"])}
+      assert length(pack) == 2
+      [one, other] = for {id, at} <- pack, do: hd(eventually(fn -> with([] <- creatures_of(zone, id, at, 1.0), do: nil) end, 3_000)).entity.guid
+      {x, y, z} = elem(hd(pack), 1)
+      player = join(zone, position: {x + 60.0, y, z})
+      damage(zone, one, player, 1)
+      assert eventually(fn -> Instance.get_creature(zone, other).ai.state == :combat end, 4_000), "the other one comes too"
+      assert script_errors(zone) == []
+    end
+
+    test "the eleven datacubes and journals are the dungeon's lore" do
+      cubes = for %{"id" => "ssm-datacube-" <> _, "creature_id" => %{"normal" => id}} <- doc()["spawns"], do: id
+      assert length(cubes) == 11
+      for id <- cubes, do: assert(BezgelorData.Lore.creature_datacube(id), "#{id}")
+    end
+
     test "every patrol of the data stands on its way" do
       for %{"spline" => %{"id" => id, "mode" => mode, "speed" => 3.0}} = spawn <- doc()["spawns"] do
         assert mode in [2, 8]
