@@ -8,12 +8,12 @@ defmodule BezgelorWorld.Zone.DieGrauenAvatusTest do
   alias BezgelorProtocol.Packets.World
   alias BezgelorWorld.Cinematic
   alias BezgelorWorld.Cinematic.DieGrauenAvatus, as: Film
-  alias BezgelorWorld.Cinematic.DieGrauenLettering, as: GrimvaultFilm
   alias BezgelorWorld.Script.Registry
   alias BezgelorWorld.Scripts.{DieGrauenAvatus, DieGrauenLettering}
 
   @viewer %{guid: 0x2000_0042, position: {618.2, -198.9, -216.2}, faction: 166, race: 13}
   @onlooker 45_484
+  @lamps [49_497, 28_935]
 
   test "the script is bound to the Datascape, beside the raid's own" do
     bound = Registry.lookup(:map, 1333)
@@ -52,33 +52,30 @@ defmodule BezgelorWorld.Zone.DieGrauenAvatusTest do
     assert Film.black_and_white_at() + 5_000 < Film.duration_ms()
   end
 
-  test "each of the last shots goes on where the one before it has got to" do
-    packets = Film.build(@viewer) |> Cinematic.packets(@viewer)
+  test "the last picture holds all the words, from the first to the last of it" do
+    {at, place, looks_at} = List.last(Film.shots())
+    {cx, _, cz} = DieGrauenAvatus.stage().center
 
-    cameras =
-      packets
-      |> Enum.filter(&is_struct(&1, World.ServerCinematicCameraPosVel))
-      |> Enum.take(-6)
-
-    for {before, later} <- Enum.zip(cameras, Enum.drop(cameras, 2)) do
-      seconds = (later.delay - before.delay) / 1000
-      {x, y, z} = before.position
-      {vx, vy, vz} = before.velocity
-      reached = {x + vx * seconds, y + vy * seconds, z + vz * seconds}
-      assert apart(reached, later.position) < 0.01
+    for ms <- [0, Film.duration_ms() - at], %{to: {x, _, z}} <- figures() do
+      {right, up} = seen(moved(place, ms), moved(looks_at, ms), {cx - x, 0.0, cz - z})
+      assert abs(right) < 0.9 and abs(up) < 0.8
     end
   end
 
-  test "it is as black and white as in Grimvault" do
-    grey = fn film ->
-      for %World.ServerCinematicVisualEffectAdd{delay: at, visual_effect_id: id} <-
-            film.build(@viewer) |> Cinematic.packets(@viewer),
-          at == film.black_and_white_at(),
-          do: id
-    end
+  test "the colour goes, then the light, and one sky ends where the next begins" do
+    packets = Film.build(@viewer) |> Cinematic.packets(@viewer)
 
-    assert 46_412 in grey.(Film)
-    assert Enum.sort(grey.(Film)) == Enum.sort(grey.(GrimvaultFilm))
+    added =
+      for %World.ServerCinematicVisualEffectAdd{} = e <- packets,
+          do: {e.visual_effect_id, e.delay}
+
+    assert {46_494, Film.black_and_white_at()} in added
+    assert {38_084, Film.dark_at()} in added
+
+    ended = for %World.ServerCinematicVisualEffectEnd{} = e <- packets, do: e.delay
+    assert Film.dark_at() in ended
+    assert Film.black_and_white_at() + 3_000 < Film.dark_at()
+    assert Film.dark_at() + 4_000 < Film.duration_ms()
   end
 
   @tag timeout: 90_000
@@ -115,6 +112,9 @@ defmodule BezgelorWorld.Zone.DieGrauenAvatusTest do
     for %{to: to} <- figures(),
         do: assert(Enum.any?(now, &(apart(&1, to) < 0.2)), "nobody at #{inspect(to)}")
 
+    # Under each a light: a cone and a ring.
+    assert length(positions(zone, @lamps)) == 300
+
     # 150 kneel, and Avatus calls out and stands again.
     posed = for {:server_entity_stand_state, <<guid::little-32, _::binary>>} <- sent, do: guid
     assert length(Enum.uniq(posed)) == 151
@@ -130,7 +130,14 @@ defmodule BezgelorWorld.Zone.DieGrauenAvatusTest do
            )
 
     signal(zone, "grauen_off")
-    assert eventually(fn -> positions(zone) == [] and avatus(zone) == [] end, 2_000)
+
+    assert eventually(
+             fn ->
+               positions(zone) == [] and avatus(zone) == [] and positions(zone, @lamps) == []
+             end,
+             2_000
+           )
+
     refute List.keymember?(collect_packets_for(5_000), :server_cinematic_notify, 0)
   end
 
@@ -150,6 +157,18 @@ defmodule BezgelorWorld.Zone.DieGrauenAvatusTest do
     for c <- Instance.creatures_in_range(zone, DieGrauenAvatus.stage().center, 150.0, true),
         c.entity.creature_id in ids,
         do: c.entity.position
+  end
+
+  defp moved({{x, y, z}, {vx, vy, vz}}, ms),
+    do: {x + vx * ms / 1000, y + vy * ms / 1000, z + vz * ms / 1000}
+
+  # Where a point is in a 16:9 picture (-1 to 1 each way) of the client's camera, 30 degrees high.
+  defp seen({_, y1, z1}, {_, y2, z2}, {px, py, pz}) do
+    length = :math.sqrt((y2 - y1) ** 2 + (z2 - z1) ** 2)
+    {fy, fz} = {(y2 - y1) / length, (z2 - z1) / length}
+    far = (py - y1) * fy + (pz - z1) * fz
+    half = far * :math.tan(:math.pi() / 12)
+    {px / (half * 16 / 9), ((py - y1) * -fz + (pz - z1) * fy) / half}
   end
 
   defp apart({x1, y1, z1}, {x2, y2, z2}),

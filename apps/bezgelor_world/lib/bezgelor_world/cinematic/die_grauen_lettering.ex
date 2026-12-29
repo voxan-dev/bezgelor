@@ -57,8 +57,8 @@ defmodule BezgelorWorld.Cinematic.DieGrauenLettering do
 
   @doc """
   A film of the zone as it is, without the viewer: `shots` as `{at, {place, velocity}, {looks at, velocity}}`, each
-  `{right, up, front}` from `center` with the camera looking along +Z, and `effects` as `{visual effect, from}`, on the
-  viewer until the film ends.
+  `{right, up, front}` from `center` with the camera looking along +Z, and `effects` as `{visual effect, from}` or
+  `{visual effect, from, to}`, on the viewer until then or until the film ends.
   """
   def film(viewer, center, duration, shots, effects) do
     scene =
@@ -68,10 +68,12 @@ defmodule BezgelorWorld.Cinematic.DieGrauenLettering do
       |> add_keyframes([
         %World.ServerCinematicActorVisibility{delay: 1, unit_id: viewer.guid, hide: true},
         %World.ServerCinematicActorVisibility{delay: 1, unit_id: 0, hide: false}
-        | for {id, at} <- effects do
+        | for effect <- effects do
+            {id, at, until} = lasting(effect, duration)
+
             visual_effect(id, viewer.guid,
               delay: at,
-              duration: duration - at,
+              duration: until - at,
               remove_on_camera_end: true
             )
           end
@@ -79,6 +81,9 @@ defmodule BezgelorWorld.Cinematic.DieGrauenLettering do
 
     Enum.reduce(shots, scene, &add_camera(&2, shot(&1, center)))
   end
+
+  defp lasting({id, at}, duration), do: {id, at, duration}
+  defp lasting({_id, _at, _until} = effect, _duration), do: effect
 
   defp shot({at, {place, velocity}, {looks_at, target_velocity}}, center) do
     [

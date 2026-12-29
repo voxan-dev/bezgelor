@@ -4,8 +4,8 @@ defmodule BezgelorWorld.Scripts.DieGrauenAvatus do
   looking on.
 
   `/c script signal grauen` in the room starts it over, `grauen_off` ends it. The figures line up at Avatus' feet, run
-  towards the camera and write the words in front of him. He calls out as the film begins and laughs as he comes into the
-  last picture.
+  towards the camera and write the words in front of him, and under each a light goes on as it kneels. He calls out as the
+  film begins and laughs over the finished words.
 
   The Avatus of the show is the unused "[TEST] Avatus" (Creature2 45484: the boss's model, 27 m high, with no fight), made
   friendly, on the boss's own place in the middle of the room. (The housing decor 72448 has the model too, but wears a green
@@ -28,11 +28,14 @@ defmodule BezgelorWorld.Scripts.DieGrauenAvatus do
 
   @stage %{
     center: {618.2, -198.9, -216.2},
-    dot: 1.8,
-    row: 2.0,
+    dot: 1.5,
+    row: 1.7,
     line_up: 8.0,
     ledges: [],
     wildlife: {:creature_id, @boss},
+    # A cone of light (Spotlight_YLW.m3, 3.3 m wide and 6 m high at scale 1) and a glowing ring on the floor
+    # (HoldoutRing_01_ORA.m3, 10 m wide): from high above a figure alone is too small to read the words by.
+    lamps: [{49_497, 0.5, 0.0}, {28_935, 0.17, 0.15}],
     film: Film,
     salute_at: 4_200,
     go_at: 12_800,

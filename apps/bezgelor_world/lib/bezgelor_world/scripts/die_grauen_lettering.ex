@@ -29,6 +29,8 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
     * `ledges` - `[{front, height}]`: points on the way there, in front of the middle (m), at which the floor is `height`
       higher than at the middle
     * `wildlife` - who is out of the players' sight while the film runs
+    * `lamps` - `[{creature, scale, height}]`: what lights up with a figure as it kneels, on its place, `height` over the
+      floor (m)
     * `film` - the cinematic
     * `salute_at`, `go_at`, `kneel_at` - when the first of them salutes, runs and kneels (ms into the film)
   """
@@ -44,6 +46,7 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
     line_up: 24.75,
     ledges: [{-22.7, 0.0}, {-21.9, 0.6}, {-13.4, 0.6}, {-12.6, 0.0}],
     wildlife: {:creature_id, 46_459},
+    lamps: [],
     film: DieGrauenLettering,
     salute_at: 700,
     go_at: 9_000,
@@ -162,7 +165,7 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
           {:timer, {:salute, i}, @load_ms + stage.salute_at + figure.file * @salute_file_ms},
           {:timer, {:go, i}, @load_ms + figure.go_at, figure.path},
           {:timer, {:turn, i}, @load_ms + figure.turn_at, figure.to},
-          {:timer, {:kneel, i}, @load_ms + figure.kneel_at}
+          {:timer, {:kneel, i}, @load_ms + figure.kneel_at, {figure.to, stage.lamps}}
         ]
       end) ++
       [
@@ -175,7 +178,9 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   @spec clear(stage()) :: [tuple()]
   def clear(stage) do
     [{:cancel_timers}, {:show_to, :players, stage.wildlife}] ++
-      for i <- 0..(@files * @ranks - 1), do: {:despawn, who(i)}
+      for i <- 0..(@files * @ranks - 1),
+          who <- [who(i) | for(n <- lamp_numbers(stage), do: lamp(i, n))],
+          do: {:despawn, who}
   end
 
   @doc "From `start/1` until the film starts (ms)."
@@ -194,10 +199,27 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
 
   def on_timer({:turn, i}, {x, y, z}, _ctx), do: [{:face, who(i), {x, y, z - 10}, @turn_ms}]
 
-  def on_timer({:kneel, i}, _data, _ctx),
-    do: [{:stand_state, who(i), @kneeling, @kneel, :held}]
+  def on_timer({:kneel, i}, {{x, y, z}, lamps}, _ctx) do
+    [
+      {:stand_state, who(i), @kneeling, @kneel, :held}
+      | Enum.flat_map(Enum.with_index(lamps), fn {{creature, scale, height}, n} ->
+          [
+            {:spawn, creature, {x, y + height, z},
+             tag: {:lamp, i, n},
+             yaw: 0.0,
+             faction: @neutral,
+             scale: scale,
+             keep_height: true,
+             scenery: true},
+            {:set_flags, lamp(i, n), %{invulnerable: true, passive: true, stationary: true}}
+          ]
+        end)
+    ]
+  end
 
   defp who(i), do: {:spawned, {:figure, i}}
+  defp lamp(i, n), do: {:spawned, {:lamp, i, n}}
+  defp lamp_numbers(%{lamps: lamps}), do: Enum.to_list(0..(length(lamps) - 1)//1)
 
   # Every dot, the row farthest to the front first: `%{right:, front:, letter:}` from the middle of the words. The letters
   # count on through both lines.
