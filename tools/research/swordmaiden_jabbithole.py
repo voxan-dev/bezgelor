@@ -80,8 +80,6 @@ BIN, INI, WAR, SPI = 'Lifeweaver Soulbinder', 'Lifeweaver Initiate', 'Lifeweaver
 # stand together is read off the kinds seen at the site, how many of each is a guess.
 PACKS = [
     # Sanctuary's Approach, from the start to Shallaos and on to the hub.
-    ('ssm-approach-1', HUB, 4258, -4184, SP, [CS]),
-    ('ssm-approach-2', HUB, 4234, -4155, CS, [CS, SP]),
     ('ssm-approach-9', HUB, 4250, -3771, LS, [BM, BM]),
     # The paths around the Inner Sanctum.
     ('ssm-hub-1', HUB, 4361, -3480, MAU, []),

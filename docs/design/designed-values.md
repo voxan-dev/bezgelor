@@ -25309,7 +25309,7 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **The Approach's creatures up to Shallaos stand where a community tester noted them in retail** (`TESTER_PLACES`): on
   seven places a Battlemaiden or a Lifesinger by lot (even odds, a guess), the two patrols of the start are a Clawsister
   between two Predators, the two before Shallaos walk in pairs. Basis: reference (the tester). The groups the archive's
-  sightings had suggested there are gone, except the two at the first bend (`ssm-approach-1`, `-2`). Status: designed.
+  sightings had suggested there are gone. Status: designed.
 - **The Moldwood has more of the same tester's places:** three groups of three Blighted Moldwood Crawlers (4 m apart, a
   guess), two pairs of a Skurge Tactician and a Slasher, a second Corruptor at (3484, -3573); three Crawlers walk the way
   from the Approach. Basis: reference (the tester). Status: designed.
