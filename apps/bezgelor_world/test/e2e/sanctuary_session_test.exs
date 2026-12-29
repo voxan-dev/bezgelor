@@ -24,6 +24,7 @@ defmodule BezgelorWorld.E2E.SanctuarySessionTest do
   alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorProtocol.{PacketWriter, TcpListener}
   alias BezgelorWorld.{Instances, TestClient}
+  alias BezgelorWorld.DayOne.Wire
   alias BezgelorWorld.Zone.Instance
 
   @moduletag timeout: 900_000
@@ -32,6 +33,7 @@ defmodule BezgelorWorld.E2E.SanctuarySessionTest do
   @world 1271
   @approach {4240.0, -841.0, -4120.0}
   @shallaos_at {4259.54, -799.45, -3886.19}
+  @echo 42_027
   @shallaos 28_600
   @chime 40_382
   @relic_blood 28_652
@@ -141,6 +143,14 @@ defmodule BezgelorWorld.E2E.SanctuarySessionTest do
     end)
   end
 
+  # The next ServerSpellStart of that spell (its casting id, then the Spell4 id in 18 bits); others go by.
+  defp cast_seen(client, spell) do
+    case TestClient.expect(client, :server_spell_start, 90_000) do
+      {client, <<_casting::little-32, id::little-16, high, _::binary>>} ->
+        if id + Bitwise.band(high, 3) * 65_536 == spell, do: client, else: cast_seen(client, spell)
+    end
+  end
+
   defp creatures(key, creature_id, at \\ @shallaos_at, range \\ 600.0),
     do: key |> Instance.creatures_in_range(at, range, true) |> Enum.filter(&(&1.entity.creature_id == creature_id))
 
@@ -198,14 +208,16 @@ defmodule BezgelorWorld.E2E.SanctuarySessionTest do
     # The group walks up to him (the instance starts about 360 m away).
     {gx, gy, gz} = boss.entity.position
     Instance.player_moved(key, guid, {gx + 8.0, gy, gz}, {0.0, 0.0, 0.0})
+    # (what a client is shown follows its own moves: until it says where it is, it has no Shallaos and hears nothing of her)
+    client = TestClient.send_packet(client, :client_entity_command, Wire.move(1, {gx + 8.0, gy, gz}))
+    assert eventually(fn -> BezgelorWorld.CreatureViewers.viewers(boss_guid) != [] end), "the client was not shown Shallaos"
 
     # Pulled: his script wakes, the chimes roam, Echo goes through the spell pipeline.
     client = TestClient.send_packet(client, :client_entity_select, <<boss_guid::little-32>>)
     client = chat(client, "!script damage 3")
     assert eventually(fn -> encounter_state(key, boss_guid).phase == "1" end), "no phase 1"
     assert eventually(fn -> length(creatures(key, @chime)) == 5 end), "five chimes"
-    {client, start} = TestClient.expect(client, :server_spell_start, 90_000)
-    assert byte_size(start) > 20
+    client = cast_seen(client, @echo)
 
     # 75%, 50%, 25%: the shrine phase (immune), ending by itself, then the fight resumes.
     {client, _} =

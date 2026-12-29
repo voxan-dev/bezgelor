@@ -11,7 +11,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       drawn when the instance is made), the Lifeweaver Terrace with Ondu, the three relics, the Spiritual Revival,
       Selene's escort, Selene. The wing that was not drawn is empty. The objectives of an area open when the group gets
       there (`stage/3`): its miniboss, one of its gather or kill objectives, drawn too. A GM picks the wing with
-      `!script signal wing_moldwood` or `wing_temple` before Shallaos dies;
+      `!script signal wing_moldwood` or `wing_temple` before Shallaos dies, and the Moldwood's drawn
+      objective with `goal_spores` (497) or `goal_corruptors` (641) at any time;
     * the **relics**: a boss that falls leaves its Torine Spirit-Relic (Shallaos
       Blood, Ondu Body, Skash Spirit, Rayna Mind); activating one is objective 481
       (a run has three), the holder in the hub takes them (482);
@@ -386,6 +387,16 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   defp force_wing(state, _wing), do: {[{:log, :info, "The wing of this run is open: its wing stays the #{@wing_names[state.wing]}"}], state}
 
+  # A GM picks the objective the Moldwood's run has drawn; one that is open already gives way to it.
+  defp force_goal(%{picks: %{moldwood: goal}} = state, goal), do: {[], state}
+
+  defp force_goal(%{picks: %{moldwood: drawn}} = state, goal) do
+    Logger.info("[Dungeon] Sanctuary of the Swordmaiden: the Moldwood's objective is #{goal} (GM)", zone_id: @world)
+    open? = state.wing == :moldwood and index(state.stage) >= index(:wing)
+    actions = if open?, do: [{:public_event, :deactivate, @event, drawn} | activate([goal])], else: []
+    {actions, put_in(state.picks.moldwood, goal)}
+  end
+
   # -- the stages of a run ---------------------------------------------------------------------------
 
   # What a stage opens. The shared steps (Shallaos, the relics, their placing, the ritual, the escort, Selene) are the
@@ -417,6 +428,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   defp opens(%{wing: :moldwood} = state, :wing) do
     wing = @wings.moldwood
+    Logger.info("[Dungeon] Sanctuary of the Swordmaiden: the Moldwood's drawn objective is #{state.picks.moldwood}", zone_id: @world)
     {challenge, state} = open(state, @prisoner_objective)
 
     prisoner = [
@@ -481,6 +493,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   defp signal("wing_moldwood", _data, state, _ctx), do: force_wing(state, :moldwood)
   defp signal("wing_temple", _data, state, _ctx), do: force_wing(state, :temple)
+  defp signal("goal_spores", _data, state, _ctx), do: force_goal(state, @spores_objective)
+  defp signal("goal_corruptors", _data, state, _ctx), do: force_goal(state, hd(@wings.moldwood.one_of -- [@spores_objective]))
 
   # The event script: the group is at a wing's entry.
   defp signal("entered", objective, state, ctx) do

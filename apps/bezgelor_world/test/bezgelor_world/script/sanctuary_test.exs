@@ -1160,8 +1160,16 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     end
 
     test "a Soul Spore is taken up, thrown from its bar at a Gorger and advances objective 497; one that misses lies there again" do
-      spored = fn zone -> dungeon_state(zone).picks.moldwood == 497 end
-      zone = eventually(fn -> with(zone <- dungeon_zone(), true <- spored.(zone), do: zone) end, 60_000)
+      zone = dungeon_zone()
+      Instance.scripts(zone, {:signal_maps, "goal_corruptors", nil})
+      down(zone, "shallaos")
+      Instance.scripts(zone, {:signal_maps, "entered", 614})
+      assert eventually(fn -> status_of(zone, 641) == :active end, 3_000)
+      assert status_of(zone, 497) == :inactive
+
+      # a GM changes the drawn objective of a run that is in the Moldwood
+      Instance.scripts(zone, {:signal_maps, "goal_spores", nil})
+      assert eventually(fn -> status_of(zone, 497) == :active and status_of(zone, 641) == :inactive end, 3_000)
       at = {12.0, 0.0, 10.0}
       gorger_at = {10.0, 0.0, -10.0}
       player = join(zone, position: {10.0, 0.0, 10.0})
@@ -1191,7 +1199,6 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
 
       # the throw itself, the button's own cast, towards the Gorger
       take.()
-      gorger = hd(creatures_of(zone, 43_138, gorger_at, 5.0)).entity
       # (without a selected unit the client names the player: the Spore flies, not its thrower)
       assert 80_476 not in for(%{dataBits00: id, effectType: 26} <- BezgelorData.Store.get_spell4_effects(80_450), do: id)
       stood = :sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1))).entities[player].position

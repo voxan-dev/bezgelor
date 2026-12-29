@@ -89,7 +89,6 @@ PACKS = [
     ('ssm-hub-11', HUB, 4376, -3544, SWM, []),
     # Moldwood Corruption.
     ('ssm-moldwood-3', MOLDWOOD, 3867, -3264, COR, [COR]),
-    ('ssm-moldwood-5', MOLDWOOD, 3813, -3333, CRA, []),
     ('ssm-moldwood-7', MOLDWOOD, 3751, -3181, COR, []),
     ('ssm-moldwood-8', MOLDWOOD, 3713, -3230, TAC, [SLA]),
     ('ssm-moldwood-12', MOLDWOOD, 3580, -3259, COR, [COR]),

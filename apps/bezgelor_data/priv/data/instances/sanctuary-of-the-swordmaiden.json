@@ -3792,26 +3792,6 @@
    "phase": 2
   },
   {
-   "id": "ssm-moldwood-5-1",
-   "creature_id": {
-    "normal": 41203,
-    "veteran": 41204
-   },
-   "name": "Blighted Moldwood Crawler",
-   "position": [
-    3811.0,
-    -808.5,
-    -3347.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-moldwood-5",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (3813, -3333), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15666. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 2
-  },
-  {
    "id": "ssm-moldwood-7-1",
    "creature_id": {
     "normal": 30208,

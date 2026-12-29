@@ -25330,7 +25330,7 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   tester; a normal run has it: https://www.youtube.com/watch?v=0FZhfBwTlug). A Gorger killed without a spore does not
   count. Status: designed.
 - **More of the tester's places in the Moldwood:** three Crawlers patrol 12405, the two Corruptors that walked it stand at
-  (3704, -3329); three Crawlers each stand at (3667, -3277) and (3570, -3148); nobody walks 13322. Basis: reference (the
+  (3704, -3329); three Crawlers each stand at (3667, -3277) and (3570, -3148); nobody walks 13322 and no lone Crawler stands at (3811, -3347). Basis: reference (the
   tester); the distances in a group are guesses. Status: designed.
 - **On the way to the Moldwood a Corrupted Deathbringer stands with two Corrupted Predators at (4036, -3684).** Basis:
   reference (the tester: three creatures there in a retail video); which they are is read off the archive's sightings 14 to
