@@ -25,6 +25,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       ritual is done and objective 655 completes;
     * the **escort** (662): the freed Selene walks from the hub through the door of her room, which opens for her; at the
       end of the walk she is the corrupted one (event phase 1);
+    * the **walls** of the four boss rooms stand open and shut while their boss fights; the **vine doors** on the ways
+      between the areas open with the stage that sends the group along them (the ways of the other wing stay shut);
     * Skash's **prisoner** (objective 1504) stands from the moment the group reaches the Moldwood until Skash is down;
     * the **Soul Spores** (objective 497): activating one destroys the nearest
       Moldwood Gorger;
@@ -129,6 +131,43 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   ]
   @walk_speed 3.0
   @door_tag :sanctum_door
+  # "[TS] e166 - Torine Route Door" (derived; that it is the unit of all of them is a guess).
+  @door_unit 39_856
+
+  # The boss rooms' walls and the vine doors on the ways: map props (TorineDungeon's area files: ids and places derived)
+  # that the client keeps shut until a door unit bound to them opens them.
+  # PRP_Walls_Generic_BossIndicator_Hexagon_001: open until the pull and after the fight (as Drokk's in the Ruins of Kel
+  # Voreth; that these are the same is a guess).
+  @boss_walls %{
+    "shallaos" => [{2_695_909, {4200.7, -799.1, -3865.3}}, {2_695_905, {4258.4, -795.6, -3804.1}}, {2_695_910, {4313.0, -794.3, -3868.3}}],
+    "skash" => [{2_696_034, {3557.7, -705.8, -3578.6}}, {2_695_987, {3516.1, -705.8, -3522.4}}, {2_695_989, {3514.9, -705.8, -3455.4}}],
+    "rayna" => [
+      {2_695_975, {5012.3, -740.9, -3368.5}},
+      {2_695_961, {4995.9, -740.9, -3319.7}},
+      {2_695_968, {5013.8, -740.9, -3272.2}},
+      {7_050_329, {5070.1, -747.6, -3390.5}},
+      {7_050_330, {5072.6, -747.6, -3252.2}}
+    ],
+    "ondu" => [{2_692_636, {4092.4, -752.6, -2575.7}}, {2_692_637, {4058.7, -752.6, -2630.3}}, {2_692_640, {4091.6, -752.6, -2512.3}}]
+  }
+  # PRP_Natural_Vine_VineDoor_000: each of the four areas has one to the hub and one to the way to each neighbour. Which
+  # opens when is a guess after the recorded flow: a way opens with the stage that sends the group along it, the ways of
+  # the wing that was not drawn stay shut.
+  @vine_doors %{
+    approach_hub: [{2_368_637, {4250.1, -810.2, -3693.1}}],
+    moldwood_hub: [{2_368_641, {3905.1, -810.2, -3322.3}}],
+    temple_hub: [{2_368_645, {4622.4, -813.7, -3318.1}}],
+    terrace_hub: [{2_368_642, {4250.3, -814.2, -2957.3}}],
+    approach_moldwood: [{2_368_444, {4065.8, -805.1, -3748.4}}, {2_368_434, {3835.8, -802.8, -3492.7}}],
+    approach_temple: [{2_368_456, {4441.9, -804.8, -3744.7}}, {2_368_457, {4682.8, -807.2, -3470.0}}],
+    moldwood_terrace: [{2_368_471, {3845.5, -804.8, -3145.3}}, {2_368_469, {4047.4, -804.7, -2904.1}}],
+    temple_terrace: [{2_368_644, {4689.4, -805.9, -3141.6}}, {2_368_468, {4400.0, -802.4, -2871.4}}]
+  }
+  # The ways a stage opens. The hub is open to the wing from the way on: a teleporter pad brings the group there.
+  @ways %{
+    moldwood: %{way: [:approach_hub, :approach_moldwood, :moldwood_hub], terrace: [:moldwood_terrace, :terrace_hub]},
+    temple: %{way: [:approach_hub, :approach_temple, :temple_hub], terrace: [:temple_terrace, :terrace_hub]}
+  }
 
   @relics %{"shallaos" => 28_652, "ondu" => 28_638, "skash" => 28_643, "rayna" => 28_644}
   @relic_items Map.values(@relics)
@@ -241,7 +280,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
        {:public_event, :start, @event},
        {:log, :info,
         "Sanctuary of the Swordmaiden started (difficulty #{difficulty}, #{@wing_names[wing]}, #{inspect(instance && instance.owner)})"}
-     ] ++ thresholds ++ challenge ++ door() ++ enter_wing(state), state}
+     ] ++ thresholds ++ challenge ++ door() ++ walls_and_vines() ++ enter_wing(state), state}
   end
 
   # The unit of the door to Selene's room, shut until her escort.
@@ -250,6 +289,22 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       {:spawn, id, {x / 1, y / 1, z / 1}, door: true, tag: @door_tag, active_prop_id: prop, far_view: true}
     end
   end
+
+  # The boss rooms' walls stand open, the vine doors shut.
+  defp walls_and_vines do
+    for {boss, walls} <- @boss_walls, {prop, at} <- walls do
+      prop_door(prop, at, {:walls, boss})
+    end ++
+      Enum.map(Map.keys(@boss_walls), &walls(&1, :open)) ++
+      for {way, doors} <- @vine_doors, {prop, at} <- doors do
+        prop_door(prop, at, {:way, way})
+      end
+  end
+
+  defp prop_door(prop, at, tag), do: {:spawn, @door_unit, at, door: true, tag: tag, active_prop_id: prop, far_view: true}
+
+  defp walls(boss, state) when is_map_key(@boss_walls, boss), do: {:door, {:spawned, {:walls, boss}}, state}
+  defp open_ways(state, stage), do: for(way <- @ways[state.wing][stage] || [], do: {:door, {:spawned, {:way, way}}, :open})
 
   # -- the wing ------------------------------------------------------------------------------------
 
@@ -291,7 +346,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       {actions, state} = opens(%{state | stage: stage}, stage)
       # A boss who fell before the group was where the event wants it (a tester, an odd route): his step is passed.
       {next, state} = catch_up(state, stage, ctx)
-      {actions ++ next, state}
+      {open_ways(state, stage) ++ actions ++ next, state}
     else
       {[], state}
     end
@@ -381,16 +436,18 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   end
 
   defp signal("boss_engaged", data, state, _ctx) do
-    case @boss_challenges[boss(data)] do
-      challenge when is_integer(challenge) -> if veteran?(state), do: open(state, challenge), else: :ok
-      nil -> :ok
-    end
+    boss = boss(data)
+    shut = if is_map_key(@boss_walls, boss), do: [walls(boss, :close)], else: []
+    challenge = if veteran?(state), do: @boss_challenges[boss]
+    {opened, state} = if challenge, do: open(state, challenge), else: {[], state}
+    {shut ++ opened, state}
   end
 
   defp signal("boss_reset", data, state, _ctx) do
     case boss(data) do
-      "skash" -> {[{:despawn, {:creature_id, @gazes}}], state}
+      "skash" -> {[walls("skash", :open), {:despawn, {:creature_id, @gazes}}], state}
       "selene" -> {[{:despawn, {:creature_id, @effigies}}], %{state | lights_out: nil}}
+      boss when is_map_key(@boss_walls, boss) -> {[walls(boss, :open)], state}
       _ -> :ok
     end
   end
@@ -409,7 +466,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
         mechanic(ctx, "relic", b, "dropped")
         won = if b == "rayna", do: won ++ win(state, @no_burn), else: won
         {next, state} = stage_after(b, state, ctx)
-        {done(b) ++ won ++ relic_actions(b, state) ++ cleanup(b) ++ next, state}
+        {[walls(b, :open)] ++ done(b) ++ won ++ relic_actions(b, state) ++ cleanup(b) ++ next, state}
 
       b when is_map_key(@objectives, b) ->
         {done(b), state}

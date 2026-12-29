@@ -824,6 +824,48 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert script_errors(zone) == []
     end
 
+    test "the walls of a boss room are open, shut in the fight, open after a wipe and after the kill" do
+      zone = dungeon_zone()
+      for boss <- ~w(shallaos skash rayna ondu), do: assert_action(zone, {:door, {:spawned, {:walls, boss}}, :open})
+
+      for {boss, walls} <- [{"shallaos", 3}, {"skash", 3}, {"ondu", 3}] do
+        data = %{"boss" => boss}
+        assert eventually(fn -> door_states(zone, {:walls, boss}) == List.duplicate(:open, walls) end, 3_000), "#{boss}: #{inspect(door_states(zone, {:walls, boss}))}"
+        Instance.scripts(zone, {:signal_maps, "boss_engaged", data})
+        assert eventually(fn -> door_states(zone, {:walls, boss}) == List.duplicate(:closed, walls) end, 3_000), "#{boss} fights"
+        Instance.scripts(zone, {:signal_maps, "boss_reset", data})
+        assert eventually(fn -> door_states(zone, {:walls, boss}) == List.duplicate(:open, walls) end, 3_000), "#{boss} reset"
+        Instance.scripts(zone, {:signal_maps, "boss_engaged", data})
+        Instance.scripts(zone, {:signal_maps, "boss_down", data})
+        assert eventually(fn -> door_states(zone, {:walls, boss}) == List.duplicate(:open, walls) end, 3_000), "#{boss} down"
+      end
+    end
+
+    for {wing, other, boss} <- [{:moldwood, :temple, "skash"}, {:temple, :moldwood, "rayna"}] do
+      test "the vine doors open along the way of a #{wing} run, the other wing's stay shut" do
+        wing = unquote(wing)
+        zone = dungeon_zone(0, wing)
+        open? = fn way -> Enum.all?(door_states(zone, {:way, way}), &(&1 == :open)) end
+        ways = fn names -> Enum.map(names, &:"#{&1}") end
+        to_wing = ways.(["approach_hub", "approach_#{wing}", "#{wing}_hub"])
+        to_terrace = ways.(["#{wing}_terrace", "terrace_hub"])
+        others = ways.(["approach_#{unquote(other)}", "#{unquote(other)}_hub", "#{unquote(other)}_terrace"])
+
+        assert eventually(fn -> Enum.all?(to_wing ++ to_terrace ++ others, &(door_states(zone, {:way, &1}) != [])) end, 3_000)
+        refute Enum.any?(to_wing ++ to_terrace ++ others, open?), "all shut until Shallaos is down"
+
+        down(zone, "shallaos")
+        assert eventually(fn -> Enum.all?(to_wing, open?) end, 3_000)
+        refute Enum.any?(to_terrace ++ others, open?)
+
+        Instance.scripts(zone, {:signal_maps, "entered", if(wing == :moldwood, do: 614, else: 615)})
+        down(zone, unquote(boss))
+        assert eventually(fn -> Enum.all?(to_terrace, open?) end, 3_000)
+        refute Enum.any?(others, open?)
+        assert script_errors(zone) == []
+      end
+    end
+
     test "both wings are drawn" do
       drawn = for _ <- 1..40, do: Enum.random(Dungeon.wings())
       assert Enum.sort(Dungeon.wings()) == [:moldwood, :temple]
