@@ -187,7 +187,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       # the relics come from the four relic-carrying bosses (481 needs 3), the four holders stand in the hub (482 needs 3)
       assert count.([28_459]) == 4
       # the air orbs over the hub's gaps
-      assert count.([43_514]) == 26
+      assert count.([43_514]) == 28
     end
 
     test "Level 1: entrance portal, exit portal, start, no lockout, bosses in group-boss loot tier, Selene arrives with the ritual" do
@@ -1374,6 +1374,47 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
         assert [{^player, [%{entry: %{spellId: 43_331, dataBits00: 11}}]}] = for(t <- targets, do: {t.unit.guid, t.effects})
       end
 
+      assert script_errors(zone) == []
+    end
+
+    test "the third relic takes the air orbs away, and from then on the dead wake beside the holders" do
+      zone = dungeon_zone()
+      join(zone, position: {4243.0, -818.0, -2985.0})
+      Instance.scripts(zone, {:signal_maps, :spawn, {43_514, {4243.0, -818.0, -2993.0}, 1}})
+      assert eventually(fn -> creature_count(zone, 43_514, {4243.0, -818.0, -2993.0}, 5.0) == 1 end, 3_000)
+      down(zone, "shallaos")
+      down(zone, "ondu")
+      activity(zone, {:advance, 166, 481, 3})
+      assert eventually(fn -> status_of(zone, 482) == :active end, 3_000)
+      activity(zone, {:advance, 166, 482, 2})
+      Process.sleep(300)
+      assert creature_count(zone, 43_514, {4243.0, -818.0, -2993.0}, 5.0) == 1
+      activity(zone, {:advance, 166, 482, 1})
+      assert eventually(fn -> creature_count(zone, 43_514, {4243.0, -818.0, -2993.0}, 5.0) == 0 end, 3_000)
+
+      # where one who falls at the terrace's side of the middle wakes
+      wakes = fn done ->
+        {:ok, location, _} = BezgelorWorld.HoloCrypt.instance(%{world_id: 1271, position: {4168.0, -880.0, -3105.0}}, &(&1 in done))
+        location.position
+      end
+
+      assert wakes.([]) == Instances.start(doc()).position
+      assert wakes.([479]) == {4259.54, -799.45, -3886.19}
+      assert wakes.([479, 483, 480]) == {4230.0, -813.8, -2950.0}
+      assert wakes.([479, 483, 480, 482]) == {4190.0, -786.0, -3433.0}
+    end
+
+    test "who falls between the platforms dies on the way down, whatever threw them; the lowest floor of the dungeon is safe" do
+      zone = dungeon_zone()
+      health = fn guid -> elem(Instance.get_entity(zone, guid), 1).health end
+      walker = join(zone, position: {4182.5, -841.2, -4151.8})
+      faller = join(zone, id: 7_002, position: {4175.0, -818.0, -3105.0})
+      Process.sleep(1_200)
+      assert health.(faller) > 0
+      Instance.player_moved(zone, faller, {4168.0, -880.0, -3105.0}, nil)
+      assert eventually(fn -> health.(faller) == 0 end, 3_000), "dead on the way down"
+      assert health.(walker) > 0
+      assert eventually(fn -> dungeon_state(zone).deaths == 1 end, 2_000)
       assert script_errors(zone) == []
     end
 

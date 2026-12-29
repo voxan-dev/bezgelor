@@ -137,6 +137,13 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   # A pack pulls together: how often it is looked whether one of it fights (as in the Ruins of Kel Voreth).
   @link_poll_ms 500
+  # Who falls between the platforms dies on the way down: in a retail run (https://youtu.be/0FZhfBwTlug?t=833 and ?t=872)
+  # about 2 s after the step off a platform, some 50 m under it. The lowest floor of the dungeon anybody walks on is at
+  # -841 (the approach); the ground under the platforms lies at -1157 and nothing leads out of it.
+  @fallen_below -870.0
+  # The air orbs over the hub's gaps go with the third relic: whoever is still on the way falls and wakes beside the holders
+  # (https://youtu.be/0FZhfBwTlug?t=867: "both of you jump off again and wait for rez"; `routes.holocrypts` of the data).
+  @air_orb 43_514
   @either_phase 4
 
   # Selene's escort: "Spirit-Mother Selene" (Creature2 29479) goes along the client's two Spline2 ways from the hub to the
@@ -538,8 +545,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   defp signal("boss_reset", data, state, _ctx) do
     case boss(data) do
-      "skash" -> {[walls("skash", :open), {:despawn, {:creature_id, @gazes}}], state}
-      "selene" -> {[{:despawn, {:creature_id, @effigies}}], %{state | lights_out: nil}}
+      "skash" -> {[walls("skash", :open) | gone(@gazes)], state}
+      "selene" -> {gone(@effigies), %{state | lights_out: nil}}
       boss when is_map_key(@boss_walls, boss) -> {[walls(boss, :open)], state}
       _ -> :ok
     end
@@ -609,7 +616,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   defp signal("relics_placed", _data, %{ritual: :idle} = state, ctx) do
     mechanic(ctx, "revival", "selene", "ready")
     {challenge, state} = open(state, @full_health)
-    {[{:public_event, :start, @ritual}] ++ challenge, %{state | ritual: :ready}}
+    {[{:public_event, :start, @ritual}, {:despawn, {:creature_id, @air_orb}}] ++ challenge, %{state | ritual: :ready}}
   end
 
   defp signal("echo_spoken", _data, %{ritual: :ready} = state, ctx) do
@@ -680,14 +687,17 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   defp to_selene(actions, state) do
     skipped = Enum.flat_map([@place_objective, @ritual_objective, @escort_objective], &succeed/1)
-    {actions ++ done("ondu") ++ open_middle(state) ++ skipped ++ [{:door, {:spawned, @door_tag}, :open}, {:public_event, :phase, @event, 1}], %{state | ritual: :done}}
+    {actions ++ done("ondu") ++ open_middle(state) ++ skipped ++ [{:despawn, {:creature_id, @air_orb}}, {:door, {:spawned, @door_tag}, :open}, {:public_event, :phase, @event, 1}], %{state | ritual: :done}}
   end
 
   defp level(%{difficulty: 1}), do: 50
   defp level(_), do: 40
 
+  # `{:creature_id, id}` names one kind of creature.
+  defp gone(ids), do: Enum.map(ids, &{:despawn, {:creature_id, &1}})
+
   # What stands because of a boss that is down (Skash's prisoner and gazes).
-  defp cleanup("skash"), do: [{:despawn, {:spawned, :prisoner}}, {:despawn, {:creature_id, @gazes}}]
+  defp cleanup("skash"), do: [{:despawn, {:spawned, :prisoner}} | gone(@gazes)]
   defp cleanup(_), do: []
 
   defp relic_actions(boss, state) do
@@ -776,7 +786,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
           not idle.in_combat?,
           do: {:engage, idle.guid, target}
 
-    {engage ++ [{:timer, :links, @link_poll_ms}], %{state | links: links}}
+    {fallen(ctx) ++ engage ++ [{:timer, :links, @link_poll_ms}], %{state | links: links}}
   end
 
   def on_timer({:walk, n}, _data, ctx) do
@@ -859,6 +869,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       _ ->
         {[], state}
     end
+  end
+
+  # Falling between the platforms is death ("without anyone falling to their death", objective 2211), whatever threw the player.
+  defp fallen(ctx) do
+    for %{alive?: true, arriving?: false, position: {_, y, _}} = p when y < @fallen_below <- Context.players(ctx),
+        do: {:hurt, p.guid, max(p.health || p.max_health || 1, 1), nil, unpreventable: true}
   end
 
   # -- unit deaths: the waves, the players -------------------------------------------------------------

@@ -757,7 +757,7 @@ choices: `docs/design/designed-values.md`, "Sanctuary of the Swordmaiden").
 | Patrols | 39 packs, the Lifeweaver Guardian and Dareia walk the client's Spline2 ways of the map (which kinds: the sightings along each way) |
 | Datacubes | the five datacubes and six journals of the dungeon, on their retail sightings |
 | Walls and doors | the boss rooms' walls stand open and shut for the fight; the twelve vine doors open along the way of the drawn wing, those into the middle of the map on normal only once Ondu is down (when each opens: guess) |
-| Air orbs | 26 orbs (43514) over 16 gaps between the hub's platforms throw a player on foot 25 m along their facing, 10 m up (Spell4 43331); where a gap needs more, a second or third one hangs in the throw's way. Places from two recordings' minimaps, about 5 m |
+| Air orbs | 28 orbs (43514) over 17 gaps between the hub's platforms throw a player on foot 25 m along their facing, 10 m up (Spell4 43331); where a gap needs more, a second or third one hangs in the throw's way. Places from three recordings' minimaps, about 5 m. Who falls between the platforms dies at y -870. The third relic takes the orbs away; the dead then wake beside the relic holders (before it, with Ondu down, at the terrace's side of the middle) |
 | Challenges | 1503 Totems of Flame, 1504 Skash's prisoner, 1506 deaths, 2212 the Echo, 2383 Resonance, 2384 Molten Wave, 2385 Splatter, 2386 Heartseeker, 2387 Lights Out!; timer bonus 3204 |
 
 Not built (labelled in the data, filed as enhancement issues): the Phonic Concordance pull

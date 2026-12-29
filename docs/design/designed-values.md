@@ -25341,13 +25341,22 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   Basis: reference (the tester); which of them, and when on veteran, is a guess (all but the other wing's). The teleporter pads lead there on normal too (reference, the tester
   and patch 09/29/2015); so that nobody is caught in the shut middle, the first use of Skash's or Rayna's opens the
   middle's way to the terrace (ours). Status: designed.
-- **26 air orbs (43514) hang over 16 gaps between the hub's platforms and throw a player on foot who touches one**
+- **28 air orbs (43514) hang over 17 gaps between the hub's platforms and throw a player on foot who touches one**
   (`speed_pads.json`, kind `trampoline`; `ORBS` in `tools/research/swordmaiden_jabbithole.py`). Unit and spell share a tag:
   "[TS] e166 - Featherlight Totem - Hub" and 43331 "e166 - Featherlight - Hub - Torine Sanctuary", whose ForcedMove 11
   throws 25 m along the facing up an arc of 10 m, out of combat only (derived). Which gaps have them, and that a row of two
   or three hangs over some: reference (https://youtu.be/5E-aCD8zy0k?t=2370 to 2505, https://youtu.be/4IhmjnZMPHM?t=1342 to
-  1465). The places are read off the recordings' minimaps, about 5 m; the heights (2 m over the edge, 8 to 9 m between two)
+  1465, https://youtu.be/0FZhfBwTlug?t=811 to 868). The places are read off the recordings' minimaps, about 5 m; the heights (2 m over the edge, 8 to 9 m between two)
   and the trigger of 3 m are guesses. The north-west of the hub is on no recording and has none. Status: designed.
+- **The third relic takes the air orbs away, and from then on the dead wake beside the relic holders** (4190, -786, -3433;
+  `routes.holocrypts`). Basis: reference (https://youtu.be/0FZhfBwTlug?t=867: the last orb fades as the tracker goes to 3/3, a
+  player writes "both of you jump off again and wait for rez", and who then falls wakes there). Before that, with Ondu
+  down, they wake at the terrace's side of the middle (4230, -813.8, -2950; the same run, t=851). Both places are measured
+  from the minimap, about 5 m. The rooms of Shallaos, Skash and Rayna as such places are guesses. Status: designed.
+- **Who falls between the hub's platforms dies on the way down, at y -870** (`fallen/1`, looked at every 0.5 s). Basis:
+  reference (a community tester; a retail player dies twice about 2 s after the step off a platform, https://youtu.be/0FZhfBwTlug?t=833
+  and ?t=872; objective 2211 speaks of "falling to their death"). The height is a guess from those 2 s: 50 m under the
+  platforms, 29 m under the lowest floor in use (-841). The ground there lies at -1157 (derived). Status: designed.
 - **A pack pulls together:** when one of it fights or is killed by a single blow, the others take on the same target. Basis: reference (the tester) for
   the two packs of three beside the ramps; for every other pack a guess. Status: designed.
 - **The members of a patrol walk side by side** by the client's own formation vector of SetPositionSpline (x to the right,

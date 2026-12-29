@@ -292,7 +292,7 @@ TOTEMS = 8  # objective 499's count (derived)
 # minimap over the zone map (about 5 m), the gaps on it are those of the client's platforms (collision meshes of
 # Map/TorineDungeon). A gap has one orb or a row of two or three (as in the recordings): the first about 4 m off the edge and
 # 2 m over it, the next ones where the throw of the one before passes (about 8 to 9 m higher).
-RUN_A, RUN_E = '4IhmjnZMPHM', '5E-aCD8zy0k'
+RUN_A, RUN_E, RUN_F = '4IhmjnZMPHM', '5E-aCD8zy0k', '0FZhfBwTlug'
 ORBS = [
     (RUN_A, 1342, (4243, -2985, 4243, -3037), [(8, -818)]),
     (RUN_A, 1357, (4250, -3095, 4282, -3147), [(21, -818), (33, -809)]),
@@ -308,8 +308,9 @@ ORBS = [
     (RUN_E, 2472, (4302, -3547, 4272, -3572), [(6, -821)]),
     (RUN_E, 2504, (4258, -3545, 4252, -3492), [(29, -817), (37, -808), (45, -799)]),
     (RUN_A, 1417, (4212, -3177, 4152, -3217), [(8, -806), (26, -798)]),
-    (RUN_A, 1454, (4172, -3120, 4135, -3102), [(8, -816)]),
+    (RUN_F, 826, (4184, -3110, 4140, -3100), [(18, -816)]),
     (RUN_A, 1465, (4072, -3157, 4077, -3192), [(5, -827), (15, -818)]),
+    (RUN_F, 822, (4211, -3085, 4184, -3110), [(15, -818), (20, -812)]),
 ]
 # The four relic holders of the hub, in a row 7 m apart: their sightings in the archive (x, y, z).
 RELIC_HOLDERS = [(4159.0, -787.0, -3430.0), (4159.0, -787.0, -3438.0), (4159.0, -787.0, -3445.0), (4159.0, -787.0, -3452.0)]
@@ -616,6 +617,38 @@ def entrances(doc):
     doc['entrances'] = out
 
 
+# Where the dead wake: (name, place, yaw in radians, the objective that opens it). Three relics placed (482) shut all others.
+CRYPTS = [
+    ('the start', (4259.66, -840.48, -4245.1), None, None),
+    ('Shallaos\' room', (4259.54, -799.45, -3886.19), 0.0, 479),
+    ('Skash\'s room', (3607.26, -728.58, -3484.01), 0.0, 483),
+    ('Rayna\'s room', (5040.48, -758.07, -3319.17), 0.0, 486),
+    ('the way from the terrace to the middle', (4230.0, -813.8, -2950.0), 0.0, 480),
+    ('the relic holders', (4190.0, -786.0, -3433.0), 1.5708, 482),
+]
+
+
+def holocrypts(doc):
+    start = next(e for e in doc['entrances'] if e['kind'] == 'start')
+    stations = []
+    for name, place, yaw, after in CRYPTS:
+        s = {'name': name, 'position': list(place), 'yaw': yaw}
+        if after is None:
+            s.update(position=start['position'], yaw=round(math.radians(start['yaw']), 4))
+        else:
+            s['after'] = after
+        if after != 482:
+            s['until'] = 482
+        stations.append(s)
+    doc['routes'] = {'holocrypts': {'stations': stations, 'provenance': 'guess', 'basis':
+        'Where a player who dies wakes: the nearest of the places the group has reached (`after`), until (`until`) the three '
+        'relics are placed. Reference: a player who falls to death with Ondu down wakes on the terrace\'s side of the middle '
+        '(https://youtu.be/0FZhfBwTlug?t=851), and after the third relic beside the holders (https://youtu.be/0FZhfBwTlug?t=888); '
+        'both places are measured from the recording\'s minimap, to about 5 m, their heights are the client\'s collision meshes. '
+        'The start is the instance\'s own; that the rooms of Shallaos, Skash and Rayna are such places too is a guess (as in every '
+        'other dungeon). No Holo-Crypt unit stands there.'}}
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -623,9 +656,10 @@ def main():
     splines = ways(sys.argv[2])
     doc = json.load(open(DOC_PATH))
     entrances(doc)
+    holocrypts(doc)
 
     kept = [s for s in doc['spawns'] if s.get('role') and s.get('objective') is None and
-            s['id'] not in ('ssm-exit-start', 'ssm-relic-holder')]
+            s['id'] not in ('ssm-exit-start', 'ssm-relic-holder') and not s['id'].startswith('ssm-orb-')]
     for s in kept:
         if s['id'] in BOSS_PHASE:
             phased(s, BOSS_PHASE[s['id']])

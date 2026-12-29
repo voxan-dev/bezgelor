@@ -10119,9 +10119,9 @@
    },
    "name": "Featherlight Totem",
    "position": [
-    4164.8,
+    4166.4,
     -816.0,
-    -3116.5
+    -3106.0
    ],
    "yaw": 0.0,
    "role": "object",
@@ -10130,7 +10130,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1454 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess)."
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/0FZhfBwTlug?t=826 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess)."
   },
   {
    "id": "ssm-orb-16-1",
@@ -10171,6 +10171,46 @@
    "faction2": 219,
    "provenance": "guess",
    "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/4IhmjnZMPHM?t=1465 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess)."
+  },
+  {
+   "id": "ssm-orb-17-1",
+   "creature_id": {
+    "normal": 43514
+   },
+   "name": "Featherlight Totem",
+   "position": [
+    4200.0,
+    -818.0,
+    -3095.2
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "entity_type": 10,
+   "keep_height": true,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess",
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/0FZhfBwTlug?t=822 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess)."
+  },
+  {
+   "id": "ssm-orb-17-2",
+   "creature_id": {
+    "normal": 43514
+   },
+   "name": "Featherlight Totem",
+   "position": [
+    4196.3,
+    -812.0,
+    -3098.6
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "entity_type": 10,
+   "keep_height": true,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess",
+   "basis": "Creature2 43514 \"[TS] e166 - Featherlight Totem - Hub\" (derived; creation type 10), an air orb that throws players over a gap between the platforms (data/speed_pads.json). The gap, and how many orbs hang over it: https://youtu.be/0FZhfBwTlug?t=822 (reference), its edges and heights the client's collision meshes (derived). The place is measured from the recording's minimap, to about 5 m, and set where the throws pass (guess)."
   },
   {
    "id": "ssm-spore-1",
@@ -19551,5 +19591,77 @@
  },
  "notes": [
   "Level 2 (docs/research/2026-10-12-sanctuary.md): encounter scripts, trash kits, objects, events 166 and 202: tools/research/sanctuary.py"
- ]
+ ],
+ "routes": {
+  "holocrypts": {
+   "stations": [
+    {
+     "name": "the start",
+     "position": [
+      4259.66,
+      -840.48,
+      -4245.1
+     ],
+     "yaw": 3.0805,
+     "until": 482
+    },
+    {
+     "name": "Shallaos' room",
+     "position": [
+      4259.54,
+      -799.45,
+      -3886.19
+     ],
+     "yaw": 0.0,
+     "after": 479,
+     "until": 482
+    },
+    {
+     "name": "Skash's room",
+     "position": [
+      3607.26,
+      -728.58,
+      -3484.01
+     ],
+     "yaw": 0.0,
+     "after": 483,
+     "until": 482
+    },
+    {
+     "name": "Rayna's room",
+     "position": [
+      5040.48,
+      -758.07,
+      -3319.17
+     ],
+     "yaw": 0.0,
+     "after": 486,
+     "until": 482
+    },
+    {
+     "name": "the way from the terrace to the middle",
+     "position": [
+      4230.0,
+      -813.8,
+      -2950.0
+     ],
+     "yaw": 0.0,
+     "after": 480,
+     "until": 482
+    },
+    {
+     "name": "the relic holders",
+     "position": [
+      4190.0,
+      -786.0,
+      -3433.0
+     ],
+     "yaw": 1.5708,
+     "after": 482
+    }
+   ],
+   "provenance": "guess",
+   "basis": "Where a player who dies wakes: the nearest of the places the group has reached (`after`), until (`until`) the three relics are placed. Reference: a player who falls to death with Ondu down wakes on the terrace's side of the middle (https://youtu.be/0FZhfBwTlug?t=851), and after the third relic beside the holders (https://youtu.be/0FZhfBwTlug?t=888); both places are measured from the recording's minimap, to about 5 m, their heights are the client's collision meshes. The start is the instance's own; that the rooms of Shallaos, Skash and Rayna are such places too is a guess (as in every other dungeon). No Holo-Crypt unit stands there."
+  }
+ }
 }
