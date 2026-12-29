@@ -25310,6 +25310,10 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   seven places a Battlemaiden or a Lifesinger by lot (even odds, a guess), the two patrols of the start are a Clawsister
   between two Predators, the two before Shallaos walk in pairs. Basis: reference (the tester). The groups the archive's
   sightings had suggested there are gone. Status: designed.
+- **The camp at the first fire has seven creatures retail did not have** (`ADDED`: two Clawsisters with two Predators each
+  and a Clawsister alone, around (4165, -4128)). A community tester put them there because the place looked empty; groups
+  leave them standing, so a run does not change. The Clawsisters count for objective 495 if killed. Basis: designed, no
+  retail source. Status: designed.
 - **The Moldwood has more of the same tester's places:** three groups of three Blighted Moldwood Crawlers (4 m apart, a
   guess), two pairs of a Skurge Tactician and a Slasher, a second Corruptor at (3484, -3573); three Crawlers walk the way
   from the Approach. Basis: reference (the tester). Status: designed.

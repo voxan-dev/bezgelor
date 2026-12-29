@@ -372,6 +372,14 @@ def ways(folder):
     return out
 
 
+# The camp at the first fire: not retail's. A community tester put them there because the place looked empty.
+ADDED = {'ssm-approach-20-1', 'ssm-approach-20-2', 'ssm-approach-20-3', 'ssm-single-2', 'ssm-approach-21-1',
+         'ssm-approach-21-2', 'ssm-approach-21-3'}
+ADDED_BASIS = ('Designed, not retail: nothing stood at this camp in retail (a community tester; the Jabbithole archive has no '
+               'sighting there either). The tester added the creatures because the place looked empty; groups walk past them, so '
+               'they do not change a run.')
+
+
 def tester_spawns():
     def spawn(sid, name, pos, yaw, pack, basis, phase=0):
         normal, veteran, faction = TRASH[name]
@@ -379,6 +387,8 @@ def tester_spawns():
              'faction1': faction, 'faction2': faction, 'provenance': 'reference', 'basis': basis}
         if pack:
             s['pack'] = pack
+        if sid in ADDED:
+            s.update(provenance='guess', basis=ADDED_BASIS)
         if phase == EITHER:
             s['phase'] = phase
         return phased(s, phase) if phase in WING else s
