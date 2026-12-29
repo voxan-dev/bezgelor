@@ -25313,9 +25313,14 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **The Moldwood has more of the same tester's places:** three groups of three Blighted Moldwood Crawlers (4 m apart, a
   guess), two pairs of a Skurge Tactician and a Slasher, a second Corruptor at (3484, -3573); three Crawlers walk the way
   from the Approach. Basis: reference (the tester). Status: designed.
-- **Moldwood Peeps, Gorgers and the Soul Spores stand on veteran only; normal never draws objective 497.** Basis:
-  reference (the tester, not sure of it). Against it: a recorded run taken for normal has 497 on its tracker
-  (https://www.youtube.com/watch?v=0FZhfBwTlug). Status: designed.
+- **The way from the Moldwood to the Lifeweaver Terrace and the terrace have the same tester's places too:** two
+  Corruptors before Khalee, who faces the other way, Terrorantulas alone and in groups of two and three, the Initiates,
+  Soulbinders and the Warcaller. Three Terrorantulas walk the way 16892 (16914, its mirror: a guess). Basis: reference
+  (the tester); the distances in a group are guesses. Many of the tester's places in all areas have no sighting of
+  their kind within 15 m in the Jabbithole archive, which ends before free-to-play. Status: designed.
+- **Three Moldwood Gorgers with a Soul Spore beside each stand on both difficulties**, as many as objective 497 needs (the
+  tester; a normal run has it: https://www.youtube.com/watch?v=0FZhfBwTlug). A Gorger killed without a spore does not
+  count. Status: designed.
 - **The four vine doors into the middle of the map open on veteran only** (`@hub_ways`). Basis: reference (the tester);
   which of them veteran opens, and when, is a guess. On normal Skash and Rayna leave no teleporter pad, which would lead
   into the shut middle, and Ondu's is the way to Selene (guess). Status: designed.

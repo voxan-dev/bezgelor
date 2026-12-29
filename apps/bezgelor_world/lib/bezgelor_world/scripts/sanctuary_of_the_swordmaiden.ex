@@ -31,7 +31,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     * a **pack** of the instance data pulls together, and on some places a Battlemaiden or a Lifesinger stands by lot;
     * Skash's **prisoner** (objective 1504) stands from the moment the group reaches the Moldwood until Skash is down;
     * the **Soul Spores** (objective 497): activating one destroys the nearest
-      Moldwood Gorger (veteran only);
+      Moldwood Gorger;
     * the **challenges**: a death fails 1506, Resonance
       stacks over 24 fail 2383, a Molten Wave that hits fails 2384, the first pulse of
       Plague Splatter 2385, a Corruption Heartseeker hit 2386, a Totem of Flame's
@@ -275,7 +275,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       started_at: Context.now(ctx),
       wing: wing,
       stage: :start,
-      picks: Map.new(Map.put(@wings, :terrace, @terrace), fn {area, %{one_of: ids}} -> {area, pick(ids, difficulty)} end),
+      picks: Map.new(Map.put(@wings, :terrace, @terrace), fn {area, %{one_of: ids}} -> {area, Enum.random(ids)} end),
       open: MapSet.new(),
       lost: MapSet.new(),
       deaths: 0,
@@ -300,10 +300,6 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
         "Sanctuary of the Swordmaiden started (difficulty #{difficulty}, #{@wing_names[wing]}, #{inspect(instance && instance.owner)})"}
      ] ++ thresholds ++ challenge ++ door() ++ walls_and_vines() ++ either(state) ++ enter_wing(state) ++ [{:timer, :links, @link_poll_ms}], state}
   end
-
-  # The Gorgers of objective 497 stand on veteran only (a community tester).
-  defp pick(ids, 0), do: Enum.random(ids -- [@spores_objective])
-  defp pick(ids, _veteran), do: Enum.random(ids)
 
   # The unit of the door to Selene's room, shut until her escort.
   defp door do

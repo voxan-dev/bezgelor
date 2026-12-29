@@ -180,10 +180,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       end
 
       # objective 497 (Soul Spores on Gorgers) is a script count of 3
-      # on veteran, where its Gorgers stand; normal has neither them nor the Peeps nor the spores, and never draws it
-      veteran = Enum.frequencies_by(Instances.spawns(doc(), :veteran), & &1.creature_id)
-      assert veteran[70_947] >= 3 and veteran[43_139] >= 3 and veteran[29_805] >= 1
-      assert count.([70_947, 43_138, 43_139, 29_804, 29_805]) == 0
+      assert count.([70_947]) == 3 and count.([43_138]) == 3
       # the relics come from the four relic-carrying bosses (481 needs 3), the holder stands in the hub (482 needs 3)
       assert count.([28_459]) == 1
     end
@@ -912,6 +909,17 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       for id <- cubes, do: assert(BezgelorData.Lore.creature_datacube(id), "#{id}")
     end
 
+    test "the terrace: three Terrorantulas on their ways, a Soulbinder alone on his, the tester's groups pull together" do
+      spawns = doc()["spawns"]
+      on = fn way -> for %{"spline" => %{"id" => ^way}} = s <- spawns, do: s["creature_id"]["normal"] end
+      for way <- [16_892, 16_914], do: assert(on.(way) == [28_801, 28_801, 28_801])
+      assert on.(21_356) == [28_795]
+      pack = fn id -> for %{"pack" => ^id} = s <- spawns, do: s["creature_id"]["normal"] end
+      assert pack.("ssm-moldwood-31") == [30_208, 30_208]
+      assert pack.("ssm-terrace-17") == [28_795, 28_665, 28_665]
+      for {id, n} <- [{"ssm-terrace-18", 3}, {"ssm-terrace-19", 2}, {"ssm-terrace-20", 3}], do: assert(pack.(id) == List.duplicate(28_801, n))
+    end
+
     test "every patrol of the data stands on its way" do
       for %{"spline" => %{"id" => id, "mode" => mode, "speed" => 3.0}} = spawn <- doc()["spawns"] do
         assert mode in [2, 8]
@@ -1008,7 +1016,6 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
         assert eventually(fn -> status_of(zone, entry) == :succeeded end, 4_000), "the entry"
         assert eventually(fn -> all?(zone, [boss_objective | inside], :active) end, 3_000)
         assert Enum.count(one_of, &(status_of(zone, &1) == :active)) == 1, "one of the wing's objectives"
-        assert status_of(zone, 497) == :inactive, "its Gorgers are veteran's"
         assert all?(zone, [613, terrace], :inactive)
 
         down(zone, boss)
@@ -1099,7 +1106,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       zone =
         eventually(
           fn ->
-            zone = dungeon_zone(1)
+            zone = dungeon_zone()
             if dungeon_state(zone).picks.moldwood == 497, do: zone
           end,
           60_000

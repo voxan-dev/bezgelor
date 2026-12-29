@@ -17,7 +17,7 @@ This tool patches apps/bezgelor_data/priv/data/instances/sanctuary-of-the-swordm
     its kind within SITE_RADIUS of the site, the members on the next most-seen places of theirs (a ring
     of 3 m around the leader where the archive has too few);
   * the patrols walk the client's own ways (PATROLS, Spline2), and so do two minibosses (BOSS_PATROLS);
-  * the Approach and the Moldwood have the creatures and places a community tester noted in retail (TESTER_PLACES, TESTER_EITHER);
+  * the Approach, the Moldwood and the terrace have the creatures and places a community tester noted in retail (TESTER_PLACES, TESTER_EITHER);
   * the datacubes and journals stand on their sightings (DATACUBES);
   * the objects of the optional objectives (Totems of Flame, Tech Clusters) stand on their sightings;
   * every spawn of the Moldwood Corruption has phase 2 and every spawn of the Temple of the Life-Speaker
@@ -99,7 +99,7 @@ PACKS = [
     ('ssm-moldwood-15', MOLDWOOD, 3370, -3530, PEEP, [PEEP]),
     ('ssm-moldwood-16', MOLDWOOD, 3460, -3465, PEEP, [PEEP]),
     ('ssm-moldwood-17', MOLDWOOD, 3482, -3557, COR, []),
-    ('ssm-moldwood-18', MOLDWOOD, 3350, -3343, GOR, [GOR]),
+    ('ssm-moldwood-18', MOLDWOOD, 3350, -3343, GOR, []),
     ('ssm-moldwood-19', MOLDWOOD, 3383, -3531, GOR, []),
     ('ssm-moldwood-20', MOLDWOOD, 3460, -3478, GOR, []),
     # Temple of the Life-Speaker.
@@ -113,12 +113,8 @@ PACKS = [
     # Lifeweaver Terrace.
     ('ssm-terrace-1', HUB, 4219, -2867, INI, [BIN]),
     ('ssm-terrace-2', HUB, 4097, -2765, BIN, [INI]),
-    ('ssm-terrace-6', HUB, 4125, -2572, BIN, [INI]),
-    ('ssm-terrace-7', HUB, 4238, -2582, WAR, []),
-    ('ssm-terrace-8', HUB, 4305, -2550, BIN, [INI]),
     ('ssm-terrace-9', HUB, 4361, -2859, SPI, []),
     ('ssm-terrace-10', HUB, 4296, -2843, SPI, []),
-    ('ssm-terrace-11', HUB, 4198, -2709, SPI, []),
     ('ssm-terrace-12', HUB, 4335, -2613, SPI, []),
     ('ssm-terrace-13', HUB, 4244, -2534, SPI, []),
 ]
@@ -155,7 +151,7 @@ PATROLS = [
     ('ssm-moldwood-14', MOLDWOOD, 12409, TAC, [SLA], True),
     ('ssm-moldwood-9', MOLDWOOD, 13324, TAC, [SLA], True),
     ('ssm-moldwood-24', MOLDWOOD, 13325, TAC, [SLA], True),
-    ('ssm-moldwood-25', MOLDWOOD, 16892, SPI, [], True),
+    ('ssm-moldwood-25', MOLDWOOD, 16892, SPI, [SPI, SPI], True),
     ('ssm-temple-10', TEMPLE, 13340, DEA, [PRE], True),
     ('ssm-temple-2', TEMPLE, 12423, HIV, [SWA], False),
     ('ssm-temple-11', TEMPLE, 12424, HIV, [SWA], True),
@@ -163,16 +159,16 @@ PATROLS = [
     ('ssm-temple-5', TEMPLE, 12427, HIV, [SWA, SWA], True),
     ('ssm-temple-13', TEMPLE, 12428, PRI, [], True),
     ('ssm-temple-14', TEMPLE, 16773, DEA, [PRE], True),
-    ('ssm-terrace-14', TEMPLE, 16914, SPI, [], True),
+    ('ssm-terrace-14', TEMPLE, 16914, SPI, [SPI, SPI], True),
     ('ssm-terrace-3', HUB, 13338, WAR, [], True),
     ('ssm-terrace-5', HUB, 13332, WAR, [], True),
     ('ssm-terrace-15', HUB, 21355, WAR, [], True),
-    ('ssm-terrace-4', HUB, 21356, BIN, [INI], True),
+    ('ssm-terrace-4', HUB, 21356, BIN, [], True),
 ]
 # Seen in retail by a community tester: which kinds and how many walk these, side by side.
 TESTER_PATROLS = {'ssm-approach-3', 'ssm-approach-10', 'ssm-approach-5', 'ssm-approach-11', 'ssm-approach-15', 'ssm-moldwood-2',
-                  'ssm-moldwood-22'}
-# Places of a community tester (/loc in game: x, y, z, yaw in degrees), the Approach and the Moldwood as they are in retail. A pack pulls
+                  'ssm-moldwood-22', 'ssm-moldwood-25', 'ssm-terrace-4'}
+# Places of a community tester (/loc in game: x, y, z, yaw in degrees), the Approach, the Moldwood and the terrace as they are in retail. A pack pulls
 # together. `(pack id or None, phase, [(name, x, y, z, yaw), ...])`
 TESTER = 'a community tester\'s in-game place (/loc) of retail\'s'
 SIDE = 5.0
@@ -187,11 +183,17 @@ def trio(x, y, z, yaw):
     return out
 
 
-def crawlers(x, y, z, yaw):
-    """Three Crawlers a little apart: one on the place, two 4 m to its sides and 3 m behind (the distances are guesses)."""
+def three(name, x, y, z, yaw):
+    """Three of a kind a little apart: one on the place, two 4 m to its sides and 3 m behind (the distances are guesses)."""
     a = math.radians(yaw)
-    return [(CRA, x, y, z, yaw)] + [(CRA, round(x + s * math.cos(a) + 3 * math.sin(a), 2), y,
-                                     round(z - s * math.sin(a) + 3 * math.cos(a), 2), yaw) for s in (4.0, -4.0)]
+    return [(name, x, y, z, yaw)] + [(name, round(x + s * math.cos(a) + 3 * math.sin(a), 2), y,
+                                      round(z - s * math.sin(a) + 3 * math.cos(a), 2), yaw) for s in (4.0, -4.0)]
+
+
+def two(name, x, y, z, yaw):
+    """Two of a kind side by side, 2 m to each side of the place (the distance is a guess)."""
+    a = math.radians(yaw)
+    return [(name, round(x + s * math.cos(a), 2), y, round(z - s * math.sin(a), 2), yaw) for s in (2.0, -2.0)]
 
 
 TESTER_PLACES = [
@@ -207,15 +209,34 @@ TESTER_PLACES = [
                          (SP, 4125.86, -812.99, -3978.42, 40.40)]),
     ('ssm-approach-24', HUB, [(CS, 4430.41, -814.84, -4000.59, 78.04), (SP, 4402.11, -813.47, -3971.99, -20.66),
                          (SP, 4423.30, -812.38, -3959.29, -21.55)]),
-    ('ssm-moldwood-26', MOLDWOOD, crawlers(3955.05, -784.08, -3667.64, 102.51)),
-    ('ssm-moldwood-27', MOLDWOOD, crawlers(3882.09, -784.08, -3601.43, -9.51)),
-    ('ssm-moldwood-28', MOLDWOOD, crawlers(3493.08, -788.77, -3131.64, 47.41)),
+    ('ssm-moldwood-26', MOLDWOOD, three(CRA, 3955.05, -784.08, -3667.64, 102.51)),
+    ('ssm-moldwood-27', MOLDWOOD, three(CRA, 3882.09, -784.08, -3601.43, -9.51)),
+    ('ssm-moldwood-28', MOLDWOOD, three(CRA, 3493.08, -788.77, -3131.64, 47.41)),
     ('ssm-moldwood-29', MOLDWOOD, [(TAC, 3571.38, -802.74, -3217.49, -121.81), (SLA, 3571.98, -803.04, -3232.62, -96.50)]),
     ('ssm-moldwood-30', MOLDWOOD, [(TAC, 3355.55, -766.92, -3408.27, 3.56), (SLA, 3353.92, -770.41, -3422.71, 177.68)]),
+    # On to the Lifeweaver Terrace, and the terrace.
+    ('ssm-moldwood-31', MOLDWOOD, two(COR, 3846.78, -791.25, -3004.96, -75.22)),
+    (None, MOLDWOOD, [(SPI, 3915.96, -791.46, -2898.03, 138.86)]),
+    (None, MOLDWOOD, [(SPI, 3932.14, -793.20, -2896.22, 22.81)]),
+    (None, MOLDWOOD, [(SPI, 3943.70, -790.01, -2908.16, 0.65)]),
+    (None, HUB, [(SPI, 4102.11, -804.52, -2871.32, -96.70)]),
+    (None, HUB, [(SPI, 4124.24, -804.63, -2870.46, 87.38)]),
+    (None, HUB, [(INI, 4193.78, -808.58, -2864.91, -14.79)]),
+    (None, HUB, [(INI, 4243.62, -807.93, -2863.07, 10.50)]),
+    ('ssm-terrace-16', HUB, [(INI, 4253.10, -792.76, -2750.24, 65.12), (BIN, 4254.46, -792.74, -2757.38, 72.77)]),
+    (None, HUB, [(INI, 4235.40, -795.15, -2669.48, 140.88)]),
+    (None, HUB, [(INI, 4251.94, -795.33, -2648.13, 143.56)]),
+    ('ssm-terrace-17', HUB, [(BIN, 4312.33, -781.93, -2535.86, -135.19), (INI, 4306.97, -781.10, -2532.18, 16.44),
+                             (INI, 4295.92, -781.14, -2528.83, -0.12)]),
+    ('ssm-terrace-18', HUB, three(SPI, 4198.54, -792.58, -2709.83, 10.51)),
+    (None, HUB, [(WAR, 4238.50, -779.07, -2590.54, -52.72)]),
+    ('ssm-terrace-19', HUB, two(SPI, 4184.95, -778.48, -2537.10, -168.77)),
+    ('ssm-terrace-20', HUB, three(SPI, 4157.57, -777.04, -2616.65, -33.81)),
+    (None, HUB, [(INI, 4121.62, -777.93, -2598.64, -108.68)]),
+    (None, HUB, [(INI, 4131.26, -779.75, -2553.88, -70.05)]),
+    (None, HUB, [(BIN, 4122.60, -781.17, -2574.77, -77.66)]),
     ('ssm-moldwood-17', MOLDWOOD, [(COR, 3483.89, -736.70, -3572.59, -63.22)]),
 ]
-# Only on veteran, by the same tester. Moldwood Peeps and Gorgers belong to objective 497, which normal then never draws.
-VETERAN_ONLY = {PEEP, GOR}
 # A Battlemaiden or a Lifesinger, by lot (the map script): both stand in phase EITHER, which no event phase brings.
 EITHER = 4
 TESTER_EITHER = [
@@ -451,7 +472,7 @@ def object_spawns(by_name, gorgers):
     for i, g in enumerate(gorgers):
         x, y, z = g['position']
         out.append(phased({
-            'id': 'ssm-spore-%d' % (i + 1), 'creature_id': {N: None, V: 70947}, 'name': 'Soul Spore',
+            'id': 'ssm-spore-%d' % (i + 1), 'creature_id': {N: 70947}, 'name': 'Soul Spore',
             'position': [round(x + SPORE_GAP, 2), y, z], 'yaw': 0.0, 'role': 'object', 'objective': 497,
             'faction1': 219, 'faction2': 219, 'provenance': 'guess',
             'basis': 'Creature2 70947, objective 497 e497 "Use the Soul Spore on Moldwood Gorgers" (derived). It came with '
@@ -493,6 +514,8 @@ def main():
     for s in kept:
         if s['id'] in BOSS_PHASE:
             phased(s, BOSS_PHASE[s['id']])
+        if s['id'] == 'ssm-khalee':
+            s.update(yaw=-48.4, basis=s['basis'].split(' Faces: ')[0] + ' Faces: turned about by a community tester (retail).')
         if s['id'] == 'ssm-selene':
             s.update(position=[4248.0, -785.21, -3312.0], yaw=0.0, provenance='reference',
                      basis='The place she was seen at in %s; the height is WorldLocation2 44541\'s, 11 m from it (derived). The '
@@ -514,10 +537,6 @@ def main():
                       basis='Creature2 52412 (InstancePortal 51); the place is its sighting in %s. Entity type 14 (portal) with '
                             'the display of the entrance portal (guess).' % ARCHIVE)
     trash = trash_spawns(by_name) + patrol_spawns(splines) + tester_spawns() + datacubes(by_name)
-    for s in trash:
-        if s['name'] in VETERAN_ONLY:
-            s['creature_id'][N] = None
-            s['basis'] += ' Veteran only (a community tester).'
     gorgers = [s for s in trash if s['name'] == GOR]
     doc['spawns'] = kept + [start_exit] + trash + object_spawns(by_name, gorgers)
     doc['doors'] = [{
