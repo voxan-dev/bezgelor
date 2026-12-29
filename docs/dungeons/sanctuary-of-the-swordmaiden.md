@@ -64,7 +64,7 @@ Zones and anchors (derived, WorldZone and WorldLocation2):
 | Area | Zone | Boss / anchors |
 |---|---|---|
 | Sanctuary's Approach (south) | 1553 / 4802 | Shallaos WL22123 (4259.5, -799.5, -3886.2); zealots WL22131 r160; Torian WL22129; Moldjaw WL32024 |
-| Inner Sanctum (centre) | 2260 | relic holder WL22066; Selene's Echo and the Spiritual Revival event WL22127; Selene WL22128 (4241.1, -793.9, -3316.6) |
+| Inner Sanctum (centre) | 2260 | four relic holders in a row at x 4159, z -3430 to -3452 (each takes one relic, any three do; objective marker WL22066); Selene's Echo and the Spiritual Revival event WL22127; Selene WL22128 (4241.1, -793.9, -3316.6) |
 | Lifeweaver Terrace (north) | 1554 / 4805 | entry WL22139; Ondu WL22124 (4033.0, -773.2, -2560.4); Khalee WL22130; Dareia WL22135; Guardian, Terrorantulas, tech clusters in WL22136 r160 |
 | Moldwood Corruption (west) | 1555 / 2180 | entry WL22140; Skash WL22125 (3607.3, -728.6, -3484.0); Ravager WL23254; Gorgers WL22133; Skurge WL22137; Maulers WL23186 r240 |
 | Temple of the Life-Speaker (east) | 1556 / 4804 | entry WL22141; Rayna WL22126 (5040.5, -758.1, -3319.2); Flame-Crazed Demon WL23256; totems and Deathstings WL22138 r160 |
@@ -756,7 +756,7 @@ choices: `docs/design/designed-values.md`, "Sanctuary of the Swordmaiden").
 | Spiritual Revival | event 202: the Echo, four waves, the buffs, the totems; challenge 2212; when it ends her door opens and Selene walks to her room (662) |
 | Patrols | 39 packs, the Lifeweaver Guardian and Dareia walk the client's Spline2 ways of the map (which kinds: the sightings along each way) |
 | Datacubes | the five datacubes and six journals of the dungeon, on their retail sightings |
-| Walls and doors | the boss rooms' walls stand open and shut for the fight; the twelve vine doors open along the way of the drawn wing, those into the middle of the map on veteran only (when each opens: guess) |
+| Walls and doors | the boss rooms' walls stand open and shut for the fight; the twelve vine doors open along the way of the drawn wing, those into the middle of the map on normal only once Ondu is down (when each opens: guess) |
 | Challenges | 1503 Totems of Flame, 1504 Skash's prisoner, 1506 deaths, 2212 the Echo, 2383 Resonance, 2384 Molten Wave, 2385 Splatter, 2386 Heartseeker, 2387 Lights Out!; timer bonus 3204 |
 
 Not built (labelled in the data, filed as enhancement issues): the Phonic Concordance pull

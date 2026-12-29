@@ -17,7 +17,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       Blood, Ondu Body, Skash Spirit, Rayna Mind); activating one is objective 481
       (a run has three), the holder in the hub takes them (482);
       a teleporter pad (71112..71114) appears where a wing boss fell and takes
-      the player back to the hub (on normal, whose hub is shut, the first use of Skash's or Rayna's opens its way to the terrace);
+      the player back to the hub (on normal, whose hub is shut until Ondu is down, the first use of Skash's or Rayna's opens its way to the terrace);
     * the **Spiritual Revival** (event 202): placing the relics starts it; speaking
       to Selene's Echo begins four waves of the Revival (holdout creatures), one
       every 50 s while a totem charges; a wave not cleared when its totem
@@ -28,7 +28,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       end of the walk she is the corrupted one (event phase 1);
     * the **walls** of the four boss rooms stand open and shut while their boss fights; the **vine doors** on the ways
       between the areas open with the stage that sends the group along them (the ways of the other wing stay shut,
-      on normal those into the hub too);
+      on normal those into the hub too until Ondu is down);
     * a **pack** of the instance data pulls together, and on some places a Battlemaiden or a Lifesinger stands by lot;
     * Skash's **prisoner** (objective 1504) stands from the moment the group reaches the Moldwood until Skash is down;
     * the **Soul Spores** (objective 497): who takes one up is rooted for 30 s and throws it (a bar of its own,
@@ -185,7 +185,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     temple: %{way: [:approach_hub, :approach_temple, :temple_hub], terrace: [:temple_terrace, :terrace_hub]}
   }
 
-  # The ways into the middle of the map open on veteran only (a community tester, retail; which of the four is not known).
+  # The ways into the middle of the map open with the others on veteran, on normal once Ondu is down (a community tester,
+  # retail; which of the four is not known: all but the other wing's).
   @hub_ways [:approach_hub, :moldwood_hub, :temple_hub, :terrace_hub]
 
   @relics %{"shallaos" => 28_652, "ondu" => 28_638, "skash" => 28_643, "rayna" => 28_644}
@@ -355,6 +356,11 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     for way <- if(veteran?(state), do: ways, else: ways -- @hub_ways), do: {:door, {:spawned, {:way, way}}, :open}
   end
 
+
+  defp open_middle(state) do
+    ways = @ways[state.wing] |> Map.values() |> List.flatten() |> Enum.filter(&(&1 in @hub_ways))
+    for way <- ways, do: {:door, {:spawned, {:way, way}}, :open}
+  end
 
   # The places on which a Battlemaiden or a Lifesinger stands (a community tester, retail): the instance data's phase 4
   # has both on each, one of them comes.
@@ -553,7 +559,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
         mechanic(ctx, "relic", b, "dropped")
         won = if b == "rayna", do: won ++ win(state, @no_burn), else: won
         {next, state} = stage_after(b, state, ctx)
-        {[walls(b, :open)] ++ done(b) ++ won ++ relic_actions(b, state) ++ cleanup(b) ++ next, state}
+        {[walls(b, :open)] ++ done(b) ++ won ++ relic_actions(b, state) ++ cleanup(b) ++ if(b == "ondu", do: open_middle(state), else: []) ++ next, state}
 
       b when is_map_key(@objectives, b) ->
         {done(b), state}
@@ -674,7 +680,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
 
   defp to_selene(actions, state) do
     skipped = Enum.flat_map([@place_objective, @ritual_objective, @escort_objective], &succeed/1)
-    {actions ++ done("ondu") ++ skipped ++ [{:door, {:spawned, @door_tag}, :open}, {:public_event, :phase, @event, 1}], %{state | ritual: :done}}
+    {actions ++ done("ondu") ++ open_middle(state) ++ skipped ++ [{:door, {:spawned, @door_tag}, :open}, {:public_event, :phase, @event, 1}], %{state | ritual: :done}}
   end
 
   defp level(%{difficulty: 1}), do: 50

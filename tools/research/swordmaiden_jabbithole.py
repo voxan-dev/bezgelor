@@ -108,7 +108,7 @@ PACKS = [
     ('ssm-temple-8', TEMPLE, 4951, -3186, DEA, [PRE, PRE]),
     ('ssm-temple-9', TEMPLE, 4973, -3313, PRI, []),
     # Lifeweaver Terrace.
-    ('ssm-terrace-1', HUB, 4219, -2867, INI, [BIN]),
+    ('ssm-terrace-1', HUB, 4217, -2868, BIN, []),
     ('ssm-terrace-2', HUB, 4097, -2765, BIN, [INI]),
     ('ssm-terrace-9', HUB, 4361, -2859, SPI, []),
     ('ssm-terrace-10', HUB, 4296, -2843, SPI, []),
@@ -287,6 +287,8 @@ OBJECTS = [
       ((4828.0, -789.5, -3178.0), 'a Corrupted Elder Priestess was seen here, so it is floor')]),
 ]
 TOTEMS = 8  # objective 499's count (derived)
+# The four relic holders of the hub, in a row 7 m apart: their sightings in the archive (x, y, z).
+RELIC_HOLDERS = [(4159.0, -787.0, -3430.0), (4159.0, -787.0, -3438.0), (4159.0, -787.0, -3445.0), (4159.0, -787.0, -3452.0)]
 # The Soul Spores (70947) came with free-to-play, after the archive. Retail's lay on open ground, away from the Gorgers
 # (https://youtu.be/5E-aCD8zy0k?t=1041): the first where the tester put it, the others 20 to 24 m from their Gorgers, where
 # the archive saw a creature walk (guess).
@@ -532,6 +534,14 @@ def object_spawns(by_name, gorgers):
                 'position': [float(p[0]), p[1], float(p[2])], 'yaw': 0.0, 'role': 'object', 'objective': objective,
                 'faction1': 219, 'faction2': 219, 'provenance': provenance,
                 'basis': 'Creature2 %d, objective %d %s (derived); %s.' % (creature, objective, what, place)}, phase))
+    for i, p in enumerate(RELIC_HOLDERS):
+        out.append(phased({
+            'id': 'ssm-relic-holder-%d' % (i + 1), 'creature_id': {N: 28459}, 'name': 'Torine Spirit-Relic Holder',
+            'position': list(p), 'yaw': -90.0, 'role': 'object', 'objective': 482, 'quest_checklist_idx': i,
+            'faction1': 219, 'faction2': 219, 'provenance': 'reference',
+            'basis': 'Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of '
+                     'the four do. The place is its sighting in %s. That it faces east, to WorldLocation2 22069 to 22071 '
+                     'before three of them, and which has which checklist entry is a guess.' % ARCHIVE}, HUB))
     for i, g in enumerate(gorgers):
         x, y, z = SPORES[g['id']]
         placed = g['id'] in TESTER_SPORES
@@ -578,7 +588,8 @@ def main():
     doc = json.load(open(DOC_PATH))
     entrances(doc)
 
-    kept = [s for s in doc['spawns'] if s.get('role') and s.get('objective') is None and s['id'] != 'ssm-exit-start']
+    kept = [s for s in doc['spawns'] if s.get('role') and s.get('objective') is None and
+            s['id'] not in ('ssm-exit-start', 'ssm-relic-holder')]
     for s in kept:
         if s['id'] in BOSS_PHASE:
             phased(s, BOSS_PHASE[s['id']])

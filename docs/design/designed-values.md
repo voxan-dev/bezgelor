@@ -25337,8 +25337,8 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   30 m off, and one of the first with two of the second is a guess. Status: designed.
 - **The members of a patrol set out together** (`spline.from`, the way's first point, and under way from the spawn): by the
   point nearest to each, those beside a bend were up to 7 m apart on it. Basis: designed. Status: designed.
-- **The four vine doors into the middle of the map open on veteran only** (`@hub_ways`). Basis: reference (the tester);
-  which of them veteran opens, and when, is a guess. The teleporter pads lead there on normal too (reference, the tester
+- **The vine doors into the middle of the map open with the areas on veteran, on normal once Ondu is down** (`@hub_ways`).
+  Basis: reference (the tester); which of them, and when on veteran, is a guess (all but the other wing's). The teleporter pads lead there on normal too (reference, the tester
   and patch 09/29/2015); so that nobody is caught in the shut middle, the first use of Skash's or Rayna's opens the
   middle's way to the terrace (ours). Status: designed.
 - **A pack pulls together:** when one of it fights or is killed by a single blow, the others take on the same target. Basis: reference (the tester) for

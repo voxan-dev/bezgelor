@@ -6,6 +6,9 @@ defmodule BezgelorWorld.Script.SanctuaryTest.Spawner do
   def on_signal(:spawn, {creature_id, position, level}, _ctx),
     do: [{:spawn, creature_id, position, tag: :boss, level: level, faction: 978}]
 
+  def on_signal(:holder, {position, entry}, _ctx),
+    do: [{:spawn, 28_459, position, tag: :holder, quest_checklist_idx: entry}]
+
   def on_signal(:hurt, {amount, source}, _ctx), do: [{:hurt, :players, amount, source}]
   def on_signal(_name, _data, _ctx), do: :ok
 end
@@ -181,8 +184,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
 
       # objective 497 (Soul Spores on Gorgers) is a script count of 3
       assert count.([70_947]) == 3 and count.([43_138]) == 3
-      # the relics come from the four relic-carrying bosses (481 needs 3), the holder stands in the hub (482 needs 3)
-      assert count.([28_459]) == 1
+      # the relics come from the four relic-carrying bosses (481 needs 3), the four holders stand in the hub (482 needs 3)
+      assert count.([28_459]) == 4
     end
 
     test "Level 1: entrance portal, exit portal, start, no lockout, bosses in group-boss loot tier, Selene arrives with the ritual" do
@@ -1028,7 +1031,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       end
     end
 
-    test "normal: the ways into the middle of the map stay shut; Skash's pad leads there and its use opens the way on to the terrace" do
+    test "normal: the ways into the middle of the map stay shut until Ondu is down; Skash's pad leads there and its use opens the way on to the terrace" do
       zone = dungeon_zone(0, :moldwood)
       open? = fn way -> Enum.all?(door_states(zone, {:way, way}), &(&1 == :open)) end
       hub = [:approach_hub, :moldwood_hub, :temple_hub, :terrace_hub]
@@ -1048,7 +1051,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> Enum.filter(hub, open?) == [:terrace_hub] end, 3_000)
       down(zone, "ondu")
       assert eventually(fn -> creature_count(zone, 71_113, {4033.42, -772.88, -2521.22}, 3.0) == 1 end, 3_000), "Ondu's pad"
-      assert Enum.filter(hub, open?) == [:terrace_hub]
+      assert eventually(fn -> Enum.filter(hub, open?) == [:approach_hub, :moldwood_hub, :terrace_hub] end, 3_000), "the middle opens"
       assert script_errors(zone) == []
     end
 
@@ -1331,6 +1334,37 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
   @wave_sizes %{1 => 3, 2 => 4, 3 => 3, 4 => 3}
 
   describe "the Spiritual Revival" do
+    test "each of the four holders takes one relic: one used twice counts once, three of them start the ritual" do
+      zone = dungeon_zone()
+      player = join(zone, position: {4162.0, -787.0, -3441.0})
+      down(zone, "shallaos")
+      down(zone, "ondu")
+      activity(zone, {:advance, 166, 481, 3})
+      assert eventually(fn -> status_of(zone, 482) == :active end, 3_000)
+
+      for %{"creature_id" => %{"normal" => 28_459}, "position" => [x, y, z], "quest_checklist_idx" => entry} <- doc()["spawns"],
+          do: Instance.scripts(zone, {:signal_maps, :holder, {{x, y, z}, entry}})
+
+      holders = creatures_of(zone, 28_459, {4159.0, -787.0, -3441.0}, 30.0)
+      assert length(holders) == 4
+      [one, two, three, _] = Enum.map(holders, & &1.entity.guid)
+      placed = fn -> Enum.find_value(public_events(zone)[166].objective_states, &if(&1.id == 482, do: &1.count)) end
+
+      use = fn unit, cast ->
+        Instance.activate_unit(zone, player, unit, :cast, cast)
+        Process.sleep(2_800)
+      end
+
+      use.(one, 1)
+      assert placed.() == 1
+      use.(one, 2)
+      assert placed.() == 1, "its relic is in it"
+      use.(two, 3)
+      assert status_of(zone, 482) == :active
+      use.(three, 4)
+      assert eventually(fn -> status_of(zone, 482) == :succeeded and public_events(zone)[202] != nil end, 3_000)
+    end
+
     test "placing the relics starts the ritual; speaking to the Echo begins four waves, each cleared wave gives a buff, the last ends it and Selene arrives" do
       Bezgelor.Events.TestHelpers.subscribe([:instance_completed])
       zone = dungeon_zone()

@@ -3542,24 +3542,6 @@
    "faction2": 963
   },
   {
-   "id": "ssm-relic-holder",
-   "creature_id": {
-    "normal": 28459
-   },
-   "name": "Torine Spirit-Relic Holder",
-   "position": [
-    4164.19,
-    -786.95,
-    -3433.33
-   ],
-   "yaw": 121.0,
-   "role": "object",
-   "basis": "Objective 482 (TG3164 -> 28459) anchored at WorldLocation2 22066.; Torine Spirit-Relic Holder",
-   "provenance": "guess",
-   "faction1": 219,
-   "faction2": 219
-  },
-  {
    "id": "ssm-exit",
    "creature_id": {
     "normal": 41148
@@ -4423,25 +4405,6 @@
   {
    "id": "ssm-terrace-1-1",
    "creature_id": {
-    "normal": 28665,
-    "veteran": 28666
-   },
-   "name": "Lifeweaver Initiate",
-   "position": [
-    4212.0,
-    -809.5,
-    -2866.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-terrace-1",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4219, -2867), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 7 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15662. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-terrace-1-2",
-   "creature_id": {
     "normal": 28795,
     "veteran": 28796
    },
@@ -4456,7 +4419,7 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "reference",
-   "basis": "Pack at (4219, -2867), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 7 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15665. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+   "basis": "Pack at (4217, -2868), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 7 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15665. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
    "id": "ssm-terrace-2-1",
@@ -9608,6 +9571,86 @@
    "provenance": "guess",
    "basis": "Creature2 43173, objective 499 e499 \"Destroy Torine Totems of Flame\" (TG5756) (derived); the archive saw fewer than the objective needs; a Corrupted Elder Priestess was seen here, so it is floor (guess). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 3
+  },
+  {
+   "id": "ssm-relic-holder-1",
+   "creature_id": {
+    "normal": 28459
+   },
+   "name": "Torine Spirit-Relic Holder",
+   "position": [
+    4159.0,
+    -787.0,
+    -3430.0
+   ],
+   "yaw": -90.0,
+   "role": "object",
+   "objective": 482,
+   "quest_checklist_idx": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess."
+  },
+  {
+   "id": "ssm-relic-holder-2",
+   "creature_id": {
+    "normal": 28459
+   },
+   "name": "Torine Spirit-Relic Holder",
+   "position": [
+    4159.0,
+    -787.0,
+    -3438.0
+   ],
+   "yaw": -90.0,
+   "role": "object",
+   "objective": 482,
+   "quest_checklist_idx": 1,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess."
+  },
+  {
+   "id": "ssm-relic-holder-3",
+   "creature_id": {
+    "normal": 28459
+   },
+   "name": "Torine Spirit-Relic Holder",
+   "position": [
+    4159.0,
+    -787.0,
+    -3445.0
+   ],
+   "yaw": -90.0,
+   "role": "object",
+   "objective": 482,
+   "quest_checklist_idx": 2,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess."
+  },
+  {
+   "id": "ssm-relic-holder-4",
+   "creature_id": {
+    "normal": 28459
+   },
+   "name": "Torine Spirit-Relic Holder",
+   "position": [
+    4159.0,
+    -787.0,
+    -3452.0
+   ],
+   "yaw": -90.0,
+   "role": "object",
+   "objective": 482,
+   "quest_checklist_idx": 3,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "reference",
+   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess."
   },
   {
    "id": "ssm-spore-1",
