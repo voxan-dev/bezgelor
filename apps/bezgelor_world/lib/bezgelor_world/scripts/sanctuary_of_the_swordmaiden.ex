@@ -17,7 +17,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       Blood, Ondu Body, Skash Spirit, Rayna Mind); activating one is objective 481
       (a run has three), the holder in the hub takes them (482);
       a teleporter pad (71112..71114) appears where a wing boss fell and takes
-      the player back to the hub (on normal only Ondu's: its hub is shut);
+      the player back to the hub (on normal, whose hub is shut, the first use of Skash's or Rayna's opens its way to the terrace);
     * the **Spiritual Revival** (event 202): placing the relics starts it; speaking
       to Selene's Echo begins four waves of the Revival (holdout creatures), one
       every 50 s while a totem charges; a wave not cleared when its totem
@@ -695,8 +695,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     ]
 
     pad =
-      # (normal's hub is shut: a pad of a wing boss would lead into a dead end, Ondu's is the way to Selene)
-      case if(veteran?(state) or boss == "ondu", do: @pads[boss]) do
+      case @pads[boss] do
         nil ->
           []
 
@@ -1000,7 +999,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
         end
 
       unit.creature_id in @pad_ids ->
-        [{:teleport, player.guid, {:world_location, @hub_location}}]
+        # (normal's hub is shut: who comes there from a wing boss could not go on to the terrace)
+        on = if unit.creature_id == @pads["ondu"], do: [], else: [{:door, {:spawned, {:way, :terrace_hub}}, :open}]
+        [{:teleport, player.guid, {:world_location, @hub_location}} | on]
 
       unit.creature_id == @spore ->
         pick_up(player, unit, state, ctx)

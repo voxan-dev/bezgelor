@@ -1028,7 +1028,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       end
     end
 
-    test "normal: the ways into the middle of the map stay shut, no wing boss leaves a pad into it, Ondu does" do
+    test "normal: the ways into the middle of the map stay shut; Skash's pad leads there and its use opens the way on to the terrace" do
       zone = dungeon_zone(0, :moldwood)
       open? = fn way -> Enum.all?(door_states(zone, {:way, way}), &(&1 == :open)) end
       hub = [:approach_hub, :moldwood_hub, :temple_hub, :terrace_hub]
@@ -1040,11 +1040,15 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       down(zone, "skash")
       assert eventually(fn -> open?.(:moldwood_terrace) end, 3_000)
       assert eventually(fn -> creature_count(zone, 28_643, {3581.77, -727.21, -3552.24}, 3.0) == 1 end, 3_000), "the relic"
-      assert creature_count(zone, 71_112, {3590.63, -727.37, -3545.5}, 3.0) == 0, "no pad"
+      assert eventually(fn -> creature_count(zone, 71_112, {3590.63, -727.37, -3545.5}, 3.0) == 1 end, 3_000), "Skash's pad"
       refute Enum.any?(hub, open?)
+      player = join(zone, position: {3590.0, -727.0, -3545.0})
+      pad = hd(creatures_of(zone, 71_112, {3590.63, -727.37, -3545.5}, 3.0)).entity.guid
+      trigger(zone, "SanctuaryOfTheSwordmaiden", :on_activate, [%{guid: player, name: "p"}, %{guid: pad, creature_id: 71_112, position: {3590.6, -727.4, -3545.5}}, :activate])
+      assert eventually(fn -> Enum.filter(hub, open?) == [:terrace_hub] end, 3_000)
       down(zone, "ondu")
       assert eventually(fn -> creature_count(zone, 71_113, {4033.42, -772.88, -2521.22}, 3.0) == 1 end, 3_000), "Ondu's pad"
-      refute Enum.any?(hub, open?)
+      assert Enum.filter(hub, open?) == [:terrace_hub]
       assert script_errors(zone) == []
     end
 

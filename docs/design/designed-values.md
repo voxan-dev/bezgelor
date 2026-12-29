@@ -25338,8 +25338,9 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **The members of a patrol set out together** (`spline.from`, the way's first point, and under way from the spawn): by the
   point nearest to each, those beside a bend were up to 7 m apart on it. Basis: designed. Status: designed.
 - **The four vine doors into the middle of the map open on veteran only** (`@hub_ways`). Basis: reference (the tester);
-  which of them veteran opens, and when, is a guess. On normal Skash and Rayna leave no teleporter pad, which would lead
-  into the shut middle, and Ondu's is the way to Selene (guess). Status: designed.
+  which of them veteran opens, and when, is a guess. The teleporter pads lead there on normal too (reference, the tester
+  and patch 09/29/2015); so that nobody is caught in the shut middle, the first use of Skash's or Rayna's opens the
+  middle's way to the terrace (ours). Status: designed.
 - **A pack pulls together:** when one of it fights or is killed by a single blow, the others take on the same target. Basis: reference (the tester) for
   the two packs of three beside the ramps; for every other pack a guess. Status: designed.
 - **The members of a patrol walk side by side** by the client's own formation vector of SetPositionSpline (x to the right,
