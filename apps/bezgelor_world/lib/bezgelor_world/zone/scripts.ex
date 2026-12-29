@@ -35,7 +35,8 @@ defmodule BezgelorWorld.Zone.Scripts do
             override: nil,
             depth: 0,
             timer_seq: 0,
-            held: %{}
+            held: %{},
+            renamed: %{}
 
   @type t :: %__MODULE__{}
 
@@ -198,19 +199,7 @@ defmodule BezgelorWorld.Zone.Scripts do
     with %{disabled: false, module: module} = instance <- Map.get(s.instances, key),
          true <-
            Code.ensure_loaded?(module) and function_exported?(module, hook, length(args) + 1) do
-      now = System.monotonic_time(:millisecond)
-
-      ctx =
-        Context.new(
-          zone,
-          key,
-          instance.owner,
-          instance.state,
-          instance.args,
-          instance.spawned,
-          now
-        )
-
+      ctx = context(zone, key, instance)
       started = System.monotonic_time()
       # Log lines of the hook (and its failure) carry the script's name.
       Logger.metadata(script: instance.name)
@@ -230,6 +219,44 @@ defmodule BezgelorWorld.Zone.Scripts do
     else
       _ -> {s, []}
     end
+  end
+
+  @doc """
+  Ask instance `key` a question: what its function `question` answers to `args` (plus the context). Nothing happens and
+  the script's state stays. `default` when there is no such instance or function, or when it fails.
+  """
+  @spec ask(t(), tuple(), atom(), list(), map(), term()) :: term()
+  def ask(%__MODULE__{} = s, key, question, args, zone, default) do
+    with %{disabled: false, module: module} = instance <- Map.get(s.instances, key),
+         true <-
+           Code.ensure_loaded?(module) and
+             function_exported?(module, question, length(args) + 1) do
+      try do
+        apply(module, question, args ++ [context(zone, key, instance)])
+      catch
+        kind, reason ->
+          Logger.error(
+            "[Script] #{instance.name}: #{question} failed: " <>
+              Exception.format(kind, reason, __STACKTRACE__)
+          )
+
+          default
+      end
+    else
+      _ -> default
+    end
+  end
+
+  defp context(zone, key, instance) do
+    Context.new(
+      zone,
+      key,
+      instance.owner,
+      instance.state,
+      instance.args,
+      instance.spawned,
+      System.monotonic_time(:millisecond)
+    )
   end
 
   defp normalize(nil, state), do: {[], state}
@@ -400,6 +427,36 @@ defmodule BezgelorWorld.Zone.Scripts do
       %{i | timers: %{}}
     end)
   end
+
+  @doc """
+  The player `old` came back as `new` (`BezgelorWorld.Zone.ReturningPlayer`): the instances' state, timer names,
+  spawn tags and players in range name them by the new id, and so do the timers still on their way (`current/2`).
+  """
+  @spec rename_player(t(), non_neg_integer(), non_neg_integer()) :: t()
+  def rename_player(%__MODULE__{} = s, old, new) do
+    rename = &BezgelorWorld.Zone.ReturningPlayer.rename(&1, old, new)
+
+    instances =
+      Map.new(s.instances, fn {key, i} ->
+        {key,
+         %{
+           i
+           | state: rename.(i.state),
+             timers: Map.new(i.timers, fn {name, timer} -> {rename.(name), timer} end),
+             spawned: Map.new(i.spawned, fn {tag, units} -> {rename.(tag), units} end),
+             in_range: rename.(i.in_range)
+         }}
+      end)
+
+    %{s | instances: instances, renamed: s.renamed |> Map.delete(new) |> Map.put(old, new)}
+  end
+
+  @doc "A timer's name or data as it was sent, with the ids the players have now."
+  @spec current(t(), term()) :: term()
+  def current(%__MODULE__{renamed: renamed}, term) when map_size(renamed) == 0, do: term
+
+  def current(%__MODULE__{renamed: renamed}, term),
+    do: BezgelorWorld.Zone.ReturningPlayer.rename(term, renamed)
 
   @doc "A timer message arrived: is it still current? (Drops it from the instance if so.)"
   def take_timer(%__MODULE__{} = s, key, name, token) do

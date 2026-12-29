@@ -1,5 +1,5 @@
 {
- "_comment": "Live events (holidays) the server can switch on: BezgelorWorld.LiveEvents. None is on by default. No dates here: a calendar would drive the switch (docs/design/live-events.md).",
+ "_comment": "Live events (holidays) the server can switch on: BezgelorWorld.LiveEvents. None is on by default. No dates here: the calendar (designed_event_calendar.json) drives the switch (docs/design/live-events.md).",
  "events": [
   {
    "id": "winterfest",
@@ -11,8 +11,11 @@
    "world_ids": [],
    "vendor_tags": [],
    "store_tags": [],
+   "quest_category_ids": [
+    69
+   ],
    "provenance": "derived",
-   "basis": "LiveEvent 14; PublicEvent 671 (liveEventIdLifetime 14). The SuperMall (World 3094 Map\\ProtostarWinterfest, public event 679) is owned by the supermall event, not by this one."
+   "basis": "LiveEvent 14; PublicEvent 671 (liveEventIdLifetime 14). The SuperMall (World 3094 Map\\ProtostarWinterfest, public event 679) is owned by the supermall event, not by this one. quest_category_ids: QuestCategory 69 \"Live Events - Holiday - Protostar Winterfest\"."
   },
   {
    "id": "supermall",
@@ -30,6 +33,127 @@
     9829,
     9830
    ]
+  },
+  {
+   "id": "shades_eve",
+   "name": "Shade's Eve",
+   "live_event_id": 8,
+   "public_event_ids": [
+    648
+   ],
+   "world_ids": [],
+   "vendor_tags": [],
+   "store_tags": [],
+   "quest_category_ids": [
+    68
+   ],
+   "provenance": "derived",
+   "basis": "LiveEvent 8; PublicEvent 648 \"Shade's Eve!\" (liveEventIdLifetime 8), which Prerequisite 35911 of the event's decorations reads. quest_category_ids: QuestCategory 68 \"Live Events - Holiday - Shade's Eve\". Dates: designed_event_calendar.json. Its quests and the skies of the two cities follow the switch; it has no units, vendors or stages of its own here. crowd: the 317 people the captured Thayd holds for the event, by their Creature2 descriptions (\"SE14\") and the TargetGroups of the quests (10513, 10903, 11093). quest_ids: the quests, of both sides, whose steps use them or at whose places they stand. That they are out of view while the event is off is ours.",
+   "crowd": [
+    {
+     "creature_ids": [
+      62672,
+      65078
+     ],
+     "quest_ids": [
+      9590,
+      9591
+     ]
+    },
+    {
+     "creature_ids": [
+      63388,
+      63389,
+      63390,
+      63391
+     ],
+     "quest_ids": [
+      9592,
+      9593
+     ]
+    },
+    {
+     "creature_ids": [
+      66008,
+      66009,
+      66011,
+      66012,
+      66016,
+      66018
+     ],
+     "quest_ids": [
+      9688,
+      9689
+     ]
+    },
+    {
+     "creature_ids": [
+      67980,
+      67981,
+      67983,
+      67984,
+      67985,
+      68020,
+      68021,
+      68022,
+      68032,
+      66028,
+      66029,
+      66030,
+      66031,
+      67395
+     ],
+     "quest_ids": []
+    }
+   ]
+  },
+  {
+   "id": "starfall",
+   "name": "Starfall",
+   "live_event_id": 78,
+   "public_event_ids": [
+    883
+   ],
+   "world_ids": [],
+   "vendor_tags": [],
+   "store_tags": [],
+   "quest_category_ids": [
+    71
+   ],
+   "provenance": "derived",
+   "basis": "LiveEvent 78; PublicEvent 883 \"Starfall\" (liveEventIdLifetime 78). quest_category_ids: QuestCategory 71 \"Live Events - Holiday - Starfall\". No dates: off unless LIVE_EVENTS or a GM's /c holiday starfall on names it. Only its quests follow the switch; it has no units, vendors or stages of its own here."
+  },
+  {
+   "id": "hoverboard_zprix",
+   "name": "The Hoverboard zPrix Invitational",
+   "live_event_id": 52,
+   "public_event_ids": [
+    822
+   ],
+   "world_ids": [],
+   "vendor_tags": [],
+   "store_tags": [],
+   "quest_category_ids": [
+    78
+   ],
+   "provenance": "derived",
+   "basis": "LiveEvent 52; PublicEvent 822 (liveEventIdLifetime 52), which Prerequisite 39049 of its three quests reads. quest_category_ids: QuestCategory 78 \"Live Events - HA15 - Hoverboard Appreciation 2015\". No dates: off unless LIVE_EVENTS or a GM's /c holiday hoverboard_zprix on names it. Only its quests follow the switch; it has no units, vendors or stages of its own here."
+  },
+  {
+   "id": "residence_renovation",
+   "name": "Residence Renovation",
+   "live_event_id": 100,
+   "public_event_ids": [
+    923
+   ],
+   "world_ids": [],
+   "vendor_tags": [],
+   "store_tags": [],
+   "quest_category_ids": [
+    80
+   ],
+   "provenance": "derived",
+   "basis": "LiveEvent 100, the first of three rows of the name (100 to 102); PublicEvent 923 (liveEventIdLifetime 100). quest_category_ids: QuestCategory 80 \"Live Events - HE17Q3 - Residence Renovation\". No dates: off unless LIVE_EVENTS or a GM's /c holiday residence_renovation on names it. Only its quests follow the switch; it has no units, vendors or stages of its own here."
   }
  ]
 }

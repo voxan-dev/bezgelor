@@ -9,7 +9,8 @@ defmodule BezgelorProtocol.PositionSave do
     character has at most one such write waiting.
   * `unsafe?/2` says when the connection's copy of the place must not be written: a place that
     login would not resume from (on a platform, lift, mount or taxi, in a teleport's hold, inside
-    an instance, while dead) is not saved; the next safe save, or logout, writes the place.
+    an instance, while dead) is not saved; the next safe save writes the
+    place, and logout asks `Zone.FallDamage.place/3` which one to store.
   * The switch: `config :bezgelor_protocol, :periodic_position_save, false` turns it off.
 
   Ordering with the other writers of the place: a teleport, logout and the instance paths flush
@@ -61,6 +62,53 @@ defmodule BezgelorProtocol.PositionSave do
       (session[:instance_id] || 1) != 1 or
       not is_nil(session[:instance_portal]) or
       (not is_nil(session[:control_guid]) and session[:control_guid] != session[:entity_guid])
+  end
+
+  # A rider let off in the air (`BezgelorProtocol.TaxiFlight`, `let_off`) is down well within this: a fall of
+  # 27 m takes 2 to 3 s.
+  @fall_ms 5_000
+
+  @doc """
+  The session of a player whose ride has just let them off in the air at `from`, over `to` on the ground: until
+  they are down their place is `to` (`place/3`), which is queued for `character_id` at once. It is a place of the
+  session's world: it says nothing about a player who has been taken to another one meanwhile.
+  """
+  @spec let_off(map(), tuple(), tuple(), integer()) :: map()
+  def let_off(session, from, to, now) do
+    session =
+      Map.merge(session, %{
+        let_off: %{from: from, to: to, until: now + @fall_ms, world_id: session[:world_id]},
+        last_position_save: now
+      })
+
+    id = session[:character_id]
+    entity = session[:entity]
+
+    if is_integer(id) and enabled?() and is_map(entity) and (session[:instance_id] || 1) == 1 do
+      queue(id, %{entity | position: to}, session[:zone_id])
+      # (newer than the last place they stood, where they got on: see the connection's logout)
+      Map.put(session, :position_saved_at, now)
+    else
+      session
+    end
+  end
+
+  @doc """
+  Is a player of `session` at `position` still in the air after `let_off/4`: in the same world, and within the time a
+  fall takes, or where they were let off (a client that has sent no step since)?
+  """
+  @spec falling?(map(), tuple(), integer()) :: boolean()
+  def falling?(%{let_off: %{from: from, until: until, world_id: world_id}} = session, position, now),
+    do: session[:world_id] == world_id and (now < until or position == from)
+
+  def falling?(_session, _position, _now), do: false
+
+  @doc "`entity` where it is to be stored: on the ground under it while it is `falling?/3`."
+  @spec place(map(), map(), integer()) :: map()
+  def place(session, entity, now) do
+    if falling?(session, entity.position, now),
+      do: %{entity | position: session.let_off.to},
+      else: entity
   end
 
   defp held?(until, now) when is_integer(until), do: until > now

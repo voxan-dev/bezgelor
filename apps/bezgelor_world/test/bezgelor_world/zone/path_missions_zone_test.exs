@@ -9,6 +9,7 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
   use BezgelorWorld.ScriptCase
 
   alias BezgelorProtocol.PacketReader
+  alias BezgelorWorld.BossWire
   alias BezgelorWorld.Path.MemoryStore
 
   @moduletag :path_missions
@@ -33,6 +34,8 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
   @holdout_yeti 156
   @holdout_timed 34
   @vista 35
+  @survey 1254
+  @survey_map 1
   # Vista 35's node: WorldLocation2 8912
   @vista_node {4469.2, -701.6, -5516.5}
   @scan_vitalium 160
@@ -141,6 +144,54 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
     end
   end
 
+  # The Soldier throws the tool at `target` until the mission counts it: its next ServerPathMissionUpdate. Each unit
+  # deflects 5% of the attacks on it at base, and the client is shown a deflect entry for one. The throw itself then
+  # still runs its 15 s on the target, and the client lets no second one at it before that is over (the tool's target
+  # prerequisite 6718: not under 28564). So the Soldier throws again at its ServerSpellFinish, as a player does. A throw
+  # with no answer is never repeated, and a third deflect is not taken for bad luck: at 5% each, that is 1 in 8,000.
+  defp throw_until_counted(zone, guid, target, mission, spell4_id, n \\ 1) do
+    Instance.cast_objective_ability(zone, guid, %{
+      spell4_id: spell4_id,
+      target_id: target,
+      client_cast_id: 6 + n
+    })
+
+    case await_answer(mission, {guid, target, spell4_id, 0}) do
+      :deflected when n < 3 ->
+        await_packet(:server_spell_finish, 30_000)
+        throw_until_counted(zone, guid, target, mission, spell4_id, n + 1)
+
+      :deflected ->
+        flunk("#{n} throws in a row were deflected")
+
+      update ->
+        update
+    end
+  end
+
+  defp await_answer(mission, deflect) do
+    receive do
+      {:sent, opcode, data, verdict} ->
+        assert verdict == :ok, "#{opcode} rejected by the client: #{inspect(verdict)}"
+
+        cond do
+          opcode == :server_path_mission_update and match?(%{id: ^mission}, mission_update(data)) ->
+            mission_update(data)
+
+          opcode == :server_spell_cast_result ->
+            flunk("the throw was refused: #{Base.encode16(data)}")
+
+          deflect in BossWire.strikes([{opcode, data}]) ->
+            :deflected
+
+          true ->
+            await_answer(mission, deflect)
+        end
+    after
+      60_000 -> flunk("the throw had no answer within 60 s")
+    end
+  end
+
   # Kill whatever the holdout spawned around its place (not its beacon) until it
   # ends: the ServerPathSoldierHoldoutEnd payload and `{creature_id, level}` of
   # every unit hit.
@@ -224,6 +275,80 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       beacon = spawn_beacon(zone, 12_508)
       Instance.activate_unit(zone, guid, beacon, :plain)
       assert is_binary(await_packet(:server_path_soldier_holdout_status, 30_000))
+    end
+
+    test "a holdout whose start failed doesn't hold the mission's place: the next start begins it" do
+      # 1.2.10: the start raised, the run stayed without a state (switched off after five errors), and every
+      # press after that joined the run that never began.
+      {{world_id, instance_id} = zone, guid} = start(0, 9_101_031)
+      key = {:path_holdout, @holdout_yeti}
+
+      :sys.replace_state(Instance.via_tuple(world_id, instance_id), fn state ->
+        scripts =
+          state
+          |> BezgelorWorld.Zone.ScriptHooks.scripts()
+          |> BezgelorWorld.Zone.Scripts.add(key, :map, BezgelorWorld.Scripts.PathHoldout, %{}, nil)
+          |> BezgelorWorld.Zone.Scripts.update(key, &%{&1 | disabled: true})
+
+        Map.put(state, :scripts, scripts)
+      end)
+
+      Instance.path_mission(zone, guid, {:start_holdout, @holdout_yeti})
+      assert is_binary(await_packet(:server_path_soldier_holdout_status, 30_000))
+      assert %{disabled: false} = script(zone, "PathHoldout")
+    end
+
+    test "a wave is announced after the status that goes with it" do
+      # (slower than the others: the zone's first wave loads its tables, longer than the whole event at 0.02)
+      Application.put_env(:bezgelor_world, :holdout_time_scale, 0.2)
+      {zone, guid} = start(0, 9_101_016)
+      Instance.path_mission(zone, guid, {:start_holdout, @holdout_yeti})
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+
+      # Two waves: nobody kills the first, so the second comes by the clock.
+      order =
+        for _ <- 1..4 do
+          assert_receive {:sent, opcode, _, _}
+                         when opcode in [
+                                :server_path_soldier_holdout_status,
+                                :server_path_soldier_hold_out_next_wave
+                              ],
+                         30_000
+
+          opcode
+        end
+
+      assert order == [
+               :server_path_soldier_holdout_status,
+               :server_path_soldier_hold_out_next_wave,
+               :server_path_soldier_holdout_status,
+               :server_path_soldier_hold_out_next_wave
+             ]
+    end
+
+    test "a script reload ends the holdout and takes its wave away" do
+      Application.put_env(:bezgelor_world, :holdout_time_scale, 0.2)
+      {{world, instance} = zone, guid} = start(0, 9_101_017)
+      Instance.path_mission(zone, guid, {:start_holdout, @holdout_yeti})
+      _ = await_packet(:server_path_soldier_hold_out_next_wave, 30_000)
+
+      attackers =
+        BezgelorData.Paths.holdout(@holdout_yeti).waves
+        |> Enum.flat_map(& &1.spawns)
+        |> Enum.map(&elem(&1, 0))
+        |> Enum.uniq()
+
+      wave = fn ->
+        for id <- attackers,
+            c <- creatures_of(zone, id, {4157.45, -744.21, -5536.05}, 25.0),
+            do: c
+      end
+
+      assert eventually(fn -> wave.() != [] end, 2_000)
+
+      send(GenServer.whereis(Instance.via_tuple(world, instance)), :scripts_reloaded)
+      assert ending_reason(await_packet(:server_path_soldier_holdout_end, 30_000)) == {2, 8}
+      assert eventually(fn -> wave.() == [] end, 2_000)
     end
 
     test "a Timed holdout is won by lasting its time" do
@@ -652,13 +777,9 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
           |> Map.put(:spawn_def, %{faction1: 219, faction2: 219, entity_type: 0})
         end)
 
-      Instance.cast_objective_ability(zone, guid, %{
-        spell4_id: 28_564,
-        target_id: burrow,
-        client_cast_id: 7
-      })
+      assert %{id: 1028, completed: false, flags: 1} =
+               throw_until_counted(zone, guid, burrow, 1028, 28_564)
 
-      assert %{id: 1028, completed: false, flags: 1} = await_mission(1028)
       assert MemoryStore.dump(id).missions[1028].objective_flags == 1
       assert (Instance.get_creature(zone, burrow) || %{entity: %{health: 0}}).entity.health == 0
     end
@@ -724,7 +845,7 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
     test "the client's report is checked against where the player is" do
       {zone, guid} = start(3, 9_101_011)
       Instance.path_mission(zone, guid, {:progress_report, @vista, 0})
-      refute_packet(:server_path_mission_update, 3_000)
+      refute Enum.any?(collect_packets_for(3_000), &match?({:server_path_mission_update, _}, &1))
 
       # Teleported next to it (no movement message), then reported.
       {world, instance} = zone
@@ -736,10 +857,20 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       Instance.path_mission(zone, guid, {:progress_report, @vista, 0})
       assert %{completed: true} = await_mission(@vista)
     end
+
+    # The client reports nodes of areas, vistas and scout caches only (0x56fc9c, 0x57017e).
+    test "cartography takes no progress report; the revealed map finishes it" do
+      {zone, guid} = start(3, 9_101_019)
+      Instance.path_mission(zone, guid, {:progress_report, @survey, 0})
+      refute_packet(:server_path_mission_update, 3_000)
+
+      Instance.map_completed(zone, guid, @survey_map)
+      assert %{completed: true} = await_mission(@survey)
+    end
   end
 
   describe "Scientist" do
-    test "the scanbot scans the player's target: percent, then the next scan" do
+    test "the Scan key scans the player's target: percent, then the next scan" do
       {zone, guid} = start(2, 9_101_020)
       [%{id: spawner}] = for s <- script_list(zone), s.name == "PathTestSpawner", do: s
 
@@ -759,9 +890,44 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
         )
 
       Instance.set_target(zone, guid, crystal.entity.guid)
+      press_scan(zone, guid)
 
       assert %{completed: false, flags: 20} = await_mission(@scan_vitalium, 60_000)
       assert MemoryStore.dump(9_101_020).missions[@scan_vitalium].objective_flags == 20
+    end
+
+    # Live scanned on the Scan key only ("Scientist Scan" is a non-combat ability of its own, the
+    # client sends 0x015F for it). The scanbot used to scan the player's target by itself at its
+    # next tick, so the key did nothing.
+    test "targeting a scan target with the scanbot out does not scan it" do
+      {zone, guid} = start(2, 9_101_024)
+      [%{id: spawner}] = for s <- script_list(zone), s.name == "PathTestSpawner", do: s
+
+      Instance.path_mission(zone, guid, {:request_scanbot, 1})
+      _ = await_packet(:server_path_scientist_scanbot_state, 30_000)
+
+      Instance.scripts(
+        zone,
+        {:trigger, spawner, :on_signal,
+         [{:spawn, @vitalium_crystal, {4160.0, -744.0, -5536.0}}, nil]}
+      )
+
+      [crystal | _] =
+        eventually(
+          fn -> creatures_of(zone, @vitalium_crystal, {4160.0, -744.0, -5536.0}, 10.0) end,
+          2_000
+        )
+
+      Instance.set_target(zone, guid, crystal.entity.guid)
+
+      # Longer than a scan (3.2 s) and two scanbot ticks.
+      packets = collect_packets_for(6_000)
+
+      refute Enum.any?(packets, fn {op, _} -> op == :server_path_mission_update end),
+             "the target was scanned without the Scan key"
+
+      missions = MemoryStore.dump(9_101_024).missions
+      refute get_in(missions, [@scan_vitalium, :objective_flags]) == 20
     end
 
     # Death dismisses the player's pets (Pets.dismiss_all) and with them the scanbot's unit. The
@@ -856,7 +1022,7 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
 
       # The client forgets it (out of view) and gets it back: marked again.
       BezgelorWorld.CreatureViewers.remove(unit, conn)
-      _ = collect_packets(2_500)
+      _ = collect_packets_for(2_500)
       BezgelorWorld.CreatureViewers.add(unit, conn)
       assert await_marker(unit, 10_000), "the crystal was not marked again on its return"
     end

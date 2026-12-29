@@ -24,7 +24,7 @@ and the [deployment notes](../../deploy/README.md), which have more detail.
 ## 1. Get the code
 
 ```bash
-git clone https://github.com/jrimmer/bezgelor.git
+git clone https://github.com/Bezgelor/bezgelor.git
 cd bezgelor
 mise install
 ```
@@ -44,7 +44,9 @@ data, so keep it to yourself as you keep the client.
 Terrain heights and zone maps are optional. Add `--terrain` to the command above to write them as well (about two more
 minutes; the server reads them from `BEZGELOR_TERRAIN_DIR`, default `~/.local/share/bezgelor/terrain`). Without them
 the server still runs, with no ground heights to check positions against, and takes a player's zone from the
-client's report. [tools/extract](../../../tools/extract/README.md) explains every option.
+client's report. The [floors of buildings](../../../tools/extract/README.md#floors-of-buildings) are a separate optional
+step; without them a flying creature killed over a building can fall through its floor, and on a map without a terrain file,
+such as a dungeon, it stays in the air. [tools/extract](../../../tools/extract/README.md) explains every option.
 
 ## 3. Configure
 
@@ -56,7 +58,7 @@ Settings come from environment variables. The ones that matter for a server of y
 | `POSTGRES_HOST`, `POSTGRES_PORT` | localhost, 5433 | Where the database is |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | bezgelor, bezgelor_dev, bezgelor_dev | The database's user, password and name |
 | `BEZGELOR_DATA_DIR` | `~/.local/share/bezgelor/data` | The data you extracted |
-| `BEZGELOR_TERRAIN_DIR` | `~/.local/share/bezgelor/terrain` | The terrain heights, if you made them |
+| `BEZGELOR_TERRAIN_DIR` | `~/.local/share/bezgelor/terrain` | The terrain heights and the floors of buildings, if you made them |
 | `REALM_NAME` | Bezgelor | The realm's name in the client's realm list (used by a release's seeding) |
 | `AUTH_PORT`, `REALM_PORT`, `WORLD_PORT` | 6600, 23115, 24000 | The game servers' ports |
 | `STOREFRONT_MODE` | paid | `free` shows every store price as 0 |
@@ -153,6 +155,11 @@ chat tabs. It is optional: every request it sends stands for a `/c` command, nee
 ([admin commands](admin-commands.md)) and writes the same audit log entry. A player without the add-on types
 the commands instead. The [design notes](../../design/field-kit.md) describe the protocol.
 
+## Bots (optional)
+
+Programs can play characters on your server through [Bot Link](../../design/bot-link.md); it is off unless you set
+`BOTS=on`, and only accounts with the **Bot User** role may use it.
+
 ## Store banners and crash reports (optional)
 
 The game client fetches two things from the website on its own, when a loader points it there (#2071, #2072).
@@ -201,6 +208,23 @@ Two things are not finished for other hosts yet. A release sends its account ema
 needs a Resend key even if you would rather use another mail service. The deployment scripts assume Ubuntu
 24.04; elsewhere you build and run the release yourself.
 
+## Updating to a new version
+
+1. Stop the server properly (see below) and back up the database.
+2. Get the new code: `git pull`, then `mix deps.get`.
+3. Extract the game data again with the command of [step 2](#2-extract-the-game-data-from-your-client). A new version can
+   read tables that an older extractor did not write, or worked out differently.
+4. Run `mix ecto.migrate`, start the server and read the first lines of its log.
+
+The server also starts with older tables, and says so in its log. Two lines name the file and what is wrong with it:
+
+* `[DataDir] ... is missing from ...`: a table that this version needs is not there.
+* `[DataDir] ... attack table older than this build, creatures keep their usual attack ...`: the two tables of creature
+  attacks, `creature_auto_attacks.json` and `creature_display_attacks.json`, come from an older extractor. Everything
+  works, but many creatures strike with a swing that their model cannot show.
+
+For both, repeat step 3 and restart.
+
 ## Stopping the server and what a crash costs
 
 Loot, experience, credits and quest progress reach the player first and are saved to the database a moment
@@ -245,6 +269,6 @@ progress back with an admin command.
 
 ## When something goes wrong
 
-Type `/c bug` in the game, or open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did and
+Type `/c bug` in the game, or open an [issue](https://github.com/Bezgelor/bezgelor/issues) with what you did and
 what happened. The server's log (`logs/dev.log` in development, `journalctl -u bezgelor@<instance>` for our deployment
 scripts) usually says why a client was turned away.

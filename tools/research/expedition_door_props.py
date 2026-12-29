@@ -13,7 +13,8 @@ Without --check this lists, for each world, every door prop of the map and of it
 bound to it, if any. --check exits 1 when a bound spawn of the instance documents does not stand within 0.05 m of
 its prop, or when a binding below names a prop the map does not have.
 
-The bindings (the generators read them: expedition_phases.py, shiphand_infestation.py, shiphand_rage_logic.py):
+The bindings (the generators read them: expedition_phases.py, shiphand_infestation.py, shiphand_rage_logic.py,
+shiphand_gauntlet.py):
 
 * Evil from the Ether (world 3404): the capture's ten door units stand within 1 mm of a door prop each, nine of the
   map and one of the Shade's layout (STR_ShipHand_003 .6.dgn, placed as 7024516). Map/ShiphandHungerFromtheVoid has
@@ -31,7 +32,15 @@ The bindings (the generators read them: expedition_phases.py, shiphand_infestati
   781) and the Ragebot factory's on the asteroid (2617564, 10.8 m from the anchor 36417 of objective 786, the way
   into the factory). The Positron's layout adds three door props of its own, two within 0.7 m of the map's. The
   mission has no door Creature2 of its own: Infestation's 22494 stands in (the prop's model, display 24764, and no
-  animation prerequisite, unlike Outpost M-13's 23591), open from the start.
+  animation prerequisite, unlike Outpost M-13's 23591): the factory's is open from the start, those inside the ship open as a player
+  comes near (Scripts.RageLogicSpeeders), the ones in the Positron's hull (RAGE_LOGIC_HULL) are shut, since a player walks out into space through them.
+* The Gauntlet (world 2183): no capture. Map/ShiphandGauntlet places the Suspicious Shuttle's layout (STR_Ship_ShipHand_Shuttle_000
+  .2.dgn, prop 3020032) and the arena ship's (STR_Shiphands_Custom_000 .5.dgn, prop 3020035). The shuttle has two pairs of
+  PRP_Shiphand_Door_Airlock_000: the pair at x 529 stands between the room and the airlock of objective 1818
+  (WorldLocation2 38909, x 523), the pair at x 521 is the airlock's outer door and stays shut. The arena ship has nineteen
+  PRP_Fence_ProtostarSpaceGeneric_011, the model of the mission's own Creature2 48512 "Fence Gate - W2183 - Shiphand
+  Gauntlet" (CreationTypeEnum 4); each gets that unit, open from the start. Its seven PRP_Shiphand_Door_000 lead
+  behind the arenas and stay shut.
 """
 import argparse
 import math
@@ -96,12 +105,17 @@ RAGE_LOGIC_DOORS = [
     # rotation's by the same rule.
     (2617564, [207.06, -756.1, -114.55], 112.9),
 ]
+# The doors in the Positron's hull: the hatch the speeders leave by (x 1151, below the bridge), and the ones at (1247, -1704) and (1321, -1890).
+RAGE_LOGIC_HULL = {1350561, 1350565, (13 << 32) | 1350125, (14 << 32) | 1350125, (15 << 32) | 1350125}
 RAGE_LOGIC_DOOR_BASIS = ('The door %s, PRP_Shiphand_Door_000 (position and rotation: derived), %s (issue 1251). It is bound to '
                          'the prop by ActivePropId (%s), '
                          'since the client keeps an unbound door prop shut. Guess: the unit, Creature2 22494 "Shiphand Door - W1232 - '
                          'Shiphand Infestation - Door" (CreationTypeEnum 4, display 24764, the prop\'s model, no animation '
-                         'prerequisite): the mission has no door row of its own. Open from the start: designed (no door locks a '
-                         'group in; when retail opened it is not in the data)')
+                         'prerequisite): the mission has no door row of its own. %s')
+RAGE_LOGIC_DOOR_FACTORY = ('Shut until objective 786 succeeds: derived (Creature2 44410 "W1627 - Rage Logic - Mine Door" has this door\'s display, and its animation prerequisites '
+                           '17709 and 17710 show it shut while 786 has not succeeded and open once it has), Scripts.RageLogicSpeeders')
+RAGE_LOGIC_DOOR_NEAR = 'Shut until a player stands before it (a player\'s account of retail; the 15 m after a retail video, https://www.youtube.com/watch?v=FuS35KQq2RQ&t=67s), Scripts.RageLogicSpeeders'
+RAGE_LOGIC_DOOR_SHUT = 'Shut: it is in the ship\'s hull, and a player walked out into space through it (a community tester in the client)'
 RAGE_LOGIC_DOOR_WHERE = {
     1351900: "the Positron bridge's door",
     2617564: "the way into the Ragebot factory, 10.8 m from objective 786's anchor 36417",
@@ -110,18 +124,64 @@ RAGE_LOGIC_DOOR_ON_THE_SHIP = 'on the Positron, between the bridge and the speed
 
 
 def rage_logic_door_basis(prop):
-    where = RAGE_LOGIC_DOOR_WHERE.get(prop, RAGE_LOGIC_DOOR_ON_THE_SHIP)
+    where = RAGE_LOGIC_DOOR_WHERE.get(prop, "in the Positron's hull" if prop in RAGE_LOGIC_HULL else RAGE_LOGIC_DOOR_ON_THE_SHIP)
+    state = RAGE_LOGIC_DOOR_SHUT if prop in RAGE_LOGIC_HULL else RAGE_LOGIC_DOOR_FACTORY if prop == 2617564 else RAGE_LOGIC_DOOR_NEAR
     if prop >= 2 ** 32:
         return RAGE_LOGIC_DOOR_BASIS % (
             'prop %d of the Positron\'s layout STR_ShipHands_006 (.1.dgn, placed by Map/ShiphandRageLogic as prop %d)'
-            % (prop >> 32, prop & 0xFFFFFFFF), where, '(prop << 32) | placement')
-    return RAGE_LOGIC_DOOR_BASIS % ('of Map/ShiphandRageLogic\'s area files placed as prop %d' % prop, where, 'a map prop\'s own id')
+            % (prop >> 32, prop & 0xFFFFFFFF), where, '(prop << 32) | placement', state)
+    return RAGE_LOGIC_DOOR_BASIS % ('of Map/ShiphandRageLogic\'s area files placed as prop %d' % prop, where, 'a map prop\'s own id', state)
+
+
+# The Gauntlet's doors (issue 2720): props of the two layouts the map places, neither of them turned, so a unit's yaw
+# is the layout prop's own.
+GAUNTLET_SHUTTLE = 3020032
+GAUNTLET_ARENA = 3020035
+GAUNTLET_GATE = 48512
+GAUNTLET_AIRLOCK_DOORS = [
+    ((433 << 32) | GAUNTLET_SHUTTLE, [529.1, 0.02, -507.98], -90.0),
+    ((489 << 32) | GAUNTLET_SHUTTLE, [529.13, 0.01, -507.8], 90.0),
+]
+GAUNTLET_GATES = [
+    ((8862 << 32) | GAUNTLET_ARENA, [-1007.3, 2.67, 1118.49], 0.0),
+    ((7697 << 32) | GAUNTLET_ARENA, [-1007.32, 2.67, 1081.66], 0.0),
+    ((7694 << 32) | GAUNTLET_ARENA, [-1006.82, 0.0, 1046.1], -180.0),
+    ((7630 << 32) | GAUNTLET_ARENA, [-1003.65, 0.48, 1007.57], 58.0),
+    ((7261 << 32) | GAUNTLET_ARENA, [-1030.78, 0.0, 967.38], 90.0),
+    ((7314 << 32) | GAUNTLET_ARENA, [-1035.68, 0.0, 963.69], 146.8),
+    ((6961 << 32) | GAUNTLET_ARENA, [-1007.35, 0.48, 925.03], 0.0),
+    ((8583 << 32) | GAUNTLET_ARENA, [-1009.95, 0.48, 838.61], -112.0),
+    ((7374 << 32) | GAUNTLET_ARENA, [-1066.36, 2.61, 967.44], 90.0),
+    ((7435 << 32) | GAUNTLET_ARENA, [-953.79, 0.0, 966.94], -90.0),
+    ((7626 << 32) | GAUNTLET_ARENA, [-984.7, 0.0, 963.93], 155.7),
+    ((8045 << 32) | GAUNTLET_ARENA, [-997.4, 1.5, 898.15], -0.2),
+    ((8046 << 32) | GAUNTLET_ARENA, [-1016.98, 1.5, 898.11], 179.3),
+    ((8073 << 32) | GAUNTLET_ARENA, [-962.96, 5.3, 1003.51], -91.5),
+    ((8075 << 32) | GAUNTLET_ARENA, [-972.88, 5.3, 1003.55], -118.9),
+    ((8217 << 32) | GAUNTLET_ARENA, [-1016.43, 1.5, 863.75], 179.3),
+    ((8218 << 32) | GAUNTLET_ARENA, [-997.83, 1.5, 863.91], -0.2),
+    ((9177 << 32) | GAUNTLET_ARENA, [-956.08, 6.04, 1139.15], -90.0),
+    ((9179 << 32) | GAUNTLET_ARENA, [-1058.01, 6.04, 1139.73], 90.0),
+]
+GAUNTLET_AIRLOCK_BASIS = (
+    'The door between the Suspicious Shuttle\'s room and its airlock, where objective 1818 gathers the group (WorldLocation2 38909, '
+    '6 m past it): prop %d, PRP_Shiphand_Door_Airlock_000, of the shuttle\'s layout STR_Ship_ShipHand_Shuttle_000 (.2.dgn, placed by '
+    'Map/ShiphandGauntlet as prop 3020032; position and rotation: derived), bound by ActivePropId ((prop << 32) | placement), since the '
+    'client keeps an unbound door prop shut (issue 2720). Guess: the unit, Creature2 22494 "Shiphand Door - W1232": the mission\'s own '
+    'row, 48585 "Shuttle Airlock Door", has the same display 24764 but the animation prerequisite 4106 (level < 1), which the client '
+    'draws shut for every player. Open from the start: designed (when retail opened it is not in the data)')
+GAUNTLET_GATE_BASIS = (
+    'A gate of the arena ship: prop %d, PRP_Fence_ProtostarSpaceGeneric_011, of the layout STR_Shiphands_Custom_000 (.5.dgn, placed by '
+    'Map/ShiphandGauntlet as prop 3020035; position and rotation: derived), bound by ActivePropId ((prop << 32) | placement), since the '
+    'client keeps an unbound door prop shut (issue 2720). Creature2 48512 "Fence Gate - W2183 - Shiphand Gauntlet" (CreationTypeEnum 4, '
+    'display 28548, the prop\'s model: derived). Open from the start: designed (which step opened which gate is not in the data)')
 
 
 WORLDS = {
     3404: ('Map/ShiphandHungerFromtheVoid', 'evil-from-the-ether'),
     1232: ('Map/ShiphandInfestation', 'infestation'),
     1627: ('Map/ShiphandRageLogic', 'rage-logic'),
+    2183: ('Map/ShiphandGauntlet', 'the-gauntlet'),
 }
 
 
@@ -133,9 +193,9 @@ def _rot(q, v):
 
 
 def _door(model):
-    """A door's model (PRP_Shiphand_Door_000, PRP_Door_*), not a door's light or frame."""
+    """A door's model (PRP_Shiphand_Door_000, PRP_Door_*, the Gauntlet's gate), not a door's light or frame."""
     m = model.lower()
-    return 'door' in m and 'doorlight' not in m
+    return ('door' in m and 'doorlight' not in m) or m == 'prp_fence_protostarspacegeneric_011.m3'
 
 
 def door_props(index_path, map_path):
@@ -175,7 +235,8 @@ def main():
     bad = []
     named = {3404: set(EFTE_BINDINGS.values()),
              1232: {p for p, _, _ in INFESTATION_DOORS},
-             1627: {p for p, _, _ in RAGE_LOGIC_DOORS}}
+             1627: {p for p, _, _ in RAGE_LOGIC_DOORS},
+             2183: {p for p, _, _ in GAUNTLET_AIRLOCK_DOORS + GAUNTLET_GATES}}
     for world, (map_path, slug) in sorted(WORLDS.items()):
         props = door_props(args.index, map_path)
         doc = json.load(open(os.path.join(ROOT, 'apps/bezgelor_data/priv/data/instances/%s.json' % slug)))

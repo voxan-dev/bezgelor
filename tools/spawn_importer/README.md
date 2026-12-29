@@ -35,6 +35,17 @@ data and says so (`provenance`, `basis`). The server reads it after
 file and `build_spawns.py` are not involved. One run places one world (`--world`,
 `--zone-name`; Farside by default) and keeps the file's other worlds.
 
+The archive keys a creature by name, so one of two units with the same name had the sightings of both. Step 5 gives
+a quest's unit that stood nowhere its own back (`share_sightings`). Step 6 puts back places of objects a quest,
+path mission or challenge counts that step 2 had merged with a neighbour (`add_close_units`, 408 places of 49 objects;
+the docstring names those looked at and left out). Step 7 corrects names that several units share (`right_rows`).
+Step 8 leaves out the creatures at places where recordings show nobody (`clear_places`).
+`--share-only` runs steps 5 to 8 on the file as it is.
+
+The archive's heights are whole metres too, so a creature is up to half a metre off its floor. `floor_heights.py` (step 9) puts
+those within 0.6 m of the terrain, or 0.5 m of a building's or a prop's floor, on it, and leaves alone what hovers, floats or swims and every unit
+another file or a test names by its exact place. It needs the client's files and changes nothing the second time.
+
 ## Credit
 
 The rows are [NexusForever](https://github.com/NexusForever/NexusForever)'s
