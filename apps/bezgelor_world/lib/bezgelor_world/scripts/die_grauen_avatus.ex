@@ -7,8 +7,9 @@ defmodule BezgelorWorld.Scripts.DieGrauenAvatus do
   towards the camera and write the words in front of him. He calls out as the film begins and laughs as he comes into the
   last picture.
 
-  The Avatus of the show is the friendly Avatus Simulacrum (Creature2 72448, a housing decor with the boss's model, 27 m
-  high), on the boss's own place in the middle of the room. The boss (30505) is out of the players' sight meanwhile and
+  The Avatus of the show is the unused "[TEST] Avatus" (Creature2 45484: the boss's model, 27 m high, with no fight), made
+  friendly, on the boss's own place in the middle of the room. (The housing decor 72448 has the model too, but wears a green
+  hologram shader, CreatureActionSet 2269.) The boss (30505) is out of the players' sight meanwhile and
   is not changed: nothing of the raid runs or ends through this.
 
   All of this is designed; nothing like it was on retail.
@@ -22,18 +23,19 @@ defmodule BezgelorWorld.Scripts.DieGrauenAvatus do
   # PRP_Datascape_Oculus_BossPlatform_000.m3). The floor is flat out to 110 m but for the 1.2 m high rim around him at
   # 13 to 16 m; nothing hangs lower than 120 m over it.
   @avatus_at {618.2, -198.66, -174.2}
-  @simulacrum 72_448
+  @onlooker 45_484
   @boss 30_505
 
   @stage %{
-    center: {618.2, -198.9, -234.2},
-    row: 2.4,
-    line_up: 23.0,
+    center: {618.2, -198.9, -216.2},
+    dot: 1.8,
+    row: 2.0,
+    line_up: 8.0,
     ledges: [],
     wildlife: {:creature_id, @boss},
     film: Film,
     salute_at: 4_200,
-    go_at: 12_500,
+    go_at: 12_800,
     kneel_at: 25_500
   }
 
@@ -55,8 +57,8 @@ defmodule BezgelorWorld.Scripts.DieGrauenAvatus do
   def on_signal("grauen", _data, _ctx) do
     [{:despawn, avatus()} | DieGrauenLettering.start(@stage)] ++
       [
-        {:spawn, @simulacrum, @avatus_at,
-         tag: :avatus, yaw: 0.0, faction: 219, keep_height: true},
+        {:spawn, @onlooker, @avatus_at,
+         tag: :avatus, yaw: 0.0, faction: 219, keep_height: true, scenery: true},
         {:set_flags, avatus(), %{invulnerable: true, passive: true, stationary: true}}
       ] ++
       Enum.flat_map(@calls, fn at ->

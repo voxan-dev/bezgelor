@@ -64,9 +64,14 @@ defmodule BezgelorData.UnitFlags do
   # Creature2 uiFlags 0x20: the client shows no nameplate (`Unit:ShouldShowNamePlate`).
   @no_nameplate 0x20
 
+  # What makes a unit scenery to the client: no nameplate (0x20), not picked by the mouse (0x80, 0x14046c6a0), and no
+  # activation of any kind (0x4000, where 0x140479560 stops before it asks quests, public events and spells for one).
+  @scenery 0x40A0
+
   @doc """
   `{flags, ui_flags}` the creature is shown with (`get/1`, else its own columns), or nil without
-  a table row. With `nameplate: false` the UI flags also hide its nameplate (0x20).
+  a table row. With `nameplate: false` the UI flags also hide its nameplate (0x20). With `scenery: true` it has no
+  nameplate, the mouse passes it over and the client offers no use of it (0x40A0).
   """
   @spec shown(non_neg_integer() | nil, keyword()) :: {non_neg_integer(), non_neg_integer()} | nil
   def shown(creature_id, opts \\ []) do
@@ -77,10 +82,14 @@ defmodule BezgelorData.UnitFlags do
           _ -> nil
         end
 
-    case {flags, Keyword.get(opts, :nameplate, true)} do
-      {{f, ui}, false} -> {f, ui ||| @no_nameplate}
-      {flags, _} -> flags
-    end
+    more =
+      cond do
+        Keyword.get(opts, :scenery, false) -> @scenery
+        Keyword.get(opts, :nameplate, true) -> 0
+        true -> @no_nameplate
+      end
+
+    with {f, ui} <- flags, do: {f, ui ||| more}
   end
 
   defp combine(column, add, remove), do: ((column || 0) ||| add) &&& bnot(remove) &&& 0xFFFFFFFF

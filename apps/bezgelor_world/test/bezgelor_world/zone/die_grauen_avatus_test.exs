@@ -12,8 +12,8 @@ defmodule BezgelorWorld.Zone.DieGrauenAvatusTest do
   alias BezgelorWorld.Script.Registry
   alias BezgelorWorld.Scripts.{DieGrauenAvatus, DieGrauenLettering}
 
-  @viewer %{guid: 0x2000_0042, position: {618.2, -198.9, -234.2}, faction: 166, race: 13}
-  @simulacrum 72_448
+  @viewer %{guid: 0x2000_0042, position: {618.2, -198.9, -216.2}, faction: 166, race: 13}
+  @onlooker 45_484
 
   test "the script is bound to the Datascape, beside the raid's own" do
     bound = Registry.lookup(:map, 1333)
@@ -95,6 +95,16 @@ defmodule BezgelorWorld.Zone.DieGrauenAvatusTest do
     signal(zone, "grauen")
     assert eventually(fn -> length(positions(zone)) == 150 end, 3_000)
     assert [at] = avatus(zone)
+
+    # To the client they are scenery: no nameplate, no pick, no use (uiFlags 0x4000, 0x80, 0x20).
+    scenery =
+      for {:server_unit_flags, <<guid::little-32, _::32, ui::little-32>>} <-
+            collect_packets_for(1_000),
+          Bitwise.band(ui, 0x40A0) == 0x40A0,
+          uniq: true,
+          do: guid
+
+    assert length(scenery) == 151
     assert apart(at, DieGrauenAvatus.avatus_at()) < 0.2
     await_packet(:server_cinematic_notify, 7_000)
 
@@ -134,7 +144,7 @@ defmodule BezgelorWorld.Zone.DieGrauenAvatusTest do
       )
 
   defp positions(zone), do: positions(zone, MapSet.new(figures(), & &1.creature))
-  defp avatus(zone), do: positions(zone, [@simulacrum])
+  defp avatus(zone), do: positions(zone, [@onlooker])
 
   defp positions(zone, ids) do
     for c <- Instance.creatures_in_range(zone, DieGrauenAvatus.stage().center, 150.0, true),

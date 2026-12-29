@@ -24,7 +24,7 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   Where the words are written and when:
 
     * `center` - their middle, on the floor
-    * `row` - the distance between two rows of a letter (m); two columns are `dot/0` apart
+    * `dot`, `row` - the distance between two columns and between two rows of a letter (m)
     * `line_up` - how far behind the middle the front rank stands (m)
     * `ledges` - `[{front, height}]`: points on the way there, in front of the middle (m), at which the floor is `height`
       higher than at the middle
@@ -39,6 +39,7 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   # the two is 0.6 m high. The Jacked Jabbits (46459) live here.
   @stage %{
     center: {144.0, -890.25, -4266.25},
+    dot: 1.5,
     row: 1.5,
     line_up: 24.75,
     ledges: [{-22.7, 0.0}, {-21.9, 0.6}, {-13.4, 0.6}, {-12.6, 0.0}],
@@ -59,7 +60,6 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   @n ["#...#", "#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#"]
   @lines [[@d, @i, @e], [@g, @r, @a, @u, @e, @n]]
 
-  @dot 1.5
   @rows 7
   # Empty rows between the two lines.
   @between 2
@@ -114,9 +114,6 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   @spec stage() :: stage()
   def stage, do: @stage
 
-  @doc "The distance between two columns of a letter (m)."
-  def dot, do: @dot
-
   @doc """
   Every figure: `%{creature:, file:, from:, path:, to:, go_at:, turn_at:, kneel_at:}`, its place in the line-up, the way to its
   place in the words, and when it leaves, turns to the camera and kneels (ms into the cinematic).
@@ -160,7 +157,7 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
       Enum.flat_map(Enum.with_index(figures(stage)), fn {figure, i} ->
         [
           {:spawn, figure.creature, figure.from,
-           tag: {:figure, i}, yaw: 0.0, faction: @neutral, keep_height: true},
+           tag: {:figure, i}, yaw: 0.0, faction: @neutral, keep_height: true, scenery: true},
           {:set_flags, who(i), %{invulnerable: true, passive: true, stationary: true}},
           {:timer, {:salute, i}, @load_ms + stage.salute_at + figure.file * @salute_file_ms},
           {:timer, {:go, i}, @load_ms + figure.go_at, figure.path},
@@ -219,7 +216,7 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
               for {row, r} <- Enum.with_index(letter),
                   {"#", c} <- Enum.with_index(String.graphemes(row)) do
                 %{
-                  right: (column + c - (width - 1) / 2) * @dot,
+                  right: (column + c - (width - 1) / 2) * stage.dot,
                   front: (l * (@rows + @between) + r - (height - 1) / 2) * stage.row,
                   letter: n
                 }

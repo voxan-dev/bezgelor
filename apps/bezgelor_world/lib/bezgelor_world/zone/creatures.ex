@@ -825,6 +825,7 @@ defmodule BezgelorWorld.Zone.Creatures do
     :owner,
     :quest_checklist_idx,
     :scale,
+    :scenery,
     :socket_id,
     :stat_overrides,
     :unit_vehicle_id,

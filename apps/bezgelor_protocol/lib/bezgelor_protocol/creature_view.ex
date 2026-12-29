@@ -135,7 +135,9 @@ defmodule BezgelorProtocol.CreatureView do
     flags =
       cond do
         ai.state == :dead -> []
-        Map.has_key?(creature_state, :burrowed_display) -> hidden_nameplate_packet(create.guid, creature_id)
+        Map.has_key?(creature_state, :burrowed_display) -> shown_flags_packet(create.guid, creature_id, nameplate: false)
+        # A figure of a show (a script's `scenery: true` spawn): nothing to click, use or read a name of.
+        match?(%{spawn_def: %{scenery: true}}, creature_state) -> shown_flags_packet(create.guid, creature_id, scenery: true)
         true -> unit_flags_packet(create.guid, creature_id)
       end
 
@@ -231,8 +233,8 @@ defmodule BezgelorProtocol.CreatureView do
     end
   end
 
-  defp hidden_nameplate_packet(guid, creature_id) do
-    case BezgelorData.UnitFlags.shown(creature_id, nameplate: false) do
+  defp shown_flags_packet(guid, creature_id, opts) do
+    case BezgelorData.UnitFlags.shown(creature_id, opts) do
       {flags, ui_flags} ->
         packet = %BezgelorProtocol.Packets.World.ServerUnitFlags{unit_id: guid, flags: flags, ui_flags: ui_flags}
         {:ok, writer} = BezgelorProtocol.Packets.World.ServerUnitFlags.write(packet, PacketWriter.new())

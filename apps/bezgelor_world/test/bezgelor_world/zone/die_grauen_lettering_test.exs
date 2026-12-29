@@ -209,8 +209,8 @@ defmodule BezgelorWorld.Zone.DieGrauenLetteringTest do
 
     dots =
       MapSet.new(spots, fn {x, _, z} ->
-        {round((cx - x) / DieGrauenLettering.dot() + 17),
-         round((cz - z) / DieGrauenLettering.dot() + 7.5)}
+        {round((cx - x) / DieGrauenLettering.stage().dot + 17),
+         round((cz - z) / DieGrauenLettering.stage().dot + 7.5)}
       end)
 
     for row <- 0..15, into: "" do
