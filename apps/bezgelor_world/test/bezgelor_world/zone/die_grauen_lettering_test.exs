@@ -19,28 +19,29 @@ defmodule BezgelorWorld.Zone.DieGrauenLetteringTest do
   end
 
   test "seen from the north, the places spell DIE GRAUEN" do
-    assert picture(Enum.map(DieGrauenLettering.figures(), & &1.to)) == """
-           ..........####..###.#####..........
-           ..........#...#..#..#..............
-           ..........#...#..#..#..............
-           ..........#...#..#..####...........
-           ..........#...#..#..#..............
-           ..........#...#..#..#..............
-           ..........####..###.#####..........
-           ...................................
-           ...................................
-           .###..####...###..#...#.#####.#...#
-           #...#.#...#.#...#.#...#.#.....#...#
-           #.....#...#.#...#.#...#.#.....##..#
-           #.###.####..#####.#...#.####..#.#.#
-           #...#.#.#...#...#.#...#.#.....#..##
-           #...#.#..#..#...#.#...#.#.....#...#
-           .###..#...#.#...#..###..#####.#...#
-           """
+    assert picture(Enum.map(DieGrauenLettering.figures(DieGrauenLettering.stage()), & &1.to)) ==
+             """
+             ..........####..###.#####..........
+             ..........#...#..#..#..............
+             ..........#...#..#..#..............
+             ..........#...#..#..####...........
+             ..........#...#..#..#..............
+             ..........#...#..#..#..............
+             ..........####..###.#####..........
+             ...................................
+             ...................................
+             .###..####...###..#...#.#####.#...#
+             #...#.#...#.#...#.#...#.#.....#...#
+             #.....#...#.#...#.#...#.#.....##..#
+             #.###.####..#####.#...#.####..#.#.#
+             #...#.#.#...#...#.#...#.#.....#..##
+             #...#.#..#..#...#.#...#.#.....#...#
+             .###..#...#.#...#..###..#####.#...#
+             """
   end
 
   test "the front rank has each race and sex once, and there are as many of the one as of the other" do
-    figures = DieGrauenLettering.figures()
+    figures = DieGrauenLettering.figures(DieGrauenLettering.stage())
     assert length(figures) == 150
 
     front = figures |> Enum.take(15) |> Enum.map(& &1.creature)
@@ -49,7 +50,7 @@ defmodule BezgelorWorld.Zone.DieGrauenLetteringTest do
   end
 
   test "none stands in another, before or after the run" do
-    figures = DieGrauenLettering.figures()
+    figures = DieGrauenLettering.figures(DieGrauenLettering.stage())
 
     for key <- [:from, :to] do
       spots = Enum.map(figures, & &1[key])
@@ -65,7 +66,7 @@ defmodule BezgelorWorld.Zone.DieGrauenLetteringTest do
   end
 
   test "each is in place before it kneels, and all kneel before the colour goes" do
-    figures = DieGrauenLettering.figures()
+    figures = DieGrauenLettering.figures(DieGrauenLettering.stage())
 
     assert Enum.max(Enum.map(figures, & &1.turn_at)) + 300 <
              Enum.min(Enum.map(figures, & &1.kneel_at))
@@ -145,8 +146,8 @@ defmodule BezgelorWorld.Zone.DieGrauenLetteringTest do
         scripts: [{:map, :all, DieGrauenLettering, nil}]
       )
 
-    enter(zone, connection(), position: DieGrauenLettering.center())
-    figures = DieGrauenLettering.figures()
+    enter(zone, connection(), position: DieGrauenLettering.stage().center)
+    figures = DieGrauenLettering.figures(DieGrauenLettering.stage())
 
     signal(zone, "grauen")
     assert eventually(fn -> length(positions(zone)) == 150 end, 3_000)
@@ -178,13 +179,13 @@ defmodule BezgelorWorld.Zone.DieGrauenLetteringTest do
     do:
       Instance.scripts(
         zone,
-        {:signal_maps, name, %{gm: player_guid(), position: DieGrauenLettering.center()}}
+        {:signal_maps, name, %{gm: player_guid(), position: DieGrauenLettering.stage().center}}
       )
 
   defp positions(zone) do
-    ids = MapSet.new(DieGrauenLettering.figures(), & &1.creature)
+    ids = MapSet.new(DieGrauenLettering.figures(DieGrauenLettering.stage()), & &1.creature)
 
-    for c <- Instance.creatures_in_range(zone, DieGrauenLettering.center(), 100.0, true),
+    for c <- Instance.creatures_in_range(zone, DieGrauenLettering.stage().center, 100.0, true),
         c.entity.creature_id in ids,
         do: c.entity.position
   end
@@ -204,7 +205,7 @@ defmodule BezgelorWorld.Zone.DieGrauenLetteringTest do
 
   # The camera looks along +Z: right is -X, down is -Z.
   defp picture(spots) do
-    {cx, _, cz} = DieGrauenLettering.center()
+    {cx, _, cz} = DieGrauenLettering.stage().center
 
     dots =
       MapSet.new(spots, fn {x, _, z} ->

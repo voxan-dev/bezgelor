@@ -48,40 +48,48 @@ defmodule BezgelorWorld.Cinematic.DieGrauenLettering do
 
   @impl true
   def build(viewer) do
-    scene =
-      new(duration: @duration, flags: 0x7, cancel: 2)
-      |> start_transition(transition(0, 0x1, 2, 1000, 0, 1000))
-      |> end_transition(transition(@duration - 1000, 0x0, 0, 1000, 0, 1000))
-      |> add_keyframes([
-        %World.ServerCinematicActorVisibility{delay: 1, unit_id: viewer.guid, hide: true},
-        %World.ServerCinematicActorVisibility{delay: 1, unit_id: 0, hide: false},
-        effect(@music, viewer, 0),
-        effect(@gong, viewer, @black_and_white_at),
-        effect(@black_and_white, viewer, @black_and_white_at)
-      ])
-
-    Enum.reduce(@shots, scene, &add_camera(&2, shot(&1)))
+    film(viewer, Script.stage().center, @duration, @shots, [
+      {@music, 0},
+      {@gong, @black_and_white_at},
+      {@black_and_white, @black_and_white_at}
+    ])
   end
 
-  # Until the film ends.
-  defp effect(id, viewer, at),
-    do:
-      visual_effect(id, viewer.guid,
-        delay: at,
-        duration: @duration - at,
-        remove_on_camera_end: true
-      )
+  @doc """
+  A film of the zone as it is, without the viewer: `shots` as `{at, {place, velocity}, {looks at, velocity}}`, each
+  `{right, up, front}` from `center` with the camera looking along +Z, and `effects` as `{visual effect, from}`, on the
+  viewer until the film ends.
+  """
+  def film(viewer, center, duration, shots, effects) do
+    scene =
+      new(duration: duration, flags: 0x7, cancel: 2)
+      |> start_transition(transition(0, 0x1, 2, 1000, 0, 1000))
+      |> end_transition(transition(duration - 1000, 0x0, 0, 1000, 0, 1000))
+      |> add_keyframes([
+        %World.ServerCinematicActorVisibility{delay: 1, unit_id: viewer.guid, hide: true},
+        %World.ServerCinematicActorVisibility{delay: 1, unit_id: 0, hide: false}
+        | for {id, at} <- effects do
+            visual_effect(id, viewer.guid,
+              delay: at,
+              duration: duration - at,
+              remove_on_camera_end: true
+            )
+          end
+      ])
 
-  defp shot({at, {place, velocity}, {looks_at, target_velocity}}) do
+    Enum.reduce(shots, scene, &add_camera(&2, shot(&1, center)))
+  end
+
+  defp shot({at, {place, velocity}, {looks_at, target_velocity}}, center) do
     [
       %World.ServerCinematicCameraPosVel{
         delay: at,
-        position: point(place),
+        position: point(place, center),
         velocity: turned(velocity)
       },
       %World.ServerCinematicCameraPosVel{
         delay: at,
-        position: point(looks_at),
+        position: point(looks_at, center),
         velocity: turned(target_velocity),
         target: true
       }
@@ -89,8 +97,7 @@ defmodule BezgelorWorld.Cinematic.DieGrauenLettering do
     |> camera_transition(at, 0, 0, 0, 0)
   end
 
-  defp point(from_middle) do
-    {x, y, z} = Script.center()
+  defp point(from_middle, {x, y, z}) do
     {dx, dy, dz} = turned(from_middle)
     {x + dx, y + dy, z + dz}
   end

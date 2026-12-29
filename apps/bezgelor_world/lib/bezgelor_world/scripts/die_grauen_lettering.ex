@@ -10,6 +10,9 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   They are creatures of the zone, not actors of the cinematic: an actor can only move along a Spline2 row of the client,
   and the client has none here.
 
+  The same show in the Datascape, with Avatus looking on, is `BezgelorWorld.Scripts.DieGrauenAvatus`: what differs between
+  the two is a stage (`t:stage/0`), and this module does the rest for both.
+
   All of this is designed; nothing like it was on retail. A letter is seven rows, `#` a figure. The words need as many
   figures as the line-up has places (`@files` x `@ranks`).
   """
@@ -17,13 +20,34 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
 
   alias BezgelorWorld.Cinematic.DieGrauenLettering
 
-  # The middle of the words. The floor is flat and bare from z -4254 to -4279 (x 107 to 190), and again behind the
-  # floor strip from -4243 to -4213, where they line up (the client's terrain and the collision of its props).
-  @center {144.0, -890.25, -4266.25}
+  @typedoc """
+  Where the words are written and when:
 
-  # The strip of Eldan circuitry between the two: its edges, seen as `front` (`place/2`), and its height.
-  @strip {-22.7, -21.9, -13.4, -12.6}
-  @strip_height 0.6
+    * `center` - their middle, on the floor
+    * `row` - the distance between two rows of a letter (m); two columns are `dot/0` apart
+    * `line_up` - how far behind the middle the front rank stands (m)
+    * `ledges` - `[{front, height}]`: points on the way there, in front of the middle (m), at which the floor is `height`
+      higher than at the middle
+    * `wildlife` - who is out of the players' sight while the film runs
+    * `film` - the cinematic
+    * `salute_at`, `go_at`, `kneel_at` - when the first of them salutes, runs and kneels (ms into the film)
+  """
+  @type stage :: map()
+
+  # The floor is flat and bare from z -4254 to -4279 (x 107 to 190), and again behind the floor strip from -4243 to
+  # -4213, where they line up (the client's terrain and the collision of its props). The strip of Eldan circuitry between
+  # the two is 0.6 m high. The Jacked Jabbits (46459) live here.
+  @stage %{
+    center: {144.0, -890.25, -4266.25},
+    row: 1.5,
+    line_up: 24.75,
+    ledges: [{-22.7, 0.0}, {-21.9, 0.6}, {-13.4, 0.6}, {-12.6, 0.0}],
+    wildlife: {:creature_id, 46_459},
+    film: DieGrauenLettering,
+    salute_at: 700,
+    go_at: 9_000,
+    kneel_at: 24_000
+  }
 
   @d ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."]
   @i ["###", ".#.", ".#.", ".#.", ".#.", ".#.", "###"]
@@ -45,7 +69,6 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   @file_gap 2.0
   @ranks 10
   @rank_gap 1.45
-  @line_up 24.75
 
   # Each race and sex a player can have, townspeople whose clothes the client picks (Creature2): the front rank from the
   # left. Chua have one sex.
@@ -73,9 +96,6 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   # A rank starts this many figures further along than the one before it, so that the races mix in the letters.
   @rank_shift 4
 
-  # The Jacked Jabbits that live here are out of the players' sight while the film runs.
-  @wildlife {:creature_id, 46_459}
-
   # The speed of all these models' own run (Default_Run), so the feet do not slide.
   @run 8.0
   @salute 30
@@ -85,27 +105,25 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
 
   # From the signal until the cinematic starts: the client loads the figures.
   @load_ms 4_000
-  # From here on in the cinematic's time.
-  @salute_at 700
   @salute_file_ms 520
-  @go_at 9_000
   @rank_ms 450
   @turn_ms 300
-  @kneel_at 24_000
   @kneel_letter_ms 280
 
-  @doc "The middle of the words."
-  def center, do: @center
+  @doc "The stage in Western Grimvault."
+  @spec stage() :: stage()
+  def stage, do: @stage
 
-  @doc "The distance between two dots of a letter (m)."
+  @doc "The distance between two columns of a letter (m)."
   def dot, do: @dot
 
   @doc """
   Every figure: `%{creature:, file:, from:, path:, to:, go_at:, turn_at:, kneel_at:}`, its place in the line-up, the way to its
   place in the words, and when it leaves, turns to the camera and kneels (ms into the cinematic).
   """
-  def figures do
-    dots()
+  @spec figures(stage()) :: [map()]
+  def figures(stage) do
+    dots(stage)
     |> Enum.chunk_every(@files)
     |> Enum.with_index()
     |> Enum.flat_map(fn {dots, rank} ->
@@ -113,54 +131,67 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
       # no two run through each other.
       dots
       |> Enum.sort_by(& &1.right)
-      |> Enum.with_index(&figure(&1, &2, rank))
+      |> Enum.with_index(&figure(stage, &1, &2, rank))
     end)
   end
 
-  defp figure(dot, file, rank) do
-    from = {(file - (@files - 1) / 2) * @file_gap, -(@line_up + rank * @rank_gap)}
-    path = path(from, {dot.right, dot.front})
-    go_at = @go_at + rank * @rank_ms
+  defp figure(stage, dot, file, rank) do
+    from = {(file - (@files - 1) / 2) * @file_gap, -(stage.line_up + rank * @rank_gap)}
+    path = path(stage, from, {dot.right, dot.front})
+    go_at = stage.go_at + rank * @rank_ms
 
     %{
       creature: Enum.at(@figures, rem(file + rank * @rank_shift, length(@figures))),
       file: file,
-      from: place(from, 0.0),
+      from: place(stage, from, 0.0),
       path: path,
       to: List.last(path),
       go_at: go_at,
-      turn_at: go_at + run_ms([place(from, 0.0) | path]),
-      kneel_at: @kneel_at + dot.letter * @kneel_letter_ms
+      turn_at: go_at + run_ms([place(stage, from, 0.0) | path]),
+      kneel_at: stage.kneel_at + dot.letter * @kneel_letter_ms
     }
   end
 
-  @impl true
-  def on_signal("grauen", _data, _ctx) do
-    clear() ++
-      [{:hide_from, :players, @wildlife}] ++
-      Enum.flat_map(Enum.with_index(figures()), fn {figure, i} ->
+  @doc "The show from the start: who is still there from the last one goes, all line up, and the film starts."
+  @spec start(stage()) :: [tuple()]
+  def start(stage) do
+    clear(stage) ++
+      [{:hide_from, :players, stage.wildlife}] ++
+      Enum.flat_map(Enum.with_index(figures(stage)), fn {figure, i} ->
         [
           {:spawn, figure.creature, figure.from,
            tag: {:figure, i}, yaw: 0.0, faction: @neutral, keep_height: true},
           {:set_flags, who(i), %{invulnerable: true, passive: true, stationary: true}},
-          {:timer, {:salute, i}, @load_ms + @salute_at + figure.file * @salute_file_ms},
+          {:timer, {:salute, i}, @load_ms + stage.salute_at + figure.file * @salute_file_ms},
           {:timer, {:go, i}, @load_ms + figure.go_at, figure.path},
           {:timer, {:turn, i}, @load_ms + figure.turn_at, figure.to},
           {:timer, {:kneel, i}, @load_ms + figure.kneel_at}
         ]
       end) ++
       [
-        {:timer, :cinematic, @load_ms},
-        {:timer, :wildlife, @load_ms + DieGrauenLettering.duration_ms()}
+        {:timer, :cinematic, @load_ms, stage.film},
+        {:timer, :wildlife, @load_ms + stage.film.duration_ms(), stage.wildlife}
       ]
   end
 
-  def on_signal("grauen_off", _data, _ctx), do: clear()
+  @doc "All of them away, and the wildlife back in sight."
+  @spec clear(stage()) :: [tuple()]
+  def clear(stage) do
+    [{:cancel_timers}, {:show_to, :players, stage.wildlife}] ++
+      for i <- 0..(@files * @ranks - 1), do: {:despawn, who(i)}
+  end
+
+  @doc "From `start/1` until the film starts (ms)."
+  def load_ms, do: @load_ms
+
+  @impl true
+  def on_signal("grauen", _data, _ctx), do: start(@stage)
+  def on_signal("grauen_off", _data, _ctx), do: clear(@stage)
   def on_signal(_name, _data, _ctx), do: :ok
 
   @impl true
-  def on_timer(:cinematic, _data, _ctx), do: [{:cinematic, :players, DieGrauenLettering}]
-  def on_timer(:wildlife, _data, _ctx), do: [{:show_to, :players, @wildlife}]
+  def on_timer(:cinematic, film, _ctx), do: [{:cinematic, :players, film}]
+  def on_timer(:wildlife, who, _ctx), do: [{:show_to, :players, who}]
   def on_timer({:salute, i}, _data, _ctx), do: [{:emote, who(i), @salute, :silent}]
   def on_timer({:go, i}, path, _ctx), do: [{:move_path, who(i), path, @run}]
 
@@ -169,16 +200,11 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
   def on_timer({:kneel, i}, _data, _ctx),
     do: [{:stand_state, who(i), @kneeling, @kneel, :held}]
 
-  defp clear do
-    [{:cancel_timers}, {:show_to, :players, @wildlife}] ++
-      for i <- 0..(@files * @ranks - 1), do: {:despawn, who(i)}
-  end
-
   defp who(i), do: {:spawned, {:figure, i}}
 
   # Every dot, the row farthest to the front first: `%{right:, front:, letter:}` from the middle of the words. The letters
   # count on through both lines.
-  defp dots do
+  defp dots(stage) do
     height = length(@lines) * @rows + (length(@lines) - 1) * @between
 
     {dots, _letters} =
@@ -194,7 +220,7 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
                   {"#", c} <- Enum.with_index(String.graphemes(row)) do
                 %{
                   right: (column + c - (width - 1) / 2) * @dot,
-                  front: (l * (@rows + @between) + r - (height - 1) / 2) * @dot,
+                  front: (l * (@rows + @between) + r - (height - 1) / 2) * stage.row,
                   letter: n
                 }
               end
@@ -211,27 +237,20 @@ defmodule BezgelorWorld.Scripts.DieGrauenLettering do
 
   defp columns([row | _]), do: String.length(row)
 
-  # Straight there, up onto the strip and down again on the way.
-  defp path({right1, front1}, {right2, front2} = to) do
-    {up1, up2, down1, down2} = @strip
-
+  # Straight there, over the ledges on the way.
+  defp path(stage, {right1, front1}, {right2, front2} = to) do
     over =
-      for {front, height} <- [
-            {up1, 0.0},
-            {up2, @strip_height},
-            {down1, @strip_height},
-            {down2, 0.0}
-          ] do
+      for {front, height} <- stage.ledges do
         right = right1 + (right2 - right1) * (front - front1) / (front2 - front1)
-        place({right, front}, height)
+        place(stage, {right, front}, height)
       end
 
-    over ++ [place(to, 0.0)]
+    over ++ [place(stage, to, 0.0)]
   end
 
   # The camera looks along +Z: right is -X, the front is -Z.
-  defp place({right, front}, height) do
-    {x, y, z} = @center
+  defp place(stage, {right, front}, height) do
+    {x, y, z} = stage.center
     {x - right, y + height, z - front}
   end
 
