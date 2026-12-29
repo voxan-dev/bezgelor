@@ -9636,9 +9636,9 @@
    },
    "name": "Soul Spore",
    "position": [
-    3400.0,
-    -741.5,
-    -3514.0
+    3321.0,
+    -745.5,
+    -3460.0
    ],
    "yaw": 0.0,
    "role": "object",
@@ -9646,7 +9646,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: a place on open ground 24 m from the Gorger ssm-moldwood-19-1, as retail's lay (https://youtu.be/5E-aCD8zy0k?t=1041); which place is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: open ground where the Jabbithole archive saw something stand, 95 m from the nearest Gorger: about as far as the one whose place a community tester gave (124 m), since a Spore is passed on over a distance; which place is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   },
   {
@@ -9656,9 +9656,9 @@
    },
    "name": "Soul Spore",
    "position": [
-    3476.0,
-    -738.5,
-    -3492.0
+    3416.0,
+    -789.5,
+    -3238.0
    ],
    "yaw": 0.0,
    "role": "object",
@@ -9666,7 +9666,7 @@
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess",
-   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: a place on open ground 20 m from the Gorger ssm-moldwood-20-1, as retail's lay (https://youtu.be/5E-aCD8zy0k?t=1041); which place is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Creature2 70947, objective 497 e497 \"Use the Soul Spore on Moldwood Gorgers\" (derived). It came with free-to-play, after the archive: open ground where the Jabbithole archive saw something stand, 124 m from the nearest Gorger: about as far as the one whose place a community tester gave (124 m), since a Spore is passed on over a distance; which place is a guess. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 2
   }
  ],

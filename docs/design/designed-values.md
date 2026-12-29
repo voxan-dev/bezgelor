@@ -25423,7 +25423,8 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   whoever is within 5 m of where it comes down holds it next, for 10 s from then (Pickup Aura 80473, derived), and a Gorger
   within 5 m is destroyed. Its thrower takes up none for 10 s (Residual Spirit Essence 80472, text 687220, derived). Ours
   (guess): it flies to the selected ally, else to the first one within 5 m of the throw's line, up to 40 m, at 10 m/s, else
-  30 m ahead; and one held too long or caught by nobody lies in its place again. The explosion 80475 is not modelled. One lies at (3474, -3351) (reference, the tester), the others on open ground 20 to 24 m from their Gorgers, as retail's lay
+  30 m ahead; and one held too long or caught by nobody lies in its place again. The explosion 80475 is not modelled. One lies at (3474, -3351) (reference, the tester), the others at (3321, -3460) and (3416, -3238), sighted open ground 95 and 124 m from the nearest Gorger, about as far as
+  that one (124 m): a Spore is passed on over a distance. On retail one lay on open ground
   (https://youtu.be/5E-aCD8zy0k?t=1041, the kill counts by https://youtu.be/5E-aCD8zy0k?t=1060); which place is a guess.
   Status: designed.
 - **A Moldwood Gorger stands in place of a prop of the map** (ActivePropId 2348207, 2348199, 2348202:

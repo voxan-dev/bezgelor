@@ -291,8 +291,8 @@ TOTEMS = 8  # objective 499's count (derived)
 # (https://youtu.be/5E-aCD8zy0k?t=1041): the first where the tester put it, the others 20 to 24 m from their Gorgers, where
 # the archive saw a creature walk (guess).
 TESTER_SPORES = {'ssm-moldwood-18-1'}
-SPORES = {'ssm-moldwood-18-1': (3473.88, -771.21, -3351.12), 'ssm-moldwood-19-1': (3400.0, -741.5, -3514.0),
-          'ssm-moldwood-20-1': (3476.0, -738.5, -3492.0)}
+SPORES = {'ssm-moldwood-18-1': (3473.88, -771.21, -3351.12), 'ssm-moldwood-19-1': (3321.0, -745.5, -3460.0),
+          'ssm-moldwood-20-1': (3416.0, -789.5, -3238.0)}
 # A Gorger is drawn with the model of a prop of the map (display 27901, PRP_Strain_Spawner_000), and each sighting is the
 # whole metres of such a prop's place. (prop id, place, yaw in degrees), of Map/TorineDungeon's area files; scale 0.8 (derived).
 GORGER_PROPS = {'ssm-moldwood-18-1': (2348207, (3350.577, -770.68, -3343.347), -93.88),
@@ -536,8 +536,9 @@ def object_spawns(by_name, gorgers):
         x, y, z = SPORES[g['id']]
         placed = g['id'] in TESTER_SPORES
         place = ('the place is %s' % TESTER if placed else
-                 'a place on open ground %.0f m from the Gorger %s, as retail\'s lay (https://youtu.be/5E-aCD8zy0k?t=1041); '
-                 'which place is a guess' % (flat((x, y, z), g['position']), g['id']))
+                 'open ground where the Jabbithole archive saw something stand, %.0f m from the nearest Gorger: about as far as the '
+                 'one whose place a community tester gave (124 m), since a Spore is passed on over a distance; which place is a '
+                 'guess' % min(flat((x, y, z), other['position']) for other in gorgers))
         out.append(phased({
             'id': 'ssm-spore-%d' % (i + 1), 'creature_id': {N: 70947}, 'name': 'Soul Spore',
             'position': [x, y, z], 'yaw': 101.73 if placed else 0.0, 'role': 'object', 'objective': 497,
