@@ -292,7 +292,8 @@ TOTEMS = 8  # objective 499's count (derived)
 # minimap over the zone map (about 5 m), the gaps on it are those of the client's platforms (collision meshes of
 # Map/TorineDungeon). A gap has one orb or a row of two or three (as in the recordings): the first a few metres off the edge and
 # about 3 m under it (a community tester's estimate in the client), in the way of whoever walks or jumps off it, the next ones
-# where the throw of the one before passes (9 to 12 m higher).
+# where the throw of the one before passes (9 to 12 m higher). The three up to the relic holders have
+# 30 m to climb with three throws of 10: they hang where the throws still clear the rim, walking or jumping off.
 RUN_A, RUN_E, RUN_F = '4IhmjnZMPHM', '5E-aCD8zy0k', '0FZhfBwTlug'
 ORBS = [
     (RUN_A, 1342, (4243, -2985, 4243, -3037), [(4, -823)]),
@@ -307,7 +308,7 @@ ORBS = [
     (RUN_E, 2454, (4372, -3502, 4377, -3537), [(11, -811)]),
     (RUN_E, 2464, (4350, -3572, 4307, -3537), [(9, -817), (27, -807)]),
     (RUN_E, 2472, (4302, -3547, 4272, -3572), [(6, -826)]),
-    (RUN_E, 2504, (4258, -3545, 4252, -3492), [(29, -822), (37, -811), (45, -800)]),
+    (RUN_E, 2504, (4258, -3545, 4252, -3492), [(27, -818), (39, -807), (50, -798)]),
     (RUN_A, 1417, (4212, -3177, 4152, -3217), [(8, -811), (26, -801)]),
     (RUN_F, 826, (4184, -3110, 4140, -3100), [(18, -821)]),
     (RUN_A, 1465, (4072, -3157, 4077, -3192), [(5, -832), (15, -821)]),
