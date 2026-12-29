@@ -27,7 +27,7 @@ defmodule BezgelorWorld.Scripts.DieGrauenIce do
     line_up: 8.0,
     ledges: [],
     wildlife: {:creature_id, 31_677},
-    lamps: [{49_497, 0.5, 0.0}, {28_935, 0.17, 0.15}],
+    lamps: [],
     # On the shore, which rises to the left.
     onlookers: [
       %{creature: 62_289, at: {-13.0, -31.0}, height: 1.7, scale: @scale},

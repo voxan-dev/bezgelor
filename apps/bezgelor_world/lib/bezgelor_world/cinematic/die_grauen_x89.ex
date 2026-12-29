@@ -1,8 +1,8 @@
 defmodule BezgelorWorld.Cinematic.DieGrauenX89 do
   @moduledoc """
   The film of `BezgelorWorld.Scripts.DieGrauenX89`: X-89 behind the line-up, along the front rank, the run towards the camera,
-  over the letters as they fill, the lights going on letter by letter, X-89 roaring over them, and the words from high above.
-  The room is as dark as in the fight, and at the end only the words shine, in black and white.
+  over the letters as they fill, the figures kneeling letter by letter, X-89 roaring over them, and the words from high above.
+  The room is as dark as in the fight, and at the end black and white.
 
   Made as `BezgelorWorld.Cinematic.DieGrauenLettering` is.
   """
@@ -38,9 +38,9 @@ defmodule BezgelorWorld.Cinematic.DieGrauenX89 do
     {12_500, {{0.0, 3.0, 27.0}, {0.0, 0.3, 0.3}}, {{0.0, 9.0, -38.0}, {0.0, 0.0, 0.0}}},
     # over the letters as they fill
     {17_000, {{-32.0, 7.0, 24.0}, {5.0, 0.4, 0.0}}, {{-21.0, 0.5, 2.0}, {5.0, 0.0, 0.0}}},
-    # the lights go on, letter by letter
+    # they kneel, letter by letter
     {23_000, {{-18.0, 52.0, 46.0}, {3.0, 1.0, 0.0}}, {{-2.0, 0.0, 0.0}, {0.34, 0.0, 0.0}}},
-    # X-89 over the shining words
+    # X-89 over the words
     {29_000, {{0.0, 22.0, 62.0}, {0.0, 0.8, -0.8}}, {{0.0, 7.0, -38.0}, {0.0, 0.0, 0.0}}},
     # and the words from high above, to the end
     {34_000, {{0.0, 64.0, 30.0}, {0.0, 0.3, 0.0}}, {{0.0, 0.0, -1.5}, {0.0, 0.0, 0.0}}}

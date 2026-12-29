@@ -15,7 +15,7 @@ defmodule BezgelorWorld.Zone.DieGrauenBossRoomsTest do
   @lamps [49_497, 28_935]
 
   for {script, world, onlooker, count} <- [
-        {DieGrauenX89, 1462, 78_107, 1},
+        {DieGrauenX89, 1462, 37_969, 1},
         {DieGrauenIce, 1333, 62_289, 2}
       ] do
     describe inspect(script) do
@@ -93,7 +93,7 @@ defmodule BezgelorWorld.Zone.DieGrauenBossRoomsTest do
         for %{to: to} <- figures,
             do: assert(Enum.any?(now, &(apart(&1, to) < 0.2)), "nobody at #{inspect(to)}")
 
-        assert length(positions(zone, center, @lamps)) == 300
+        assert positions(zone, center, @lamps) == []
 
         posed = for {:server_entity_stand_state, <<guid::little-32, _::binary>>} <- sent, do: guid
         assert length(Enum.uniq(posed)) == 150 + count

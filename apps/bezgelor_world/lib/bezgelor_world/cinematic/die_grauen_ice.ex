@@ -1,8 +1,8 @@
 defmodule BezgelorWorld.Cinematic.DieGrauenIce do
   @moduledoc """
   The film of `BezgelorWorld.Scripts.DieGrauenIce`: the two Avalanches behind the line-up, along the front rank, the run towards
-  the camera, over the letters as they fill, the lights going on letter by letter in the dusk, the Avalanches roaring over
-  them, and the words from high above. There it turns black and white and dark, and only the words shine.
+  the camera, over the letters as they fill, the figures kneeling letter by letter in the dusk, the Avalanches roaring over
+  them, and the words from high above. There it turns black and white and dark.
 
   Made as `BezgelorWorld.Cinematic.DieGrauenLettering` is.
   """
@@ -18,7 +18,7 @@ defmodule BezgelorWorld.Cinematic.DieGrauenIce do
   @shout 42_468
   @shout_at 30_000
 
-  # WorldSky 505 (Dungeon_Datascape_BW_Corrupt_Dark.sky), from the shot of the lights on.
+  # WorldSky 505 (Dungeon_Datascape_BW_Corrupt_Dark.sky), from the shot in which they kneel.
   @dusk 33_248
   @dusk_at 23_000
 
@@ -39,9 +39,9 @@ defmodule BezgelorWorld.Cinematic.DieGrauenIce do
     {12_500, {{0.0, 3.0, 27.0}, {0.0, 0.3, 0.3}}, {{0.0, 8.0, -31.0}, {0.0, 0.0, 0.0}}},
     # over the letters as they fill
     {17_000, {{-32.0, 7.0, 24.0}, {5.0, 0.4, 0.0}}, {{-21.0, 0.5, 2.0}, {5.0, 0.0, 0.0}}},
-    # the lights go on, letter by letter
+    # they kneel, letter by letter
     {23_000, {{-18.0, 52.0, 46.0}, {3.0, 1.0, 0.0}}, {{-2.0, 0.0, 0.0}, {0.34, 0.0, 0.0}}},
-    # the Avalanches over the shining words
+    # the Avalanches over the words
     {29_000, {{0.0, 22.0, 60.0}, {0.0, 0.8, -0.8}}, {{0.0, 5.0, -31.0}, {0.0, 0.0, 0.0}}},
     # and the words from high above, to the end
     {34_000, {{0.0, 64.0, 30.0}, {0.0, 0.3, 0.0}}, {{0.0, 0.0, -1.5}, {0.0, 0.0, 0.0}}}

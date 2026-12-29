@@ -6,7 +6,9 @@ defmodule BezgelorWorld.Scripts.DieGrauenX89 do
   `/c script signal grauen` on the platforms starts it over, `grauen_off` ends it. Stand at their edge: the boss is in the
   middle, and fights who comes near.
 
-  The onlooker is the unused "Strain Mauler" (Creature2 78107: the boss's model, with no fight), made friendly and larger.
+  The onlooker is a Strain Mauler of Grimvault (Creature2 37969: the boss's model), made friendly and larger. (The unused
+  Strain Mauler 78107 has the model too, but in a client test the client left the world with "Failure handling network
+  message", 610: ServerEntityCreate, each time this show stood there.)
   The boss (49198) is out of the players' sight meanwhile and is not changed.
 
   All of this is designed; nothing like it was on retail.
@@ -25,9 +27,9 @@ defmodule BezgelorWorld.Scripts.DieGrauenX89 do
     line_up: 8.0,
     ledges: [],
     wildlife: {:creature_id, 49_198},
-    lamps: [{49_497, 0.5, 0.0}, {28_935, 0.17, 0.15}],
+    lamps: [],
     # The model is 9.3 m high; the boss has it at twice that.
-    onlookers: [%{creature: 78_107, at: {0.0, -38.0}, height: 0.0, scale: 2.5}],
+    onlookers: [%{creature: 37_969, at: {0.0, -38.0}, height: 0.0, scale: 2.5}],
     calls: [1_000, Film.shout_at()],
     # In Strain_Mauler.m3.
     call_ms: 1_000,
