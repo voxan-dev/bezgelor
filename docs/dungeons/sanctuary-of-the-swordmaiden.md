@@ -346,7 +346,7 @@ Public event 202 "Spiritual Revival" (type 11, zone 1348, parent event 166):
   (reference, [W]; mover creature 40769, derived). Veteran final phase below 30%:
   walls from all 4 sides (reference, [W]).
 - Challenge 2384 "The Fire and the Dark": nobody hit by Molten Waves; 1503: dodge
-  the Torine Totems of Flame (derived).
+  the Torine Totems of Flame (derived): they breathe fire in a cone and turn once in 10 s all the time.
 
 | Ability | Spell4 | Telegraph | Timing | Effects (coeff N/V) | Client description | Label |
 |---|---|---|---|---|---|---|
@@ -755,7 +755,7 @@ choices: `docs/design/designed-values.md`, "Sanctuary of the Swordmaiden").
 | Minibosses | 7 kits with their objectives (493, 494, 500, 504, 629, 639, 1366) |
 | Trash | 28 kits plus 9 Spiritual Revival copies, interrupt armor from the guides, optional-objective creatures added to reach the counts |
 | Spiritual Revival | event 202: the Echo, four waves, the buffs, the totems; challenge 2212; when it ends her door opens and Selene walks to her room (662) |
-| Patrols | 35 packs, the Lifeweaver Guardian and Dareia walk the client's Spline2 ways of the map (which kinds: the sightings along each way) |
+| Patrols | 34 packs, the Lifeweaver Guardian and Dareia walk the client's Spline2 ways of the map (which kinds: the sightings along each way) |
 | Datacubes | the five datacubes and six journals of the dungeon, on their retail sightings |
 | Walls and doors | the boss rooms' walls stand open and shut for the fight; the twelve vine doors open along the way of the drawn wing, those into the middle of the map on normal only once Ondu is down (when each opens: guess) |
 | Air orbs | 28 orbs (43514) over 17 gaps between the hub's platforms throw a player on foot 25 m along their facing, 10 m up (Spell4 43331); where a gap needs more, a second or third one hangs in the throw's way. Places from three recordings' minimaps, about 5 m; the first of a gap hangs about 3 m under the edge. Who falls between the platforms dies at y -870. The third relic takes the orbs away; the dead then wake beside the relic holders (before it, with Ondu down, at the terrace's side of the middle) |

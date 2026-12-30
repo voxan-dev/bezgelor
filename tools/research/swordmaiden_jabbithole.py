@@ -103,8 +103,6 @@ PACKS = [
     # Lifeweaver Terrace.
     ('ssm-terrace-1', HUB, 4217, -2868, BIN, []),
     ('ssm-terrace-2', HUB, 4097, -2765, BIN, [INI]),
-    ('ssm-terrace-9', HUB, 4361, -2859, SPI, []),
-    ('ssm-terrace-10', HUB, 4296, -2843, SPI, []),
     ('ssm-terrace-12', HUB, 4335, -2613, SPI, []),
     ('ssm-terrace-13', HUB, 4244, -2534, SPI, []),
 ]
@@ -140,7 +138,6 @@ PATROLS = [
     ('ssm-moldwood-9', MOLDWOOD, 13324, TAC, [SLA], True),
     ('ssm-moldwood-24', MOLDWOOD, 13325, TAC, [SLA], True),
     ('ssm-moldwood-25', MOLDWOOD, 16892, SPI, [SPI, SPI], True),
-    ('ssm-temple-10', TEMPLE, 13340, DEA, [PRE, PRE], True),
     ('ssm-temple-2', TEMPLE, 12423, HIV, [SWA], False),
     ('ssm-temple-25', TEMPLE, 12426, DEA, [PRE, PRE], False),
     ('ssm-terrace-14', TEMPLE, 16914, SPI, [SPI, SPI], True),
@@ -179,6 +176,14 @@ def two(name, x, y, z, yaw):
     """Two of a kind side by side, 2 m to each side of the place (the distance is a guess)."""
     a = math.radians(yaw)
     return [(name, round(x + s * math.cos(a), 2), y, round(z - s * math.sin(a), 2), yaw) for s in (2.0, -2.0)]
+
+
+def wasps(x, y, z, yaw):
+    """A Hive Defender and three Swarmers, as the Temple's other groups of four Deathstings: he on the place, two of them
+    beside him as in `three`, the last 6 m behind (the tester named four; who stands where is a guess)."""
+    a = math.radians(yaw)
+    return [(HIV, x, y, z, yaw)] + three(SWA, x, y, z, yaw)[1:] + [
+        (SWA, round(x + 6 * math.sin(a), 2), y, round(z + 6 * math.cos(a), 2), yaw)]
 
 
 TESTER_PLACES = [
@@ -227,6 +232,13 @@ TESTER_PLACES = [
     ('ssm-moldwood-34', MOLDWOOD, three(CRA, 3666.77, -804.65, -3276.73, 126.03)),
     ('ssm-moldwood-35', MOLDWOOD, three(CRA, 3570.35, -805.79, -3148.24, 108.65)),
     ('ssm-moldwood-17', MOLDWOOD, [(COR, 3483.89, -736.70, -3572.59, -63.22)]),
+    # The Temple, and on from it to the Lifeweaver Terrace.
+    ('ssm-temple-10', TEMPLE, trio(4614.05, -807.14, -3582.46, 145.95, DEA, PRE)),
+    ('ssm-temple-19', TEMPLE, [(SWA, 4810.05, -788.02, -3163.47, 156.20)]),
+    ('ssm-temple-26', TEMPLE, wasps(4702.45, -804.32, -2998.29, -127.49)),
+    ('ssm-terrace-21', TEMPLE, three(SPI, 4537.33, -802.93, -2891.92, 106.73)),
+    ('ssm-terrace-22', TEMPLE, three(SPI, 4487.73, -805.10, -2923.49, 60.75)),
+    ('ssm-terrace-10', HUB, three(SPI, 4296.58, -803.01, -2835.01, 90.51)),
 ]
 # A Battlemaiden or a Lifesinger, by lot (the map script): both stand in phase EITHER, which no event phase brings.
 EITHER = 4
@@ -384,9 +396,9 @@ VIDEO_PLACES = [
     # Around the Demon's court.
     ('ssm-temple-4', 180.0, NAMED, 'the name plates read Swarmers (%s) and a Hive Defender (%s)' % (RUN_D % 494, RUN_C % 576),
      [(HIV, 4803, -796.3, -3280), (SWA, 4788, -796.6, -3297), (SWA, 4787, -796.6, -3275), (SWA, 4792, -796.9, -3277)]),
+    # (its fourth, further south, is a community tester's: TESTER_PLACES)
     ('ssm-temple-19', 180.0, GUESSED, 'the kinds are those of the sightings 25 to 45 m off',
      [(HIV, 4787, -788.5, -3224), (SWA, 4782, -788.2, -3197), (SWA, 4798, -788.4, -3197)]),
-    (None, 180.0, GUESSED, 'the kind is that of the other lone dots, all Elder Priestesses', [(PRI, 4811, -788.1, -3163)]),
     (None, 0.0, NEAR, 'an Elder Priestess was sighted 10 m off', [(PRI, 4777, -787.2, -3429)]),
     (None, 0.0, GUESSED, 'the kind is that of the other lone dots, all Elder Priestesses', [(PRI, 4863, -795.2, -3373)]),
     ('ssm-temple-20', 0.0, NEAR, 'Swarmers and Hive Defenders were sighted within 30 m',
@@ -518,7 +530,8 @@ def tester_spawns():
 
     out = []
     for n, (pack, phase, members) in enumerate(TESTER_PLACES):
-        first = 2 if pack == 'ssm-moldwood-17' else 1  # (its first Corruptor stands on a sighting)
+        # (those before them stand on a sighting, and on dots of a recording's minimap)
+        first = {'ssm-moldwood-17': 2, 'ssm-temple-19': 4}.get(pack, 1)
         for i, (name, x, y, z, yaw) in enumerate(members):
             out.append(spawn('%s-%d' % (pack, i + first) if pack else 'ssm-single-%d' % (n + 1), name, (x, y, z), yaw, pack,
                              'The kind and the place: %s%s.' % (TESTER, '; the pack pulls together' if pack else ''), phase))

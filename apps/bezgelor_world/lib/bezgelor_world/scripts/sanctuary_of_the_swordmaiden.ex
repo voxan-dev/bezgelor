@@ -17,7 +17,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
       Blood, Ondu Body, Skash Spirit, Rayna Mind); activating one is objective 481
       (a run has three), the holder in the hub takes them (482);
       a teleporter pad (71112..71114) appears where a wing boss fell and takes
-      the player back to the hub (on normal, whose hub is shut until Ondu is down, the first use of Skash's or Rayna's opens its way to the terrace);
+      the player out of the room, to the wing's side of the vine door into the middle (its own activation spell);
     * the **Spiritual Revival** (event 202): placing the relics starts it; speaking
       to Selene's Echo begins four waves of the Revival (holdout creatures),
       each as the one before it is down; a wave still standing after 50 s
@@ -133,7 +133,6 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
   @challenges [1503, 1504, 1506, 2212, 2383, 2384, 2385, 2386, 2387]
 
   @resonance_limit 25
-  @hub_location 32_019
 
   # A pack pulls together: how often it is looked whether one of it fights (as in the Ruins of Kel Voreth).
   @link_poll_ms 500
@@ -194,7 +193,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     moldwood_terrace: [{2_368_471, {3845.5, -804.8, -3145.3}}, {2_368_469, {4047.4, -804.7, -2904.1}}],
     temple_terrace: [{2_368_644, {4689.4, -805.9, -3141.6}}, {2_368_468, {4400.0, -802.4, -2871.4}}]
   }
-  # The ways a stage opens. The hub is open to the wing from the way on: a teleporter pad brings the group there.
+  # The ways a stage opens. The hub is open to the wing from the way on: a teleporter pad brings the group before its door.
   @ways %{
     moldwood: %{way: [:approach_hub, :approach_moldwood, :moldwood_hub], terrace: [:moldwood_terrace, :terrace_hub]},
     temple: %{way: [:approach_hub, :approach_temple, :temple_hub], terrace: [:temple_terrace, :terrace_hub]}
@@ -214,7 +213,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     "skash" => {3581.77, -727.21, -3552.24},
     "rayna" => {5042.46, -758.09, -3286.36}
   }
-  # Teleportation Pads: Creature2 71112..71114 "Wing 02..04" (derived); which wing each is, is a guess.
+  # Teleportation Pads: Creature2 71112..71114 "Wing 02..04" (derived). Each one's activation spell (81569..81571) teleports the
+  # player to WorldLocation2 34429, 34430 and 34431, which lie before the vine doors from the Moldwood, the terrace and the
+  # Temple into the middle: that is which wing each is (derived), and nobody needs a door opened to go on from there.
   @pads %{"skash" => 71_112, "ondu" => 71_113, "rayna" => 71_114}
   @pad_ids Map.values(@pads)
   # WorldLocation2 23360, 23361 and 23362, the other unnamed anchor beside each wing boss (derived; that they are the pads' is a guess).
@@ -1073,9 +1074,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
         end
 
       unit.creature_id in @pad_ids ->
-        # (normal's hub is shut: who comes there from a wing boss could not go on to the terrace)
-        on = if unit.creature_id == @pads["ondu"], do: [], else: [{:door, {:spawned, {:way, :terrace_hub}}, :open}]
-        [{:teleport, player.guid, {:world_location, @hub_location}} | on]
+        # (its own activation spell takes the player there, `@pads`)
+        :ok
 
       unit.creature_id == @spore ->
         pick_up(player, unit, state, ctx)

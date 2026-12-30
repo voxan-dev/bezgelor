@@ -227,9 +227,9 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       temple = Enum.filter(doc()["spawns"], &String.starts_with?(&1["id"], "ssm-temple-"))
       packs = temple |> Enum.filter(& &1["pack"]) |> Enum.group_by(& &1["pack"], &String.replace(&1["name"], "Corrupted ", ""))
 
-      for id <- [1, 22], do: assert(Enum.sort(packs["ssm-temple-#{id}"]) == ["Deathbringer", "Predator", "Predator"])
+      for id <- [1, 10, 22], do: assert(Enum.sort(packs["ssm-temple-#{id}"]) == ["Deathbringer", "Predator", "Predator"])
 
-      for id <- [3, 4, 16, 17, 20, 21] do
+      for id <- [3, 4, 16, 17, 19, 20, 21, 26] do
         assert Enum.sort(packs["ssm-temple-#{id}"]) == ["Deathsting Hive Defender" | List.duplicate("Deathsting Swarmer", 3)]
       end
 
@@ -981,6 +981,69 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert script_errors(zone) == []
     end
 
+    test "a Totem of Flame breathes fire out of any fight, turning once in 10 s; it burns who stands in its cone and ends with it" do
+      script = BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.FlameTotem
+      zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [43_173], script, nil}])
+      assert [{^script, _}] = Registry.lookup(:creature, 43_173)
+      at = {4980.0, -780.5, -3469.0}
+      Instance.scripts(zone, {:signal_maps, :spawn, {43_173, at, 50}})
+      totem = hd(eventually(fn -> with([] <- creatures_of(zone, 43_173, at, 1.0), do: nil) end, 3_000)).entity.guid
+      # one on each side of it, 6 m off, and one past its 15 m
+      [north, south, far] =
+        for {id, dz} <- [{101, -6.0}, {102, 6.0}, {103, -25.0}],
+            do: join(zone, id: id, position: {4980.0, -780.5, -3469.0 + dz}, health: 1_000_000)
+
+      health = fn guid -> Instance.get_entity(zone, guid) |> elem(1) |> Map.get(:health) end
+
+      # (a whole turn is 10 s)
+      assert eventually(fn -> health.(north) < 1_000_000 end, 11_000), "the fire comes round"
+      assert eventually(fn -> health.(south) < 1_000_000 end, 11_000), "and to the other side"
+      assert health.(far) == 1_000_000
+      casts = for {_, {:cast, :self, 43_610, _, _}} <- actions(zone), do: 1
+      assert length(casts) <= 1, "one cast, held on"
+      steps = for {_, {:turn, :self, radians, 500}} <- actions(zone), do: radians
+      assert steps != [] and Enum.all?(steps, &(abs(&1 - 2 * :math.pi() / 20) < 0.001))
+
+      damage(zone, totem, north, 100_000_000)
+      assert eventually(fn -> with(%{ai: %{state: :dead}} <- Instance.get_creature(zone, totem), do: true, else: (nil -> true; _ -> false)) end, 3_000)
+      Process.sleep(600)
+      left = {health.(north), health.(south)}
+      Process.sleep(10_500)
+      assert {health.(north), health.(south)} == left, "it burns nobody any more"
+      assert script_errors(zone) == []
+    end
+
+    test "in the dungeon a Totem of Flame burns players though it is no foe; one who destroys it puts the fire out" do
+      zone =
+        start_zone(
+          world_id: 1271,
+          instance_id: 910_000 + System.unique_integer([:positive]),
+          scripts: [
+            {:map, :all, Spawner, nil},
+            {:map, :all, Dungeon, nil},
+            {:public_event, [166], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Event, nil},
+            {:creature, [43_173], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.FlameTotem, nil}
+          ],
+          instance: %{kind: :dungeon, owner: nil, difficulty: 0, defeated: []}
+        )
+
+      assert eventually(fn -> dungeon_state(zone) != nil end, 5_000)
+      Instance.scripts(zone, {:signal_maps, "wing_temple", nil})
+      down(zone, "shallaos")
+      %{"position" => [x, y, z]} = Enum.find(doc()["spawns"], &(&1["id"] == "ssm-totem-3"))
+      totem = hd(eventually(fn -> with([] <- creatures_of(zone, 43_173, {x, y, z}, 3.0), do: nil) end, 5_000)).entity.guid
+      player = join(zone, position: {x, y, z - 4.0}, health: 1_000_000)
+      health = fn -> Instance.get_entity(zone, player) |> elem(1) |> Map.get(:health) end
+      assert eventually(fn -> health.() < 1_000_000 end, 12_000), "burnt"
+      Instance.activate_unit(zone, player, totem)
+      gone? = fn -> with(%{ai: %{state: :dead}} <- Instance.get_creature(zone, totem), do: true, else: (nil -> true; _ -> false)) end
+      assert eventually(gone?, 12_000), "destroyed: #{inspect(Instance.get_creature(zone, totem), limit: 60)}"
+      left = health.()
+      Process.sleep(10_500)
+      assert health.() >= left
+      assert script_errors(zone) == []
+    end
+
     test "the eleven datacubes and journals are the dungeon's lore" do
       cubes = for %{"id" => "ssm-datacube-" <> _, "creature_id" => %{"normal" => id}} <- doc()["spawns"], do: id
       assert length(cubes) == 11
@@ -995,7 +1058,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       pack = fn id -> for %{"pack" => ^id} = s <- spawns, do: s["creature_id"]["normal"] end
       assert pack.("ssm-moldwood-31") == [30_208, 30_208]
       assert pack.("ssm-terrace-17") == [28_795, 28_665, 28_665]
-      for {id, n} <- [{"ssm-terrace-18", 3}, {"ssm-terrace-19", 2}, {"ssm-terrace-20", 3}], do: assert(pack.(id) == List.duplicate(28_801, n))
+      for {id, n} <- [{"ssm-terrace-18", 3}, {"ssm-terrace-19", 2}, {"ssm-terrace-20", 3}, {"ssm-terrace-10", 3}, {"ssm-terrace-21", 3}, {"ssm-terrace-22", 3}], do: assert(pack.(id) == List.duplicate(28_801, n))
     end
 
     test "every patrol of the data stands on its way" do
@@ -1049,7 +1112,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       end
     end
 
-    test "normal: the ways into the middle of the map stay shut until Ondu is down; Skash's pad leads there and its use opens the way on to the terrace" do
+    test "normal: the ways into the middle of the map stay shut until Ondu is down; Skash's pad brings him before them and opens none" do
       zone = dungeon_zone(0, :moldwood)
       open? = fn way -> Enum.all?(door_states(zone, {:way, way}), &(&1 == :open)) end
       hub = [:approach_hub, :moldwood_hub, :temple_hub, :terrace_hub]
@@ -1066,7 +1129,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       player = join(zone, position: {3590.0, -727.0, -3545.0})
       pad = hd(creatures_of(zone, 71_112, {3590.63, -727.37, -3545.5}, 3.0)).entity.guid
       trigger(zone, "SanctuaryOfTheSwordmaiden", :on_activate, [%{guid: player, name: "p"}, %{guid: pad, creature_id: 71_112, position: {3590.6, -727.4, -3545.5}}, :activate])
-      assert eventually(fn -> Enum.filter(hub, open?) == [:terrace_hub] end, 3_000)
+      Process.sleep(300)
+      refute Enum.any?(hub, open?)
       down(zone, "ondu")
       assert eventually(fn -> creature_count(zone, 71_113, {4033.42, -772.88, -2521.22}, 3.0) == 1 end, 3_000), "Ondu's pad"
       assert eventually(fn -> Enum.filter(hub, open?) == [:approach_hub, :moldwood_hub, :terrace_hub] end, 3_000), "the middle opens"
@@ -1169,7 +1233,6 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       pad = hd(creatures_of(zone, 71_113, {4039.0, -773.0, -2550.0}, 50.0)).entity.guid
       relic = hd(creatures_of(zone, 28_638, {4033.0, -773.0, -2550.0}, 50.0)).entity.guid
       trigger(zone, "SanctuaryOfTheSwordmaiden", :on_activate, [%{guid: player, name: "p"}, %{guid: pad, creature_id: 71_113, position: {0.0, 0.0, 0.0}}, :activate])
-      assert_action(zone, {:teleport, ^player, {:world_location, 32_019}})
       trigger(zone, "SanctuaryOfTheSwordmaiden", :on_activate, [%{guid: player, name: "p"}, %{guid: relic, creature_id: 28_638, position: {0.0, 0.0, 0.0}}, :activate])
       assert eventually(fn -> creatures_of(zone, 28_638, {4033.0, -773.0, -2550.0}, 50.0) == [] end, 3_000), "the relic is taken"
     end

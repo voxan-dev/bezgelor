@@ -205,6 +205,68 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.TrashChime do
   end
 end
 
+defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.FlameTotem do
+  @moduledoc """
+  The Torine Totems of Flame (43173) in the Temple of the Life-Speaker: from the start they breathe fire and turn round and
+  round, out of any fight (retail videos: https://youtu.be/GraHN30eqZ8?t=533, https://youtu.be/nH_xsLjS108?t=538).
+
+  The fire is Righteous Fire (43610, derived): a cone of 15 m and 35 degrees whose Damage row ticks every 0.5 s until it is
+  removed. Its Proxy, Bring Forth the Flames (43608), is a ForcedMove of no distance (kind 5) that turns the totem dataBits08
+  times in dataBits03 ms: 18,000 turns in 180,000 s, one in 10 s (the reading of Gromka's totems in Protogames Academy; the
+  videos show about that). Which way round, and that all turn the same way, is a guess, and so is the place each starts from
+  (its spawn's facing).
+
+  The cone is cast once and held on, its damage where the totem then faces, as Gromka's; the script turns the totem a
+  step every half second, so the ForcedMove row itself moves nothing (`scripted_moves`). It is lit when a player first
+  comes near, and ends with the totem (objective 499 destroys it).
+  """
+  use BezgelorWorld.Script, creature: 43_173
+
+  alias BezgelorWorld.Script.{Context, SpellRows}
+
+  @righteous_fire 43_610
+  @turning 43_608
+  @forced_move 3
+  @tick_ms 500
+  @near 120.0
+  @idle_ms 1_000
+
+  @impl true
+  def on_load(_ctx), do: {[], %{lit: false}}
+
+  @impl true
+  def on_add_to_map(_ctx) do
+    [
+      {:set_flags, :self, %{passive: true, stationary: true, scripted_moves: [@turning]}},
+      {:auto_attack, :self, false},
+      {:timer, :burn, @idle_ms}
+    ]
+  end
+
+  @impl true
+  def on_timer(:burn, _data, ctx) do
+    me = Context.owner(ctx)
+
+    cond do
+      # (destroyed: it dies or is gone)
+      not match?(%{alive?: true}, me) ->
+        :ok
+
+      Context.players_in_range(ctx, me.position, @near) == [] ->
+        [{:timer, :burn, @idle_ms}]
+
+      true ->
+        light = if ctx.state.lit, do: [], else: [{:cast, :self, @righteous_fire, :self, repeat_ms: @tick_ms, quiet_repeats: true}]
+        {light ++ [{:turn, :self, step(), @tick_ms}, {:timer, :burn, @tick_ms}], %{ctx.state | lit: true}}
+    end
+  end
+
+  defp step do
+    [%{dataBits03: ms} = row | _] = SpellRows.rows(@turning, @forced_move)
+    2 * :math.pi() * SpellRows.float(row[:dataBits08]) * @tick_ms / ms
+  end
+end
+
 defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.ReverberationUnit do
   @moduledoc """
   A shrine's Reverberation unit (40434): casts the cone wave (42042: 28 m, 60 degrees, a

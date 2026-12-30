@@ -4140,44 +4140,6 @@
    "basis": "Pack at (4097, -2765), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15662. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
   },
   {
-   "id": "ssm-terrace-9-1",
-   "creature_id": {
-    "normal": 28801,
-    "veteran": 28829
-   },
-   "name": "Corrupted Terrorantula",
-   "position": [
-    4355.0,
-    -806.5,
-    -2864.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-terrace-9",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4361, -2859), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15664. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
-   "id": "ssm-terrace-10-1",
-   "creature_id": {
-    "normal": 28801,
-    "veteran": 28829
-   },
-   "name": "Corrupted Terrorantula",
-   "position": [
-    4293.0,
-    -803.5,
-    -2843.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-terrace-10",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4296, -2843), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15664. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
-  },
-  {
    "id": "ssm-terrace-12-1",
    "creature_id": {
     "normal": 28801,
@@ -4781,25 +4743,6 @@
    },
    "name": "Corrupted Elder Priestess",
    "position": [
-    4811.0,
-    -788.1,
-    -3163.0
-   ],
-   "yaw": 180.0,
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the kind is that of the other lone dots, all Elder Priestesses. Where it faces is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-lone-4",
-   "creature_id": {
-    "normal": 29222,
-    "veteran": 29223
-   },
-   "name": "Corrupted Elder Priestess",
-   "position": [
     4777.0,
     -787.2,
     -3429.0
@@ -4812,7 +4755,7 @@
    "phase": 3
   },
   {
-   "id": "ssm-temple-lone-5",
+   "id": "ssm-temple-lone-4",
    "creature_id": {
     "normal": 29222,
     "veteran": 29223
@@ -5231,7 +5174,7 @@
    "phase": 3
   },
   {
-   "id": "ssm-temple-lone-6",
+   "id": "ssm-temple-lone-5",
    "creature_id": {
     "normal": 29222,
     "veteran": 29223
@@ -7076,106 +7019,6 @@
    "phase": 2
   },
   {
-   "id": "ssm-temple-10-1",
-   "creature_id": {
-    "normal": 29303,
-    "veteran": 29304
-   },
-   "name": "Corrupted Deathbringer",
-   "position": [
-    4461.58,
-    -808.52,
-    -3729.55
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-10",
-   "spline": {
-    "id": 13340,
-    "mode": 8,
-    "speed": 3.0,
-    "from": [
-     4461.58,
-     -808.52,
-     -3729.55
-    ]
-   },
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 13340 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-10-2",
-   "creature_id": {
-    "normal": 41214,
-    "veteran": 41215
-   },
-   "name": "Corrupted Predator",
-   "position": [
-    4463.89,
-    -808.52,
-    -3732.82
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-10",
-   "spline": {
-    "id": 13340,
-    "mode": 8,
-    "speed": 3.0,
-    "from": [
-     4461.58,
-     -808.52,
-     -3729.55
-    ],
-    "formation": [
-     -4.0,
-     0.0,
-     0.0
-    ]
-   },
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 13340 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-10-3",
-   "creature_id": {
-    "normal": 41214,
-    "veteran": 41215
-   },
-   "name": "Corrupted Predator",
-   "position": [
-    4459.27,
-    -808.52,
-    -3726.28
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-10",
-   "spline": {
-    "id": 13340,
-    "mode": 8,
-    "speed": 3.0,
-    "from": [
-     4461.58,
-     -808.52,
-     -3729.55
-    ],
-    "formation": [
-     4.0,
-     0.0,
-     0.0
-    ]
-   },
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 13340 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
    "id": "ssm-temple-2-1",
    "creature_id": {
     "normal": 29251,
@@ -8939,6 +8782,343 @@
    "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Moldwood Corruption. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "pack": "ssm-moldwood-17",
    "phase": 2
+  },
+  {
+   "id": "ssm-temple-10-1",
+   "creature_id": {
+    "normal": 29303,
+    "veteran": 29304
+   },
+   "name": "Corrupted Deathbringer",
+   "position": [
+    4614.05,
+    -807.14,
+    -3582.46
+   ],
+   "yaw": 145.95,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-10",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-10-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4609.91,
+    -807.14,
+    -3585.26
+   ],
+   "yaw": 145.95,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-10",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-10-3",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4618.19,
+    -807.14,
+    -3579.66
+   ],
+   "yaw": 145.95,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-10",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-19-4",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4810.05,
+    -788.02,
+    -3163.47
+   ],
+   "yaw": 156.2,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-19",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-26-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4702.45,
+    -804.32,
+    -2998.29
+   ],
+   "yaw": -127.49,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-26",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-26-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4697.64,
+    -804.32,
+    -2996.94
+   ],
+   "yaw": -127.49,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-26",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-26-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4702.5,
+    -804.32,
+    -3003.29
+   ],
+   "yaw": -127.49,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-26",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-26-4",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4697.69,
+    -804.32,
+    -3001.94
+   ],
+   "yaw": -127.49,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-26",
+   "phase": 3
+  },
+  {
+   "id": "ssm-terrace-21-1",
+   "creature_id": {
+    "normal": 28801,
+    "veteran": 28829
+   },
+   "name": "Corrupted Terrorantula",
+   "position": [
+    4537.33,
+    -802.93,
+    -2891.92
+   ],
+   "yaw": 106.73,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-terrace-21",
+   "phase": 3
+  },
+  {
+   "id": "ssm-terrace-21-2",
+   "creature_id": {
+    "normal": 28801,
+    "veteran": 28829
+   },
+   "name": "Corrupted Terrorantula",
+   "position": [
+    4539.05,
+    -802.93,
+    -2896.61
+   ],
+   "yaw": 106.73,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-terrace-21",
+   "phase": 3
+  },
+  {
+   "id": "ssm-terrace-21-3",
+   "creature_id": {
+    "normal": 28801,
+    "veteran": 28829
+   },
+   "name": "Corrupted Terrorantula",
+   "position": [
+    4541.35,
+    -802.93,
+    -2888.95
+   ],
+   "yaw": 106.73,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-terrace-21",
+   "phase": 3
+  },
+  {
+   "id": "ssm-terrace-22-1",
+   "creature_id": {
+    "normal": 28801,
+    "veteran": 28829
+   },
+   "name": "Corrupted Terrorantula",
+   "position": [
+    4487.73,
+    -805.1,
+    -2923.49
+   ],
+   "yaw": 60.75,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-terrace-22",
+   "phase": 3
+  },
+  {
+   "id": "ssm-terrace-22-2",
+   "creature_id": {
+    "normal": 28801,
+    "veteran": 28829
+   },
+   "name": "Corrupted Terrorantula",
+   "position": [
+    4492.3,
+    -805.1,
+    -2925.51
+   ],
+   "yaw": 60.75,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-terrace-22",
+   "phase": 3
+  },
+  {
+   "id": "ssm-terrace-22-3",
+   "creature_id": {
+    "normal": 28801,
+    "veteran": 28829
+   },
+   "name": "Corrupted Terrorantula",
+   "position": [
+    4488.39,
+    -805.1,
+    -2918.53
+   ],
+   "yaw": 60.75,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-terrace-22",
+   "phase": 3
+  },
+  {
+   "id": "ssm-terrace-10-1",
+   "creature_id": {
+    "normal": 28801,
+    "veteran": 28829
+   },
+   "name": "Corrupted Terrorantula",
+   "position": [
+    4296.58,
+    -803.01,
+    -2835.01
+   ],
+   "yaw": 90.51,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together.",
+   "pack": "ssm-terrace-10"
+  },
+  {
+   "id": "ssm-terrace-10-2",
+   "creature_id": {
+    "normal": 28801,
+    "veteran": 28829
+   },
+   "name": "Corrupted Terrorantula",
+   "position": [
+    4299.54,
+    -803.01,
+    -2839.04
+   ],
+   "yaw": 90.51,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together.",
+   "pack": "ssm-terrace-10"
+  },
+  {
+   "id": "ssm-terrace-10-3",
+   "creature_id": {
+    "normal": 28801,
+    "veteran": 28829
+   },
+   "name": "Corrupted Terrorantula",
+   "position": [
+    4299.62,
+    -803.01,
+    -2831.04
+   ],
+   "yaw": 90.51,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The kind and the place: a community tester's in-game place (/loc) of retail's; the pack pulls together.",
+   "pack": "ssm-terrace-10"
   },
   {
    "id": "ssm-either-1-bm",

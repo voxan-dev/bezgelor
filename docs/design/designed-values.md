@@ -25332,6 +25332,16 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   all from before free-to-play, are gone: (4840, -3209), (4905, -3197), (4951, -3186), two Elder Priestesses at
   (4818, -3322) and the patrols 12424, 12425, 12427, 12428 and 16773. Normal has the same groups (guess: no normal run of
   the Temple was found). Status: designed.
+- **Places of the tester on the Temple's side** (`TESTER_PLACES`): a Deathbringer with two Predators stands at (4614, -3582)
+  where one walked 13340, the group at (4787, -3224) has a third Swarmer at (4810, -3163) and no Priestess stands there, four
+  Deathstings stand at (4702, -2998), three Terrorantulas each at (4537, -2892), (4488, -2923) and (4297, -2835), and none at
+  (4355, -2864). Basis: reference (the tester); that the four are a Hive Defender and three Swarmers, and the distances in a
+  group, are guesses. Status: designed.
+- **The Torine Totems of Flame (43173) burn and turn from the start, out of any fight** (`..._bosses.ex`, `FlameTotem`).
+  Basis: that they do is reference (https://youtu.be/GraHN30eqZ8?t=533, https://youtu.be/nH_xsLjS108?t=538); the fire
+  (Righteous Fire 43610: a cone of 15 m and 35 degrees, damage every 0.5 s) and one turn in 10 s (43608's ForcedMove kind 5:
+  18,000 turns in 180,000 s, read as for Gromka's totems) are derived. That all turn to the left, where each starts, and
+  that the script holds the cone on and turns the totem in steps of 0.5 s, are ours. Status: designed.
 - **The way from the Moldwood to the Lifeweaver Terrace and the terrace have the same tester's places too:** two
   Corruptors before Khalee, who faces the other way, Terrorantulas alone and in groups of two and three, the Initiates,
   Soulbinders and the Warcaller. Three Terrorantulas walk the way 16892 (16914, its mirror: a guess). Basis: reference
@@ -25349,9 +25359,9 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **The members of a patrol set out together** (`spline.from`, the way's first point, and under way from the spawn): by the
   point nearest to each, those beside a bend were up to 7 m apart on it. Basis: designed. Status: designed.
 - **The vine doors into the middle of the map open with the areas on veteran, on normal once Ondu is down** (`@hub_ways`).
-  Basis: reference (the tester); which of them, and when on veteran, is a guess (all but the other wing's). The teleporter pads lead there on normal too (reference, the tester
-  and patch 09/29/2015); so that nobody is caught in the shut middle, the first use of Skash's or Rayna's opens the
-  middle's way to the terrace (ours). Status: designed.
+  Basis: reference (the tester); which of them, and when on veteran, is a guess (all but the other wing's). The teleporter pads
+  (on normal too: reference, the tester and patch 09/29/2015) land before these doors, not in the middle: their activation
+  spells 81569 to 81571 teleport to WorldLocation2 34429 to 34431 (derived), so they open none. Status: designed.
 - **28 air orbs (43514) hang over 17 gaps between the hub's platforms and throw a player on foot who touches one**
   (`speed_pads.json`, kind `trampoline`; `ORBS` in `tools/research/swordmaiden_jabbithole.py`). Unit and spell share a tag:
   "[TS] e166 - Featherlight Totem - Hub" and 43331 "e166 - Featherlight - Hub - Torine Sanctuary", whose ForcedMove 11
@@ -25383,12 +25393,13 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   drawn wing and that wing's and the approach's doors to the hub; the wing boss's death opens the way to the terrace
   and the terrace's door to the hub; the other wing's ways stay shut. The ids and places are derived; which door opens
   when is a guess after the order of the recorded runs. Status: designed.
-- **35 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
+- **34 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
   Dareia (13339).** Basis: the ways are derived; the table names no unit, so a way has the kinds whose sightings in the
   Jabbithole archive lie along it (reference). Seven ways with hardly a sighting (13317, 16641, 12437, 12432, 12434,
   12423, 12426) have the kinds of their surroundings or mirror image: guesses, as are how many walk each way, 3 m/s and
   the modes (closed ways 2, open ones 8, out and back; retail's captured walkers mostly have these). The Temple's ways
-  12424, 12425, 12427, 12428 and 16773 are left out: nobody walks them in the recordings after free-to-play. Where: `PATROLS` and `BOSS_PATROLS` of `tools/research/swordmaiden_jabbithole.py`,
+  12424, 12425, 12427, 12428 and 16773 are left out: nobody walks them in the recordings after free-to-play; nor does anybody
+  walk 13340, whose group stands (the tester). Where: `PATROLS` and `BOSS_PATROLS` of `tools/research/swordmaiden_jabbithole.py`,
   a spawn's `spline`. Status: designed.
 - **Challenges: normal has the prisoner (1504), 2212 and, in the Temple, 1503; veteran also
   Deathless (1506) from the start and each boss's own (2383, 2386, 2384, 2385, 2387)
@@ -25396,9 +25407,9 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   Ondu's 2385, which no recorded tracker showed, and 1503 on normal (no normal Temple
   run was found): guesses. Status: designed.
 - **Teleporter pads (71112 Skash, 71113 Ondu, 71114 Rayna) appear 6 m from a wing
-  boss's relic and take the player to WL32019 in the hub.** Basis: [RL] (a
-  teleporter spawns next to the Echo after each wing boss); the creatures and the
-  hub anchor are derived, the wing-to-pad mapping and the direction are guesses.
+  boss's relic and take the player before the vine door from that wing into the middle.** Basis: [RL] (a teleporter spawns
+  next to the Echo after each wing boss); the creatures, which wing each is and where it leads are derived (their activation
+  spells 81569, 81570 and 81571 teleport to WorldLocation2 34429, 34430 and 34431); where they appear is a guess. Status: designed.
 - **Spiritual Revival: four waves, each on its way half a second after the one
   before it is down; a wave still alive after 50 s charges its totem all the
   same, brings the next and hurts the Echo by 8% of her health per enemy (she cannot die, she is left with 1);
