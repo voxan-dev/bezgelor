@@ -25323,6 +25323,15 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **The Moldwood has more of the same tester's places:** three groups of three Blighted Moldwood Crawlers (4 m apart, a
   guess), two pairs of a Skurge Tactician and a Slasher, a second Corruptor at (3484, -3573); three Crawlers walk the way
   from the Approach. Basis: reference (the tester). Status: designed.
+- **The Temple's trash stands where two veteran recordings after free-to-play show it** (`VIDEO_PLACES`; 2016-08-30
+  https://youtu.be/GraHN30eqZ8?t=512 and 2015-11-10 https://youtu.be/nH_xsLjS108?t=435, the same groups in both): the red
+  dots of their minimap laid over the zone map (about 5 m), on the client's floor. Basis: the places reference, the heights
+  derived; the kinds are read off name plates for the way there, the entrance, the first court and the group south of the
+  second stairs (reference), taken from the archive's sightings nearby (derived) or guesses elsewhere, each spawn says which.
+  That a group pulls together, how it faces and the group on the way 12426 are guesses. Creatures that only the archive has,
+  all from before free-to-play, are gone: (4840, -3209), (4905, -3197), (4951, -3186), two Elder Priestesses at
+  (4818, -3322) and the patrols 12424, 12425, 12427, 12428 and 16773. Normal has the same groups (guess: no normal run of
+  the Temple was found). Status: designed.
 - **The way from the Moldwood to the Lifeweaver Terrace and the terrace have the same tester's places too:** two
   Corruptors before Khalee, who faces the other way, Terrorantulas alone and in groups of two and three, the Initiates,
   Soulbinders and the Warcaller. Three Terrorantulas walk the way 16892 (16914, its mirror: a guess). Basis: reference
@@ -25374,7 +25383,7 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   drawn wing and that wing's and the approach's doors to the hub; the wing boss's death opens the way to the terrace
   and the terrace's door to the hub; the other wing's ways stay shut. The ids and places are derived; which door opens
   when is a guess after the order of the recorded runs. Status: designed.
-- **39 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
+- **35 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
   Dareia (13339).** Basis: the ways are derived; the table names no unit, so a way has the kinds whose sightings in the
   Jabbithole archive lie along it (reference). Seven ways with hardly a sighting (13317, 16641, 12437, 12432, 12434,
   12423, 12425) have the kinds of their surroundings or mirror image: guesses, as are how many walk each way, 3 m/s and

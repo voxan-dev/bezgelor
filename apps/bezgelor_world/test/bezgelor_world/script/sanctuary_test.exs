@@ -223,6 +223,22 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert Enum.all?(Instances.phase_spawns(doc(), :normal, 3), &(elem(&1.position, 0) > 4400.0))
     end
 
+    test "the Temple's groups are those of the recordings after free-to-play: each with its leader, nobody on the short way past the Demon" do
+      temple = Enum.filter(doc()["spawns"], &String.starts_with?(&1["id"], "ssm-temple-"))
+      packs = temple |> Enum.filter(& &1["pack"]) |> Enum.group_by(& &1["pack"], &String.replace(&1["name"], "Corrupted ", ""))
+
+      for id <- [1, 22], do: assert(Enum.sort(packs["ssm-temple-#{id}"]) == ["Deathbringer", "Predator", "Predator"])
+
+      for id <- [3, 4, 16, 17, 20, 21] do
+        assert Enum.sort(packs["ssm-temple-#{id}"]) == ["Deathsting Hive Defender" | List.duplicate("Deathsting Swarmer", 3)]
+      end
+
+      # where only the archive's sightings from before it have creatures
+      for {x, z} <- [{4840, -3209}, {4905, -3197}, {4951, -3186}, {4818, -3322}], %{"position" => [sx, _, sz]} <- temple do
+        assert :math.sqrt((sx - x) ** 2 + (sz - z) ** 2) > 30.0
+      end
+    end
+
     test "the group starts at the south end of the Approach, an exit portal behind it, and looks north to Shallaos" do
       start = Instances.start(doc())
       assert start.position == {4259.66, -840.48, -4245.1}

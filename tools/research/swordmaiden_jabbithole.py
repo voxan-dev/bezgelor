@@ -16,6 +16,7 @@ This tool patches apps/bezgelor_data/priv/data/instances/sanctuary-of-the-swordm
   * the trash packs stand where retail players met them (PACKS): the leader on the most-seen place of
     its kind within SITE_RADIUS of the site, the members on the next most-seen places of theirs (a ring
     of 3 m around the leader where the archive has too few);
+  * the Temple's trash stands where two recordings after the Free-to-Play rework show it (VIDEO_PLACES);
   * the patrols walk the client's own ways (PATROLS, Spline2), and so do two minibosses (BOSS_PATROLS);
   * the Approach, the Moldwood and the terrace have the creatures and places a community tester noted in retail (TESTER_PLACES, TESTER_EITHER);
   * the datacubes and journals stand on their sightings (DATACUBES);
@@ -99,14 +100,6 @@ PACKS = [
     ('ssm-moldwood-18', MOLDWOOD, 3350, -3343, GOR, []),
     ('ssm-moldwood-19', MOLDWOOD, 3383, -3531, GOR, []),
     ('ssm-moldwood-20', MOLDWOOD, 3460, -3478, GOR, []),
-    # Temple of the Life-Speaker.
-    ('ssm-temple-1', TEMPLE, 4714, -3322, DEA, [PRE]),
-    ('ssm-temple-3', TEMPLE, 4678, -3536, HIV, [SWA, SWA]),
-    ('ssm-temple-4', TEMPLE, 4772, -3307, HIV, [SWA, SWA]),
-    ('ssm-temple-6', TEMPLE, 4905, -3197, HIV, [SWA]),
-    ('ssm-temple-7', TEMPLE, 4818, -3322, PRI, [PRI]),
-    ('ssm-temple-8', TEMPLE, 4951, -3186, DEA, [PRE, PRE]),
-    ('ssm-temple-9', TEMPLE, 4973, -3313, PRI, []),
     # Lifeweaver Terrace.
     ('ssm-terrace-1', HUB, 4217, -2868, BIN, []),
     ('ssm-terrace-2', HUB, 4097, -2765, BIN, [INI]),
@@ -147,13 +140,9 @@ PATROLS = [
     ('ssm-moldwood-9', MOLDWOOD, 13324, TAC, [SLA], True),
     ('ssm-moldwood-24', MOLDWOOD, 13325, TAC, [SLA], True),
     ('ssm-moldwood-25', MOLDWOOD, 16892, SPI, [SPI, SPI], True),
-    ('ssm-temple-10', TEMPLE, 13340, DEA, [PRE], True),
+    ('ssm-temple-10', TEMPLE, 13340, DEA, [PRE, PRE], True),
     ('ssm-temple-2', TEMPLE, 12423, HIV, [SWA], False),
-    ('ssm-temple-11', TEMPLE, 12424, HIV, [SWA], True),
-    ('ssm-temple-12', TEMPLE, 12425, HIV, [SWA], False),
-    ('ssm-temple-5', TEMPLE, 12427, HIV, [SWA, SWA], True),
-    ('ssm-temple-13', TEMPLE, 12428, PRI, [], True),
-    ('ssm-temple-14', TEMPLE, 16773, DEA, [PRE], True),
+    ('ssm-temple-25', TEMPLE, 12426, DEA, [PRE, PRE], False),
     ('ssm-terrace-14', TEMPLE, 16914, SPI, [SPI, SPI], True),
     ('ssm-terrace-3', HUB, 13338, WAR, [], True),
     ('ssm-terrace-5', HUB, 13332, WAR, [], True),
@@ -367,6 +356,73 @@ def phased(spawn, phase):
         spawn['phase'] = phase
         spawn['basis'] = spawn['basis'].split(' Phase:')[0] + ' Phase: only in a run that has %s. %s.' % (WING[phase], WINGS)
     return spawn
+
+
+# The Temple's trash as two recordings after the Free-to-Play rework show it: both have the same groups on their minimap, which
+# draws every hostile as a red dot. The places are those dots, the recording's minimap laid over the zone map (about 5 m); the
+# heights are the client's floor there. The archive's sightings are all from before the rework and show a few groups more, on the
+# short way past the Demon, where these recordings have nobody (4840/-3209, 4905/-3197, 4951/-3186).
+# `(pack id or None, yaw, how the kinds are known, [(name, x, y, z), ...])`
+RUN_C, RUN_D = 'https://youtu.be/GraHN30eqZ8?t=%d', 'https://youtu.be/nH_xsLjS108?t=%d'
+NAMED, NEAR, GUESSED = 'reference', 'derived', 'guess'
+VIDEO_PLACES = [
+    # The way from the hub.
+    ('ssm-temple-15', 90.0, NAMED, 'the name plates read Corrupted Predator (%s); its Deathbringer is a guess' % (RUN_C % 280),
+     [(DEA, 4504, -807.2, -3742), (PRE, 4512, -806.8, -3740), (PRE, 4508, -805.1, -3746), (PRE, 4500, -806.3, -3746)]),
+    ('ssm-temple-16', 90.0, NAMED, 'a Swarmer and a Hive Defender are named (%s), which is how many is a guess' % (RUN_C % 450),
+     [(HIV, 4655, -809.5, -3683), (SWA, 4658, -809.5, -3703), (SWA, 4669, -809.5, -3695), (SWA, 4654, -809.5, -3673)]),
+    ('ssm-temple-3', 45.0, NAMED, 'the name plates read three Swarmers and a Hive Defender (%s)' % (RUN_C % 480),
+     [(HIV, 4661, -807.4, -3511), (SWA, 4656, -807.2, -3525), (SWA, 4652, -805.9, -3497), (SWA, 4664, -807.0, -3506)]),
+    # The first court.
+    ('ssm-temple-1', 90.0, NAMED, 'the name plates read a Deathbringer between two Predators (%s)' % (RUN_D % 433),
+     [(DEA, 4716, -812.4, -3323), (PRE, 4720, -810.6, -3338), (PRE, 4721, -811.7, -3309)]),
+    ('ssm-temple-17', 90.0, NAMED, 'the name plates read Swarmers and a Hive Defender (%s)' % (RUN_D % 429),
+     [(HIV, 4698, -808.9, -3382), (SWA, 4698, -809.4, -3402), (SWA, 4689, -810.2, -3390), (SWA, 4708, -808.8, -3384)]),
+    (None, 90.0, NAMED, 'two Swarmers and a Hive Defender are named there (%s), the Hive Defender walks' % (RUN_D % 459),
+     [(SWA, 4703, -810.6, -3261)]),
+    (None, 90.0, GUESSED, 'the kind is that of its neighbours', [(SWA, 4720, -807.6, -3216)]),
+    # Around the Demon's court.
+    ('ssm-temple-4', 180.0, NAMED, 'the name plates read Swarmers (%s) and a Hive Defender (%s)' % (RUN_D % 494, RUN_C % 576),
+     [(HIV, 4803, -796.3, -3280), (SWA, 4788, -796.6, -3297), (SWA, 4787, -796.6, -3275), (SWA, 4792, -796.9, -3277)]),
+    ('ssm-temple-19', 180.0, GUESSED, 'the kinds are those of the sightings 25 to 45 m off',
+     [(HIV, 4787, -788.5, -3224), (SWA, 4782, -788.2, -3197), (SWA, 4798, -788.4, -3197)]),
+    (None, 180.0, GUESSED, 'the kind is that of the other lone dots, all Elder Priestesses', [(PRI, 4811, -788.1, -3163)]),
+    (None, 0.0, NEAR, 'an Elder Priestess was sighted 10 m off', [(PRI, 4777, -787.2, -3429)]),
+    (None, 0.0, GUESSED, 'the kind is that of the other lone dots, all Elder Priestesses', [(PRI, 4863, -795.2, -3373)]),
+    ('ssm-temple-20', 0.0, NEAR, 'Swarmers and Hive Defenders were sighted within 30 m',
+     [(HIV, 4852, -787.2, -3431), (SWA, 4843, -786.8, -3438), (SWA, 4856, -785.6, -3443), (SWA, 4864, -788.7, -3419)]),
+    ('ssm-temple-21', 0.0, NEAR, 'Swarmers and a Hive Defender were sighted within 15 m',
+     [(HIV, 4905, -779.2, -3436), (SWA, 4896, -780.1, -3430), (SWA, 4896, -780.2, -3416), (SWA, 4900, -779.6, -3423)]),
+    ('ssm-temple-23', 180.0, GUESSED, 'no Deathsting (an addon in the other recording marks each of those), the rest is open',
+     [(DEA, 4891, -779.7, -3126), (PRE, 4888, -779.8, -3137), (PRE, 4900, -779.6, -3118), (PRE, 4902, -778.9, -3123)]),
+    # On to Rayna.
+    ('ssm-temple-24', 180.0, NEAR, 'a Deathbringer, Predators and an Elder Priestess were sighted within 30 m',
+     [(DEA, 4967, -779.7, -3135), (PRE, 4955, -778.9, -3130), (PRE, 4971, -779.6, -3145), (PRI, 4982, -779.6, -3148)]),
+    ('ssm-temple-22', 90.0, GUESSED, 'no Deathstings, and in the row of the group at the entrance: a Deathbringer between two Predators',
+     [(DEA, 4927, -763.1, -3321), (PRE, 4928, -763.0, -3330), (PRE, 4929, -763.1, -3312)]),
+    ('ssm-temple-9', 90.0, NAMED, 'the name plate reads Corrupted Elder Priestess (%s)' % (RUN_C % 594), [(PRI, 4972, -763.1, -3321)]),
+    (None, 0.0, NEAR, 'an Elder Priestess was sighted on it', [(PRI, 4963, -780.9, -3442)]),
+]
+
+
+def video_spawns():
+    out, lone = [], 0
+    for pack, yaw, how, kinds, members in VIDEO_PLACES:
+        for i, (name, x, y, z) in enumerate(members):
+            normal, veteran, faction = TRASH[name]
+            if not pack:
+                lone += 1
+            s = {'id': '%s-%d' % (pack, i + 1) if pack else 'ssm-temple-lone-%d' % lone, 'creature_id': {N: normal, V: veteran},
+                 'name': name, 'position': [float(x), y, float(z)], 'yaw': yaw, 'faction1': faction, 'faction2': faction,
+                 'provenance': how, 'basis': (
+                     'The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (%s, %s), laid over '
+                     'the zone map (about 5 m); the height is the client\'s floor there (derived). The kind: %s. Where it '
+                     'faces is a guess%s.' % (RUN_C % 512, RUN_D % 435, kinds,
+                                              ', and so is that the pack pulls together' if pack else ''))}
+            if pack:
+                s['pack'] = pack
+            out.append(phased(s, TEMPLE))
+    return out
 
 
 def trash_spawns(by_name):
@@ -688,7 +744,7 @@ def main():
                       position=[4259.0, -825.5, -4264.0], yaw=176.5, provenance='reference',
                       basis='Creature2 52412 (InstancePortal 51); the place is its sighting in %s. Entity type 14 (portal) with '
                             'the display of the entrance portal (guess).' % ARCHIVE)
-    trash = trash_spawns(by_name) + patrol_spawns(splines) + tester_spawns() + chimes(by_name) + datacubes(by_name)
+    trash = trash_spawns(by_name) + video_spawns() + patrol_spawns(splines) + tester_spawns() + chimes(by_name) + datacubes(by_name)
     gorgers = [s for s in trash if s['name'] == GOR]
     for g in gorgers:
         prop, place, yaw = GORGER_PROPS[g['id']]

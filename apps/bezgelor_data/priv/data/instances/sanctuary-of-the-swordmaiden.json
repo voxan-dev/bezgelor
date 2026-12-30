@@ -4083,326 +4083,6 @@
    "keep_height": true
   },
   {
-   "id": "ssm-temple-1-1",
-   "creature_id": {
-    "normal": 29303,
-    "veteran": 29304
-   },
-   "name": "Corrupted Deathbringer",
-   "position": [
-    4710.0,
-    -812.5,
-    -3321.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-1",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4714, -3322), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 10 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6756. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-1-2",
-   "creature_id": {
-    "normal": 41214,
-    "veteran": 41215
-   },
-   "name": "Corrupted Predator",
-   "position": [
-    4719.0,
-    -812.5,
-    -3322.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-1",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4714, -3322), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6803. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-3-1",
-   "creature_id": {
-    "normal": 29251,
-    "veteran": 29252
-   },
-   "name": "Corrupted Deathsting Hive Defender",
-   "position": [
-    4686.0,
-    -808.5,
-    -3540.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-3",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4678, -3536), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6758. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-3-2",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4673.0,
-    -808.5,
-    -3543.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-3",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4678, -3536), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-3-3",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4680.0,
-    -808.5,
-    -3535.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-3",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4678, -3536), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-4-1",
-   "creature_id": {
-    "normal": 29251,
-    "veteran": 29252
-   },
-   "name": "Corrupted Deathsting Hive Defender",
-   "position": [
-    4772.0,
-    -797.5,
-    -3310.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-4",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4772, -3307), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15691. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-4-2",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4766.0,
-    -797.5,
-    -3310.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-4",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4772, -3307), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6859. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-4-3",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4772.0,
-    -796.5,
-    -3303.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-4",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4772, -3307), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15653. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-6-1",
-   "creature_id": {
-    "normal": 29251,
-    "veteran": 29252
-   },
-   "name": "Corrupted Deathsting Hive Defender",
-   "position": [
-    4905.0,
-    -779.5,
-    -3198.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-6",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4905, -3197), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6758. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-6-2",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4904.0,
-    -778.5,
-    -3203.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-6",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4905, -3197), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15653. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-7-1",
-   "creature_id": {
-    "normal": 29222,
-    "veteran": 29223
-   },
-   "name": "Corrupted Elder Priestess",
-   "position": [
-    4819.0,
-    -797.5,
-    -3320.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-7",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4818, -3322), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 14 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6872. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-7-2",
-   "creature_id": {
-    "normal": 29222,
-    "veteran": 29223
-   },
-   "name": "Corrupted Elder Priestess",
-   "position": [
-    4808.0,
-    -797.5,
-    -3316.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-7",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4818, -3322), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 2 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6872. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-8-1",
-   "creature_id": {
-    "normal": 29303,
-    "veteran": 29304
-   },
-   "name": "Corrupted Deathbringer",
-   "position": [
-    4954.0,
-    -780.5,
-    -3193.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-8",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4951, -3186), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 4 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6756. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-8-2",
-   "creature_id": {
-    "normal": 41214,
-    "veteran": 41215
-   },
-   "name": "Corrupted Predator",
-   "position": [
-    4943.0,
-    -780.5,
-    -3185.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-8",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4951, -3186), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 6 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6803. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-8-3",
-   "creature_id": {
-    "normal": 41214,
-    "veteran": 41215
-   },
-   "name": "Corrupted Predator",
-   "position": [
-    4950.0,
-    -780.5,
-    -3197.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-8",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4951, -3186), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 5 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/15687. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-9-1",
-   "creature_id": {
-    "normal": 29222,
-    "veteran": 29223
-   },
-   "name": "Corrupted Elder Priestess",
-   "position": [
-    4973.0,
-    -762.5,
-    -3315.0
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-9",
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "reference",
-   "basis": "Pack at (4973, -3313), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 8 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6872. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
    "id": "ssm-terrace-1-1",
    "creature_id": {
     "normal": 28795,
@@ -4534,6 +4214,1040 @@
    "faction2": 978,
    "provenance": "reference",
    "basis": "Pack at (4244, -2534), a dense spot of the sightings; the most-seen free place of its kind at the site, the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation): 3 sighting(s) at this place, Datacube https://datacube.nexus/#/creatures/6919. The pack's size is a guess (the kinds are those seen there; https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)."
+  },
+  {
+   "id": "ssm-temple-15-1",
+   "creature_id": {
+    "normal": 29303,
+    "veteran": 29304
+   },
+   "name": "Corrupted Deathbringer",
+   "position": [
+    4504.0,
+    -807.2,
+    -3742.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Corrupted Predator (https://youtu.be/GraHN30eqZ8?t=280); its Deathbringer is a guess. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-15",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-15-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4512.0,
+    -806.8,
+    -3740.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Corrupted Predator (https://youtu.be/GraHN30eqZ8?t=280); its Deathbringer is a guess. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-15",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-15-3",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4508.0,
+    -805.1,
+    -3746.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Corrupted Predator (https://youtu.be/GraHN30eqZ8?t=280); its Deathbringer is a guess. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-15",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-15-4",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4500.0,
+    -806.3,
+    -3746.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Corrupted Predator (https://youtu.be/GraHN30eqZ8?t=280); its Deathbringer is a guess. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-15",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-16-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4655.0,
+    -809.5,
+    -3683.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: a Swarmer and a Hive Defender are named (https://youtu.be/GraHN30eqZ8?t=450), which is how many is a guess. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-16",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-16-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4658.0,
+    -809.5,
+    -3703.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: a Swarmer and a Hive Defender are named (https://youtu.be/GraHN30eqZ8?t=450), which is how many is a guess. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-16",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-16-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4669.0,
+    -809.5,
+    -3695.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: a Swarmer and a Hive Defender are named (https://youtu.be/GraHN30eqZ8?t=450), which is how many is a guess. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-16",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-16-4",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4654.0,
+    -809.5,
+    -3673.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: a Swarmer and a Hive Defender are named (https://youtu.be/GraHN30eqZ8?t=450), which is how many is a guess. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-16",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-3-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4661.0,
+    -807.4,
+    -3511.0
+   ],
+   "yaw": 45.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read three Swarmers and a Hive Defender (https://youtu.be/GraHN30eqZ8?t=480). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-3",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-3-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4656.0,
+    -807.2,
+    -3525.0
+   ],
+   "yaw": 45.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read three Swarmers and a Hive Defender (https://youtu.be/GraHN30eqZ8?t=480). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-3",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-3-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4652.0,
+    -805.9,
+    -3497.0
+   ],
+   "yaw": 45.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read three Swarmers and a Hive Defender (https://youtu.be/GraHN30eqZ8?t=480). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-3",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-3-4",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4664.0,
+    -807.0,
+    -3506.0
+   ],
+   "yaw": 45.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read three Swarmers and a Hive Defender (https://youtu.be/GraHN30eqZ8?t=480). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-3",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-1-1",
+   "creature_id": {
+    "normal": 29303,
+    "veteran": 29304
+   },
+   "name": "Corrupted Deathbringer",
+   "position": [
+    4716.0,
+    -812.4,
+    -3323.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read a Deathbringer between two Predators (https://youtu.be/nH_xsLjS108?t=433). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-1",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-1-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4720.0,
+    -810.6,
+    -3338.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read a Deathbringer between two Predators (https://youtu.be/nH_xsLjS108?t=433). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-1",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-1-3",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4721.0,
+    -811.7,
+    -3309.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read a Deathbringer between two Predators (https://youtu.be/nH_xsLjS108?t=433). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-1",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-17-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4698.0,
+    -808.9,
+    -3382.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Swarmers and a Hive Defender (https://youtu.be/nH_xsLjS108?t=429). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-17",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-17-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4698.0,
+    -809.4,
+    -3402.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Swarmers and a Hive Defender (https://youtu.be/nH_xsLjS108?t=429). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-17",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-17-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4689.0,
+    -810.2,
+    -3390.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Swarmers and a Hive Defender (https://youtu.be/nH_xsLjS108?t=429). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-17",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-17-4",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4708.0,
+    -808.8,
+    -3384.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Swarmers and a Hive Defender (https://youtu.be/nH_xsLjS108?t=429). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-17",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-lone-1",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4703.0,
+    -810.6,
+    -3261.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: two Swarmers and a Hive Defender are named there (https://youtu.be/nH_xsLjS108?t=459), the Hive Defender walks. Where it faces is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-lone-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4720.0,
+    -807.6,
+    -3216.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the kind is that of its neighbours. Where it faces is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-4-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4803.0,
+    -796.3,
+    -3280.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Swarmers (https://youtu.be/nH_xsLjS108?t=494) and a Hive Defender (https://youtu.be/GraHN30eqZ8?t=576). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-4",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-4-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4788.0,
+    -796.6,
+    -3297.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Swarmers (https://youtu.be/nH_xsLjS108?t=494) and a Hive Defender (https://youtu.be/GraHN30eqZ8?t=576). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-4",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-4-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4787.0,
+    -796.6,
+    -3275.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Swarmers (https://youtu.be/nH_xsLjS108?t=494) and a Hive Defender (https://youtu.be/GraHN30eqZ8?t=576). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-4",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-4-4",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4792.0,
+    -796.9,
+    -3277.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plates read Swarmers (https://youtu.be/nH_xsLjS108?t=494) and a Hive Defender (https://youtu.be/GraHN30eqZ8?t=576). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-4",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-19-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4787.0,
+    -788.5,
+    -3224.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the kinds are those of the sightings 25 to 45 m off. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-19",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-19-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4782.0,
+    -788.2,
+    -3197.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the kinds are those of the sightings 25 to 45 m off. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-19",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-19-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4798.0,
+    -788.4,
+    -3197.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the kinds are those of the sightings 25 to 45 m off. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-19",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-lone-3",
+   "creature_id": {
+    "normal": 29222,
+    "veteran": 29223
+   },
+   "name": "Corrupted Elder Priestess",
+   "position": [
+    4811.0,
+    -788.1,
+    -3163.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the kind is that of the other lone dots, all Elder Priestesses. Where it faces is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-lone-4",
+   "creature_id": {
+    "normal": 29222,
+    "veteran": 29223
+   },
+   "name": "Corrupted Elder Priestess",
+   "position": [
+    4777.0,
+    -787.2,
+    -3429.0
+   ],
+   "yaw": 0.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: an Elder Priestess was sighted 10 m off. Where it faces is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-lone-5",
+   "creature_id": {
+    "normal": 29222,
+    "veteran": 29223
+   },
+   "name": "Corrupted Elder Priestess",
+   "position": [
+    4863.0,
+    -795.2,
+    -3373.0
+   ],
+   "yaw": 0.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the kind is that of the other lone dots, all Elder Priestesses. Where it faces is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-20-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4852.0,
+    -787.2,
+    -3431.0
+   ],
+   "yaw": 0.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: Swarmers and Hive Defenders were sighted within 30 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-20",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-20-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4843.0,
+    -786.8,
+    -3438.0
+   ],
+   "yaw": 0.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: Swarmers and Hive Defenders were sighted within 30 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-20",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-20-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4856.0,
+    -785.6,
+    -3443.0
+   ],
+   "yaw": 0.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: Swarmers and Hive Defenders were sighted within 30 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-20",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-20-4",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4864.0,
+    -788.7,
+    -3419.0
+   ],
+   "yaw": 0.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: Swarmers and Hive Defenders were sighted within 30 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-20",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-21-1",
+   "creature_id": {
+    "normal": 29251,
+    "veteran": 29252
+   },
+   "name": "Corrupted Deathsting Hive Defender",
+   "position": [
+    4905.0,
+    -779.2,
+    -3436.0
+   ],
+   "yaw": 0.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: Swarmers and a Hive Defender were sighted within 15 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-21",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-21-2",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4896.0,
+    -780.1,
+    -3430.0
+   ],
+   "yaw": 0.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: Swarmers and a Hive Defender were sighted within 15 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-21",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-21-3",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4896.0,
+    -780.2,
+    -3416.0
+   ],
+   "yaw": 0.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: Swarmers and a Hive Defender were sighted within 15 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-21",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-21-4",
+   "creature_id": {
+    "normal": 29248,
+    "veteran": 29249
+   },
+   "name": "Corrupted Deathsting Swarmer",
+   "position": [
+    4900.0,
+    -779.6,
+    -3423.0
+   ],
+   "yaw": 0.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: Swarmers and a Hive Defender were sighted within 15 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-21",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-23-1",
+   "creature_id": {
+    "normal": 29303,
+    "veteran": 29304
+   },
+   "name": "Corrupted Deathbringer",
+   "position": [
+    4891.0,
+    -779.7,
+    -3126.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: no Deathsting (an addon in the other recording marks each of those), the rest is open. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-23",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-23-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4888.0,
+    -779.8,
+    -3137.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: no Deathsting (an addon in the other recording marks each of those), the rest is open. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-23",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-23-3",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4900.0,
+    -779.6,
+    -3118.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: no Deathsting (an addon in the other recording marks each of those), the rest is open. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-23",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-23-4",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4902.0,
+    -778.9,
+    -3123.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: no Deathsting (an addon in the other recording marks each of those), the rest is open. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-23",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-24-1",
+   "creature_id": {
+    "normal": 29303,
+    "veteran": 29304
+   },
+   "name": "Corrupted Deathbringer",
+   "position": [
+    4967.0,
+    -779.7,
+    -3135.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: a Deathbringer, Predators and an Elder Priestess were sighted within 30 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-24",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-24-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4955.0,
+    -778.9,
+    -3130.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: a Deathbringer, Predators and an Elder Priestess were sighted within 30 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-24",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-24-3",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4971.0,
+    -779.6,
+    -3145.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: a Deathbringer, Predators and an Elder Priestess were sighted within 30 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-24",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-24-4",
+   "creature_id": {
+    "normal": 29222,
+    "veteran": 29223
+   },
+   "name": "Corrupted Elder Priestess",
+   "position": [
+    4982.0,
+    -779.6,
+    -3148.0
+   ],
+   "yaw": 180.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: a Deathbringer, Predators and an Elder Priestess were sighted within 30 m. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-24",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-22-1",
+   "creature_id": {
+    "normal": 29303,
+    "veteran": 29304
+   },
+   "name": "Corrupted Deathbringer",
+   "position": [
+    4927.0,
+    -763.1,
+    -3321.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: no Deathstings, and in the row of the group at the entrance: a Deathbringer between two Predators. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-22",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-22-2",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4928.0,
+    -763.0,
+    -3330.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: no Deathstings, and in the row of the group at the entrance: a Deathbringer between two Predators. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-22",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-22-3",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4929.0,
+    -763.1,
+    -3312.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: no Deathstings, and in the row of the group at the entrance: a Deathbringer between two Predators. Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-22",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-9-1",
+   "creature_id": {
+    "normal": 29222,
+    "veteran": 29223
+   },
+   "name": "Corrupted Elder Priestess",
+   "position": [
+    4972.0,
+    -763.1,
+    -3321.0
+   ],
+   "yaw": 90.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "reference",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: the name plate reads Corrupted Elder Priestess (https://youtu.be/GraHN30eqZ8?t=594). Where it faces is a guess, and so is that the pack pulls together. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "pack": "ssm-temple-9",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-lone-6",
+   "creature_id": {
+    "normal": 29222,
+    "veteran": 29223
+   },
+   "name": "Corrupted Elder Priestess",
+   "position": [
+    4963.0,
+    -780.9,
+    -3442.0
+   ],
+   "yaw": 0.0,
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "derived",
+   "basis": "The place: a red dot on the minimap of two veteran runs after the Free-to-Play rework (https://youtu.be/GraHN30eqZ8?t=512, https://youtu.be/nH_xsLjS108?t=435), laid over the zone map (about 5 m); the height is the client's floor there (derived). The kind: an Elder Priestess was sighted on it. Where it faces is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
   },
   {
    "id": "ssm-approach-3-1",
@@ -6369,9 +7083,9 @@
    },
    "name": "Corrupted Deathbringer",
    "position": [
-    4462.73,
+    4461.58,
     -808.52,
-    -3731.18
+    -3729.55
    ],
    "yaw": 0.0,
    "pack": "ssm-temple-10",
@@ -6383,11 +7097,6 @@
      4461.58,
      -808.52,
      -3729.55
-    ],
-    "formation": [
-     -2.0,
-     0.0,
-     0.0
     ]
    },
    "faction1": 978,
@@ -6404,9 +7113,9 @@
    },
    "name": "Corrupted Predator",
    "position": [
-    4460.43,
+    4463.89,
     -808.52,
-    -3727.92
+    -3732.82
    ],
    "yaw": 0.0,
    "pack": "ssm-temple-10",
@@ -6420,7 +7129,42 @@
      -3729.55
     ],
     "formation": [
-     2.0,
+     -4.0,
+     0.0,
+     0.0
+    ]
+   },
+   "faction1": 978,
+   "faction2": 978,
+   "provenance": "guess",
+   "basis": "Patrol. The way is the client's Spline2 13340 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "phase": 3
+  },
+  {
+   "id": "ssm-temple-10-3",
+   "creature_id": {
+    "normal": 41214,
+    "veteran": 41215
+   },
+   "name": "Corrupted Predator",
+   "position": [
+    4459.27,
+    -808.52,
+    -3726.28
+   ],
+   "yaw": 0.0,
+   "pack": "ssm-temple-10",
+   "spline": {
+    "id": 13340,
+    "mode": 8,
+    "speed": 3.0,
+    "from": [
+     4461.58,
+     -808.52,
+     -3729.55
+    ],
+    "formation": [
+     4.0,
      0.0,
      0.0
     ]
@@ -6502,197 +7246,57 @@
    "phase": 3
   },
   {
-   "id": "ssm-temple-11-1",
+   "id": "ssm-temple-25-1",
    "creature_id": {
-    "normal": 29251,
-    "veteran": 29252
+    "normal": 29303,
+    "veteran": 29304
    },
-   "name": "Corrupted Deathsting Hive Defender",
+   "name": "Corrupted Deathbringer",
    "position": [
-    4700.24,
-    -809.99,
-    -3357.13
+    5006.26,
+    -780.07,
+    -3464.37
    ],
    "yaw": 0.0,
-   "pack": "ssm-temple-11",
+   "pack": "ssm-temple-25",
    "spline": {
-    "id": 12424,
+    "id": 12426,
     "mode": 8,
     "speed": 3.0,
     "from": [
-     4700.37,
-     -809.99,
-     -3359.13
-    ],
-    "formation": [
-     -2.0,
-     0.0,
-     0.0
+     5006.26,
+     -780.07,
+     -3464.37
     ]
    },
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12424 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Patrol. The way is the client's Spline2 12426 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 3
   },
   {
-   "id": "ssm-temple-11-2",
+   "id": "ssm-temple-25-2",
    "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
+    "normal": 41214,
+    "veteran": 41215
    },
-   "name": "Corrupted Deathsting Swarmer",
+   "name": "Corrupted Predator",
    "position": [
-    4700.49,
-    -809.99,
-    -3361.12
+    5007.51,
+    -780.07,
+    -3468.17
    ],
    "yaw": 0.0,
-   "pack": "ssm-temple-11",
+   "pack": "ssm-temple-25",
    "spline": {
-    "id": 12424,
+    "id": 12426,
     "mode": 8,
     "speed": 3.0,
     "from": [
-     4700.37,
-     -809.99,
-     -3359.13
-    ],
-    "formation": [
-     2.0,
-     0.0,
-     0.0
-    ]
-   },
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12424 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-12-1",
-   "creature_id": {
-    "normal": 29251,
-    "veteran": 29252
-   },
-   "name": "Corrupted Deathsting Hive Defender",
-   "position": [
-    4903.88,
-    -779.11,
-    -3446.44
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-12",
-   "spline": {
-    "id": 12425,
-    "mode": 2,
-    "speed": 3.0,
-    "from": [
-     4905.74,
-     -779.11,
-     -3445.71
-    ],
-    "formation": [
-     -2.0,
-     0.0,
-     0.0
-    ]
-   },
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12425 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-12-2",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4907.6,
-    -779.11,
-    -3444.98
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-12",
-   "spline": {
-    "id": 12425,
-    "mode": 2,
-    "speed": 3.0,
-    "from": [
-     4905.74,
-     -779.11,
-     -3445.71
-    ],
-    "formation": [
-     2.0,
-     0.0,
-     0.0
-    ]
-   },
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12425 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-5-1",
-   "creature_id": {
-    "normal": 29251,
-    "veteran": 29252
-   },
-   "name": "Corrupted Deathsting Hive Defender",
-   "position": [
-    4817.25,
-    -789.96,
-    -3226.69
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-5",
-   "spline": {
-    "id": 12427,
-    "mode": 8,
-    "speed": 3.0,
-    "from": [
-     4817.25,
-     -789.96,
-     -3226.69
-    ]
-   },
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12427 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-5-2",
-   "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
-   },
-   "name": "Corrupted Deathsting Swarmer",
-   "position": [
-    4820.96,
-    -789.96,
-    -3228.18
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-5",
-   "spline": {
-    "id": 12427,
-    "mode": 8,
-    "speed": 3.0,
-    "from": [
-     4817.25,
-     -789.96,
-     -3226.69
+     5006.26,
+     -780.07,
+     -3464.37
     ],
     "formation": [
      -4.0,
@@ -6703,31 +7307,31 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12427 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Patrol. The way is the client's Spline2 12426 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 3
   },
   {
-   "id": "ssm-temple-5-3",
+   "id": "ssm-temple-25-3",
    "creature_id": {
-    "normal": 29248,
-    "veteran": 29249
+    "normal": 41214,
+    "veteran": 41215
    },
-   "name": "Corrupted Deathsting Swarmer",
+   "name": "Corrupted Predator",
    "position": [
-    4813.53,
-    -789.96,
-    -3225.19
+    5005.01,
+    -780.07,
+    -3460.57
    ],
    "yaw": 0.0,
-   "pack": "ssm-temple-5",
+   "pack": "ssm-temple-25",
    "spline": {
-    "id": 12427,
+    "id": 12426,
     "mode": 8,
     "speed": 3.0,
     "from": [
-     4817.25,
-     -789.96,
-     -3226.69
+     5006.26,
+     -780.07,
+     -3464.37
     ],
     "formation": [
      4.0,
@@ -6738,102 +7342,7 @@
    "faction1": 978,
    "faction2": 978,
    "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12427 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-13-1",
-   "creature_id": {
-    "normal": 29222,
-    "veteran": 29223
-   },
-   "name": "Corrupted Elder Priestess",
-   "position": [
-    4785.1,
-    -788.65,
-    -3426.01
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-13",
-   "spline": {
-    "id": 12428,
-    "mode": 8,
-    "speed": 3.0
-   },
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 12428 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-14-1",
-   "creature_id": {
-    "normal": 29303,
-    "veteran": 29304
-   },
-   "name": "Corrupted Deathbringer",
-   "position": [
-    4981.4,
-    -763.09,
-    -3392.14
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-14",
-   "spline": {
-    "id": 16773,
-    "mode": 8,
-    "speed": 3.0,
-    "from": [
-     4979.44,
-     -763.09,
-     -3392.55
-    ],
-    "formation": [
-     -2.0,
-     0.0,
-     0.0
-    ]
-   },
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 16773 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
-   "phase": 3
-  },
-  {
-   "id": "ssm-temple-14-2",
-   "creature_id": {
-    "normal": 41214,
-    "veteran": 41215
-   },
-   "name": "Corrupted Predator",
-   "position": [
-    4977.49,
-    -763.09,
-    -3392.97
-   ],
-   "yaw": 0.0,
-   "pack": "ssm-temple-14",
-   "spline": {
-    "id": 16773,
-    "mode": 8,
-    "speed": 3.0,
-    "from": [
-     4979.44,
-     -763.09,
-     -3392.55
-    ],
-    "formation": [
-     2.0,
-     0.0,
-     0.0
-    ]
-   },
-   "faction1": 978,
-   "faction2": 978,
-   "provenance": "guess",
-   "basis": "Patrol. The way is the client's Spline2 16773 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; the kinds are those whose sightings in the Jabbithole archive lie along it (reference). How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
+   "basis": "Patrol. The way is the client's Spline2 12426 (worldId 1271, derived); its mode and speed are those most of retail's captured walkers have on such a way (entity_splines.json), a guess here; hardly any sighting lies along it: its kinds are a guess. How many walk it and how they are placed is a guess. Phase: only in a run that has the Temple of the Life-Speaker. Free-to-play left one wing out of a run (reference, https://wildstar.fandom.com/wiki/Patch_09/29/2015 and six recorded runs, docs/dungeons/sanctuary-of-the-swordmaiden.md).",
    "phase": 3
   },
   {
