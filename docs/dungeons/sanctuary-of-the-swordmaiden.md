@@ -496,10 +496,11 @@ Normal deals the full retail damage like veteran (`held_attacks.json` no longer 
 a share of its damage, so the hold had taken it down to about 0.5% of its health for a whole Taste of Death. No group has
 played normal at the full damage yet.
 
-What the patch notes say of the three (https://wildstar.fandom.com/wiki/Patch_notes): 2015-09-29 the Guardian's auto-attacks were cut on
+What the patch notes say of the three (https://github.com/heyiamsven/Wildstar-Patch-Notes-Archive): 2015-09-29 the Guardian's auto-attacks were cut on
 normal (in the client's rows: 0.9 against 1.5 on veteran, 43486 and 43487), "various minibosses have had their interrupt armor mechanics
-changed" on normal without a number (ours is a guess there), and Withering Shout is no longer interruptable; 2014-09-04 Moldwood Peeps
-grant no loot, experience or gold.
+changed" on normal without a number (ours is a guess there), and Withering Shout is no longer interruptable; 2014-11-11
+Flamespawns do not outlive the Demon and no Bramble Trap stands in the air; 2014-09-04 Moldwood Peeps grant no loot,
+experience or gold.
 
 Recordings: Ravager https://youtu.be/5E-aCD8zy0k?t=706; Guardian https://youtu.be/5E-aCD8zy0k?t=1904,
 https://youtu.be/nH_xsLjS108?t=904, https://youtu.be/GraHN30eqZ8?t=1256; Demon https://youtu.be/nH_xsLjS108?t=497.
