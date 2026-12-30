@@ -2123,12 +2123,20 @@ defmodule BezgelorWorld.Spell.Caster do
   defp drop(caster, cast_id, cast, actions) do
     {caster, release} =
       release_child(
-        %{caster | pending: Map.delete(caster.pending, cast_id)},
+        %{caster | pending: Map.delete(caster.pending, cast_id), finishing: drop_spread(caster.finishing, cast_id)},
         Map.get(cast, :parent_cast_id)
       )
 
     {caster, passives} = channel_passives_gone(caster, cast)
     {caster, actions ++ release ++ field_unit_gone(cast) ++ passives}
+  end
+
+  # A channel or multiphase cast that ends early no longer waits for its hits in flight (`add_impact_results/4`).
+  defp drop_spread(finishing, cast_id) do
+    case finishing do
+      %{^cast_id => %{spread: true}} -> Map.delete(finishing, cast_id)
+      _ -> finishing
+    end
   end
 
   # Only a player's own press puts them on (`tier_passives/5`, `launch_passives/4`), or its hits
@@ -2966,7 +2974,7 @@ defmodule BezgelorWorld.Spell.Caster do
           periodic_origin: Map.get(cast, :periodic_origin, false),
           grant_absorb: Map.get(cast, :grant_absorb, false),
           lethal_crit_group: Map.get(cast, :lethal_crit_group),
-          announce_cast_id: if(Map.get(cast, :kind, :single) == :single, do: cast_id),
+          announce_cast_id: cast_id,
           go_shift: Map.get(cast, :go_shift, 0),
           carried_rows: Map.get(cast, :carried_rows),
           ground_position: Map.get(cast, :ground_position),
@@ -3304,6 +3312,8 @@ defmodule BezgelorWorld.Spell.Caster do
         stands = if proxied_field?, do: Map.get(spell4, :duration) || 0, else: 0
         ended = Map.put(cast, :field_circle_ms, max(field_circle_ms(cast, proxies) - stands, 0))
 
+        caster = add_impact_results(caster, cast_id, cast, effect_actions)
+
         {caster, next} =
           cond do
             not last? and index >= length(steps) - 1 ->
@@ -3325,9 +3335,9 @@ defmodule BezgelorWorld.Spell.Caster do
             # (a script's `hold_finish_ms` holds a proxied cast's Finish too: Wrathbone's Magma Rock circle, 77000, a
             # proxy of his cast, was taken down at its last execution, before the rock landed, a tester, 2026-12-11)
             Map.get(cast, :kind, :single) != :single and script_finish_hold(cast) == [] ->
-              {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
+              {caster, finish} = finish_spread_cast(caster, cast_id, ended)
               {caster, passives} = channel_passives_gone(caster, cast)
-              {caster, [finish_packet(cast_id) | release] ++ field_unit_gone(ended) ++ passives}
+              {caster, finish ++ passives}
 
             true ->
               schedule_finish(caster, cast_id, ended, spell4, effect_actions, if(laid?, do: 0, else: children))
@@ -3694,10 +3704,12 @@ defmodule BezgelorWorld.Spell.Caster do
         do: [],
         else: Enum.uniq(for({:apply_aura, target, _aura} <- effect_actions, do: target) ++ Enum.map(late_auras, &elem(&1, 1)))
 
+    # (a cast of several executions has counted them all, this one's too: `add_impact_results/4`)
     impact_results =
-      Enum.sum(
-        for {:impact, _, _, landed, _} <- effect_actions, do: length(impact_result_ids(landed))
-      )
+      case caster.finishing[cast_id] do
+        %{spread: true, impact_results: n} -> n
+        _ -> Enum.sum(for {:impact, _, _, landed, _} <- effect_actions, do: length(impact_result_ids(landed)))
+      end
 
     entry =
       caster.finishing
@@ -3744,6 +3756,51 @@ defmodule BezgelorWorld.Spell.Caster do
     do: min(finish_hold(spell4) + Map.get(cast, :go_shift, 0), @max_finish_hold)
 
   defp new_finishing, do: %{due: false, held: false, children: 0, parent: nil}
+
+  # A channel's or multiphase cast's hit that lands later (`Spell.HitTiming`, a missile) is announced with its cast
+  # (ServerSpellEffectResultAnnounce), and the client takes the hit's spell from the cast it holds: a hit it reads after
+  # the cast's ServerSpellFinish, or one sent as a plain damage entry, it logs as "uses Unknown". So every execution
+  # counts the results it leaves in flight (a single cast counts its last one in `schedule_finish/6`, an aura's
+  # tick has no Finish)...
+  defp add_impact_results(caster, cast_id, cast, effect_actions) do
+    n =
+      if Map.get(cast, :kind, :single) == :single or Map.get(cast, :aura_tick) == true,
+        do: 0,
+        else: Enum.sum(for {:impact, _, _, landed, _} <- effect_actions, do: Enum.count(impact_result_ids(landed), &(&1 == cast_id)))
+
+    if n == 0 do
+      caster
+    else
+      entry =
+        caster.finishing
+        |> Map.get(cast_id, new_finishing())
+        |> Map.put(:spread, true)
+        |> Map.update(:impact_results, n, &(&1 + n))
+
+      %{caster | finishing: Map.put(caster.finishing, cast_id, entry)}
+    end
+  end
+
+  # ... and its last execution sends the Finish at once, or once the last of them is sent (`finish_impact_result/2`).
+  defp finish_spread_cast(caster, cast_id, cast) do
+    case Map.get(caster.finishing, cast_id) do
+      %{spread: true, impact_results: n} = entry when n > 0 ->
+        entry =
+          Map.merge(entry, %{
+            due: true,
+            parent: Map.get(cast, :parent_cast_id),
+            field_unit: owned_field_unit(cast),
+            field_circle_ms: Map.get(cast, :field_circle_ms, 0)
+          })
+
+        {%{caster | finishing: Map.put(caster.finishing, cast_id, entry)}, []}
+
+      entry ->
+        caster = if entry[:spread], do: %{caster | finishing: Map.delete(caster.finishing, cast_id)}, else: caster
+        {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
+        {caster, [finish_packet(cast_id) | release] ++ field_unit_gone(cast)}
+    end
+  end
 
   # A cast asked to stay open for its aura's time (`keep_aura_open`): an Aura-method spell with a duration holds its
   # Finish that long, whoever holds its aura (none, when its script spares everyone).
