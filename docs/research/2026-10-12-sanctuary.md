@@ -25,7 +25,7 @@ checklist below are brought up to it, the rest is the first pass.
 | Deadringer Shallaos | 2 | the shrine places, chime roaming and the Phonic Concordance pull are guesses/not built; no hard numbers for health |
 | Ondu Lifeweaver | 2 | the bombs' role and the totem pedestal places are ours; Blighted Ground is the Splatter clover |
 | Moldwood Overlord Skash | 2 | Tentacle Wrath's infinite armor is not modelled (one armor value); the veteran Revolver's use is a guess |
-| Rayna Darkspeaker | 2 | the safe-spot markers (80442..80446) are not cast; the order of the wall variants is a guess; 1503 (Totem of Flame) fails when the totems' Righteous Fire (43610) hits a player before Rayna is down |
+| Rayna Darkspeaker | 2 | everything on normal beyond its spell rows, a round's repeat and the sides of the veteran burndown are guesses; 1503 (Totem of Flame) fails when the totems' Righteous Fire (43610) hits a player before Rayna is down |
 | Spiritmother Selene | 2 | thresholds, durations and her armor are guesses; the light zones are 2 moving circles, Blackout is cast around her |
 | Seven minibosses (Torian, Khalee, Dareia, Moldjaw, Guardian, Demon, Ravager) | 2 | Blade Dance's blade auras, the Demon's summon (c32199) and Khalee's Tainted Radiance armor are not modelled |
 | The Spiritual Revival (event 202) | 2 | wave places, the 50 s limit of a wave and the Echo's damage are guesses |
@@ -66,7 +66,7 @@ wing and the stages of a run, Selene's escort, the challenges and the finish (Se
 `instance.completed`). `...Event` (event 166): the entry of an area (613, 614, 615) moves the run on; the third
 relic placed (482) starts the ritual. `...RevivalEvent` (event 202): speaking to the
 Echo starts the waves. Encounter modules: `Shallaos` (the Echo finale), `Ondu`
-(the root phase and totems), `Rayna` (the geysers), `Selene` (the dark and the light
+(the root phase and totems), `Rayna` with `FlameLeash`, `LavaPool` and `MoltenWave` (the walls), `Selene` (the dark and the light
 zones), `Effigy`, `Chime`; creature scripts `ReverberationUnit`, `BlightBomb`,
 `OnduTotem`, `MoldwoodGrowth`. The bosses and trash are data:
 `encounters[].script` and `trash[].script` of the instance JSON (written by
@@ -85,8 +85,8 @@ existing `instance.entered` / `instance.left`.
   the medal rule, and zone tests with the client oracle on every packet: Shallaos
   (chimes, Echo, the shrine phase and the finale, interrupted Echo, Resonance), Ondu
   (Smash/Splatter, the root phase with its Radiating player and bombs, totems),
-  Skash (the rotation, eggs and Gazes), Rayna (pools, the Molten Wave and geysers, the
-  walls), Selene (Ripple, the dark and the lights, Blackout, Effigies), minibosses
+  Skash (the rotation, eggs and Gazes), Rayna (`sanctuary_rayna_test.exs`: a round, the Molten Wave with its geysers, the
+  walls and their gap, the burndown), Selene (Ripple, the dark and the lights, Blackout, Effigies), minibosses
   and trash, and the map script (relics, pads, prisoner, Soul Spore, the
   challenges, the Spiritual Revival from placing the relics to Selene's arrival,
   the Echo hurt, the end).
@@ -135,8 +135,9 @@ Tester: Exile Warrior (a group of any size; GM commands on).
 5. Skash (Moldwood run; 3607, -728, -3484): Tentacle Wrath, Heartseeker (16 s), the Swarm, the Siphon's
    eggs (kill them or they hatch Gazes). His prisoner stands at (3584, -728, -3458);
    challenge "Defeat Skash or he'll corrupt the prisoner" has 20 minutes.
-6. Rayna (Temple run; 5040, -758, -3319): lava pools, Flame Leash, Raging Lava. `!script damage 36`
-   (64%): she is immune, the Molten Wave, everyone at 10%, then the walls.
+6. Rayna (Temple run; 5040, -758, -3319): lava pools, Flame Leash, Raging Lava. `!script damage 31`
+   (69%): the Molten Wave, she is immune for 32 s, the geysers, six walls with a green gap each; the
+   same at 40%, then a wall every 11 s.
 7. After three bosses: activate the relic holder (4164, -787, -3433)
    three times (or `!script` the objective); the Spiritual Revival event starts;
    speak to Selene's Echo; four waves, each cleared wave gives a buff.

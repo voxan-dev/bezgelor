@@ -240,7 +240,9 @@ defmodule BezgelorWorld.Spell.Caster do
   # ... and the Bruiser Bot's Blitz ("Blitz damage", tiers 1-9: 5 targets within 5 m of it),
   # and the heal of the Esper's Companion, Companionship 42223 (AoE constraints 789: 360 degrees, 60 m, the
   # 1 ally missing the most health), which its pet casts.
-  @round_caster_spells [40_599, 76_742, 82_381, 77_139, 76_329, 58_767, 51_322, 42_223] ++ Enum.to_list(56_367..56_374)
+  # ... and Rayna Darkspeaker's Flame Geysers 42349 (Sanctuary of the Swordmaiden; her Molten Wave 42184 / 42236 proxies
+  # them on her as its bar begins: AoE constraints 494, 360 degrees, 100 m, 5 targets), which hit nobody.
+  @round_caster_spells [40_599, 76_742, 82_381, 77_139, 76_329, 58_767, 51_322, 42_223, 42_349] ++ Enum.to_list(56_367..56_374)
 
   # The same for a player's spell: the pulse of the Rage Logic speeders' shield, 35859 (35858 proxies it on the rider
   # every 0.25 s for 6 s). It has no telegraph, only AoE constraints 263: 90 degrees ahead, 8 m, 10 targets. It hit nobody.

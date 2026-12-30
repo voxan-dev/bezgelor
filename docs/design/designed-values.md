@@ -508,8 +508,8 @@ Within each area the most gameplay-relevant entries come first.
   and Seek-N-Slaughter's Homing Missile hit him (playtest, 2026-12-09). Basis: designed. Where: `Script.Encounter`
   (`hazard_faction/2`), the data's `hazard.faction`. Status: designed.
 - **A creature's self-cast with no telegraph takes its AoE targets round it for Blade-Wind's Shock 40599,
-  Wrathbone's Ground and Pound 76742 / 82381, Super-Invulnotron's Pillar - Damage 77139 and the Esper's Companion's
-  heal 42223.** Basis: derived (the spells have no telegraph and target areas round the caster; they hit nobody
+  Wrathbone's Ground and Pound 76742 / 82381, Super-Invulnotron's Pillar - Damage 77139, the Esper's Companion's
+  heal 42223 and Rayna Darkspeaker's Flame Geysers 42349.** Basis: derived (the spells have no telegraph and target areas round the caster; they hit nobody
   otherwise). Where: `Spell.Caster` `@round_caster_spells`. Status: designed.
 - **Rating percentages are kept within 0 and their formula's cap**; crit
   severity is at least 100%; ShieldMitigationMax is used within 0-100%.
@@ -25266,8 +25266,8 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   minibosses 248,873-458,083; veteran 771,519, 2,776,409, 1,836,409, 1,516,409,
   999,659, minibosses 517,704-1,043,204). Basis: derived from the final build's
   tables (the corrected formula, #229/#230). Jabbithole's Drop 5 veteran pages
-  (Ravager 916 k, Ondu 2.43 M, Rayna 1.33 M) are an older era; Rayna's two Molten
-  Waves at "about 900k and 520k" [W] fit her final-build 1.52 M. Until 2026-10-12
+  (Ravager 916 k, Ondu 2.43 M, Rayna 1.33 M) are an older era, and Rayna's two
+  Molten Waves at "about 900k and 520k" [W] are 70% and 40% of that one. Until 2026-10-12
   the tuning held guesses (veteran 0.6-1.6 M, normal 15% of it). Where: the
   `tuning` of each encounter; `tools/research/sanctuary.py`. Status: derived.
 - **Damage scale 1.0 on bosses, minibosses and trash, the retail formula unscaled.** (for now held at the old scale: "Attacks held at the old damage scale") Basis:
@@ -25442,13 +25442,27 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   3 m or when they reach him.** Basis: spells derived, the phase [W]; the bomb
   behaviour, the count and the entrance are ours. Veteran totems stand at three
   anchors by the pedestals; killing a totem stops its ability.
-- **Rayna's Molten Waves at 64%, 37% (and 30% veteran): she is immune, casts the
-  32 s wave; the geysers then take everyone to 10% health (a script, the spell's
-  own damage is small); then three wall variants of 20 s each (four on the
-  veteran finale) sweep.** Basis: spells derived, "unavoidable, about 10%" and
-  the walls [W]; the percentages stand for "900k / 520k" of a guessed pool, the
-  order of the variants is a guess, the safe-spot markers (80442..80446) are not
-  cast. Lava pools: one player on normal, three on veteran (reference).
+- **Rayna Darkspeaker as three veteran runs after free-to-play show her**: a round of Flame Leash, Raging Lava and
+  Smoldering; Molten Waves at 70% and 40% (one 32 s cast each, she cannot be hurt); the burndown from the end of the
+  second wave, a wall every 11 s. Basis: reference for thresholds, order and cadence (https://youtu.be/nH_xsLjS108?t=593,
+  https://youtu.be/QKUUOZbeyQ0?t=347, https://youtu.be/QKUUOZbeyQ0?t=393, https://youtu.be/GraHN30eqZ8?t=1000);
+  derived for what a cast does and when (SpellPhase of 42184 / 42236: geysers at 0 s, a wall every 4 s from 5 s to
+  25 s), the mover 40769, its two splines 16622 and 19299 and the wall variants with their green strips. Guesses: how
+  many Raging Lavas a round has (drawn, 0 to 5; the runs have 4, 5, 1, 4, 0 and 0), a round's repeat after 45 s (30 s
+  on veteran; no phase of the runs is that long), whom she aims at, 9 m/s for a wall (about 1 m/s exact), which of the
+  room's four ends belongs to which signal of the veteran burndown (the back of the room for the first), which line goes
+  with a wave's start, the six columns of fire 13 m round her before the pull, and everything on normal beyond its own
+  spell rows: no run of it after free-to-play was found. Where: the encounter `rayna`,
+  `Scripts.SanctuaryOfTheSwordmaiden.Rayna`, `FlameLeash`, `LavaPool`, `MoltenWave`. Status: designed.
+- **The areas of Rayna's fire walls are read as full widths** (TelegraphDamage 7681, 7682 and 7684 to 7691, shape 2):
+  so read they meet edge to edge and leave one gap of 14 m round the green strip; as half widths, which the server
+  reads for every other square, they cover it. Basis: derived. Where: `BezgelorCore.Telegraph` `@full_size_squares`.
+  Status: opt-in; Tugga's Magma Totem 36005 and Logic's Destructible Prison 51745 point the same way and wait for a check.
+- **The geysers' two damage rows ask for the player's health** (prerequisites 22677 and 22678: type 80, at least 5000
+  points, and 40, at least 25%): 12.5% a hit above, a small hit below, so 13 hits leave about a tenth. Basis: derived
+  that type 80 is health in points (its values, its pairing with type 40). Where: `Spell.Prerequisite`
+  `@checked_health_points`, these two only. Status: designed. On normal the dungeon's damage is held at 0.08
+  (`held_attacks.json`), the geysers with it.
 - **Selene's phases: Ripple (100), Shadow Meld at 80 and 40 (30 s, immune, dark),
   the Effigy phase after each (28 s, uninterruptible Ripple, two Effigies on normal,
   three on veteran), Shade Prison from 55, Blackout from 20.** Basis: the five
