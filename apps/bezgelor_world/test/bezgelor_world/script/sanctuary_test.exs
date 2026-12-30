@@ -687,8 +687,13 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
 
       health = player_health(zone, radiant)
       {x, y, z} = elem(Instance.get_entity(zone, other), 1).position
-      Instance.scripts(zone, {:signal_maps, :spawn, {70_969, {x, y, z}, 50}})
-      assert eventually(fn -> player_health(zone, other) == 0 end, 4_000), "the rooted player dies"
+
+      # (more than one: a player deflects a hit now and then)
+      assert Enum.any?(1..4, fn _ ->
+               Instance.scripts(zone, {:signal_maps, :spawn, {70_969, {x, y, z}, 50}})
+               eventually(fn -> player_health(zone, other) == 0 end, 1_500)
+             end),
+             "the rooted player dies"
 
       {x, y, z} = elem(Instance.get_entity(zone, radiant), 1).position
       Instance.scripts(zone, {:signal_maps, :spawn, {70_969, {x, y, z}, 50}})
