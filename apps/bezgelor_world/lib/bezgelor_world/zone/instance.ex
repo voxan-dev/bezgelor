@@ -11217,6 +11217,7 @@ defmodule BezgelorWorld.Zone.Instance do
         level,
         &BezgelorData.Store.unit_property_default/1
       )
+      |> snared(active_own)
 
     # The resource cap follows the player's scaled level and real auras.
     {shield, max_shield} =
@@ -11228,6 +11229,21 @@ defmodule BezgelorWorld.Zone.Instance do
       end
 
     {own, active_own, active_auras, properties, shield, max_shield}
+  end
+
+  # A Snare slows a player through its MoveSpeedMultiplier: the client runs at that property alone (WildStar64 0x1405b4758)
+  # and does nothing with a Snare it is told of (its switch on the state that landed, 0x14045de60, has no case for 21), so
+  # until the server took the share off, a snared player ran on at full speed (a community tester, 2026-12-30). The
+  # strongest counts, as on a creature (`Zone.CreatureCombat` `run_speed/3`).
+  defp snared(properties, auras) do
+    case for(%{snare: share} <- auras, do: share) do
+      [] ->
+        properties
+
+      shares ->
+        speed = Map.get(properties, @move_speed_multiplier) || BezgelorData.Store.unit_property_default(@move_speed_multiplier)
+        Map.put(properties, @move_speed_multiplier, speed * (1.0 - Enum.max(shares)))
+    end
   end
 
   # The player as spells take it and as it casts: in a vehicle that fights as a unit of its own, with that vehicle's
