@@ -337,14 +337,18 @@ Public event 202 "Spiritual Revival" (type 11, zone 1348, parent event 166):
 ### Rayna Darkspeaker (objective 486)
 
 - 28733 / 28732 (derived). Interrupt armor 2, interrupts not needed (reference, [W]).
-- P1: lava pools under 3 players (1 on normal); **Flame Leash** (42087) tether,
-  breakable; **Raging Lava** (42059: 2.5 m x 30 m line plus a 35 m cone, derived) at
-  the leashed player (reference, [W]).
-- Transition, **Molten Wave** (42155): geysers (Flame Geyser 42125) knock everyone
-  to about 10% HP; unavoidable; at about 900k and 520k HP (reference, [W]).
-- P2 (immune): fire walls sweep from the back to the entrance, one safe gap each
-  (reference, [W]; mover creature 40769, derived). Veteran final phase below 30%:
-  walls from all 4 sides (reference, [W]).
+- Order and times from three veteran runs after free-to-play (reference): [A](https://youtu.be/nH_xsLjS108?t=574),
+  [B](https://youtu.be/GraHN30eqZ8?t=899), [C](https://youtu.be/QKUUOZbeyQ0?t=329).
+- Before the pull columns of fire (54633) burn round her and she throws lava at them ([A](https://youtu.be/nH_xsLjS108?t=560)).
+- A round, 6 s after the pull and 5 s after the first wave: **Flame Leash** (unit 40458 where the player stands, tether
+  42087 of 10 m, fire 42091 of 5 m; destroy it to be free), **Raging Lava** (42059) every 2 s while it burns, then
+  **Smoldering** (42322 on 1 player, 63319 on 3 on veteran), which leaves a Lava Pool (40943) under each.
+- **Molten Wave** at 70% (42184) and 40% (42236), 32 s, she cannot be hurt: the Flame Geysers (42349, 42125) leave
+  everyone about a tenth of their health; from 5 s on six walls (mover 40769 on spline 16622) cross the room from the
+  back to the entrance, 4 s apart, each with one gap of 14 m that a green strip marks (80442 to 80446; since the patch
+  of 2015-09-29). A wall takes the lava pools it passes.
+- **Burndown**, from the end of the second wave: a wall every 11 s (42295; on veteran 63350, from any of the four
+  sides), Raging Lava and Smoldering go on ([A](https://youtu.be/nH_xsLjS108?t=676), [B](https://youtu.be/GraHN30eqZ8?t=1000)).
 - Challenge 2384 "The Fire and the Dark": nobody hit by Molten Waves; 1503: dodge
   the Torine Totems of Flame (derived): they breathe fire in a cone and turn once in 10 s all the time.
 
@@ -775,7 +779,7 @@ choices: `docs/design/designed-values.md`, "Sanctuary of the Swordmaiden").
 | Shallaos | 75/50/25% shrine phases (immune, Sonic Barrier, Reverberation cones, an Echo that detonates the chimes unless interrupted), roaming chimes with Resonance (challenge 2383), cleave; interrupt armor 3 |
 | Ondu | Plague Smash, Plague Splatter clover (challenge 2385), root phases at 66% / 33% with one Radiating player and walking Blight Bombs; veteran totems of Life, Fury and Resilience |
 | Skash | Tentacle Wrath, 16 s Heartseeker (challenge 2386), Swarm, Siphon eggs that hatch Gazes with Death Gaze; veteran Revolver below 30%; the prisoner and challenge 1504 |
-| Rayna | Flame Leash, Raging Lava, lava pools (1 / 3 on veteran), Molten Waves at 64% / 37% (30% veteran) with the geysers and the wall phases (challenge 2384) |
+| Rayna | Flame Leash, Raging Lava, lava pools (1 / 3 on veteran), Molten Waves at 70% / 40% with the geysers and six moving walls each, the burndown with a wall every 11 s (challenge 2384) |
 | Selene | Ripple, Hack and Slash, Whirlwind, Shadow Meld with the dark and the light zones, Effigies and "Lights Out!" (challenge 2387), Shade Prison, Blackout; Moment of Opportunity 42494 |
 | Minibosses | 7 kits with their objectives (493, 494, 500, 504, 629, 639, 1366) |
 | Trash | 28 kits plus 9 Spiritual Revival copies, interrupt armor from the guides, optional-objective creatures added to reach the counts |

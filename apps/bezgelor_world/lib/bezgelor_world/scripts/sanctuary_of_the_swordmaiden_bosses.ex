@@ -686,31 +686,6 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.MoldwoodGrowth do
   def on_timer(_name, _data, _ctx), do: :ok
 end
 
-defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Rayna do
-  @moduledoc """
-  Rayna Darkspeaker (28733 / 28732): the encounter block plus the geysers of each
-  Molten Wave (`geysers`): "unavoidable, everyone to about 10% health" (reference
-  https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden); Flame
-  Geyser 42125's own damage is a few percent, so the script takes the rest (designed).
-  """
-  use BezgelorWorld.Script.Encounter
-
-  alias BezgelorWorld.Script.Context
-
-  @left_pct 0.10
-
-  @impl true
-  def on_signal("geysers", _data, ctx) do
-    Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Rayna Darkspeaker", mechanic: "molten_wave", outcome: "geysers"})
-
-    for p <- Context.players(ctx), p.alive?, is_integer(p.health), p.health > 1 do
-      {:hurt, p.guid, max(trunc(p.health * (1 - @left_pct)), 0), ctx.owner}
-    end
-  end
-
-  def on_signal(name, data, ctx), do: super(name, data, ctx)
-end
-
 defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Selene do
   @moduledoc """
   Spiritmother Selene the Corrupted (28735 / 28736): the encounter block plus the

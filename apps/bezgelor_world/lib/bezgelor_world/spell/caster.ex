@@ -240,10 +240,12 @@ defmodule BezgelorWorld.Spell.Caster do
   # ... and the Bruiser Bot's Blitz ("Blitz damage", tiers 1-9: 5 targets within 5 m of it),
   # and the heal of the Esper's Companion, Companionship 42223 (AoE constraints 789: 360 degrees, 60 m, the
   # 1 ally missing the most health), which its pet casts.
+  # ... and Rayna Darkspeaker's Flame Geysers 42349 (Sanctuary of the Swordmaiden; her Molten Wave 42184 / 42236 proxies
+  # them on her as its bar begins: AoE constraints 494, 360 degrees, 100 m, 5 targets), which hit nobody.
   # Sanctuary of the Swordmaiden: the Elder Moldwood Ravager's Strain Overgrowth 43088 / 63426 (AoE constraints 256: 360
   # degrees, 30 m, the 5 closest: a circle of its proxy under everyone) and the Flame-Crazed Demon's Burning Rage 43490
   # (612: 120 degrees ahead of him, 40 m, 3 random ones each pulse).
-  @round_caster_spells [40_599, 76_742, 82_381, 77_139, 76_329, 58_767, 51_322, 42_223, 43_088, 63_426, 43_490] ++
+  @round_caster_spells [40_599, 76_742, 82_381, 77_139, 76_329, 58_767, 51_322, 42_223, 43_088, 63_426, 43_490, 42_349] ++
                          Enum.to_list(56_367..56_374)
 
   # Damage over time that lasts as long as its target fights (persistence prerequisite 903, InCombat; the spell's own

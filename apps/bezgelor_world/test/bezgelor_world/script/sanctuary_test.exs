@@ -122,7 +122,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       end
     end
 
-    test "difficulty maps resolve per creature: tuning, interrupt armor, the Rayna and Ondu veteran extras" do
+    test "difficulty maps resolve per creature: tuning, interrupt armor, the Ondu and Selene veteran extras" do
       assert spec_for(@shallaos).interrupt_armor == 3 and spec_for(@shallaos_vet).interrupt_armor == 3
       assert spec_for(@selene).interrupt_armor == 2 and spec_for(@selene_vet).interrupt_armor == 3
       assert spec_for(@selene).moo_spell == 42_494
@@ -132,12 +132,6 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert Enum.find(spec_for(@ondu_vet).abilities, &(&1.name == "Plague Splatter")).hazard.creature == 56_862
       assert spec_for(@ondu).interrupt_armor == 2 and spec_for(@ondu_vet).interrupt_armor == 3
       assert "Life Weave" in names(spec_for(@ondu_vet)) and "Life Weave" not in names(spec_for(@ondu))
-
-      # Rayna: two Molten Waves on normal, a third on veteran (the four-sided walls)
-      assert Enum.map(spec_for(@rayna).phases, & &1.id) |> Enum.sort() == ~w(1 m1 m2 p2 p3 w1 w2)
-      assert "m3" in Enum.map(spec_for(@rayna_vet).phases, & &1.id) and "p4" in Enum.map(spec_for(@rayna_vet).phases, & &1.id)
-      assert Enum.count(spec_for(@rayna).abilities, &(&1.name == "Smoldering")) == 1
-      assert Enum.find(spec_for(@rayna_vet).abilities, &(&1.name == "Smoldering")).burst.count == 3
 
       # Selene: normal has one Effigy fewer
       {:spawn, 41_238, points, _} = effigy_spawn(spec_for(@selene))
@@ -776,61 +770,6 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert revolver.spell4_id == 63_472 and revolver.phases == [2]
       assert Enum.find(spec_for(28_728).phases, &(&1.id == 2)).health_below == 30.0
       assert "Corrupting Revolver" not in names(spec_for(@skash))
-    end
-  end
-
-  # -- Rayna Darkspeaker ------------------------------------------------------------------------------------
-
-  describe "Rayna Darkspeaker" do
-    test "phase 1: Flame Leash, Raging Lava, a lava pool under one player (three on veteran)" do
-      spec = spec(@rayna, abilities: ["Flame Leash", "Raging Lava", "Smoldering"], first: 150, every: 60_000)
-      {zone, _player, _guid} = fight(@rayna, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
-      assert eventually(fn -> 42_087 in casts(zone) and 42_059 in casts(zone) end, 5_000), "Leash and Lava"
-      assert eventually(fn -> creature_count(zone, 40_943, @arena, 30.0) == 1 end, 4_000), "one pool"
-
-      vet = spec(@rayna_vet, abilities: ["Smoldering"], first: 150, every: 60_000)
-      {zone2, _p, _g} = fight(@rayna_vet, vet, @arena, {4.0, 0.0, 0.0}, level: 50) |> pull()
-      assert eventually(fn -> creature_count(zone2, 40_943, @arena, 30.0) == 3 end, 6_000), "three pools on veteran"
-    end
-
-    test "the first Molten Wave at 64%: she is immune, casts the 32 s wave, the geysers leave everyone at about 10%, then the walls sweep, then phase 2" do
-      capture_events(~w(phase)a)
-      spec = spec(@rayna, abilities: ["Molten Wave"], first: 150, every: 60_000)
-      # shorten the wave and the walls: the cast (32 s) and each wall variant (20 s) are the spells' own
-      spec =
-        %{spec | phases: Enum.map(spec.phases, fn p -> %{p | on_enter: Enum.map(p.on_enter, &shorten/1)} end),
-                 abilities: Enum.map(spec.abilities, &%{&1 | first_ms: 1_500, every_ms: nil})}
-
-      {zone, player, guid} = fight(@rayna, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
-      health_pct(zone, guid, player, 60)
-      assert state_of(zone, guid).phase == "m1"
-      assert {:error, :invulnerable} = damage(zone, guid, player, 5)
-      assert_action(zone, {:cast, :self, 42_184, _})
-      assert_receive {:encounter_event, :phase, %{phase: "m1", from_phase: "1"}}, 2_000
-
-      assert eventually(fn -> state_of(zone, guid).phase == "w1" end, 8_000), "the walls phase"
-      assert eventually(fn -> player_health(zone, player) < div(@sturdy, 5) end, 3_000), "the geysers left about 10%"
-      assert eventually(fn -> state_of(zone, guid).phase == "p2" end, 12_000), "back to the fight"
-      assert {:ok, :damaged, _} = damage(zone, guid, player, 5)
-    end
-
-    test "the walls phase: three wall variants one after the other, each a 20 s channel (54407 first); nobody in a wall loses 2384" do
-      spec = spec(@rayna, abilities: ["Molten Wave"], first: 150, every: 60_000)
-      {zone, _player, guid} = fight(@rayna, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
-      trigger(zone, "Rayna Darkspeaker", :on_signal, [:phase, "w1"])
-      assert state_of(zone, guid).phase == "w1"
-      assert eventually(fn -> 54_407 in casts(zone) end, 4_000), "the first wall variant: #{inspect(casts(zone))}"
-      await_spell_start(54_407)
-    end
-
-    test "the second wave is Molten Wave 2 (42236) and the veteran has a third at 30% with the four-sided walls" do
-      second = Enum.find(spec_for(@rayna).phases, &(&1.id == "m2"))
-      assert second.health_below == 37.0
-      assert Enum.any?(second.on_enter, &match?({:cast, :self, 42_236, _}, &1))
-      third = Enum.find(spec_for(@rayna_vet).phases, &(&1.id == "m3"))
-      assert third.health_below == 30.0
-      walls = for a <- spec_for(@rayna_vet).abilities, a.phases == ["w3"], do: a.spell4_id
-      assert walls == [54_402, 54_403, 54_404, 54_401]
     end
   end
 

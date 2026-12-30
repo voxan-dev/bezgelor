@@ -525,6 +525,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     17_796
   ]
 
+  # Health in points, not percent (derived from the tables: 22677 holds "at least 5000" of it beside Health 40 "at least
+  # 25", 22678 is its opposite). The type stays out of `@handled_types`: its eight prerequisites hold values from 0 to
+  # 5000, and the client's function has not been read. It is checked only for these two, which split the damage rows of
+  # Rayna Darkspeaker's Flame Geyser 42125 (Sanctuary of the Swordmaiden): 12.5% of the health while they hold 22677, the
+  # small hit after that. Unchecked, both rows landed 13 times and killed everybody; with them about a tenth is left, as
+  # the wiki describes the wave. No other row names them.
+  @type_health_points 80
+  @checked_health_points [22_677, 22_678]
+
   # Spell233 (client 0x14049d820) compares the selected rank against the required Spell4's rank.
   # Keep the other, unaudited uses unchanged. 36465 is Feedback's Tier 4 Glance proc gate.
   # 37363 holds Atomize's tier 4 cooldown cut (row 210247 of its Fluff, 54913, cast on each Multi-Hit) to
@@ -810,6 +819,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
             0 -> true
             @type_other_prerequisite -> handled?(Map.get(entry, :"objectId#{i}", 0), depth + 1)
             @type_is_creature -> id in @checked_is_creature
+            @type_health_points -> id in @checked_health_points
             @type_spell_rank -> id in @checked_spell_rank
             @type_in_phase -> id in @checked_in_phase
             @type_spell_effect_by_other -> id in @checked_spell_effect_by_other
@@ -1486,6 +1496,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       do: compare_value(comparison, health * 100.0 / max, value),
       else: comparison == @not_equal
   end
+
+  # (reached by a target row only for `@checked_health_points`)
+  defp condition_met?({@type_health_points, comparison, _object_id, value}, %{health: health}) when is_number(health),
+    do: compare_value(comparison, health, value)
 
   # Difficulty (named only in NexusForever): the difficulty of the content the unit is in equals `value`, 0 normal
   # and 1 veteran. All 113 conditions use Equal; 30 name 1, 6 name 0 (one more with an objectId). The rows it

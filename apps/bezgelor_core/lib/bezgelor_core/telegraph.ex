@@ -39,6 +39,14 @@ defmodule BezgelorCore.Telegraph do
   #   its way. Its ability's lane (16374, a rectangle) has the same 1.5 m to each side and 1.5 m of height.
   @ellipsoids [7403, 16_373]
 
+  # Square rows (shape 2) whose param00 and param02 are full sizes, as a cross's are. The five walls of Rayna Darkspeaker's
+  # Molten Wave (54394, 54401 to 54404, no other spell in use): read as full widths, each wall's areas meet edge to edge
+  # and leave one gap of 14 m, where its green strip lies (80442 to 80446); read as half widths they cover the gap, and
+  # nobody could survive the wave (derived). Other spells of several squares side by side look the same (Tugga's Magma
+  # Totem 36005, Logic's Destructible Prison 51745); the rest keep NexusForever's half sizes until each is checked
+  # (designed, opt-in).
+  @full_size_squares [7681, 7682, 7684, 7685, 7686, 7687, 7688, 7689, 7690, 7691]
+
   defstruct [:telegraph_damage, :position, :yaw, caster_hit_radius: 0.0, caster_is_player: true]
 
   @type vec3 :: {float(), float(), float()}
@@ -220,9 +228,10 @@ defmodule BezgelorCore.Telegraph do
 
   defp inside_box?(t, shape, {_px, py, _pz} = position, hit_radius) do
     td = t.telegraph_damage
-    width = param(td, :param00)
+    scale = if Map.get(td, :id) in @full_size_squares, do: 0.5, else: 1.0
+    width = param(td, :param00) * scale
     height = param(td, :param01)
-    length = param(td, :param02)
+    length = param(td, :param02) * scale
     {_tx, ty, _tz} = t.position
 
     if py >= ty + height or py <= ty - height do
