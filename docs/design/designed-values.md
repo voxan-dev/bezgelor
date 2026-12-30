@@ -1201,6 +1201,13 @@ Within each area the most gameplay-relevant entries come first.
   move are not. A Snare with no row slows nothing. The owner's decision, 2026-12-08. Where:
   `BezgelorWorld.Zone.CreatureCombat`, `Spell.AuraEffects`. Status: client (the share), designed (the rest), not checked in a client.
 
+- **A snared player runs slower through the MoveSpeedMultiplier** (2026-12-30). The client moves the player's unit at
+  property 100 alone (WildStar64 0x1405b4758), and its switch on a crowd control that landed (0x14045de60) has no case for
+  Snare (21): told of the state only, a snared player ran on at full speed (a community tester, Withering Shout 43485). The
+  server now sends the property less the Snare's share (CCStateAdditionalData `dataFloat00`), and again when it ends. Ours:
+  the strongest Snare counts, as on a creature, and it multiplies with what speeds the player up. Where: `Zone.Instance`
+  `snared/2`, `Zone.PlayerAuras` `changes/3`. Status: client (the property, the share), designed (the rest), not checked in a client.
+
 - **Proc trigger 249 is an attack on the holder glancing** (2026-12-08). No source names the trigger; the tooltips of
   its rows do: Feedback and Atomic Spear are "Usable after Glancing an attack" (texts 369389, 231502), Plasma Wall's
   "Glancing an attack deals damage to the attacker" (311216). Ours: it fires on a direct hit that glanced, not on a
@@ -25409,6 +25416,12 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **Strain Overgrowth (43088, 63426) takes the five nearest within 30 m all round, Burning Rage (43490) up to three before
   the Demon**, although cast on themselves (`@round_caster_spells`). Basis: derived (their AoE target constraints 256 and
   612). Status: derived.
+
+- **The thorns of Strain Overgrowth stand in its circles** (2026-12-30). The start and the go of 43089, 43090, 63427 and
+  63428 name the player aimed at as primary target, where they stood as the cast began, as a player's own proxied cast does;
+  with the Ravager alone named, the visual came up at him (a community tester). Opt-in by Spell4 id
+  (`@aimed_creature_spells` in `Spell.Caster`). Status: designed, not checked in a client.
+
 - **34 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
   Dareia (13339).** Basis: the ways are derived; the table names no unit, so a way has the kinds whose sightings in the
   Jabbithole archive lie along it (reference). Seven ways with hardly a sighting (13317, 16641, 12437, 12432, 12434,

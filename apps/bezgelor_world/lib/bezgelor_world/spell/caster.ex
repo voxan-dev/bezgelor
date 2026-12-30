@@ -260,6 +260,12 @@ defmodule BezgelorWorld.Spell.Caster do
   # 30%) and swings (43486, 43487: half). Opt-in: other creatures' Transference only deals its damage.
   @creature_drains [43_541, 43_489, 43_486, 43_487]
 
+  # Creature spells whose visuals stand where the spell was aimed: ServerSpellStart and ServerSpellGo name the unit aimed
+  # at as primary target, at the point its circle was drawn (`creature_aim/2`). As every other creature's cast names the
+  # caster alone, the thorns of the Elder Moldwood Ravager's Strain Overgrowth (43089, 43090, on veteran 63427, 63428) came
+  # up at him and not in the circles (a community tester, 2026-12-30). Opt-in: the others wait for a survey.
+  @aimed_creature_spells [43_089, 43_090, 63_427, 63_428]
+
   # As @round_caster_spells, for a player's spell: the pulse of the Rage Logic speeders' shield, 35859 (35858 proxies it on the rider
   # every 0.25 s for 6 s). It has no telegraph, only AoE constraints 263: 90 degrees ahead, 8 m, 10 targets. It hit nobody.
   @pulse_round_player_spells [35_859]
@@ -3275,7 +3281,7 @@ defmodule BezgelorWorld.Spell.Caster do
         go =
           %ServerSpellGo{
             server_unique_id: cast_id,
-            primary_destination: Map.get(cast, :ground_position) || unit.position,
+            primary_destination: Map.get(cast, :ground_position) || aimed_point(unit, cast) || unit.position,
             target_infos: infos,
             initial_positions: go_initial_positions(line_start(unit, spell4, cast), cast, aim),
             telegraph_positions: go_telegraph_positions(telegraphs, cast, unit),
@@ -5459,7 +5465,7 @@ defmodule BezgelorWorld.Spell.Caster do
         # creature's attack names its victim (the client animates it at them), unless
         # the spell targets its caster (`self_cast?/2`).
         primary_target_id: if(self_cast?(unit, spell4), do: unit.guid, else: primary_target(unit, request)),
-        field_position: ground || unit.position,
+        field_position: ground || aimed_point(unit, request) || unit.position,
         yaw: yaw(unit),
         initial_positions: start_initial_positions(unit, request),
         telegraph_positions:
@@ -10679,7 +10685,7 @@ defmodule BezgelorWorld.Spell.Caster do
   @initial_caster 0x1
 
   defp start_initial_positions(unit, request) do
-    case {aimed_at(unit, request), aimed_field(unit, request)} do
+    case {aimed_at(unit, request), aimed_field(unit, request) || creature_aim(unit, request)} do
       {nil, nil} ->
         if Map.get(unit, :type) == :player,
           do: [Map.put(initial_position(unit), :target_flags, @initial_primary_target)],
@@ -10700,6 +10706,18 @@ defmodule BezgelorWorld.Spell.Caster do
   # start of the cast until over a second after the goop lands (https://www.youtube.com/watch?v=RmmguYW-61w&t=289).
   defp aimed_field(%{type: :player}, %{field_unit: %{guid: guid, position: _} = field, target_id: guid}), do: field
   defp aimed_field(_unit, _request), do: nil
+
+  # A creature's cast of one of @aimed_creature_spells at another unit: that unit, and where it stood as the cast began,
+  # which is where the telegraph is.
+  defp creature_aim(%{type: :creature, guid: guid}, %{target_id: target, target_position: {_, _, _} = at} = cast)
+       when is_integer(target) and target > 0 and target != guid do
+    id = Map.get(cast, :spell4_id) || get_in(cast, [:spell4, :id])
+    if id in @aimed_creature_spells, do: %{guid: target, position: at}
+  end
+
+  defp creature_aim(_unit, _cast), do: nil
+
+  defp aimed_point(unit, cast), do: with(%{position: at} <- creature_aim(unit, cast), do: at)
 
   # A player's cast the server makes at another unit: a proxy row's spell cast at the unit the
   # proxy hit. Its primary target is that unit (`primary_target/2`), and its InitialPositions name
@@ -10757,7 +10775,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # ServerSpellGo's InitialPositions: the caster (0x3), or for a player's cast at another unit
   # (`aimed_at/2`) the caster and that unit where it now stands, or for one at a field unit the caster and the point.
   defp go_initial_positions(unit, cast, aim) do
-    case {Map.get(cast, :aimed_at), aimed_field(unit, cast)} do
+    case {Map.get(cast, :aimed_at), aimed_field(unit, cast) || creature_aim(unit, cast)} do
       {nil, nil} -> [initial_position(unit)]
       {nil, field} -> aimed_initial_positions(unit, field.guid, field.position)
       {target, _field} -> aimed_initial_positions(unit, target, aim)
