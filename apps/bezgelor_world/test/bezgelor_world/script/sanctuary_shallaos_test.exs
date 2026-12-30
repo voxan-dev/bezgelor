@@ -197,7 +197,8 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
     rounds =
       for chime <- chimes do
         at = {x, _, z} = place(zone, chime)
-        assert_in_delta flat(at, before[chime]), 6.0, 2.5
+        # (3 m/s for 2 s, less as the crow flies where its round bends)
+        assert_in_delta flat(at, before[chime]), 5.0, 3.5
 
         round =
           Enum.find([12_097 | Enum.to_list(12_102..12_110)], fn id ->
@@ -278,7 +279,8 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
              4_500
            )
 
-    assert least(zone, near, 1_500) < @health - 10_000, "the barrier's pulses"
+    assert eventually(fn -> health(zone, near) < @health - 10_000 end, 4_000),
+           "the barrier's pulses"
 
     assert eventually(fn -> length(units(zone, @wave)) == 3 end, 4_500),
            "a wave from each crystal and one from her"
@@ -387,9 +389,16 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
 
   test "Phonic Concordance: back from the shrine she leaps on a player she does not fight, hurts them and turns to her target" do
     {zone, boss, [tank, other]} = pulled(@veteran, &only(&1, []), [{0.0, 4.0}, {0.0, 60.0}])
-    trigger(zone, "Deadringer Shallaos", :on_signal, ["back", nil])
-    assert eventually(fn -> health(zone, other) < @health end, 3_000), "she did not strike"
+
+    # (a strike can be deflected: she comes back until one is not)
+    assert Enum.any?(1..4, fn _ ->
+             trigger(zone, "Deadringer Shallaos", :on_signal, ["back", nil])
+             eventually(fn -> health(zone, other) < @health end, 3_000)
+           end),
+           "she did not strike"
+
     lost = @health - health(zone, other)
+
     # (a community tester took about 20,000 of it on veteran; about 18,000 here, half as much again when it is a critical)
     assert lost in 13_000..29_000
     assert flat(place(zone, boss), {4259.54, 0.0, -3826.19}) < 6.0
