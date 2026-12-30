@@ -188,7 +188,6 @@ defmodule BezgelorWorld.Script.SanctuaryRaynaTest do
     assert eventually(fn -> phase(zone) == "m1" end, 1_000)
     assert {:error, :invulnerable} = damage(zone, boss, hd(players), 5)
 
-    # (on normal the whole dungeon is held at 0.08 of its damage, the geysers with it: `Script.HeldHazards`)
     for {_, left} <- least(zone, players, 5_600), do: assert(left / @health > 0.05 and left / @health < 0.25, "#{left} left")
 
     assert eventually(fn -> phase(zone) == "p2" end, 4_000)

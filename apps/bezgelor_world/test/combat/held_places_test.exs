@@ -69,8 +69,12 @@ defmodule BezgelorWorld.Combat.HeldPlacesTest do
   }
 
   # What a group has fought and won at the full damage, with the page of its fight: `{:world, 1263} => "docs/..."`.
-  # Only then may a place or a boss leave the list.
+  # Then a place or a boss may leave the list.
   @played %{}
+
+  # What was taken off the list before such a fight, with the page that says so (for the Sanctuary, a decision of its rework
+  # after the retail recordings: the Lifeweaver Guardian heals by the damage it deals, so the hold took its heal too).
+  @lifted_unplayed %{{:world, 1271} => "docs/dungeons/sanctuary-of-the-swordmaiden.md"}
 
   # Spell4Effects types that hurt: Damage and Transference; Heal.
   @damage [8, 5]
@@ -83,10 +87,11 @@ defmodule BezgelorWorld.Combat.HeldPlacesTest do
 
   # (the tag: to try the tests with a place taken off the list by hand)
   @tag :held_list
-  test "every place and boss is held until its fight has been played" do
+  test "every place and boss is held until its fight has been played, or a page says why not" do
     held = Enum.map(HeldHazards.all().places, fn {world, _} -> {:world, world} end) ++ Enum.map(HeldHazards.all().bosses, fn {id, _} -> {:boss, id} end)
-    assert Enum.sort(held ++ Map.keys(@played)) == Enum.sort(Map.keys(@before))
-    for {_key, page} <- @played, do: assert(File.exists?(Path.expand("../../../../#{page}", __DIR__)), page)
+    off = Map.merge(@played, @lifted_unplayed)
+    assert Enum.sort(held ++ Map.keys(off)) == Enum.sort(Map.keys(@before))
+    for {_key, page} <- off, do: assert(File.exists?(Path.expand("../../../../#{page}", __DIR__)), page)
   end
 
   test "a held place's and boss's encounters carry the old scales, on normal and on veteran" do

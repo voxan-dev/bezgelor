@@ -492,6 +492,10 @@ Guardian in 20 s, https://youtu.be/4IhmjnZMPHM?t=1085).
 | Ravager | Strain Overgrowth 43088 / 63426 | 8.5 s, 18.5 s (±1) | a circle on the five nearest within 30 m: damage and stun 4 s; on veteran a field stays for 30 s |
 | Ravager | Call of Darkness 43310 | 50 s, 45 s (a guess: in no recording after free-to-play, the longest fight ends at 46 s) | a 7 s channel that brings a Blighted Moldwood Peep every 0.5 s, ten in all. Interrupt it |
 
+Normal deals the full retail damage like veteran (`held_attacks.json` no longer holds the place at 0.08). The Guardian's heal is
+a share of its damage, so the hold had taken it down to about 0.5% of its health for a whole Taste of Death. No group has
+played normal at the full damage yet.
+
 Recordings: Ravager https://youtu.be/5E-aCD8zy0k?t=706; Guardian https://youtu.be/5E-aCD8zy0k?t=1904,
 https://youtu.be/nH_xsLjS108?t=904, https://youtu.be/GraHN30eqZ8?t=1256; Demon https://youtu.be/nH_xsLjS108?t=497.
 Before free-to-play, for the Peeps only: https://youtu.be/mZPfRIPciZc?t=42.
