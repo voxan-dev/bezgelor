@@ -7901,10 +7901,26 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp aim_creature_cast(state, _guid, _request, _now), do: state
 
+  # The client learns of a cast's buff from its ServerSpellGo, and drops a ServerSpellBuffsUpdate for a buff it does not
+  # know yet: the count of a debuff that stacks stayed at one. So the Go of a cast that puts such an aura on goes out
+  # before the first of them, as it does for a player's cast (`update_caster/3`).
+  defp go_before_stacks(actions) do
+    with at when is_integer(at) <- Enum.find_index(actions, &stacking_aura?/1),
+         {before, rest} = Enum.split(actions, at),
+         {[_ | _] = go, rest} <- Enum.split_with(rest, &match?({:to_all, :server_spell_go, _}, &1)) do
+      before ++ go ++ rest
+    else
+      _ -> actions
+    end
+  end
+
+  defp stacking_aura?({:apply_aura, _target, %{spell4_id: spell4_id}}), do: Auras.rule(spell4_id).cap > 1
+  defp stacking_aura?(_action), do: false
+
   # The actions of a creature's cast (update_creature_caster/3), and the hits its missiles land
   # later (`{:creature_spell_impact, ...}`).
   defp perform_creature_actions(state, guid, actions) do
-    Enum.reduce(actions, state, fn
+    Enum.reduce(go_before_stacks(actions), state, fn
       {:spawn_field_unit, field}, state ->
         spawn_field_unit(state, field)
 
