@@ -509,8 +509,8 @@ Within each area the most gameplay-relevant entries come first.
   (`hazard_faction/2`), the data's `hazard.faction`. Status: designed.
 - **A creature's self-cast with no telegraph takes its AoE targets round it for Blade-Wind's Shock 40599,
   Wrathbone's Ground and Pound 76742 / 82381, Super-Invulnotron's Pillar - Damage 77139, the Esper's Companion's
-  heal 42223 and Rayna Darkspeaker's Flame Geysers 42349.** Basis: derived (the spells have no telegraph and target areas round the caster; they hit nobody
-  otherwise). Where: `Spell.Caster` `@round_caster_spells`. Status: designed.
+  heal 42223 and Rayna Darkspeaker's Flame Geysers 42349.** Basis: derived (the spells have no telegraph and target
+  areas round the caster; they hit nobody otherwise). Where: `Spell.Caster` `@round_caster_spells`. Status: designed.
 - **Rating percentages are kept within 0 and their formula's cap**; crit
   severity is at least 100%; ShieldMitigationMax is used within 0-100%.
   NF caps only the top, so a debuffed (negative) glance amount or shield
@@ -25393,6 +25393,22 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   drawn wing and that wing's and the approach's doors to the hub; the wing boss's death opens the way to the terrace
   and the terrace's door to the hub; the other wing's ways stay shut. The ids and places are derived; which door opens
   when is a guess after the order of the recorded runs. Status: designed.
+- **The cadence of the Lifeweaver Guardian, the Flame-Crazed Demon and the Elder Moldwood Ravager is that of veteran
+  recordings after free-to-play** (docs/dungeons/sanctuary-of-the-swordmaiden.md, "Guardian, Demon and Ravager": table and
+  links). Basis: reference. Guesses: normal is as veteran, the jitter, Withering Shout after its first cast, the repeat of
+  Conjure Flames, and when Call of Darkness comes (50 s, then every 45 s). Status: designed.
+- **What the three call comes from their own SummonCreature rows** (`..._bosses.ex`, `Summons`): nine Bramble Traps for
+  15 s, five Flamespawns, ten Peeps, one with each pulse. Basis: derived. Guesses: a trap closes at 2 m; a Flamespawn runs
+  at the player nearest to it, explodes from 3.5 m and burns out after 20 s; traps and Flamespawns are gone with their
+  boss; the hold of Ravage (63422) goes with its last blow on veteran. Status: designed.
+- **Consuming Flames (63486) burns the Demon's target every 2 s for as long as he fights** (`@fight_long_dots` in
+  `caster.ex`: 32 s, cast again every 30 s, taken off as the fight ends). Basis: derived (tick 2,000 ms, flag "until
+  removed", persistence prerequisite 903 InCombat); before, it struck once. Opt-in by spell. Status: designed.
+- **The Guardian's Transference heals it by the damage dealt times dataBits05** (`@creature_drains` in `caster.ex`: 43541,
+  43489, 43486, 43487). Basis: derived, as for players; opt-in by spell, other creatures' only deal damage. Status: designed.
+- **Strain Overgrowth (43088, 63426) takes the five nearest within 30 m all round, Burning Rage (43490) up to three before
+  the Demon**, although cast on themselves (`@round_caster_spells`). Basis: derived (their AoE target constraints 256 and
+  612). Status: derived.
 - **34 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
   Dareia (13339).** Basis: the ways are derived; the table names no unit, so a way has the kinds whose sightings in the
   Jabbithole archive lie along it (reference). Seven ways with hardly a sighting (13317, 16641, 12437, 12432, 12434,
@@ -25401,6 +25417,20 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   12424, 12425, 12427, 12428 and 16773 are left out: nobody walks them in the recordings after free-to-play; nor does anybody
   walk 13340, whose group stands (the tester). Where: `PATROLS` and `BOSS_PATROLS` of `tools/research/swordmaiden_jabbithole.py`,
   a spawn's `spline`. Status: designed.
+- **The blades of Torian's Blade Dance and of Dareia's Wicked Slash fly 30 m in 2 s and strike a player once a throw.**
+  The blades, their angles, reach, time and 2 m are derived (auras 63600 to 63647 and 63792, 63793, 63795 on Creature2
+  54016, sent by the "Move Angle" spells 63599 to 63638). Designed: one strike a throw. All blades start at the
+  miniboss's feet, where the auras' 250 ms tick would strike four times over. Which of the four angles a pulse has is
+  drawn at random. Where: `Scripts.SanctuaryOfTheSwordmaiden.Blades`. Status: designed.
+- **Torian's dashes (43086) go to a random player 5 to 30 m away; with none there he stays.** Basis: derived (his
+  pulses' Spell4AoeTargetConstraints 512). The server finds no unit for such a proxy of a creature, so the script casts
+  them. Where: `Scripts.SanctuaryOfTheSwordmaiden.Torian`. Status: designed.
+- **The minibosses Torian, Khalee, Dareia and Moldjaw keep the times of the recordings after free-to-play**
+  (docs/dungeons/sanctuary-of-the-swordmaiden.md, "Minibosses"): reference. Guesses: the repeat of Khalee's Well of Life
+  and Tainted Radiance on normal (24 s) and of Dareia's Warrior's Charge and Whirlwind (22 s), the times of Dareia and
+  Moldjaw on normal (as on veteran), and whom the aimed abilities pick. Khalee's 84% on veteran is from one run. The
+  Void Elemental leaves 10 s after it came (the duration of the row that summons it, 43251: derived).
+  Where: `encounters` of the instance's JSON. Status: reference and designed.
 - **Challenges: normal has the prisoner (1504), 2212 and, in the Temple, 1503; veteran also
   Deathless (1506) from the start and each boss's own (2383, 2386, 2384, 2385, 2387)
   from the pull; the boss's fall wins it.** Basis: reference (the same runs), except

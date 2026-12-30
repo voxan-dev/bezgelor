@@ -453,23 +453,48 @@ Public event 202 "Spiritual Revival" (type 11, zone 1348, parent event 166):
 
 All reference, [W], unless noted; ids derived:
 
-- **Corrupted Edgesmith Torian** (28985 / 28986, objective 493; IA 4): Laceration
-  (frontal bleed), Sundering Surge, Crippling Slash, Blade Dance (projectiles from
-  the centre).
-- **Corrupted Lifecaller Khalee** (28992 / 28993, objective 494; IA 2): asterisk
-  blind; Well of Life; at 66% and 33% summons a Void Elemental (43372). Reloaded:
-  Tainted Radiance uninterruptible on normal (reference, [RL]).
-- **Corrupted Deathbringer Dareia** (28995 / 28996, objective 500; IA 2): Wicked
-  Slash, Whirlwind, Warrior's Charge. Her client description says "Koroll"
-  (derived): a renamed NPC.
-- **Hammerfist Moldjaw** (41219 / 41220, objective 1366; IA 2): Mighty Leap x3,
-  Mesmerize, Foul Scourge.
-- **Lifeweaver Guardian** (28774, objective 629; IA 2): Taste of Death (drain circle
-  every 15-20 s), Nature's Fury, Withering Shout.
-- **Flame-Crazed Demon** (29254, objective 504; infinite IA): Conjure Flames,
-  Burning Rage, rain of fire.
-- **Elder Moldwood Ravager** (29198 / 29199, objective 639): Strain Overgrowth,
-  Ravage; 916k HP veteran (reference, [JH]).
+- **Corrupted Edgesmith Torian** (28985 / 28986, objective 493; IA 4): his abilities follow one another. Normal:
+  Crippling Slash (five dashes, a second apart, each at a player 5 to 30 m away), Sundering Surge 8 s later, and again
+  (https://www.youtube.com/watch?v=4IhmjnZMPHM&t=383s). Veteran: Crippling Slash, 7 s later Blade Dance (each second four
+  blades fly 30 m out from him) until it is interrupted (https://www.youtube.com/watch?v=5E-aCD8zy0k&t=481s). After a Moment of
+  Opportunity Crippling Slash comes at once. Laceration, which [W] lists, is in neither run.
+- **Corrupted Lifecaller Khalee** (28992 / 28993, objective 494; IA 2): Immoral Collusion at two thirds of her health
+  (veteran 84%) and at a third, not to be interrupted: a shield on her and a Void Elemental (43372 / 57067), both for
+  10 s. Well of Life, which on veteran draws players in and blinds them (Tainted Radiance is part of it). Normal has
+  Tainted Radiance as a cast of its own, not to be interrupted (https://www.youtube.com/watch?v=0FZhfBwTlug&t=552s,
+  https://www.youtube.com/watch?v=5E-aCD8zy0k&t=1589s; [RL]).
+- **Corrupted Deathbringer Dareia** (28995 / 28996, objective 500; IA 2): Wicked Slash (three waves fly out: two to the
+  sides, one ahead), Warrior's Charge (not to be interrupted), Whirlwind
+  (https://www.youtube.com/watch?v=nH_xsLjS108&t=787s). Her client description says "Koroll" (derived): a renamed NPC.
+- **Hammerfist Moldjaw** (41219 / 41220, objective 1366; IA 2): Mesmerize (not to be interrupted) every 20 s, Mighty
+  Leap (one cast, three leaps, at someone other than his tank), Foul Scourge
+  (https://www.youtube.com/watch?v=nH_xsLjS108&t=324s).
+- **Lifeweaver Guardian** (28774 / 28775, objective 629; IA 2), **Flame-Crazed Demon** (29254 / 29255, objective 504;
+  infinite IA) and **Elder Moldwood Ravager** (29198 / 29199, objective 639; IA 2, veteran 3, infinite during Ravage):
+  below, from recordings after free-to-play.
+
+#### Guardian, Demon and Ravager
+
+What a spell does is **derived** (the client's tables); when it comes is **reference**, read off the cast bars of veteran
+runs after free-to-play, unless marked as a guess. Normal has the same cadence (a guess: the one normal recording kills the
+Guardian in 20 s, https://youtu.be/4IhmjnZMPHM?t=1085).
+
+| Boss | Ability | First cast, then every | What it does |
+|---|---|---|---|
+| Guardian | Nature's Fury 43489 | 5 s, 14 s (±4) | 2 s cast, a 10 m circle 6 m before it: damage, knockback; it heals by 30% of it. Nine Bramble Traps (43822), three 15 m and six 20 to 30 m off, for 15 s: who touches one is encaged for 7 s; destroying the trap frees him |
+| Guardian | Taste of Death 43488 | 11 s, 19 s (±3) | an 8 s channel: every 0.5 s everyone within 35 m is hit and it heals by half of that, on veteran by one and a half times. Interrupt it |
+| Guardian | Withering Shout 43484 | 28 s, 34 s (±6, a guess: seen once) | everyone within 35 m: snare 20 s, healing taken halved, on veteran none |
+| Demon | Consuming Flames 63486 | 0.5 s, 30 s | his target burns every 2 s until the fight ends |
+| Demon | Eruption 43493 | 4.5 s, 17.5 s | 25 m round him; on veteran also a ring from 25 to 60 m (63492) that calls five Flamespawns round everyone in it |
+| Demon | Burning Rage 43490 | 6 s, 17.3 s | 5.5 s: circles before him, up to three players a second |
+| Demon | Conjure Flames 43494 | 15.7 s, 35 s (the repeat is a guess) | five Flamespawns (32199) 20 m round him: they run at the nearest player and explode, 30% of maximum health, on veteran 120% |
+| Ravager | Ravage 43087 / 63421 | 1.3 s, 37.5 s | three blows of 40, 40 and 60% of maximum health before him (veteran), a hold of 5 s with the last; infinite IA until it is over |
+| Ravager | Strain Overgrowth 43088 / 63426 | 8.5 s, 18.5 s (±1) | a circle on the five nearest within 30 m: damage and stun 4 s; on veteran a field stays for 30 s |
+| Ravager | Call of Darkness 43310 | 50 s, 45 s (a guess: in no recording after free-to-play, the longest fight ends at 46 s) | a 7 s channel that brings a Blighted Moldwood Peep every 0.5 s, ten in all. Interrupt it |
+
+Recordings: Ravager https://youtu.be/5E-aCD8zy0k?t=706; Guardian https://youtu.be/5E-aCD8zy0k?t=1904,
+https://youtu.be/nH_xsLjS108?t=904, https://youtu.be/GraHN30eqZ8?t=1256; Demon https://youtu.be/nH_xsLjS108?t=497.
+Before free-to-play, for the Peeps only: https://youtu.be/mZPfRIPciZc?t=42.
 
 The derived tables for these are in the appendix ("Minibosses").
 

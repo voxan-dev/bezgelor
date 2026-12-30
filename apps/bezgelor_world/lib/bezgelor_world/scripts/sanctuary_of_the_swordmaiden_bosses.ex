@@ -625,3 +625,277 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Effigy do
   @impl true
   def on_death(killer, ctx), do: Encounter.chain(super(killer, ctx), ctx, fn _ctx -> [{:signal, :map, "effigy_down", %{by: :kill}}] end)
 end
+
+defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Summons do
+  @moduledoc """
+  The creatures the minibosses' spells call: a scripted creature's SummonCreature rows are its script's to place
+  (`BezgelorWorld.Zone.Summons`), so the three minibosses read theirs from the client's table here: which creature, how
+  many, how far off and in which direction (derived, `BezgelorWorld.Spell.Summons`).
+  """
+
+  alias BezgelorWorld.Script.{Context, Encounter, SpellRows}
+  alias BezgelorWorld.Spell.{CastMethod, Summons}
+
+  @doc """
+  The `{:spawn, ...}` actions of `spell4_id`'s SummonCreature rows in its `pulse` (nil: every row), round the unit at
+  `centre` (the owner without one), on the owner's faction and level, with `opts` (a `tag:`, `aggro:`) added.
+  """
+  def spawns(ctx, spell4_id, pulse, opts, centre \\ nil) do
+    difficulty = if Encounter.difficulty(ctx) == "veteran", do: 1, else: 0
+
+    case Context.owner(ctx) do
+      %{position: {_, _, _} = position} = me ->
+        caster = %{guid: me.guid, position: position, rotation: Map.get(me, :rotation) || {0.0, 0.0, 0.0}}
+        at = %{position: centre || position}
+
+        for row <- SpellRows.rows(spell4_id, Summons.type(), difficulty),
+            pulse == nil or CastMethod.in_phase?(row, pulse),
+            summon = Summons.summon(row, at, caster, %{id: spell4_id}),
+            spot <- Summons.positions(summon) do
+          {:spawn, summon.creature_id, spot, [faction: me.faction, level: me.level, experience: false] ++ opts}
+        end
+
+      _ ->
+        []
+    end
+  end
+end
+
+defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Guardian do
+  @moduledoc """
+  Lifeweaver Guardian (28774 / 28775): the encounter block plus the Bramble Traps of Nature's Fury. Its blow (43489)
+  casts "Bramble Trap" 43549, whose nine rows put the traps (43822): three 15 m off, six 20 to 30 m off, for 15 s
+  (derived; the ring shows at https://youtu.be/5E-aCD8zy0k?t=1923). They are gone with it (guess).
+  """
+  use BezgelorWorld.Script.Encounter
+
+  alias BezgelorWorld.Script.Encounter
+  alias BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Summons
+
+  @traps 43_549
+
+  @impl true
+  def on_spell_hit(@traps, _hit, ctx), do: Summons.spawns(ctx, @traps, nil, tag: :traps)
+  def on_spell_hit(_spell4_id, _hit, _ctx), do: :ok
+
+  @impl true
+  def on_evade(ctx), do: Encounter.chain(super(ctx), ctx, &gone/1)
+
+  @impl true
+  def on_death(killer, ctx), do: Encounter.chain(super(killer, ctx), ctx, &gone/1)
+
+  defp gone(ctx), do: {[{:despawn, {:spawned, :traps}}], state(ctx)}
+end
+
+defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.BrambleTrap do
+  @moduledoc """
+  The Lifeweaver Guardian's Bramble Trap (43822): who touches it is encaged (43539: stunned and rooted for 7 s, derived)
+  and the trap closes; it is gone 8 s later (the spell's DespawnUnit row), or 15 s after it came (the summon's
+  duration). The spell holds only while its caster lives (persistence prerequisite 22), so a trap that is destroyed lets
+  its captive go. How near is a touch is a guess.
+  """
+  use BezgelorWorld.Script, creature: 43_822
+
+  alias BezgelorWorld.Script.Context
+
+  @encage 43_539
+  @touch 2.0
+  @poll_ms 250
+  @life_ms 15_000
+  @closed_ms 8_000
+
+  @impl true
+  def on_load(_ctx), do: {[], %{captive: nil}}
+
+  @impl true
+  def on_add_to_map(_ctx) do
+    [
+      {:set_flags, :self, %{passive: true, stationary: true, never_fights: true}},
+      {:auto_attack, :self, false},
+      {:timer, :poll, @poll_ms},
+      {:timer, :gone, @life_ms}
+    ]
+  end
+
+  @impl true
+  def on_timer(:poll, _data, ctx) do
+    with %{alive?: true, position: position} <- Context.owner(ctx) do
+      case Enum.filter(Context.players_in_range(ctx, position, @touch), & &1.alive?) do
+        [] ->
+          [{:timer, :poll, @poll_ms}]
+
+        players ->
+          %{guid: guid} = Enum.min_by(players, &Context.distance(&1.position, position))
+          {[{:cancel_timer, :gone}, {:cast, :self, @encage, guid}, {:timer, :gone, @closed_ms}], %{ctx.state | captive: guid}}
+      end
+    else
+      _ -> :ok
+    end
+  end
+
+  def on_timer(:gone, _data, ctx), do: free(ctx) ++ [{:despawn, :self}]
+  def on_timer(_name, _data, _ctx), do: :ok
+
+  @impl true
+  def on_death(_killer, ctx), do: free(ctx)
+
+  defp free(%{state: %{captive: nil}}), do: []
+  defp free(%{state: %{captive: guid}}), do: [{:remove_aura, guid, @encage}]
+end
+
+defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Demon do
+  @moduledoc """
+  Flame-Crazed Demon (29254 / 29255): the encounter block plus his Flamespawns (32199). Conjure Flames (43494) calls
+  five, 20 m round him; on veteran the ring of fire of an Eruption (63492: 25 to 60 m) calls five round each player it
+  finds there, so whoever stands far from him brings them (derived; https://youtu.be/nH_xsLjS108?t=502 and t=516). Both
+  spells carry channel columns, but neither is a channel (castMethod Normal): each goes off once
+  (`BezgelorWorld.Spell.CastMethod`). They are gone with him (guess), and so is the tank's Consuming Flames (63486),
+  which lasts as long as the fight (derived).
+  """
+  use BezgelorWorld.Script.Encounter
+
+  alias BezgelorWorld.Script.{Context, Encounter}
+  alias BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Summons
+
+  @conjure 43_494
+  @ring 63_492
+  @consuming 63_486
+  @opts [tag: :flamespawns, aggro: true]
+
+  @impl true
+  def on_spell_hit(@conjure, _hit, ctx), do: Summons.spawns(ctx, @conjure, nil, @opts)
+
+  def on_spell_hit(@ring, hit, ctx) do
+    for guid <- hit, %{alive?: true, position: position} <- [Context.player(ctx, guid)], spawn <- Summons.spawns(ctx, @ring, nil, @opts, position), do: spawn
+  end
+
+  def on_spell_hit(_spell4_id, _hit, _ctx), do: :ok
+
+  @impl true
+  def on_evade(ctx), do: Encounter.chain(super(ctx), ctx, &gone/1)
+
+  @impl true
+  def on_death(killer, ctx), do: Encounter.chain(super(killer, ctx), ctx, &gone/1)
+
+  defp gone(ctx), do: {[{:despawn, {:spawned, :flamespawns}}, {:remove_aura, :players, @consuming}], state(ctx)}
+end
+
+defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Flamespawn do
+  @moduledoc """
+  The Flame-Crazed Demon's Flamespawn (32199): it runs at the player nearest to it and explodes when it is there (35788:
+  1.5 s cast, 5 m, 30% of maximum health, on veteran 120%, knockdown; its last row kills it, derived). Destroyed before
+  that, it does nothing. Whom it runs at, from how near it explodes, and that it burns out after 20 s without reaching
+  anyone, are guesses.
+  """
+  use BezgelorWorld.Script, creature: 32_199
+
+  alias BezgelorWorld.Script.Context
+
+  @explosion 35_788
+  @near 3.5
+  @sight 60.0
+  @poll_ms 250
+  @life_ms 20_000
+  # its cast, the blow a second later (its second phase) and its own death half a second after that
+  @burnt_ms 3_500
+
+  @impl true
+  def on_add_to_map(_ctx) do
+    # (`attack_range`: it never swings, and would stop at the reach of its model's attack)
+    [
+      {:set_flags, :self, %{attack_range: 2.0}},
+      {:auto_attack, :self, false},
+      {:timer, :hunt, 0},
+      {:timer, :poll, @poll_ms},
+      {:timer, :gone, @life_ms}
+    ]
+  end
+
+  @impl true
+  def on_timer(:hunt, _data, ctx) do
+    with %{alive?: true, position: position} <- Context.owner(ctx),
+         [_ | _] = players <- Enum.filter(Context.players_in_range(ctx, position, @sight), & &1.alive?) do
+      %{guid: guid} = Enum.min_by(players, &Context.distance(&1.position, position))
+      [{:fixate, :self, guid, @life_ms}]
+    else
+      _ -> :ok
+    end
+  end
+
+  def on_timer(:poll, _data, ctx) do
+    with %{alive?: true, position: position} <- Context.owner(ctx) do
+      if Enum.any?(Context.players_in_range(ctx, position, @near), & &1.alive?) do
+        [
+          {:cancel_timer, :gone},
+          {:set_flags, :self, %{stationary: true}},
+          {:stop, :self},
+          {:cast, :self, @explosion, :self},
+          {:timer, :gone, @burnt_ms}
+        ]
+      else
+        [{:timer, :poll, @poll_ms}]
+      end
+    else
+      _ -> :ok
+    end
+  end
+
+  def on_timer(:gone, _data, _ctx), do: [{:despawn, :self}]
+  def on_timer(_name, _data, _ctx), do: :ok
+end
+
+defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ravager do
+  @moduledoc """
+  Elder Moldwood Ravager (29198 / 29199): the encounter block plus the Blighted Moldwood Peeps of Call of Darkness
+  (43310): one with each of its ten pulses, so an interrupt stops the rest (derived), and on veteran the hold of
+  Immobilizing Corruption (63422) on whoever the last blow of Ravage (63421) hits (that it is the last is a guess: on
+  normal the last knocks down). The Peeps are gone when it resets.
+  """
+  use BezgelorWorld.Script.Encounter
+
+  alias BezgelorWorld.Script.Encounter
+  alias BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Summons
+
+  @call 43_310
+  @ravage 63_421
+  @hold 63_422
+  @last_blow 2
+
+  @impl true
+  def on_load(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[], Map.put(state(ctx), :pulse, 0)} end)
+
+  @impl true
+  def on_timer({:ability, _index} = name, data, ctx) do
+    case super(name, data, ctx) do
+      {actions, state} -> begin(actions, state)
+      actions when is_list(actions) -> begin(actions, state(ctx))
+      other -> other
+    end
+  end
+
+  def on_timer(name, data, ctx), do: super(name, data, ctx)
+
+  # (a new cast counts its pulses anew)
+  defp begin(actions, state) do
+    if Enum.any?(actions, &match?({:cast, :self, spell, _} when spell in [@call, @ravage], &1)),
+      do: {actions, %{state | pulse: 0}},
+      else: {actions, state}
+  end
+
+  @impl true
+  def on_spell_hit(@call, _hit, ctx) do
+    s = state(ctx)
+    {Summons.spawns(ctx, @call, s.pulse, tag: :peeps, aggro: true), %{s | pulse: s.pulse + 1}}
+  end
+
+  def on_spell_hit(@ravage, hit, ctx) do
+    s = state(ctx)
+    hold = if s.pulse == @last_blow, do: for(guid <- hit, do: {:apply_aura, guid, @hold, ctx.owner, keep_cast: true}), else: []
+    {hold, %{s | pulse: s.pulse + 1}}
+  end
+
+  def on_spell_hit(_spell4_id, _hit, _ctx), do: :ok
+
+  @impl true
+  def on_evade(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[{:despawn, {:spawned, :peeps}}], %{state(ctx) | pulse: 0}} end)
+end

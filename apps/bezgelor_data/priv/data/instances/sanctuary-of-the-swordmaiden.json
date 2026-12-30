@@ -17459,8 +17459,8 @@
    "provenance": "derived",
    "basis": "Creature2 {\"normal\": 28985, \"veteran\": 28986} (derived); kit from the Spell4 rows named for it; Torian: objective 493 (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "script": {
-    "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
+    "provenance": "reference",
+    "basis": "the order and the times of his abilities: runs after free-to-play, normal https://www.youtube.com/watch?v=4IhmjnZMPHM&t=383s, veteran https://www.youtube.com/watch?v=5E-aCD8zy0k&t=481s (reference); casts, telegraphs and effects are the Spell4 rows (derived); health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
@@ -17507,53 +17507,66 @@
      ],
      "abilities": [
       {
-       "name": "Laceration",
-       "spell4_id": 55054,
-       "first_ms": 6000,
-       "every_ms": 16000,
-       "jitter_ms": 0,
-       "target": "target",
-       "provenance": "guess",
-       "basis": "Spell4 55054 \"Laceration\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a frontal bleed, cone 10 m x 225 degrees (Bleeding 63761)"
-      },
-      {
-       "name": "Sundering Surge",
-       "spell4_id": {
-        "normal": 42986,
-        "veteran": 63680
-       },
-       "first_ms": 11000,
-       "every_ms": 24000,
-       "jitter_ms": 0,
-       "target": "random_player",
-       "provenance": "guess",
-       "basis": "Spell4 42986/63680 \"Sundering Surge\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a line 3 m x 15 m, knockdown, sunders armor"
-      },
-      {
        "name": "Crippling Slash",
        "spell4_id": {
         "normal": 43085,
         "veteran": 63679
        },
-       "first_ms": 17000,
-       "every_ms": 32000,
+       "first_ms": {
+        "normal": 6500,
+        "veteran": 7200
+       },
        "jitter_ms": 0,
        "target": "random_player",
-       "provenance": "guess",
-       "basis": "Spell4 43085/63679 \"Crippling Slash\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. five dashes that snare and subdue"
+       "provenance": "reference",
+       "basis": "five dashes, each at a circle of 2 m that snares and subdues (3 s cast on normal, 1 s on veteran: 43085, 63679, derived). First 6.5 s after the pull on normal (https://www.youtube.com/watch?v=4IhmjnZMPHM&t=390s), 7.2 s on veteran (https://www.youtube.com/watch?v=5E-aCD8zy0k&t=488s), and again as soon as a Moment of Opportunity is over (normal https://www.youtube.com/watch?v=4IhmjnZMPHM&t=395s, veteran https://www.youtube.com/watch?v=5E-aCD8zy0k&t=501s). Whom he dashes at is a guess"
+      },
+      {
+       "name": "Sundering Surge",
+       "spell4_id": 42986,
+       "first_ms": 14500,
+       "jitter_ms": 0,
+       "target": "target",
+       "difficulty": "normal",
+       "provenance": "reference",
+       "basis": "a line of 3 m x 15 m that knocks down and sunders armor (derived). On normal 8 s after Crippling Slash (https://www.youtube.com/watch?v=4IhmjnZMPHM&t=403s); in no veteran run seen. That it goes at his target is a guess"
       },
       {
        "name": "Blade Dance",
        "spell4_id": 63649,
-       "first_ms": 24000,
-       "every_ms": 40000,
+       "first_ms": 14200,
        "jitter_ms": 0,
        "target": "self",
-       "provenance": "guess",
-       "basis": "Spell4 63649 \"Blade Dance\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. blades fly outward from the centre (Edgesmith Blades: 25 s channel); the individual blade auras are not modelled"
+       "difficulty": "veteran",
+       "provenance": "reference",
+       "basis": "a channel of 25 s, each second four blades that fly 30 m outward in 2 s, 90 degrees apart, turned by 0, 22.5, 45 or 67.5 (derived). On veteran 7 s after Crippling Slash, until it is interrupted (https://www.youtube.com/watch?v=5E-aCD8zy0k&t=495s, https://www.youtube.com/watch?v=5E-aCD8zy0k&t=508s, https://www.youtube.com/watch?v=5E-aCD8zy0k&t=524s); in the normal run not seen"
       }
-     ]
-    }
+     ],
+     "extra": {
+      "next": {
+       "Crippling Slash": {
+        "normal": [
+         "Sundering Surge",
+         8000
+        ],
+        "veteran": [
+         "Blade Dance",
+         7000
+        ]
+       },
+       "Sundering Surge": [
+        "Crippling Slash",
+        8500
+       ],
+       "Blade Dance": [
+        "Crippling Slash",
+        27000
+       ]
+      },
+      "after_interrupt": "Crippling Slash"
+     }
+    },
+    "module": "SanctuaryOfTheSwordmaiden.Torian"
    }
   },
   {
@@ -17568,8 +17581,8 @@
    "provenance": "derived",
    "basis": "Creature2 {\"normal\": 28992, \"veteran\": 28993} (derived); kit from the Spell4 rows named for it; Khalee: objective 494 (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "script": {
-    "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
+    "provenance": "reference",
+    "basis": "the order and the times of her abilities: runs after free-to-play, normal https://www.youtube.com/watch?v=4IhmjnZMPHM&t=921s and https://www.youtube.com/watch?v=0FZhfBwTlug&t=552s, veteran https://www.youtube.com/watch?v=5E-aCD8zy0k&t=1589s (reference); casts, telegraphs and effects are the Spell4 rows (derived); health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
@@ -17617,97 +17630,152 @@
        "id": 1,
        "health_below": 100,
        "provenance": "reference",
-       "basis": "Phase 1"
+       "basis": "the pull"
       },
       {
        "id": 2,
-       "health_below": 66,
+       "health_below": {
+        "normal": 66,
+        "veteran": 84
+       },
        "provenance": "reference",
-       "basis": "At 66% and 33% she summons a Void Elemental (Immoral Collusion 43251: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
-       "on_enter": [
-        {
-         "cast": 43251,
-         "target": "self"
-        },
-        {
-         "spawn": {
-          "normal": 43372,
-          "veteran": 57067
-         },
-         "count": 1,
-         "radius": 6.0,
-         "faction": 978,
-         "level": {
-          "normal": 40,
-          "veteran": 50
-         },
-         "tag": "elementals",
-         "attack": true,
-         "experience": 2
-        }
-       ]
+       "basis": "Immoral Collusion for the first time: at about two thirds of her health on normal (https://www.youtube.com/watch?v=4IhmjnZMPHM&t=936s, https://www.youtube.com/watch?v=0FZhfBwTlug&t=560s), at 83% on veteran (https://www.youtube.com/watch?v=5E-aCD8zy0k&t=1602s: 730.8k of 877.6k)"
       },
       {
        "id": 3,
        "health_below": 33,
        "provenance": "reference",
-       "basis": "At 33% a second Void Elemental",
-       "on_enter": [
-        {
-         "cast": 43251,
-         "target": "self"
-        },
-        {
-         "spawn": {
-          "normal": 43372,
-          "veteran": 57067
-         },
-         "count": 1,
-         "radius": 6.0,
-         "faction": 978,
-         "level": {
-          "normal": 40,
-          "veteran": 50
-         },
-         "tag": "elementals",
-         "attack": true,
-         "experience": 2
-        }
-       ]
+       "basis": "Immoral Collusion for the second time: at 31 to 33% (normal https://www.youtube.com/watch?v=4IhmjnZMPHM&t=962s, veteran https://www.youtube.com/watch?v=5E-aCD8zy0k&t=1640s: 274.8k of 877.6k)"
       }
      ],
      "abilities": [
       {
-       "name": "Tainted Radiance",
-       "spell4_id": 63588,
-       "first_ms": 6000,
-       "every_ms": 20000,
+       "name": "Immoral Collusion",
+       "spell4_id": 43251,
+       "first_ms": 300,
        "jitter_ms": 0,
        "target": "self",
-       "provenance": "guess",
-       "basis": "Spell4 63588 \"Tainted Radiance\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a 30 m blind (the \"asterisk\"); uninterruptible on normal after https://wildstar.fandom.com/wiki/Patch_09/29/2015 (not modelled)"
+       "phases": [
+        2
+       ],
+       "actions": [
+        {
+         "interrupt_armor": -1
+        }
+       ],
+       "after_cast": {
+        "after_ms": 2500,
+        "actions": [
+         {
+          "interrupt_armor": 2
+         },
+         {
+          "spawn": {
+           "normal": 43372,
+           "veteran": 57067
+          },
+          "count": 1,
+          "radius": 5.0,
+          "faction": 978,
+          "level": {
+           "normal": 40,
+           "veteran": 50
+          },
+          "tag": "elementals",
+          "attack": true,
+          "experience": 2
+         }
+        ]
+       },
+       "provenance": "reference",
+       "basis": "2.5 s, not to be interrupted (https://www.youtube.com/watch?v=5E-aCD8zy0k&t=1641s shows the shield without end), then a shield on herself for 10 s and a Void Elemental 5 m from her for 10 s (Spell4 43251's own rows, derived; a scripted creature's summon rows put nothing, so the encounter spawns it)"
+      },
+      {
+       "name": "Immoral Collusion (second)",
+       "spell4_id": 43251,
+       "first_ms": 300,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        3
+       ],
+       "actions": [
+        {
+         "interrupt_armor": -1
+        }
+       ],
+       "after_cast": {
+        "after_ms": 2500,
+        "actions": [
+         {
+          "interrupt_armor": 2
+         },
+         {
+          "spawn": {
+           "normal": 43372,
+           "veteran": 57067
+          },
+          "count": 1,
+          "radius": 5.0,
+          "faction": 978,
+          "level": {
+           "normal": 40,
+           "veteran": 50
+          },
+          "tag": "elementals",
+          "attack": true,
+          "experience": 2
+         }
+        ]
+       },
+       "provenance": "reference",
+       "basis": "2.5 s, not to be interrupted (https://www.youtube.com/watch?v=5E-aCD8zy0k&t=1641s shows the shield without end), then a shield on herself for 10 s and a Void Elemental 5 m from her for 10 s (Spell4 43251's own rows, derived; a scripted creature's summon rows put nothing, so the encounter spawns it)"
+      },
+      {
+       "name": "Tainted Radiance",
+       "spell4_id": 43236,
+       "first_ms": 21000,
+       "every_ms": 24000,
+       "jitter_ms": 0,
+       "target": "self",
+       "difficulty": "normal",
+       "actions": [
+        {
+         "interrupt_armor": -1
+        }
+       ],
+       "after_cast": {
+        "after_ms": 1500,
+        "actions": [
+         {
+          "interrupt_armor": 2
+         }
+        ]
+       },
+       "provenance": "reference",
+       "basis": "1.5 s, seven cones with safe gaps between them, blinds for 5 s; not to be interrupted on normal (patch 2015-09-29). 21 s after the pull (https://www.youtube.com/watch?v=0FZhfBwTlug&t=574s); its repeat is a guess. On veteran it comes with Well of Life (63585 casts it as 63588, derived; https://www.youtube.com/watch?v=5E-aCD8zy0k&t=1597s)"
       },
       {
        "name": "Well of Life",
-       "spell4_id": 63585,
-       "first_ms": 12000,
-       "every_ms": 30000,
+       "spell4_id": {
+        "normal": 43244,
+        "veteran": 63585
+       },
+       "first_ms": {
+        "normal": 24000,
+        "veteran": 4000
+       },
+       "every_ms": {
+        "normal": 24000,
+        "veteran": 12500
+       },
        "jitter_ms": 0,
        "target": "random_player",
-       "provenance": "guess",
-       "basis": "Spell4 63585 \"Well of Life\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a 10 m circle that drains life and heals her, 2.5 s cast: interrupt"
-      },
-      {
-       "name": "Deathbinding Bolt",
-       "spell4_id": 53527,
-       "first_ms": 3000,
-       "every_ms": 7000,
-       "jitter_ms": 0,
-       "target": "target",
-       "provenance": "guess",
-       "basis": "Spell4 53527 \"Deathbinding Bolt\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. her filler bolt"
+       "provenance": "reference",
+       "basis": "2.5 s, a circle of 10 m that drains life and heals her: interrupt. Normal 24 s after the pull (https://www.youtube.com/watch?v=0FZhfBwTlug&t=577s; its repeat is a guess); veteran 4 s after the pull and every 12 to 13 s (https://www.youtube.com/watch?v=5E-aCD8zy0k&t=1595s, 1614 s, 1627 s, 1653 s), where it also draws players in and blinds"
       }
-     ]
+     ],
+     "ability_gap_ms": 1000
     }
    }
   },
@@ -17723,8 +17791,8 @@
    "provenance": "derived",
    "basis": "Creature2 {\"normal\": 28995, \"veteran\": 28996} (derived); kit from the Spell4 rows named for it; Dareia: objective 500; her client text calls the normal creature \"Koroll\" (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "script": {
-    "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
+    "provenance": "reference",
+    "basis": "the order and the times of her abilities: veteran runs after free-to-play, https://www.youtube.com/watch?v=nH_xsLjS108&t=787s, and (Warrior's Charge, 9 s in) https://www.youtube.com/watch?v=GraHN30eqZ8&t=1108s (reference); normal is taken to have the same times (guess); casts, telegraphs and effects are the Spell4 rows (derived); health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
@@ -17776,35 +17844,50 @@
       {
        "name": "Wicked Slash",
        "spell4_id": 43226,
-       "first_ms": 6000,
-       "every_ms": 14000,
+       "first_ms": 3000,
+       "every_ms": 12000,
        "jitter_ms": 0,
        "target": "target",
-       "provenance": "guess",
-       "basis": "Spell4 43226 \"Wicked Slash\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. her Encore: a 120 degree cone and a 45 degree cone, 8 m"
-      },
-      {
-       "name": "Whirlwind",
-       "spell4_id": 43341,
-       "first_ms": 12000,
-       "every_ms": 26000,
-       "jitter_ms": 0,
-       "target": "self",
-       "provenance": "guess",
-       "basis": "Spell4 43341 \"Whirlwind\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. circles of 7 m, a 5.9 s channel; MoO 54210"
+       "provenance": "reference",
+       "basis": "two swings, a cone of 120 and one of 45 degrees, 8 m, and three waves that run on for 30 m: 45 degrees to either side with the first, straight ahead with the second (derived). 3 s and 15 s after the pull (https://www.youtube.com/watch?v=nH_xsLjS108&t=790s, https://www.youtube.com/watch?v=nH_xsLjS108&t=802s)"
       },
       {
        "name": "Warrior's Charge",
        "spell4_id": 43365,
-       "first_ms": 18000,
-       "every_ms": 32000,
+       "first_ms": 10500,
+       "every_ms": 22000,
        "jitter_ms": 0,
        "target": "random_player",
-       "provenance": "guess",
-       "basis": "Spell4 43365 \"Warrior's Charge\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a leap with a 3 m telegraph and a 7 m landing; leaves a Corruption Pool"
+       "actions": [
+        {
+         "interrupt_armor": -1
+        }
+       ],
+       "after_cast": {
+        "after_ms": 2500,
+        "actions": [
+         {
+          "interrupt_armor": 2
+         }
+        ]
+       },
+       "provenance": "reference",
+       "basis": "2.5 s, a leap onto a player, 7 m, on veteran a pool stays behind (derived); not to be interrupted (https://www.youtube.com/watch?v=nH_xsLjS108&t=799s, Spell4 81655 \"Set Infinite Interrupt Armor - Dareia\", 2.5 s). 10.8 s after the pull; its repeat is a guess"
+      },
+      {
+       "name": "Whirlwind",
+       "spell4_id": 43341,
+       "first_ms": 21000,
+       "every_ms": 22000,
+       "jitter_ms": 0,
+       "target": "self",
+       "provenance": "reference",
+       "basis": "1 s, then 5.9 s of 7 m around her: interrupt. 21 s after the pull (https://www.youtube.com/watch?v=nH_xsLjS108&t=808s); its repeat is a guess"
       }
-     ]
-    }
+     ],
+     "ability_gap_ms": 700
+    },
+    "module": "SanctuaryOfTheSwordmaiden.Dareia"
    }
   },
   {
@@ -17817,10 +17900,10 @@
    },
    "objective_id": 1366,
    "provenance": "derived",
-   "basis": "Creature2 {\"normal\": 41219, \"veteran\": 41220} (derived); kit from the Spell4 rows named for it; Moldjaw: objective 1366 (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden); his Moment of Opportunity is Splorged! (54408: Vulnerability 10 s, \"Strain Mauler MoO - 8s\", derived)",
+   "basis": "Creature2 {\"normal\": 41219, \"veteran\": 41220} (derived); kit from the Spell4 rows named for it; Moldjaw: objective 1366 (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "script": {
-    "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
+    "provenance": "reference",
+    "basis": "the order and the times of his abilities: veteran runs after free-to-play, https://www.youtube.com/watch?v=nH_xsLjS108&t=324s and https://www.youtube.com/watch?v=QKUUOZbeyQ0&t=201s (reference); normal is taken to have the same times (guess); casts, telegraphs and effects are the Spell4 rows (derived); health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
@@ -17867,41 +17950,59 @@
      ],
      "abilities": [
       {
-       "name": "Mighty Leap",
-       "spell4_id": 43423,
-       "first_ms": 6000,
-       "every_ms": 30000,
-       "jitter_ms": 0,
-       "target": "random_player",
-       "burst": {
-        "count": 3,
-        "every_ms": 5500
-       },
-       "provenance": "guess",
-       "basis": "Spell4 43423 \"Mighty Leap\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. three leaps (4.5 s cast each, 8 m landing, knockdown)"
-      },
-      {
        "name": "Mesmerize",
-       "spell4_id": 43430,
-       "first_ms": 20000,
-       "every_ms": 36000,
+       "spell4_id": {
+        "normal": 43430,
+        "veteran": 63419
+       },
+       "first_ms": 5000,
+       "every_ms": 20000,
        "jitter_ms": 0,
        "target": "self",
-       "provenance": "guess",
-       "basis": "Spell4 43430 \"Mesmerize\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a 30 m circle, 3 s cast, stun 5 s: interrupt"
+       "actions": [
+        {
+         "interrupt_armor": -1
+        }
+       ],
+       "after_cast": {
+        "after_ms": {
+         "normal": 3000,
+         "veteran": 2000
+        },
+        "actions": [
+         {
+          "interrupt_armor": 2
+         }
+        ]
+       },
+       "provenance": "reference",
+       "basis": "a circle of 30 m that stuns for 5 s, 3 s on normal, 2 s on veteran, not to be interrupted (https://www.youtube.com/watch?v=nH_xsLjS108&t=330s shows the closed shield, Spell4 81648 \"Set Infinite Interrupt Armor - Hammerfist Moldjaw\"): leave the circle. 5 s after the pull and every 20 s (https://www.youtube.com/watch?v=nH_xsLjS108&t=329s, https://www.youtube.com/watch?v=nH_xsLjS108&t=349s, https://www.youtube.com/watch?v=nH_xsLjS108&t=369s, https://www.youtube.com/watch?v=nH_xsLjS108&t=389s; https://www.youtube.com/watch?v=QKUUOZbeyQ0&t=205s, https://www.youtube.com/watch?v=QKUUOZbeyQ0&t=226s)"
+      },
+      {
+       "name": "Mighty Leap",
+       "spell4_id": 43423,
+       "first_ms": 8800,
+       "every_ms": 10000,
+       "jitter_ms": 0,
+       "target": "random_other",
+       "provenance": "reference",
+       "basis": "three leaps in one cast (its phases at 1.5, 3 and 4.5 s, derived), 8 m, knockdown: interrupt. 9 s after the pull and every 10 s (https://www.youtube.com/watch?v=nH_xsLjS108&t=333s, https://www.youtube.com/watch?v=nH_xsLjS108&t=343s, https://www.youtube.com/watch?v=nH_xsLjS108&t=353s; https://www.youtube.com/watch?v=QKUUOZbeyQ0&t=209s). Never at the tank while others live: with only the tank left it did not come again (https://www.youtube.com/watch?v=nH_xsLjS108&t=363s to 409 s)"
       },
       {
        "name": "Foul Scourge",
-       "spell4_id": 43440,
-       "first_ms": 12000,
-       "every_ms": 22000,
+       "spell4_id": {
+        "normal": 43440,
+        "veteran": 63448
+       },
+       "first_ms": 15500,
+       "every_ms": 19500,
        "jitter_ms": 0,
        "target": "target",
-       "provenance": "guess",
-       "basis": "Spell4 43440 \"Foul Scourge\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. five 3 m circles in a row (1 s casts)"
+       "provenance": "reference",
+       "basis": "3.5 s, circles under the group: move. 15.5 s after the pull and every 19 to 20 s (https://www.youtube.com/watch?v=nH_xsLjS108&t=340s, https://www.youtube.com/watch?v=nH_xsLjS108&t=359s, https://www.youtube.com/watch?v=nH_xsLjS108&t=378s, https://www.youtube.com/watch?v=nH_xsLjS108&t=398s)"
       }
      ],
-     "moo_spell": 54408
+     "ability_gap_ms": 500
     }
    }
   },
@@ -17917,8 +18018,8 @@
    "provenance": "derived",
    "basis": "Creature2 {\"normal\": 28774, \"veteran\": 28775} (derived); kit from the Spell4 rows named for it; Lifeweaver Guardian: objective 629 (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "script": {
-    "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
+    "provenance": "reference",
+    "basis": "Spell4 \"Miniboss - Life Elemental - ...\" rows (derived); the order and the cadence are read off the cast bars of veteran runs after free-to-play: https://youtu.be/5E-aCD8zy0k?t=1904 (2015-11-28) pull 1904, Nature's Fury 1910.4, 1919.9 and 1936.6, Taste of Death 1930.1 (interrupted), Withering Shout 1946.1, dead 1950; https://youtu.be/nH_xsLjS108?t=904 Nature's Fury 905.6, Taste of Death 915.6, Nature's Fury 924.5; https://youtu.be/GraHN30eqZ8?t=1256 Taste of Death 1259, Nature's Fury 1266.5 (reference); normal is as veteran (guess)",
     "encounter": {
      "tuning": {
       "normal": {
@@ -17968,37 +18069,39 @@
      ],
      "abilities": [
       {
-       "name": "Taste of Death",
-       "spell4_id": 43488,
-       "first_ms": 8000,
-       "every_ms": 18000,
-       "jitter_ms": 0,
-       "target": "self",
-       "provenance": "guess",
-       "basis": "Spell4 43488 \"Taste of Death\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a drain circle (r 35 m telegraph), 8 s channel (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)"
-      },
-      {
        "name": "Nature's Fury",
        "spell4_id": 43489,
-       "first_ms": 14000,
-       "every_ms": 26000,
-       "jitter_ms": 0,
-       "target": "random_player",
-       "provenance": "guess",
-       "basis": "Spell4 43489 \"Nature's Fury\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a 10 m circle that leaves a Bramble Trap (43822: Encage 7 s)"
+       "first_ms": 5000,
+       "every_ms": 14000,
+       "jitter_ms": 4000,
+       "target": "self",
+       "provenance": "reference",
+       "basis": "a 10 m circle 6 m ahead of it (2 s cast, knockback and knockdown), and nine Bramble Traps (43822) in a ring round it for 15 s (43549), which the script puts (derived). 2 to 6 s after the pull and then 9.5 to 19 s apart (https://youtu.be/5E-aCD8zy0k?t=1910, https://youtu.be/nH_xsLjS108?t=905) (reference); the spread is a guess"
+      },
+      {
+       "name": "Taste of Death",
+       "spell4_id": 43488,
+       "first_ms": 11000,
+       "every_ms": 19000,
+       "jitter_ms": 3000,
+       "target": "self",
+       "provenance": "reference",
+       "basis": "a 35 m circle, a channel of 8 s that drains everyone in it every 0.5 s: to be interrupted (interrupt armor 2, https://youtu.be/5E-aCD8zy0k?t=1930) (derived). 3, 12 and 26 s after the pull (https://youtu.be/GraHN30eqZ8?t=1259, https://youtu.be/nH_xsLjS108?t=915, https://youtu.be/5E-aCD8zy0k?t=1930); every 15 to 20 s (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden) (reference)"
       },
       {
        "name": "Withering Shout",
        "spell4_id": 43484,
-       "first_ms": 22000,
+       "first_ms": 28000,
        "every_ms": 34000,
-       "jitter_ms": 0,
+       "jitter_ms": 6000,
        "target": "self",
        "provenance": "guess",
-       "basis": "Spell4 43484 \"Withering Shout\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a 35 m shout: snare 20 s, -50% speed"
+       "basis": "a 35 m shout: snare for 20 s and healing received halved, none at all on veteran (derived). Seen once, 42 s after the pull (https://youtu.be/5E-aCD8zy0k?t=1946) (reference); its repeat is a guess"
       }
-     ]
-    }
+     ],
+     "ability_gap_ms": 5500
+    },
+    "module": "SanctuaryOfTheSwordmaiden.Guardian"
    }
   },
   {
@@ -18013,8 +18116,8 @@
    "provenance": "derived",
    "basis": "Creature2 {\"normal\": 29254, \"veteran\": 29255} (derived); kit from the Spell4 rows named for it; Flame-Crazed Demon: objective 504, infinite interrupt armor (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "script": {
-    "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
+    "provenance": "reference",
+    "basis": "Spell4 \"Miniboss - Fire Elemental - ...\" rows (derived); the order and the cadence are read off the cast bars of a veteran run after free-to-play, https://youtu.be/nH_xsLjS108?t=497: Consuming Flames 497.4 (the pull), Eruption 501.9, Burning Rage 503.4, Conjure Flames 513.1, Eruption 519.4, Burning Rage 520.7, dead 523 (reference); a run of 2014-06-25, https://youtu.be/UmEeO8vQGQk?t=10, has its Eruptions 17 s apart too; normal is as veteran (guess)",
     "encounter": {
      "tuning": {
       "normal": {
@@ -18064,47 +18167,48 @@
      ],
      "abilities": [
       {
-       "name": "Burning Rage",
-       "spell4_id": 43490,
-       "first_ms": 6000,
-       "every_ms": 18000,
+       "name": "Consuming Flames",
+       "spell4_id": 63486,
+       "first_ms": 500,
+       "every_ms": 30000,
        "jitter_ms": 0,
-       "target": "random_player",
-       "provenance": "guess",
-       "basis": "Spell4 43490 \"Burning Rage\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a 5.5 s channel of 3 m circles; each hit exposes flesh (63483)"
+       "target": "target",
+       "provenance": "reference",
+       "basis": "the tank's damage over time: 1 s cast, a tick every 2 s for as long as he fights (persistence prerequisite 903, InCombat) (derived). With the pull (https://youtu.be/nH_xsLjS108?t=497) (reference); that it is cast again, for a new tank, is a guess"
       },
       {
        "name": "Eruption",
        "spell4_id": 43493,
-       "first_ms": 13000,
-       "every_ms": 30000,
+       "first_ms": 4500,
+       "every_ms": 17500,
        "jitter_ms": 0,
        "target": "self",
-       "provenance": "guess",
-       "basis": "Spell4 43493 \"Eruption\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a 25 m burst (veteran: a donut 63492 from 25 m to 60 m)"
+       "provenance": "reference",
+       "basis": "25 m round him; on veteran Exposed Flesh and a ring of fire from 25 m to 60 m (63492), which calls five Flamespawns (32199) round each player in it, put by the script (derived). 4.5 s after the pull, then every 17.5 s (https://youtu.be/nH_xsLjS108?t=502, https://youtu.be/nH_xsLjS108?t=519) (reference)"
       },
       {
-       "name": "Consuming Flames",
-       "spell4_id": 63486,
-       "first_ms": 20000,
-       "every_ms": 28000,
+       "name": "Burning Rage",
+       "spell4_id": 43490,
+       "first_ms": 6000,
+       "every_ms": 17300,
        "jitter_ms": 0,
-       "target": "target",
-       "provenance": "guess",
-       "basis": "Spell4 63486 \"Consuming Flames\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. the tank damage over time"
+       "target": "self",
+       "provenance": "reference",
+       "basis": "5.5 s channel, each second a 3 m circle under up to three players in the 120 degrees ahead of him (AoE constraints 612) (derived). 6 s after the pull, then every 17.3 s (https://youtu.be/nH_xsLjS108?t=503, https://youtu.be/nH_xsLjS108?t=520) (reference)"
       },
       {
        "name": "Conjure Flames",
        "spell4_id": 43494,
-       "first_ms": 26000,
-       "every_ms": 50000,
+       "first_ms": 15700,
+       "every_ms": 35000,
        "jitter_ms": 0,
        "target": "self",
-       "provenance": "guess",
-       "basis": "Spell4 43494 \"Conjure Flames\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. summons fire; the summoned unit (c32199) is not spawned: unknown role"
+       "provenance": "reference",
+       "basis": "2 s cast, then five Flamespawns (32199) 20 m round him, 72 degrees apart, put by the script (derived). 15.7 s after the pull (https://youtu.be/nH_xsLjS108?t=513) (reference); its repeat is a guess"
       }
      ]
-    }
+    },
+    "module": "SanctuaryOfTheSwordmaiden.Demon"
    }
   },
   {
@@ -18119,8 +18223,8 @@
    "provenance": "derived",
    "basis": "Creature2 {\"normal\": 29198, \"veteran\": 29199} (derived); kit from the Spell4 rows named for it; Elder Moldwood Ravager: objective 639; 916k health on veteran in Drop 5 (https://web.archive.org/web/20140619170338/http://www.jabbithole.com:80/npcs/deadringer-shallaos-85-veteran), 1,043,204 in the final build",
    "script": {
-    "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
+    "provenance": "reference",
+    "basis": "Spell4 \"Miniboss - e639 - Strain Ravager - ...\" rows (derived); the order and the cadence are read off the cast bars of a veteran run after free-to-play, https://youtu.be/5E-aCD8zy0k?t=706 (2015-11-28): pull 706, Ravage 707.3, Strain Overgrowth 714.5 and 733.9 (both interrupted), Ravage 744.8, Strain Overgrowth 749.9, dead 752 (reference); a run of 2014-06-26, https://youtu.be/mZPfRIPciZc?t=33, has its Strain Overgrowths 19 to 20 s apart too; normal is as veteran (guess)",
     "encounter": {
      "tuning": {
       "normal": {
@@ -18132,7 +18236,10 @@
       43327,
       43328
      ],
-     "interrupt_armor": 2,
+     "interrupt_armor": {
+      "normal": 2,
+      "veteran": 3
+     },
      "on_aggro": [
       {
        "signal": "map",
@@ -18170,60 +18277,60 @@
      ],
      "abilities": [
       {
-       "name": "Strain Overgrowth",
-       "spell4_id": {
-        "normal": 43088,
-        "veteran": 63426
-       },
-       "first_ms": 7000,
-       "every_ms": 20000,
-       "jitter_ms": 0,
-       "target": "random_player",
-       "provenance": "guess",
-       "basis": "Spell4 43088/63426 \"Strain Overgrowth\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a 2-4 m circle on a player: stun 4 s, a 30 s field on veteran"
-      },
-      {
        "name": "Ravage",
        "spell4_id": {
         "normal": 43087,
         "veteran": 63421
        },
-       "first_ms": 13000,
-       "every_ms": 26000,
-       "jitter_ms": 0,
-       "target": "self",
-       "provenance": "guess",
-       "basis": "Spell4 43087/63421 \"Ravage\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. six 5 m circles in a chain, 3 s channel, knockdown"
-      },
-      {
-       "name": "Call of Darkness",
-       "spell4_id": 43310,
-       "first_ms": 24000,
-       "every_ms": 50000,
+       "first_ms": 1300,
+       "every_ms": 37500,
        "jitter_ms": 0,
        "target": "self",
        "actions": [
         {
-         "spawn": {
-          "normal": 43493,
-          "veteran": 57007
-         },
-         "count": 3,
-         "radius": 7.0,
-         "faction": 978,
-         "level": {
-          "normal": 40,
-          "veteran": 50
-         },
-         "tag": "peeps",
-         "attack": true
+         "interrupt_armor": -1
         }
        ],
+       "after_cast": {
+        "after_ms": 3600,
+        "actions": [
+         {
+          "interrupt_armor": {
+           "normal": 2,
+           "veteran": 3
+          }
+         }
+        ]
+       },
+       "provenance": "reference",
+       "basis": "three blows a second apart, each two 5 m circles 9 to 10 m ahead of it; the last knocks down for 3 s, on veteran it holds for 5 s (63422, Immobilizing Corruption; that the last blow does it is a guess) (derived). 1.3 s after the pull and 37.5 s later; it cannot be interrupted meanwhile: its target frame shows infinite interrupt armor (https://youtu.be/5E-aCD8zy0k?t=708, https://youtu.be/5E-aCD8zy0k?t=746) (reference)"
+      },
+      {
+       "name": "Strain Overgrowth",
+       "spell4_id": {
+        "normal": 43088,
+        "veteran": 63426
+       },
+       "first_ms": 8500,
+       "every_ms": 18500,
+       "jitter_ms": 1000,
+       "target": "self",
+       "provenance": "reference",
+       "basis": "three circles one after the other under every player within 30 m (AoE constraints 256: the 5 closest), 2 m, on veteran 4 m; who is caught is stunned for 4 s, and on veteran the ground stays corrupted for 30 s (derived). 8.5 s after the pull and then 16 to 19.4 s apart; it can be interrupted (https://youtu.be/5E-aCD8zy0k?t=714, https://youtu.be/5E-aCD8zy0k?t=734, https://youtu.be/5E-aCD8zy0k?t=750) (reference)"
+      },
+      {
+       "name": "Call of Darkness",
+       "spell4_id": 43310,
+       "first_ms": 50000,
+       "every_ms": 45000,
+       "jitter_ms": 0,
+       "target": "self",
        "provenance": "guess",
-       "basis": "Spell4 43310 \"Call of Darkness\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a 7 s cast that calls Blighted Moldwood Peeps"
+       "basis": "a 7 s cast that calls ten Blighted Moldwood Peeps, one every 0.5 s from 2.5 s on, 10 to 35 m away, which the script puts: an interrupt stops the rest (derived). Not cast in the 46 s of https://youtu.be/5E-aCD8zy0k?t=706; the 2014 run has its Peeps about 9, 57 and 78 s after the pull: when it comes is a guess"
       }
      ]
-    }
+    },
+    "module": "SanctuaryOfTheSwordmaiden.Ravager"
    }
   }
  ],
@@ -19418,19 +19525,26 @@
         "normal": 81652,
         "veteran": 43255
        },
-       "first_ms": 5000,
-       "every_ms": 12000,
-       "jitter_ms": 1500,
+       "first_ms": 2000,
+       "jitter_ms": 0,
        "target": "random_player",
-       "provenance": "guess",
-       "basis": "Spell4 81652/43255 \"Desecrating Eruptions\": cast, telegraph and effects are the spell's own (derived); that this creature uses it is from the guides (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden, https://wildstar.fandom.com/wiki/Patch_09/29/2015, reference); first cast, repeat and target are guesses."
+       "provenance": "reference",
+       "basis": "5 s (Spell4 81652/43255, derived), about 2 s after the elemental appears (https://www.youtube.com/watch?v=4IhmjnZMPHM&t=967s). It goes 10 s after it came: the duration of the row that summons it (43251, derived). Whom it is cast at is a guess",
+       "after_cast": {
+        "after_ms": 8000,
+        "actions": [
+         {
+          "despawn": "self"
+         }
+        ]
+       }
       },
       {
        "name": "Void Blast",
        "spell4_id": 63569,
-       "first_ms": 2000,
-       "every_ms": 5000,
-       "jitter_ms": 1500,
+       "first_ms": 500,
+       "every_ms": 7000,
+       "jitter_ms": 0,
        "target": "target",
        "provenance": "guess",
        "basis": "Spell4 63569 \"Void Blast\": cast, telegraph and effects are the spell's own (derived); that this creature uses it is from the guides (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden, https://wildstar.fandom.com/wiki/Patch_09/29/2015, reference); first cast, repeat and target are guesses."
