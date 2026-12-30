@@ -488,7 +488,7 @@ Guardian in 20 s, https://youtu.be/4IhmjnZMPHM?t=1085).
 |---|---|---|---|
 | Guardian | Nature's Fury 43489 | 5 s, 14 s (±4) | 2 s cast, a 10 m circle 6 m before it: damage, knockback; it heals by 30% of it. Nine Bramble Traps (43822), three 15 m and six 20 to 30 m off, for 15 s: who touches one is encaged for 7 s; destroying the trap frees him |
 | Guardian | Taste of Death 43488 | 11 s, 19 s (±3) | an 8 s channel: every 0.5 s everyone within 35 m is hit and it heals by half of that, on veteran by one and a half times. Interrupt it |
-| Guardian | Withering Shout 43484 | 28 s, 34 s (±6, a guess: seen once) | everyone within 35 m: snare 20 s, healing taken halved, on veteran none |
+| Guardian | Withering Shout 43484 | 28 s, 34 s (±6, a guess: seen once) | everyone within 35 m: snare 20 s, healing taken halved, on veteran none. Cannot be interrupted (patch notes 2015-09-29) |
 | Demon | Consuming Flames 63486 | 0.5 s, 30 s | his target burns every 2 s until the fight ends |
 | Demon | Eruption 43493 | 4.5 s, 17.5 s | 25 m round him; on veteran also a ring from 25 to 60 m (63492) that calls five Flamespawns round everyone in it |
 | Demon | Burning Rage 43490 | 6 s, 17.3 s | 5.5 s: circles before him, up to three players a second |
@@ -496,6 +496,15 @@ Guardian in 20 s, https://youtu.be/4IhmjnZMPHM?t=1085).
 | Ravager | Ravage 43087 / 63421 | 1.3 s, 37.5 s | three blows of 40, 40 and 60% of maximum health before him (veteran), a hold of 5 s with the last; infinite IA until it is over |
 | Ravager | Strain Overgrowth 43088 / 63426 | 8.5 s, 18.5 s (±1) | a circle on the five nearest within 30 m: damage and stun 4 s; on veteran a field stays for 30 s |
 | Ravager | Call of Darkness 43310 | 50 s, 45 s (a guess: in no recording after free-to-play, the longest fight ends at 46 s) | a 7 s channel that brings a Blighted Moldwood Peep every 0.5 s, ten in all. Interrupt it |
+
+Normal deals the full retail damage like veteran (`held_attacks.json` no longer holds the place at 0.08). The Guardian's heal is
+a share of its damage, so the hold had taken it down to about 0.5% of its health for a whole Taste of Death. No group has
+played normal at the full damage yet.
+
+What the patch notes say of the three (https://wildstar.fandom.com/wiki/Patch_notes): 2015-09-29 the Guardian's auto-attacks were cut on
+normal (in the client's rows: 0.9 against 1.5 on veteran, 43486 and 43487), "various minibosses have had their interrupt armor mechanics
+changed" on normal without a number (ours is a guess there), and Withering Shout is no longer interruptable; 2014-09-04 Moldwood Peeps
+grant no loot, experience or gold.
 
 Recordings: Ravager https://youtu.be/5E-aCD8zy0k?t=706; Guardian https://youtu.be/5E-aCD8zy0k?t=1904,
 https://youtu.be/nH_xsLjS108?t=904, https://youtu.be/GraHN30eqZ8?t=1256; Demon https://youtu.be/nH_xsLjS108?t=497.

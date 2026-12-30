@@ -18635,7 +18635,7 @@ guess. Cross-cutting choices are listed here.
   and 0.08 on every difficulty for a spell thrown from a unit beside a player. What no group has fought and won at the full damage keeps
   the old scale. The one list is `held_attacks.json` in `apps/bezgelor_data/priv/data`; `BezgelorWorld.Script.HeldHazards` reads it,
   and its moduledoc says what each kind of record does.
-  `places` (13) hold a whole instance on normal, and on veteran what had one scale for both difficulties: the thrown spells and the
+  `places` (12) hold a whole instance on normal, and on veteran what had one scale for both difficulties: the thrown spells and the
   enrages of Hycrest and Ultimate Protogames (0.24, below that boss's own 1.0: an enraged veteran or Prime boss hits softer than before,
   as it did). Creatures that had no scale before keep the full damage (`except`). `bosses` (18) hold one creature on normal with the adds its script
   calls: the thirteen world bosses and four of Stormtalon's Lair whose health is not the original game's or was tuned
@@ -25270,7 +25270,7 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   Molten Waves at "about 900k and 520k" [W] are 70% and 40% of that one. Until 2026-10-12
   the tuning held guesses (veteran 0.6-1.6 M, normal 15% of it). Where: the
   `tuning` of each encounter; `tools/research/sanctuary.py`. Status: derived.
-- **Damage scale 1.0 on bosses, minibosses and trash, the retail formula unscaled.** (for now held at the old scale: "Attacks held at the old damage scale") Basis:
+- **Damage scale 1.0 on bosses, minibosses and trash, the retail formula unscaled.** (off the list of "Attacks held at the old damage scale" on normal before a group has fought it at the full damage, ours; Toxic Web 43846 alone stays on it) Basis:
   until 2026-12 0.08 on normal (GitHub #169), a stopgap for the bot simulator; the
   formula itself matches retail. Status: derived.
 - **Soft enrage after 15 minutes (normal) / 10 (veteran): +50% over the tuned

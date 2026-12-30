@@ -2008,16 +2008,6 @@
    "basis": "no played fight has shown yet that a group of its level manages the full damage here; until one has, normal stays at the old scale, and on veteran the thrown spells and the enrages, which had one scale for both difficulties, stay with it"
   },
   {
-   "slug": "sanctuary-of-the-swordmaiden",
-   "name": "Sanctuary of the Swordmaiden",
-   "world_id": 1271,
-   "scale": 0.08,
-   "veteran": null,
-   "except": [],
-   "provenance": "guess",
-   "basis": "no played fight has shown yet that a group of its level manages the full damage here; until one has, normal stays at the old scale, and veteran had the full damage already"
-  },
-  {
    "slug": "crimelords-of-whitevale",
    "name": "Crimelords of Whitevale",
    "world_id": 1323,
