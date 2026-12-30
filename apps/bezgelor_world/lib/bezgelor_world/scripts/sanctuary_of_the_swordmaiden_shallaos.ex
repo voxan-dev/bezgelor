@@ -19,9 +19,10 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
       (https://youtu.be/5E-aCD8zy0k?t=94).
     * **Harmonic Call** (63439, veteran): the shrine's end. It stuns the group for 4.5 s (63567) and rings every chime
       (https://youtu.be/5E-aCD8zy0k?t=134 and 185).
-    * **Phonic Concordance** (42011): as she comes back she leaps on a player, strikes and knocks them down (42104), then
-      turns to whom she fights and goes on with Impetuous Rend (https://youtu.be/4IhmjnZMPHM?t=125; the tester, who took
-      20,000 of it on veteran). That she takes one she does not fight is a guess.
+    * **Phonic Concordance** (42011): as she comes back she leaps on the player she fights and knocks them down, strikes
+      (42104), then turns to them and goes on with Impetuous Rend (https://youtu.be/4IhmjnZMPHM?t=125, 177 and 228: the same
+      player three times, whom Rend hits next). On normal she comes down with her back to them, so the strike's cone
+      misses (all three, no damage shown); on veteran the tester took 20,000 of it.
     * **The beacon** (veteran): "... rings out to Shallaos with 1 Resonance!" at the pull and before each Echo
       (https://youtu.be/5E-aCD8zy0k?t=84 and 144): she goes for the player with the most Resonance. On normal she has gone
       by threat since 2015-09-29 (https://wildstar.fandom.com/wiki/Patch_09/29/2015).
@@ -67,6 +68,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
 
   # After she is back.
   @phonic_ms 200
+  @phonic_land_ms 450
   @phonic_turn_ms 1_000
   @beacon_ms 8_000
   @first_beacon_ms 1_000
@@ -186,9 +188,13 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
     cond do
       state(ctx).phase in [nil | @shrine_phases] -> :ok
       Encounter.busy?(ctx) -> [{:timer, :phonic, @retry_ms}]
-      true -> leap_on(Encounter.resolve_target(:random_other, ctx, @reach))
+      true -> leap_on(Context.tank(ctx) || Encounter.resolve_target(:nearest, ctx, @reach), ctx)
     end
   end
+
+  # (normal: she comes down with her back to whom she leapt on)
+  def on_timer({:phonic_land, away}, _data, ctx),
+    do: if(shrine?(ctx), do: :ok, else: [{:face, :self, away}])
 
   # The strike has gone off: she turns to whom she fights, and swings.
   def on_timer(:phonic_turn, _data, ctx) do
@@ -285,10 +291,21 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
        ], %{state(ctx) | beacon: nil}}
   end
 
-  defp leap_on(player) when is_integer(player),
-    do: [{:cast, :self, @phonic, player}, {:timer, :phonic_turn, @phonic_turn_ms}]
+  defp leap_on(player, ctx) when is_integer(player) do
+    [{:cast, :self, @phonic, player}, {:timer, :phonic_turn, @phonic_turn_ms}] ++
+      if(veteran?(ctx), do: [], else: back_to(Context.player(ctx, player), ctx))
+  end
 
-  defp leap_on(_nobody), do: [swings()]
+  defp leap_on(_nobody, _ctx), do: [swings()]
+
+  # She comes down short of the player: the way she came from is away from them.
+  defp back_to(%{position: {x, y, z}}, ctx) do
+    {sx, _, sz} = Context.owner(ctx).position
+    away = {sx - 100 * (x - sx), y, sz - 100 * (z - sz)}
+    [{:timer, {:phonic_land, away}, @phonic_land_ms}]
+  end
+
+  defp back_to(_gone, _ctx), do: []
 
   defp swings, do: {:auto_attack, :self, [@rend]}
 

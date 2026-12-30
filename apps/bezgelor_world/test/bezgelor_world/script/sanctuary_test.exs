@@ -134,7 +134,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     end
 
     test "difficulty maps resolve per creature: tuning, interrupt armor, the Ondu and Selene veteran extras" do
-      assert spec_for(@shallaos).interrupt_armor == 3 and spec_for(@shallaos_vet).interrupt_armor == 3
+      # (hers is 2 on normal in a reference run, https://youtu.be/4IhmjnZMPHM?t=126)
+      assert spec_for(@shallaos).interrupt_armor == 2 and spec_for(@shallaos_vet).interrupt_armor == 3
       assert spec_for(@selene).interrupt_armor == 2 and spec_for(@selene_vet).interrupt_armor == 3
       assert spec_for(@selene).moo_spell == 42_494
 

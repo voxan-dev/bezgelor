@@ -11003,8 +11003,9 @@
     }
    ],
    "interrupt_armor": {
-    "normal": 3,
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden",
+    "normal": 2,
+    "veteran": 3,
+    "basis": "her target frame: 2 on normal (https://youtu.be/4IhmjnZMPHM?t=126), 3 on veteran (https://youtu.be/5E-aCD8zy0k?t=99)",
     "provenance": "reference"
    },
    "notes": "Veteran: the Acoustic Beacon marks the player with the most Resonance and she goes for them (https://youtu.be/5E-aCD8zy0k?t=84). Normal: threat, no beacon (https://wildstar.fandom.com/wiki/Patch_09/29/2015).",
@@ -11619,7 +11620,10 @@
      "auto_attack": [
       42008
      ],
-     "interrupt_armor": 3,
+     "interrupt_armor": {
+      "normal": 2,
+      "veteran": 3
+     },
      "on_aggro": [
       {
        "signal": "map",

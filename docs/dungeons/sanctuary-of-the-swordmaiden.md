@@ -197,9 +197,10 @@ Public event 202 "Spiritual Revival" (type 11, zone 1348, parent event 166):
 As built, from five runs after free-to-play ([A](https://youtu.be/4IhmjnZMPHM?t=80) normal, [C](https://youtu.be/GraHN30eqZ8),
 [D](https://youtu.be/nH_xsLjS108) and [E](https://youtu.be/5E-aCD8zy0k?t=82) veteran) and a community tester:
 
-- 28600 / 28599 (derived). Interrupt armor 3 (reference, [W]).
+- 28600 / 28599 (derived). Interrupt armor 2 on normal ([2:06](https://youtu.be/4IhmjnZMPHM?t=126)), 3 on veteran
+  ([1:39](https://youtu.be/5E-aCD8zy0k?t=99)), read off her target frame.
 - Ten Torine Chimes (40382) go their rounds for the whole fight (the tester; ten ways in Spline2, derived). A player who
-  hits one takes Percussion (42039) and a stack of Resonance (42019: +2% damage taken, derived). A chime also rings
+  hits one takes Percussion (42039) and a stack of Resonance (42019: +2% damage taken for each stack, derived). A chime also rings
   Dissonant Chord (42095, 8 m, 2.5 s) when one of her telegraphs strikes it (the tester), and on normal when a player's does
   ([patch 09/29/2015](https://wildstar.fandom.com/wiki/Patch_09/29/2015)). One chime's chord does not set off another.
 - Rend (42008: 160 degrees, 8 m) is her basic attack. **Echo** (42027, 2 s cast): three arcs that roll outward, disorient on
@@ -209,8 +210,9 @@ As built, from five runs after free-to-play ([A](https://youtu.be/4IhmjnZMPHM?t=
   then from 9 to 24 s every 3 s Reverberation waves (42042, 8 m deep, about 24 m wide) that roll through the arena from the
   two great crystals and from her. Veteran ends it with Harmonic Call (63439): every chime rings and whoever it reaches is
   stunned.
-- Back from the shrine: Phonic Concordance (42011, [2:05](https://youtu.be/4IhmjnZMPHM?t=125)): she leaps at another player,
-  knocks them down (about 20,000 on veteran, the tester), then turns to her target and goes on with Rend.
+- Back from the shrine: Phonic Concordance (42011, [2:05](https://youtu.be/4IhmjnZMPHM?t=125)): she leaps on the player
+  she fights and knocks them down (about 20,000 on veteran, the tester; no damage on normal, where she lands with her back
+  to them), then turns to them and goes on with Rend.
 - Challenge 2383 "The Sound and the Fury": fewer than 25 Resonance stacks in total
   (derived; the achievement page says nobody above 15, [ACH]).
 
@@ -791,7 +793,7 @@ choices: `docs/design/designed-values.md`, "Sanctuary of the Swordmaiden").
 |---|---|
 | Entry and exit | portal 52411 (Wilderrun) and `!instance enter 1271 [veteran]`; start WL16348 with the exit portal 52412 behind it; exit portal 41148 at the far end of Selene's room (WL44407); no lockout (reference) |
 | Event 166 | the flow after free-to-play (above): `public_event_dungeons.json` has the steps every run has (479, 481, 482, 655, 662, 492), the map script opens the drawn wing's, the terrace's and the optional objectives as the group gets there; medals by points (3800 / 5000 / 6200, veteran gold 7100, guess) |
-| Shallaos | 80/55/25% shrine phases of 36 s (immune, Sonic Barrier, six volleys of rolling Reverberation waves, veteran Harmonic Call), Phonic Concordance, ten chimes with Resonance (challenge 2383) and Dissonant Chord, Echo waves, Acoustic Beacon on veteran, cleave; interrupt armor 3 |
+| Shallaos | 80/55/25% shrine phases of 36 s (immune, Sonic Barrier, six volleys of rolling Reverberation waves, veteran Harmonic Call), Phonic Concordance, ten chimes with Resonance (challenge 2383) and Dissonant Chord, Echo waves, Acoustic Beacon on veteran, cleave; interrupt armor 2 (normal) and 3 (veteran) |
 | Ondu | Plague Smash, Plague Splatter clover (challenge 2385), root phases at 66% / 33% with one Radiating player and walking Blight Bombs; veteran totems of Life, Fury and Resilience |
 | Skash | Tentacle Wrath, 16 s Heartseeker (challenge 2386), Swarm, Siphon eggs that hatch Gazes with Death Gaze; veteran Revolver below 30%; the prisoner and challenge 1504 |
 | Rayna | Flame Leash, Raging Lava, lava pools (1 / 3 on veteran), Molten Waves at 70% / 40% with the geysers and six moving walls each, the burndown with a wall every 11 s (challenge 2384) |

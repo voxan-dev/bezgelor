@@ -14820,7 +14820,7 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   zone (nothing is stored); the path is read when the player enters the world. Not done: the red arrows toward the
   next flag. Stacks (2026-12-10): a taken flag gives nothing when the Explorer runs back through it; each stack of 46279
   adds its percentage (n stacks of x1.3 give x(1 + 0.3 n), so five give x2.5; mount speed likewise), as no source says how
-  stacks combine (`Spell.PropertyModifiers`, setting `:stack_property_modifiers`: `:trailblazing` (default), `:all` for
+  stacks combine (`Spell.PropertyModifiers`, setting `:stack_property_modifiers`: `:trailblazing` (default; with Resonance), `:all` for
   the 1,302 spells with a stack cap above 1 and a property modifier, `:off`). Status: designed (range, how long a flag
   stays taken, how stacks combine), derived (the creature, the buff).
 - **The Eldan Statue** (2026-12-05). The Northern Wilds' Eldan Statue (Creature2 37219, behind the Dominion camp of
@@ -25477,9 +25477,13 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   runs after free-to-play (dungeon page) and a community tester (ten chimes, the 3 s, the waves' three origins, Phonic
   Concordance). Guesses: the exact thresholds (read off her health bar), Echo's repeat, the waves' speed (8 m/s) and the
   order of the client's ways (Spline2 12119..12130; each comes once a phase, so that no place is safe, patch 2015-02-03), the Echo waves' 30 m at 10 m/s, the chimes' pace (3 m/s)
-  and that they cannot be killed, whom Phonic Concordance chooses (a random player she does not fight), how long the
-  Acoustic Beacon stays on a player. Script `sanctuary_of_the_swordmaiden_shallaos.ex`, test
+  and that they cannot be killed, how long the Acoustic Beacon stays on a player. Phonic Concordance takes
+  whom she fights and does no harm on normal, where she lands with her back to them (reference, three times:
+  https://youtu.be/4IhmjnZMPHM?t=125, 177, 228). Script `sanctuary_of_the_swordmaiden_shallaos.ex`, test
   `sanctuary_shallaos_test.exs`. 25 stacks of Resonance lose challenge 2383. Status: designed.
+- **Each stack of Resonance adds its amount: +2% damage taken from Shallaos' (42019), +5% from that of the chimes before
+  her (54609).** The rows give the amount of one stack and stack group 469 lets 100 of them build up (derived); that they add
+  is ours, as for Explorer Trailblazing: no text names an amount per stack (`Spell.PropertyModifiers`). Status: designed.
 - **The Spirit Relics and the four relic holders of the Sanctuary stand for map props** (relics 2578480, 2578481, 2578482,
   2578484, holders 2578485..2578488). Basis: derived: the units' own model is invisible, the map has the statue at each
   place. Which statue is which follows from the places.

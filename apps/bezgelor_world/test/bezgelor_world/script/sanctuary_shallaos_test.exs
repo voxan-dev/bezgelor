@@ -3,11 +3,12 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest.Spawner do
   use BezgelorWorld.Script
 
   @impl true
-  def on_signal(:spawn, {creature_id, position, level, opts}, _ctx),
+  def on_signal(:spawn, {creature_id, position, level, opts}, ctx),
     do: [
       {:spawn, creature_id, position, [tag: :spawned, level: level, faction: 1306] ++ opts},
       # (as her helpers have it from her: `helpers_inherit`)
-      {:set_flags, {:spawned, :spawned}, %{difficulty: 1}}
+      {:set_flags, {:spawned, :spawned},
+       %{difficulty: BezgelorWorld.Script.Context.instance(ctx).difficulty}}
     ]
 
   def on_signal(_name, _data, _ctx), do: :ok
@@ -182,7 +183,7 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
       end
 
       assert [%{spell4_id: 42_027, first_ms: 10_000, resume_ms: 9_000}] = spec.abilities
-      assert spec.interrupt_armor == 3
+      assert spec.interrupt_armor == if(id == @normal, do: 2, else: 3)
     end
   end
 
@@ -250,6 +251,55 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
     assert least(zone, player, 700) < @health
     assert stacks(zone) == before + 1
     assert chords(zone) == 0
+  end
+
+  test "Resonance adds up: each stack is 2% more damage taken, and the client hears of the count after the buff" do
+    {zone, _boss, [player, _]} = pulled(@veteran, &only(&1, []), [{65.0, -40.0}, {-3.0, 4.0}])
+    {x, y, z} = @at
+    chime = spawn_unit(zone, 71_125, {x + 60.0, y, z - 40.0})
+    Process.sleep(1_300)
+
+    counts =
+      for _ <- 1..4 do
+        collect_packets(0)
+        {:ok, :damaged, _} = damage(zone, chime, player, 500)
+        packets = collect_packets_for(600)
+
+        [%{stacks: n, cast_id: cast} | _] =
+          for a <- Instance.spell_state(zone, player).auras, a.spell4_id == @resonance, do: a
+
+        # (a stack of one is the buff itself)
+        if n > 1 do
+          go =
+            Enum.find_index(
+              packets,
+              &match?({:server_spell_go, <<^cast::little-32, _::binary>>}, &1)
+            )
+
+          count =
+            Enum.find_index(
+              packets,
+              &match?(
+                {:server_spell_buffs_update,
+                 <<1::little-32, ^cast::little-32, _::32, ^n::little-32>>},
+                &1
+              )
+            )
+
+          assert go && count && go < count, "the count of stack #{n} is read before its buff"
+        end
+
+        taken =
+          for {:server_entity_properties_update, data} <- packets,
+              do: :binary.part(data, byte_size(data), -4)
+
+        <<value::little-float-32>> = List.last(taken)
+        assert_in_delta value, 1.0 + 0.02 * n, 0.0001
+        n
+      end
+
+    assert [n, _, _, last] = counts
+    assert last == n + 3
   end
 
   test "her swing rings the chime before her, not the one behind her" do
@@ -387,28 +437,40 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
 
   # -- the fight -----------------------------------------------------------------------------------
 
-  test "Phonic Concordance: back from the shrine she leaps on a player she does not fight, hurts them and turns to her target" do
-    {zone, boss, [tank, other]} = pulled(@veteran, &only(&1, []), [{0.0, 4.0}, {0.0, 60.0}])
+  test "Phonic Concordance on veteran: back from the shrine she leaps on the player she fights and hurts them" do
+    {zone, boss, [tank, other]} = pulled(@veteran, &only(&1, []), [{0.0, 30.0}, {0.0, 60.0}])
 
     # (a strike can be deflected: she comes back until one is not)
     assert Enum.any?(1..4, fn _ ->
              trigger(zone, "Deadringer Shallaos", :on_signal, ["back", nil])
-             eventually(fn -> health(zone, other) < @health end, 3_000)
+             eventually(fn -> health(zone, tank) < @health end, 900)
            end),
            "she did not strike"
 
-    lost = @health - health(zone, other)
+    lost = @health - health(zone, tank)
 
     # (a community tester took about 20,000 of it on veteran; about 18,000 here, half as much again when it is a critical)
     assert lost in 13_000..29_000
-    assert flat(place(zone, boss), {4259.54, 0.0, -3826.19}) < 6.0
 
-    assert eventually(
-             fn ->
-               flat(place(zone, boss), elem(Instance.get_entity(zone, tank), 1).position) < 12
-             end,
-             10_000
-           )
+    {:ok, %{position: at}} = Instance.get_entity(zone, tank)
+    assert flat(place(zone, boss), at) < 12
+    assert health(zone, other) == @health
+  end
+
+  test "Phonic Concordance on normal: she comes down with her back to the player, whom only Rend hurts" do
+    {zone, _boss, [tank]} = pulled(@normal, &only(&1, []), [{0.0, 8.0}])
+
+    for _ <- 1..3 do
+      before = health(zone, tank)
+      leaps = Enum.count(casts(zone), &(&1 == 42_011))
+      trigger(zone, "Deadringer Shallaos", :on_signal, ["back", nil])
+
+      assert eventually(fn -> Enum.count(casts(zone), &(&1 == 42_011)) > leaps end, 1_500),
+             "she did not leap"
+
+      assert least(zone, tank, 850) == before
+      assert eventually(fn -> health(zone, tank) < before end, 5_000), "Rend"
+    end
   end
 
   test "back from the shrine she swings only once Phonic Concordance is over" do
