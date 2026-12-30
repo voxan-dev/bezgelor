@@ -107,8 +107,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         state.zone_creatures
         |> Creatures.list()
         |> Enum.filter(&MapSet.member?(creature_ids, &1.entity.creature_id))
+        # (what a map script's on_load brought into the zone, a phase it opened, has its scripts already: attached twice, every
+        # hook of theirs would run twice)
         |> Enum.reduce(state, fn c, state ->
-          attach_creature(state, c.entity.guid, c.entity.creature_id, effect)
+          if Scripts.creature_keys(scripts(state), c.entity.guid) == [],
+            do: attach_creature(state, c.entity.guid, c.entity.creature_id, effect),
+            else: state
         end)
       end
 
