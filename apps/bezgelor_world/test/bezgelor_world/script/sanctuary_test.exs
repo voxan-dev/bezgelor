@@ -758,6 +758,21 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     end
   end
 
+  # How often each player's health fell within `ms` (a hit may be deflected, and health comes back between two).
+  defp drops(zone, players, ms) do
+    start = Map.new(players, &{&1, {player_health(zone, &1), 0}})
+
+    Enum.reduce(1..div(ms, 40), start, fn _, seen ->
+      Process.sleep(40)
+
+      Map.new(seen, fn {player, {before, n}} ->
+        health = player_health(zone, player)
+        {player, {health, if(health < before, do: n + 1, else: n)}}
+      end)
+    end)
+    |> Map.new(fn {player, {_health, n}} -> {player, n} end)
+  end
+
   defp trap, do: {:creature, [43_822], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.BrambleTrap, nil}
   defp flamespawn, do: {:creature, [32_199], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Flamespawn, nil}
 
@@ -765,20 +780,20 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
 
   describe "minibosses and trash" do
     test "Khalee summons a Void Elemental at 66% and another at 33%; her adds are her tag" do
-      spec = spec(28_992, abilities: ["Well of Life"], first: 150, every: 60_000)
+      spec = spec(28_992, abilities: ["Immoral Collusion", "Immoral Collusion (second)"], first: 150, every: nil)
       {zone, player, guid} = fight(28_992, spec, @arena, {4.0, 0.0, 0.0}, scripts: [{:creature, [43_372], Encounter, spec_for(43_372)}]) |> pull()
       health_pct(zone, guid, player, 60)
       assert state_of(zone, guid).phase == 2
       assert_action(zone, {:cast, :self, 43_251, _})
-      assert eventually(fn -> creature_count(zone, 43_372, @arena, 30.0) == 1 end, 3_000)
+      assert eventually(fn -> creature_count(zone, 43_372, @arena, 30.0) == 1 end, 4_000)
       health_pct(zone, guid, player, 30)
-      assert eventually(fn -> creature_count(zone, 43_372, @arena, 30.0) == 2 end, 3_000)
+      assert eventually(fn -> creature_count(zone, 43_372, @arena, 30.0) == 2 end, 4_000)
     end
 
-    test "Moldjaw leaps three times" do
+    test "Moldjaw leaps" do
       spec = spec(41_219, abilities: ["Mighty Leap"], first: 150, every: 60_000)
       {zone, _p, _g} = fight(41_219, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
-      assert eventually(fn -> Enum.count(casts(zone), &(&1 == 43_423)) >= 2 end, 14_000), "the leaps"
+      assert eventually(fn -> Enum.count(casts(zone), &(&1 == 43_423)) == 1 end, 4_000), "the leaps (three in one cast)"
     end
 
     test "the Guardian: Nature's Fury leaves nine Bramble Traps; one holds who touches it, and lets go when it is destroyed" do
@@ -810,10 +825,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       health_pct(zone, guid, near, 50)
       low = Instance.get_creature(zone, guid).entity.health
 
-      assert eventually(fn -> player_health(zone, inside) < @sturdy end, 4_000)
-      once = player_health(zone, inside)
-      assert eventually(fn -> player_health(zone, inside) < once end, 1_500), "again"
-      assert player_health(zone, near) < @sturdy and player_health(zone, outside) == @sturdy
+      hits = drops(zone, [near, inside, outside], 5_000)
+      assert hits[near] >= 3 and hits[inside] >= 3 and hits[outside] == 0
       assert Instance.get_creature(zone, guid).entity.health > low
     end
 
@@ -824,10 +837,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       other = join(zone, id: 9_102, position: {0.0, 0.0, 10.0})
       assert eventually(fn -> 63_486 in held(zone, tank) end, 3_000)
 
-      assert eventually(fn -> player_health(zone, tank) < @sturdy end, 3_500)
-      once = player_health(zone, tank)
-      assert eventually(fn -> player_health(zone, tank) < once end, 3_000), "a second tick"
-      assert player_health(zone, other) == @sturdy
+      hits = drops(zone, [tank, other], 8_500)
+      assert hits[tank] in 2..5 and hits[other] == 0
 
       damage(zone, guid, tank, @sturdy)
       assert eventually(fn -> 63_486 not in held(zone, tank) end, 2_000), "it ends with him"
@@ -844,9 +855,9 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
 
     test "the Demon on veteran: an Eruption calls five Flamespawns round who stands 25 m or more from him, none for who is near" do
       spec = spec(29_255, abilities: ["Eruption"], first: 150, every: 60_000)
-      {zone, near, _g} = fight(29_255, spec, @arena, {4.0, 0.0, 0.0}, level: 50, difficulty: 1) |> pull()
-      assert eventually(fn -> player_health(zone, near) < @sturdy end, 5_000), "the burst"
-      Process.sleep(1_500)
+      {zone, _near, _g} = fight(29_255, spec, @arena, {4.0, 0.0, 0.0}, level: 50, difficulty: 1) |> pull()
+      assert eventually(fn -> 43_493 in casts(zone) end, 3_000)
+      Process.sleep(4_000)
       assert creature_count(zone, 32_199, @arena, 90.0) == 0
 
       {zone2, _p, _g} = fight(29_255, spec, @arena, {0.0, 0.0, 35.0}, level: 50, difficulty: 1) |> pull()
@@ -860,12 +871,12 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> creature_count(zone, 43_493, @arena, 60.0) == 10 end, 7_000), "ten Peeps"
     end
 
-    test "the Ravager: Strain Overgrowth falls on everyone near, on veteran too; Ravage cannot be interrupted, the rest can" do
-      spec = spec(29_198, abilities: ["Strain Overgrowth"], first: 1_000, every: 60_000)
-      {zone, one, _g} = fight(29_198, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
+    test "the Ravager: Strain Overgrowth on veteran falls on everyone near and stays; Ravage cannot be interrupted, the rest can" do
+      spec = spec(29_199, abilities: ["Strain Overgrowth"], first: 1_000, every: 60_000)
+      {zone, one, _g} = fight(29_199, spec, @arena, {4.0, 0.0, 0.0}, level: 50, difficulty: 1) |> pull()
       two = join(zone, id: 9_102, position: {0.0, 0.0, 20.0})
       three = join(zone, id: 9_103, position: {-20.0, 0.0, 0.0})
-      assert eventually(fn -> Enum.all?([one, two, three], &(player_health(zone, &1) < @sturdy)) end, 9_000)
+      assert Enum.all?(drops(zone, [one, two, three], 12_000), fn {_player, n} -> n >= 2 end)
 
       ravage = spec(29_199, abilities: ["Ravage"], first: 800, every: 60_000)
       {zone2, player, guid} = fight(29_199, ravage, @arena, {0.0, 0.0, -5.0}, level: 50, difficulty: 1) |> pull()

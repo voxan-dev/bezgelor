@@ -449,17 +449,22 @@ Public event 202 "Spiritual Revival" (type 11, zone 1348, parent event 166):
 
 All reference, [W], unless noted; ids derived:
 
-- **Corrupted Edgesmith Torian** (28985 / 28986, objective 493; IA 4): Laceration
-  (frontal bleed), Sundering Surge, Crippling Slash, Blade Dance (projectiles from
-  the centre).
-- **Corrupted Lifecaller Khalee** (28992 / 28993, objective 494; IA 2): asterisk
-  blind; Well of Life; at 66% and 33% summons a Void Elemental (43372). Reloaded:
-  Tainted Radiance uninterruptible on normal (reference, [RL]).
-- **Corrupted Deathbringer Dareia** (28995 / 28996, objective 500; IA 2): Wicked
-  Slash, Whirlwind, Warrior's Charge. Her client description says "Koroll"
-  (derived): a renamed NPC.
-- **Hammerfist Moldjaw** (41219 / 41220, objective 1366; IA 2): Mighty Leap x3,
-  Mesmerize, Foul Scourge.
+- **Corrupted Edgesmith Torian** (28985 / 28986, objective 493; IA 4): his abilities follow one another. Normal:
+  Crippling Slash (five dashes, a second apart, each at a player 5 to 30 m away), Sundering Surge 8 s later, and again
+  (https://www.youtube.com/watch?v=4IhmjnZMPHM&t=383s). Veteran: Crippling Slash, 7 s later Blade Dance (each second four
+  blades fly 30 m out from him) until it is interrupted (https://www.youtube.com/watch?v=5E-aCD8zy0k&t=481s). After a Moment of
+  Opportunity Crippling Slash comes at once. Laceration, which [W] lists, is in neither run.
+- **Corrupted Lifecaller Khalee** (28992 / 28993, objective 494; IA 2): Immoral Collusion at two thirds of her health
+  (veteran 84%) and at a third, not to be interrupted: a shield on her and a Void Elemental (43372 / 57067), both for
+  10 s. Well of Life, which on veteran draws players in and blinds them (Tainted Radiance is part of it). Normal has
+  Tainted Radiance as a cast of its own, not to be interrupted (https://www.youtube.com/watch?v=0FZhfBwTlug&t=552s,
+  https://www.youtube.com/watch?v=5E-aCD8zy0k&t=1589s; [RL]).
+- **Corrupted Deathbringer Dareia** (28995 / 28996, objective 500; IA 2): Wicked Slash (three waves fly out: two to the
+  sides, one ahead), Warrior's Charge (not to be interrupted), Whirlwind
+  (https://www.youtube.com/watch?v=nH_xsLjS108&t=787s). Her client description says "Koroll" (derived): a renamed NPC.
+- **Hammerfist Moldjaw** (41219 / 41220, objective 1366; IA 2): Mesmerize (not to be interrupted) every 20 s, Mighty
+  Leap (one cast, three leaps, at someone other than his tank), Foul Scourge
+  (https://www.youtube.com/watch?v=nH_xsLjS108&t=324s).
 - **Lifeweaver Guardian** (28774 / 28775, objective 629; IA 2), **Flame-Crazed Demon** (29254 / 29255, objective 504;
   infinite IA) and **Elder Moldwood Ravager** (29198 / 29199, objective 639; IA 2, veteran 3, infinite during Ravage):
   below, from recordings after free-to-play.
