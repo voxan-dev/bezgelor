@@ -624,7 +624,9 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
         do: touched ++ Enum.filter(Map.values(after_auras), &MapSet.member?(changed_stacks, {&1.cast_key, &1.spell4_id})),
         else: touched
 
-    properties = for %{modifier: %{property: p}} <- touched, uniq: true, do: p
+    # A Snare takes its share off the MoveSpeedMultiplier (100; `Zone.Instance` `snared/2`).
+    slowed = if Enum.any?(touched, &is_map_key(&1, :snare)), do: [100], else: []
+    properties = Enum.uniq(for(%{modifier: %{property: p}} <- touched, do: p) ++ slowed)
 
     # Updating a conversion's source changes its destination while the conversion is active.
     properties =

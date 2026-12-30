@@ -25,12 +25,14 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorData.Instances
+  alias BezgelorProtocol.PacketWriter
   alias BezgelorWorld.PublicEvent
   alias BezgelorWorld.PublicEvent.Definitions
   alias BezgelorWorld.Quest.{MemoryStore, QuestLog, Relations, UnservedDailies}
   alias BezgelorWorld.Script.{Encounter, HeldHazards, Registry}
   alias BezgelorWorld.Script.SanctuaryTest.Spawner
   alias BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden, as: Dungeon
+  alias BezgelorWorld.Zone.{Creatures, Scripts}
 
   @shallaos 28_600
   @shallaos_vet 28_599
@@ -771,6 +773,35 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     |> Map.new(fn {player, {_health, n}} -> {player, n} end)
   end
 
+  defp sent(opcode) do
+    {:messages, messages} = Process.info(self(), :messages)
+    for {:sent, ^opcode, data, _} <- messages, do: data
+  end
+
+  # A packet's bits in the order they are written (the lowest of each byte first), as a string.
+  defp lsb_bits(data), do: for(<<byte <- data>>, into: "", do: byte |> Integer.to_string(2) |> String.pad_leading(8, "0") |> String.reverse())
+
+  # The MoveSpeedMultiplier (100) the player's client was last sent alone, or nil. (The value is behind the id's 8 bits and
+  # the base.)
+  defp speed_sent(player) do
+    :server_entity_properties_update
+    |> sent()
+    |> Enum.flat_map(fn
+      <<^player::little-32, 1, rest::binary>> ->
+        bits = lsb_bits(rest)
+        if String.starts_with?(bits, lsb_bits(<<100>>)), do: [bits |> String.slice(40, 32) |> lsb_float()], else: []
+
+      _ ->
+        []
+    end)
+    |> List.last()
+  end
+
+  defp lsb_float(bits) do
+    <<value::float-32>> = <<bits |> String.reverse() |> String.to_integer(2)::32>>
+    value
+  end
+
   defp trap, do: {:creature, [43_822], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.BrambleTrap, nil}
   defp flamespawn, do: {:creature, [32_199], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Flamespawn, nil}
 
@@ -836,6 +867,16 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> armor_of(zone, guid) == 2 end, 3_000), "and back"
     end
 
+    test "the Guardian: Withering Shout slows by 70% through the property the client runs at, and lets go when it ends" do
+      spec = spec(28_774, abilities: ["Withering Shout"], first: 150, every: 60_000)
+      {zone, player, _guid} = fight(28_774, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 43_485 in held(zone, player) end, 4_000)
+      assert eventually(fn -> speed_sent(player) != nil end, 1_000)
+      assert_in_delta speed_sent(player), 0.3, 0.001
+      assert eventually(fn -> 43_485 not in held(zone, player) end, 23_000)
+      assert eventually(fn -> speed_sent(player) == 1.0 end, 1_000)
+    end
+
     test "the Demon: infinite interrupt armor; Consuming Flames burns his target every 2 s until the fight ends" do
       spec = spec(29_254, abilities: ["Consuming Flames"], first: 150, every: 60_000)
       assert spec.interrupt_armor == -1
@@ -875,6 +916,24 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       {zone, _p, _g} = fight(29_198, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
       assert eventually(fn -> creature_count(zone, 43_493, @arena, 60.0) in 1..4 end, 5_000), "not all at once"
       assert eventually(fn -> creature_count(zone, 43_493, @arena, 60.0) == 10 end, 7_000), "ten Peeps"
+    end
+
+    test "the Ravager: the thorns of Strain Overgrowth stand where the player stood, not at him" do
+      spec = spec(29_198, abilities: ["Strain Overgrowth"], first: 150, every: 60_000)
+      {_zone, player, _g} = fight(29_198, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
+
+      # ServerSpellStart's and ServerSpellGo's InitialPosition of the primary target (0x2).
+      aimed =
+        PacketWriter.new()
+        |> PacketWriter.write_uint32(player)
+        |> PacketWriter.write_bits(2, 8)
+        |> PacketWriter.write_float32(4.0)
+        |> PacketWriter.to_binary()
+        |> lsb_bits()
+
+      for opcode <- [:server_spell_start, :server_spell_go] do
+        assert eventually(fn -> Enum.any?(sent(opcode), &String.contains?(lsb_bits(&1), aimed)) end, 9_000), "#{opcode}"
+      end
     end
 
     test "the Ravager: Strain Overgrowth on veteran falls on everyone near and stays; Ravage cannot be interrupted, the rest can" do
@@ -1244,6 +1303,23 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> creature_count(zone, 71_113, {4033.42, -772.88, -2521.22}, 3.0) == 1 end, 3_000), "Ondu's pad"
       assert eventually(fn -> Enum.filter(hub, open?) == [:approach_hub, :moldwood_hub, :terrace_hub] end, 3_000), "the middle opens"
       assert script_errors(zone) == []
+    end
+
+    test "the scripts of a wing's creatures are attached once, though the wing is drawn as the map script loads" do
+      # A Ravager heard each pulse of Call of Darkness twice, and fifty Peeps came for ten.
+      bosses = [29_198, 29_254]
+      scripts = for id <- bosses, {module, _} <- Enum.take(Registry.lookup(:creature, id), 1), do: bind(spec_for(id), module)
+
+      zone =
+        start_zone(
+          scripts: [{:map, :all, Dungeon, nil} | scripts],
+          instance: %{kind: :dungeon, owner: nil, difficulty: 0, defeated: []}
+        )
+
+      {world, instance} = zone
+      state = :sys.get_state(Instance.via_tuple(world, instance))
+      keys = for c <- Creatures.list(state.zone_creatures), c.entity.creature_id in bosses, do: Scripts.creature_keys(state.scripts, c.entity.guid)
+      assert [[_one]] = keys
     end
 
     test "both wings are drawn" do
