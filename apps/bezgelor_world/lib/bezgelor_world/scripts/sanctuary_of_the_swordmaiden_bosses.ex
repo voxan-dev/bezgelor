@@ -773,7 +773,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Demon do
   five, 20 m round him; on veteran the ring of fire of an Eruption (63492: 25 to 60 m) calls five round each player it
   finds there, so whoever stands far from him brings them (derived; https://youtu.be/nH_xsLjS108?t=502 and t=516). Both
   spells carry channel columns, but neither is a channel (castMethod Normal): each goes off once
-  (`BezgelorWorld.Spell.CastMethod`). They are gone with him (guess), and so is the tank's Consuming Flames (63486),
+  (`BezgelorWorld.Spell.CastMethod`). They are gone with him (patch notes 2014-11-11), and so is the tank's Consuming Flames (63486),
   which lasts as long as the fight (derived).
   """
   use BezgelorWorld.Script.Encounter
