@@ -12025,16 +12025,16 @@
     {
      "phase": 1,
      "rotation": [
-      "Plague Smash (42420: 6 m x 60 m lines)",
-      "Plague Splatter (42424: five 5 m circles)",
-      "Blight totem: retreats, Creeping Blight (43371, 25 s cast) pulls everyone in and traps all but one, who carries a shield and runs over Blight Bombs (42442)",
-      "veteran totems: heal (interrupt), enrage (kite), shield (Blighted Ground spam)"
+      "Plague Splatter (42424 / 63324: five 5 m circles, a field stays), then Plague Smash (42420 / 63384: a line of 6 m x 60 m, three on veteran), every 10 s",
+      "Blight Totem at 90, 60 and 30% health: Creeping Blight (43371, 25 s cast) pulls everyone in and roots all but one, who carries a shield and runs over the Blight Bombs (42442)",
+      "veteran, after each Creeping Blight: a random totem every 30 s, life (interrupt the heal), fury (kite), resilience (Plague Smash again and again)"
      ]
     }
    ],
    "interrupt_armor": {
     "normal": 2,
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden",
+    "veteran": 3,
+    "basis": "his target frame: 2 on normal (https://youtu.be/4IhmjnZMPHM?t=1210), 3 on veteran (https://youtu.be/nH_xsLjS108?t=1036)",
     "provenance": "reference"
    },
    "notes": "Reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden; Reloaded: normal no longer needs the totems killed (https://wildstar.fandom.com/wiki/Patch_09/29/2015).",
@@ -12795,83 +12795,30 @@
    ],
    "sources": [],
    "script": {
-    "provenance": "guess",
-    "basis": "Spell4 \"e480 - Ondu - ...\" rows (derived); the Blight Totem phase, the Radiating player, Plague Smash/Splatter and the veteran totems are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden and https://wildstar.fandom.com/wiki/Patch_09/29/2015 (reference); cadence and bomb behaviour are guesses; health comes from the creature formula (final build)",
+    "provenance": "reference",
+    "basis": "Order, times and health marks are read off recorded runs after free-to-play: normal https://youtu.be/4IhmjnZMPHM?t=1205, https://youtu.be/0FZhfBwTlug?t=716; veteran https://youtu.be/nH_xsLjS108?t=1033, https://youtu.be/5E-aCD8zy0k?t=2063, https://youtu.be/GraHN30eqZ8?t=1335, https://youtu.be/QKUUOZbeyQ0?t=510. Spells are the Spell4 \"e480 - Ondu - ...\" rows (derived), the Blight Totem is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden, the veteran-only totems https://wildstar.fandom.com/wiki/Patch_09/29/2015 (reference). Script SanctuaryOfTheSwordmaiden.Ondu runs the Creeping Blights and the totems; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
        "damage_scale": 1.0
       }
      },
+     "helpers_inherit": true,
      "leash_range": 90.0,
      "auto_attack": [
       34235,
       34236
      ],
-     "interrupt_armor": 2,
+     "interrupt_armor": {
+      "normal": 2,
+      "veteran": 3
+     },
      "on_aggro": [
       {
        "signal": "map",
        "name": "boss_engaged",
        "data": {
         "boss": "ondu"
-       }
-      },
-      {
-       "normal": null,
-       "veteran": {
-        "spawn": 56813,
-        "at": [
-         [
-          4016.8,
-          -773.2,
-          -2557.3
-         ]
-        ],
-        "tag": "totems",
-        "faction": 978,
-        "level": {
-         "normal": 40,
-         "veteran": 50
-        }
-       }
-      },
-      {
-       "normal": null,
-       "veteran": {
-        "spawn": 56814,
-        "at": [
-         [
-          4017.9,
-          -773.2,
-          -2564.6
-         ]
-        ],
-        "tag": "totems",
-        "faction": 978,
-        "level": {
-         "normal": 40,
-         "veteran": 50
-        }
-       }
-      },
-      {
-       "normal": null,
-       "veteran": {
-        "spawn": 56815,
-        "at": [
-         [
-          4011.9,
-          -773.2,
-          -2575.1
-         ]
-        ],
-        "tag": "totems",
-        "faction": 978,
-        "level": {
-         "normal": 40,
-         "veteran": 50
-        }
        }
       }
      ],
@@ -12884,12 +12831,6 @@
        }
       },
       {
-       "despawn": "totems"
-      },
-      {
-       "despawn": "bombs"
-      },
-      {
        "despawn": "adds"
       }
      ],
@@ -12900,207 +12841,137 @@
        "data": {
         "boss": "ondu"
        }
-      },
-      {
-       "despawn": "totems"
-      },
-      {
-       "despawn": "bombs"
       }
      ],
      "phases": [
       {
-       "id": "1",
+       "id": "fight",
        "health_below": 100,
        "provenance": "reference",
-       "basis": "Phase 1: Plague Smash and Plague Splatter (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)"
+       "basis": "Plague Splatter and Plague Smash in turn (recorded runs after free-to-play: normal https://youtu.be/4IhmjnZMPHM?t=1205, https://youtu.be/0FZhfBwTlug?t=716; veteran https://youtu.be/nH_xsLjS108?t=1033, https://youtu.be/5E-aCD8zy0k?t=2063, https://youtu.be/GraHN30eqZ8?t=1335, https://youtu.be/QKUUOZbeyQ0?t=510)"
       },
       {
-       "id": "r1",
-       "health_below": 66,
-       "provenance": "reference",
-       "basis": "Blight Totem: he retreats and channels Creeping Blight (43371, 25 s), the group is rooted but one player (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden, reference); the 28 s is the cast plus a little (derived)",
-       "on_enter": [
-        {
-         "flags": {
-          "invulnerable": true,
-          "stationary": true
-         }
-        },
-        {
-         "cast": 43371,
-         "target": "self"
-        },
-        {
-         "signal": "self",
-         "name": "root",
-         "data": {}
-        },
-        {
-         "set_phase_after": 28000,
-         "phase": "p2"
-        }
-       ]
-      },
-      {
-       "id": "p2",
+       "id": "blight",
        "health_below": 0.0,
        "provenance": "reference",
-       "basis": "The fight resumes; the roots are lifted",
-       "on_enter": [
-        {
-         "flags": {
-          "invulnerable": false,
-          "stationary": false
-         }
-        },
-        {
-         "signal": "self",
-         "name": "unroot",
-         "data": {}
-        }
-       ]
+       "basis": "Entered by the script at 90, 60 and 30% health: Creeping Blight, 25 s (https://youtu.be/5E-aCD8zy0k?t=2083, https://youtu.be/5E-aCD8zy0k?t=2147, https://youtu.be/5E-aCD8zy0k?t=2231)"
       },
       {
-       "id": "r2",
-       "health_below": 33,
-       "provenance": "reference",
-       "basis": "Blight Totem: he retreats and channels Creeping Blight (43371, 25 s), the group is rooted but one player (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden, reference); the 28 s is the cast plus a little (derived)",
-       "on_enter": [
-        {
-         "flags": {
-          "invulnerable": true,
-          "stationary": true
-         }
-        },
-        {
-         "cast": 43371,
-         "target": "self"
-        },
-        {
-         "signal": "self",
-         "name": "root",
-         "data": {}
-        },
-        {
-         "set_phase_after": 28000,
-         "phase": "p3"
-        }
-       ]
-      },
-      {
-       "id": "p3",
+       "id": "life",
        "health_below": 0.0,
+       "difficulty": "veteran",
        "provenance": "reference",
-       "basis": "The fight resumes; the roots are lifted",
-       "on_enter": [
-        {
-         "flags": {
-          "invulnerable": false,
-          "stationary": false
-         }
-        },
-        {
-         "signal": "self",
-         "name": "unroot",
-         "data": {}
-        }
-       ]
+       "basis": "Entered by the script: the Totem of Life, \"Ondu channels the power of Vitara!\" (https://youtu.be/5E-aCD8zy0k?t=2118)"
+      },
+      {
+       "id": "fury",
+       "health_below": 0.0,
+       "difficulty": "veteran",
+       "provenance": "reference",
+       "basis": "Entered by the script: the Totem of Fury, \"Ondu becomes enraged!\" (https://youtu.be/5E-aCD8zy0k?t=2261)"
+      },
+      {
+       "id": "resilience",
+       "health_below": 0.0,
+       "difficulty": "veteran",
+       "provenance": "reference",
+       "basis": "Entered by the script: the Totem of Resilience, \"Ondu's skin becomes tough and resilient!\" (https://youtu.be/5E-aCD8zy0k?t=2207)"
       }
      ],
      "abilities": [
-      {
-       "name": "Plague Smash",
-       "spell4_id": {
-        "normal": 42420,
-        "veteran": 63384
-       },
-       "first_ms": 9000,
-       "every_ms": 24000,
-       "jitter_ms": 2000,
-       "target": "target",
-       "phases": [
-        "1",
-        "p2",
-        "p3"
-       ],
-       "provenance": "guess",
-       "basis": "Spell4 42420/63384 \"Plague Smash\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a line 6 m x 60 m (\"3 lines in front\" on veteran: 63384), knockdown"
-      },
       {
        "name": "Plague Splatter",
        "spell4_id": {
         "normal": 42424,
         "veteran": 63324
        },
-       "first_ms": 15000,
-       "every_ms": 30000,
-       "jitter_ms": 3000,
+       "first_ms": 3000,
+       "every_ms": 10000,
+       "resume_ms": 3000,
+       "jitter_ms": 300,
        "target": "random_player",
        "phases": [
-        "1",
-        "p2",
-        "p3"
+        "fight",
+        "life"
        ],
        "hazard": {
-        "creature": 56572,
-        "linger_ms": 3300,
+        "creature": {
+         "normal": 43233,
+         "veteran": 56862
+        },
+        "linger_ms": 13500,
         "level": {
          "normal": 40,
          "veteran": 50
         },
         "faction": 978
        },
-       "provenance": "guess",
-       "basis": "Spell4 42424/63324 \"Plague Splatter\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. a clover of five 5 m circles (Blighted Ground) placed by a hazard creature on a player, because the telegraph is placed where the caster stands; leaves the 10 s field 43316. Challenge 2385 is lost when the first pulse hits"
+       "provenance": "reference",
+       "basis": "About 2 to 3 s after the pull and then every 10 s (https://youtu.be/5E-aCD8zy0k?t=2065, https://youtu.be/5E-aCD8zy0k?t=2075; reference); that it is aimed at a random player is a guess. Cast, clover of five 5 m circles and field are the spell's own (derived), put down by the invisible unit the clover's base spells 43153 / 63360 summon, where the player stood. The unit stays for the clover's cast, the field's (43316, 1.5 s) and its 10 s (derived). Challenge 2385 is lost when the first pulse hits"
+      },
+      {
+       "name": "Plague Smash",
+       "spell4_id": {
+        "normal": 42420,
+        "veteran": 63384
+       },
+       "first_ms": 5000,
+       "every_ms": 10000,
+       "resume_ms": 5000,
+       "jitter_ms": 300,
+       "target": "target",
+       "phases": [
+        "fight",
+        "life"
+       ],
+       "provenance": "reference",
+       "basis": "About 2 s after each Plague Splatter (https://youtu.be/5E-aCD8zy0k?t=2067, https://youtu.be/5E-aCD8zy0k?t=2077; reference); one line 6 m x 60 m, on veteran three (63384, https://youtu.be/5E-aCD8zy0k?t=2112), knockdown (derived)"
+      },
+      {
+       "name": "Plague Smash (resilient)",
+       "spell4_id": 63384,
+       "first_ms": 2000,
+       "every_ms": 2500,
+       "target": "target",
+       "phases": [
+        "resilience"
+       ],
+       "difficulty": "veteran",
+       "provenance": "reference",
+       "basis": "\"The yellow buff now causes him to spam Plague Smash instead of Plague Splatter\" (https://wildstar.fandom.com/wiki/Patch_09/29/2015); one every 2.5 s or so (https://youtu.be/nH_xsLjS108?t=1078, https://youtu.be/5E-aCD8zy0k?t=2207)"
       },
       {
        "name": "Life Weave",
        "spell4_id": 42828,
-       "first_ms": 20000,
-       "every_ms": 40000,
-       "jitter_ms": 3000,
+       "first_ms": 3000,
+       "every_ms": 18000,
+       "jitter_ms": 500,
        "target": "self",
        "phases": [
-        "1",
-        "p2",
-        "p3"
+        "life"
        ],
        "difficulty": "veteran",
-       "provenance": "guess",
-       "basis": "Spell4 42828 \"Life Weave\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. the heal totem (56813): a 5 s cast heal that the group interrupts (script OnduTotem cancels it when the totem dies)"
+       "actions": [
+        {
+         "story_panel": 393788
+        }
+       ],
+       "provenance": "reference",
+       "basis": "Twice in the 30 s of a Totem of Life, 18 to 20 s apart (https://youtu.be/5E-aCD8zy0k?t=2118, https://youtu.be/5E-aCD8zy0k?t=2136, https://youtu.be/5E-aCD8zy0k?t=2180, https://youtu.be/5E-aCD8zy0k?t=2200); 5 s cast, heals 25% (derived)"
       },
       {
-       "name": "Blight Fury",
-       "spell4_id": 42827,
-       "first_ms": 32000,
-       "every_ms": 48000,
-       "jitter_ms": 3000,
-       "target": "self",
+       "name": "Ensnaring Rile",
+       "spell4_id": 63329,
+       "first_ms": 5000,
+       "every_ms": 16000,
+       "jitter_ms": 500,
+       "target": "target",
        "phases": [
-        "1",
-        "p2",
-        "p3"
+        "fury"
        ],
        "difficulty": "veteran",
-       "provenance": "guess",
-       "basis": "Spell4 42827 \"Blight Fury\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. the enrage totem (56815): +damage and -30% speed for 10 s, so the tank kites"
-      },
-      {
-       "name": "Vitara's Resilience",
-       "spell4_id": 42829,
-       "first_ms": 26000,
-       "every_ms": 44000,
-       "jitter_ms": 3000,
-       "target": "self",
-       "phases": [
-        "1",
-        "p2",
-        "p3"
-       ],
-       "difficulty": "veteran",
-       "provenance": "guess",
-       "basis": "Spell4 42829 \"Vitara's Resilience\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. the shield totem (56814): infinite interrupt armor for 10 s while he spams Blighted Ground"
+       "provenance": "reference",
+       "basis": "Twice in the 30 s of a Totem of Fury, some 16 s apart (https://youtu.be/5E-aCD8zy0k?t=2266, https://youtu.be/5E-aCD8zy0k?t=2282); the spell is \"Fury Debuff - Snare\", 30 s (derived); that it is aimed at his target is a guess"
       }
      ],
      "enrage": {

@@ -239,19 +239,19 @@ Public event 202 "Spiritual Revival" (type 11, zone 1348, parent event 166):
 
 ### Ondu Lifeweaver (objective 480)
 
-- 28721 / 28720 (derived). Interrupt armor 2 (reference, [W]).
-- Plague Smash (42420: 6 m x 60 m, derived; "3 lines in front", [W]); Blighted
-  Ground (clover telegraphs leaving blight; Plague Splatter 42424, five 5 m circles,
-  derived, is the likely spell, guess).
-- Blight Totem: he retreats and channels **Creeping Blight** (43371, 25 s cast,
-  derived), pulling everyone in and trapping all but one; that player "Radiates
-  with Power" (low HP, big absorb) and runs over the Blight Bombs (42442, 7 m)
-  spawning at the entrance (reference, [W]).
-- Veteran totems: heal (interrupt), enrage (tank kites), shield (Blighted Ground
-  spam) (reference, [W]); client buffs Life Weave 42828, Blight Fury 42827,
-  Vitara's Resilience 42829 (derived) match heal/enrage/shield (guess).
-- Reloaded: normal needs no totem kills; the yellow buff makes him spam Plague
-  Smash (reference, [RL]).
+- 28721 / 28720 (derived). Interrupt armor 2 / 3 (reference, [normal](https://youtu.be/4IhmjnZMPHM?t=1205),
+  [veteran](https://youtu.be/nH_xsLjS108?t=1033)).
+- In turn, every 10 s: Plague Splatter (42424 / 63324, five 5 m circles that leave a field for 10 s) and 2 s later Plague
+  Smash (42420, a line of 6 m x 60 m; veteran 63384, three) (spells derived, times reference,
+  [veteran](https://youtu.be/5E-aCD8zy0k?t=2065)).
+- **Creeping Blight** (43371, 25 s) at 90, 60 and 30% health: he runs to the Blight Totem (WL33020) and pulls everyone
+  in; all but one are rooted, that one "radiates with power" (absorb of 500,000, half as fast again) and runs over the
+  Blight Bombs (42442, 7 m) coming on seven lanes. He takes damage, but no interrupt
+  ([at 90%](https://youtu.be/5E-aCD8zy0k?t=2083), [60%](https://youtu.be/5E-aCD8zy0k?t=2147), [30%](https://youtu.be/5E-aCD8zy0k?t=2231); reference).
+- Veteran, 5 s after each: totems of 30 s one after another. Life: Life Weave (42828, 5 s, heals 25%, interrupt it).
+  Fury: twice the damage, slow at first, Ensnaring Rile (63329). Resilience: no interrupt, Plague Smash every 2.5 s
+  ([Life](https://youtu.be/5E-aCD8zy0k?t=2118), [Fury](https://youtu.be/5E-aCD8zy0k?t=2261), [Resilience](https://youtu.be/5E-aCD8zy0k?t=2291); reference).
+- Reloaded: normal has no totems; the yellow buff makes him spam Plague Smash (reference, [RL]).
 - Challenge 2385 "Splatter Skipper": nobody hit by the first pulse of Plague
   Splatter (derived).
 

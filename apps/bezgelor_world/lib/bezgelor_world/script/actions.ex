@@ -114,8 +114,9 @@ defmodule BezgelorWorld.Script.Actions do
       its root and parent), `origin:` a unit the cast comes from (a Tether it lands
       is anchored on that unit, `BezgelorWorld.Spell.Tether`), `subdue_at:` the point
       where a Subdue it lands drops the player's weapon (`BezgelorWorld.Zone.SubdueHooks`)
-      and `keep_cast: true` (a cast the caster has under way that lasts longer goes on, and it
-      keeps its facing until that one ends)
+      `keep_cast: true` (a cast the caster has under way that lasts longer goes on, and it
+      keeps its facing until that one ends) and `absorb: true` (an Absorption in it gives the players
+      it lands on their pool, even an enemy's: a creature's cast by itself gives none)
     * `{:move_to, who, {x, y, z}}`, `{:move_to, who, position, speed}` - walk
       or run there (ServerEntityCommand path)
     * `{:face, who, {x, y, z}}` - turn where it stands to look at the point (yaw and pitch);

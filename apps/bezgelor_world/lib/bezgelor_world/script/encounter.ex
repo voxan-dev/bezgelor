@@ -722,8 +722,8 @@ defmodule BezgelorWorld.Script.Encounter do
     end
   end
 
-  # Casting, or under crowd control that stops it acting.
-  defp busy?(ctx) do
+  @doc "Is the boss casting, or under crowd control that stops it acting?"
+  def busy?(ctx) do
     case ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
       %{} = c -> casting?(ctx) or BezgelorWorld.Zone.CreatureCombat.incapacitated?(c, now(ctx))
       _ -> false

@@ -304,107 +304,314 @@ end
 
 defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
   @moduledoc """
-  Ondu Lifeweaver (28721 / 28720): the encounter block plus the Blight Totem
-  phase. At each phase change into `r1` / `r2` the block signals `root`: his
-  Creeping Blight (43371, 25 s) roots the group with Blight Grasp (42436) except
-  one player, who is Radiating with Power (Blight Shield 42656: big absorb, faster)
-  and must run into the Blight Bombs (41369 / 70969) that come in from the
-  entrance every 4 s before they reach the rooted group (script BlightBomb).
-  `unroot` lifts it. Veteran totems (56813..56815) that die stop their ability
-  (script OnduTotem sends `totem_down`). Reference
-  https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden;
-  the bomb behaviour is our design (docs/design/designed-values.md).
+  Ondu Lifeweaver (28721 / 28720): the encounter block plus the Blight Totem and, on veteran, the three
+  totems that strengthen him. The order and the times are read off six recorded runs after free-to-play
+  (docs/design/designed-values.md names them).
+
+  **Creeping Blight.** At 90, 60 and 30% health he is due one Creeping Blight (43371, 25 s). He finishes what
+  he is casting (or his Moment of Opportunity), starts it no sooner than 3 s after the last, runs to the
+  Blight Totem at the back of the room (WL 33020) and casts it there. Corrupting Shout (43372) hits
+  everyone, they are pulled to the five places before him (WL 35397..35401), and all but one are rooted
+  (Blight Grasp 42436). That one radiates with power (Blight Shield 42656: a large absorb, half as fast
+  again) and runs over the Blight Bombs (script BlightBomb) that come from the entrance on seven lanes,
+  before they reach the group. He can be hurt all the while, but not interrupted.
+
+  **Totems (veteran).** 5 s after a Creeping Blight a totem rises in its corner for 30 s and casts at him,
+  then the next, a random one of three; a phase of the block for each:
+
+    * `life` (56813): Life Weave (42828, 5 s, heals 25%), to be interrupted;
+    * `fury` (56815): Blight Fury (42827, slow at first and twice the damage), nothing but swings and
+      Ensnaring Rile (63329);
+    * `resilience` (56814): Vitara's Resilience (42829, no interrupt), Plague Smash after Plague Smash.
+
+  A totem that is killed takes what it gave with it (script OnduTotem sends `totem_down`). Normal has none:
+  "No longer requires players to attack and kill the totems that spawn" (Reloaded, 2015-09-29), and no
+  normal run shows one.
   """
   use BezgelorWorld.Script.Encounter
 
+  alias BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow
   alias BezgelorWorld.Script.{Context, Encounter}
 
+  @blight 43_371
+  @shout 43_372
   @grasp 42_436
   @shield 42_656
-  @entrance {4070.7, -772.5, -2608.8}
-  @bomb_every_ms 4_000
-  @bombs_per_root 6
-  @abilities %{life: "Life Weave", fury: "Blight Fury", shield: "Vitara's Resilience"}
+
+  # WorldLocation2 33020: where he casts it.
+  @totem_spot {4007.89, -773.21, -2563.09}
+  # WorldLocation2 35397..35401, an arc some 10 m before him: a place for each of the group.
+  @group_spots [
+    {4017.89, -773.21, -2564.63},
+    {4016.83, -773.21, -2557.27},
+    {4015.23, -773.32, -2569.77},
+    {4013.26, -773.21, -2552.11},
+    {4011.92, -773.21, -2575.06}
+  ]
+  @thresholds [90, 60, 30]
+  @gap_ms 3_000
+  @retry_ms 250
+  @run_speed 10.0
+  @reach 100.0
+  @cast_ms 25_000
+  @pull_ms 1_000
+  @radiate_ms 1_300
+
+  # The lanes of the bombs, in degrees about the place he casts at (0 is east, positive south).
+  @lanes [-27.7, -18.1, -9.9, 0.1, 8.4, 16.1, 23.5]
+  @lane_length 82.0
+  @bomb_first_ms 1_000
+  @bomb_every_ms 1_000
+  @bombs_per_blight 14
+
+  @totem_after_ms 5_000
+  @totem_ms 30_000
+  # kind => {Creature2, its corner (WorldLocation2 33719, 33721, 34247), what it casts at him}
+  @totems %{
+    life: {56_813, {3983.02, -772.59, -2585.02}, 42_914},
+    fury: {56_815, {4021.1, -771.53, -2496.35}, 42_827},
+    resilience: {56_814, {4070.72, -772.46, -2608.78}, 42_829}
+  }
+  @kinds Map.keys(@totems)
+
+  @radiates 403_673
+  @becomes %{fury: 382_512, resilience: 393_789}
+
+  @idle %{radiant: nil, blights: 0, due: false, blight: nil, blight_ended: nil, bombs: 0, totem: nil}
 
   @impl true
-  def on_load(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[], Map.merge(state(ctx), %{radiant: nil, rooted: false, bombs: 0})} end)
+  def on_load(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[], Map.merge(state(ctx), @idle)} end)
 
   @impl true
-  def on_signal("root", _data, ctx) do
-    case Enum.filter(Context.players(ctx), & &1.alive?) do
-      [] ->
-        :ok
+  def on_enter_combat(target, ctx), do: Encounter.chain(super(target, ctx), ctx, fn ctx -> {[], Map.merge(state(ctx), @idle)} end)
 
-      players ->
-        radiant = Enum.random(players)
-        owner = ctx.owner
+  @impl true
+  def on_damaged(attacker, amount, ctx), do: Encounter.chain(super(attacker, amount, ctx), ctx, &due/1)
 
-        Bezgelor.Events.emit(:encounter_mechanic, %{character_id: radiant.character_id, name: "Ondu Lifeweaver", mechanic: "creeping_blight", outcome: "radiant"})
-
-        roots = for p <- players, p.guid != radiant.guid, do: {:apply_aura, p.guid, @grasp, owner}
-        {roots ++ [{:apply_aura, radiant.guid, @shield, owner}, {:timer, :bomb, 2_000}], %{state(ctx) | radiant: radiant.guid, rooted: true, bombs: @bombs_per_root}}
-    end
-  end
-
-  def on_signal("unroot", _data, ctx) do
-    {[{:remove_aura, :players, @grasp}, {:remove_aura, :players, @shield}, {:cancel_timer, :bomb}, {:despawn, {:spawned, :bombs}}],
-     %{state(ctx) | radiant: nil, rooted: false, bombs: 0}}
-  end
-
+  @impl true
   def on_signal("totem_down", data, ctx) do
-    kind = (is_map(data) && (data[:kind] || data["kind"])) || nil
-    name = @abilities[kind] || @abilities[safe_atom(kind)]
-    index = name && Enum.find_value(args(ctx).abilities, &if(&1.name == name, do: &1.index))
-    if index, do: [{:cancel_timer, {:ability, index}}], else: :ok
+    kind = (data || %{})[:kind]
+
+    case state(ctx) do
+      %{totem: ^kind} = s when kind != nil ->
+        {[{:despawn, {:alive, {:spawned, :totem}}} | buffs_gone()] ++ armor(ctx, %{s | totem: nil}), %{s | totem: nil}}
+        |> Encounter.chain(ctx, &if(s.blight, do: :ok, else: phase("fight", &1)))
+
+      _ ->
+        :ok
+    end
   end
 
   def on_signal(name, data, ctx), do: super(name, data, ctx)
 
-  defp safe_atom(kind) when is_binary(kind), do: String.to_existing_atom(kind)
-  defp safe_atom(_), do: nil
-
+  # A Creeping Blight is due: as soon as he is free, and no sooner than 3 s after the last.
   @impl true
+  def on_timer(:blight, _data, ctx) do
+    s = state(ctx)
+
+    cond do
+      s.phase == nil or not s.due -> :ok
+      Encounter.busy?(ctx) or too_soon?(s, ctx) -> [{:timer, :blight, @retry_ms}]
+      true -> Encounter.chain(phase("blight", ctx), ctx, &run_back/1)
+    end
+  end
+
+  def on_timer(:channel, _data, ctx) do
+    s = state(ctx)
+
+    case s.blight && group(ctx) do
+      nil ->
+        :ok
+
+      players ->
+        pulled =
+          for {p, i} <- Enum.with_index(players) do
+            spot = Enum.at(@group_spots, rem(i, length(@group_spots)))
+            [{:apply_aura, p.guid, @shout, :self, keep_cast: true}, {:push, p.guid, spot, flight: %{ms: @pull_ms, height: 2.0}}]
+          end
+
+        # (the script does what the spell's proxies do, at the times the recordings show: the cast is its bar and visuals)
+        {[{:set_interrupt_armor, :self, -1}, {:cast, :self, @blight, :self, visual_only: true} | List.flatten(pulled)] ++
+           [{:timer, :radiate, @radiate_ms}, {:timer, :bomb, @bomb_first_ms}, {:timer, :blight_over, @cast_ms}],
+         %{s | blight: :cast, bombs: @bombs_per_blight}}
+    end
+  end
+
+  def on_timer(:radiate, _data, ctx) do
+    s = state(ctx)
+
+    case s.blight && group(ctx) do
+      none when none in [nil, []] ->
+        :ok
+
+      players ->
+        radiant = Enum.random(players)
+
+        Bezgelor.Events.emit(:encounter_mechanic, %{character_id: radiant.character_id, name: "Ondu Lifeweaver", mechanic: "creeping_blight", outcome: "radiant"})
+
+        roots = for p <- players, p.guid != radiant.guid, do: {:apply_aura, p.guid, @grasp, :self, keep_cast: true}
+        actor = ServerStoryPanelCustomShow.player_actor(radiant, "Absorb_Target")
+
+        {[{:apply_aura, radiant.guid, @shield, :self, keep_cast: true, absorb: true}, {:packet, :players, ServerStoryPanelCustomShow.new(:urgent, @radiates, actors: [actor])} | roots],
+         %{s | radiant: radiant.guid}}
+    end
+  end
+
   def on_timer(:bomb, _data, ctx) do
     s = state(ctx)
 
-    if s.rooted and s.bombs > 0 do
-      id = if Encounter.difficulty(ctx) == "veteran", do: 70_969, else: 41_369
-      level = if Encounter.difficulty(ctx) == "veteran", do: 50, else: 40
+    if s.blight && s.bombs > 0 do
+      {id, level} = if veteran?(ctx), do: {70_969, 50}, else: {41_369, 40}
+      {[{:spawn, id, lane(Enum.random(@lanes)), tag: :bombs, faction: 978, level: level, experience: false}, {:timer, :bomb, @bomb_every_ms}], %{s | bombs: s.bombs - 1}}
+    end
+  end
 
-      {[{:spawn, id, @entrance, tag: :bombs, faction: 978, level: level}, {:timer, :bomb, @bomb_every_ms}], %{s | bombs: s.bombs - 1}}
+  def on_timer(:blight_over, _data, ctx) do
+    s = %{state(ctx) | radiant: nil, blight: nil, blight_ended: now(ctx), bombs: 0, totem: nil}
+
+    actions =
+      players_free() ++
+        buffs_gone() ++
+        [
+          {:cancel_timer, :totem_over},
+          {:despawn, {:spawned, :bombs}},
+          {:despawn, {:spawned, :totem}},
+          {:hold, :self, 0},
+          {:set_flags, :self, %{stationary: false}},
+          {:auto_attack, :self, args(ctx).auto_attack},
+          {:set_interrupt_armor, :self, args(ctx).interrupt_armor}
+        ] ++ if(veteran?(ctx), do: [{:timer, :totem, @totem_after_ms}], else: [])
+
+    {actions, s}
+    |> Encounter.chain(ctx, &phase("fight", &1))
+    |> Encounter.chain(ctx, &due/1)
+  end
+
+  def on_timer(:totem, previous, ctx) do
+    s = state(ctx)
+
+    if s.phase != nil and s.blight == nil do
+      kind = Enum.random(List.delete(@kinds, previous))
+      {id, corner, buff} = @totems[kind]
+
+      rises = [
+        {:spawn, id, corner, tag: :totem, faction: 978, level: 50, experience: false},
+        {:apply_aura, :self, buff, {:spawned, :totem}},
+        {:timer, :totem_over, @totem_ms}
+      ]
+
+      s = %{s | totem: kind}
+      Encounter.chain({rises ++ said(@becomes[kind]) ++ armor(ctx, s), s}, ctx, &phase(Atom.to_string(kind), &1))
+    end
+  end
+
+  def on_timer(:totem_over, _data, ctx) do
+    s = state(ctx)
+    gone = [{:despawn, {:spawned, :totem}} | buffs_gone()]
+    left = %{s | totem: nil}
+
+    cond do
+      s.phase == nil -> :ok
+      # (during a Creeping Blight none follows: the next comes after it)
+      s.blight -> {gone, left}
+      true -> {gone ++ armor(ctx, left), left} |> Encounter.chain(ctx, &on_timer(:totem, s.totem, &1))
     end
   end
 
   def on_timer(name, data, ctx), do: super(name, data, ctx)
 
   @impl true
-  def on_evade(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[{:despawn, {:spawned, :bombs}}], %{state(ctx) | radiant: nil, rooted: false, bombs: 0}} end)
+  def on_evade(ctx), do: Encounter.chain(super(ctx), ctx, &over/1)
 
+  @impl true
+  def on_death(killer, ctx), do: Encounter.chain(super(killer, ctx), ctx, &over/1)
+
+  defp over(ctx), do: {players_free() ++ buffs_gone() ++ [{:despawn, {:spawned, :bombs}}, {:despawn, {:spawned, :totem}}], Map.merge(state(ctx), @idle)}
+
+  # As many as the thresholds his health has passed; one at a time.
+  defp due(ctx) do
+    s = state(ctx)
+    %{health_pct: pct, alive?: alive?} = Context.owner(ctx) || %{health_pct: 100, alive?: false}
+
+    if s.phase != nil and alive? and not s.due and s.blight == nil and Enum.count(@thresholds, &(pct <= &1)) > s.blights,
+      do: {[{:timer, :blight, 0}], %{s | due: true}},
+      else: :ok
+  end
+
+  defp too_soon?(%{blight_ended: nil}, _ctx), do: false
+  defp too_soon?(%{blight_ended: at}, ctx), do: now(ctx) - at < @gap_ms
+
+  defp run_back(ctx) do
+    s = state(ctx)
+    ms = round(Context.distance(Context.owner(ctx).position, @totem_spot) / @run_speed * 1_000)
+
+    # (held as in a cast, so that he runs there and not after his target)
+    {[
+       {:cancel_timer, :totem},
+       {:set_flags, :self, %{stationary: true}},
+       {:auto_attack, :self, false},
+       {:hold, :self, ms + 200},
+       {:move_to, :self, @totem_spot, @run_speed},
+       {:timer, :channel, ms + 100}
+     ],
+     %{s | due: false, blight: :running, blights: s.blights + 1}}
+  end
+
+  defp group(ctx), do: ctx |> Context.players_in_range(Context.owner(ctx).position, @reach) |> Enum.filter(& &1.alive?)
+
+  defp lane(degrees) do
+    {x, y, z} = @totem_spot
+    a = degrees * :math.pi() / 180
+    {x + @lane_length * :math.cos(a), y, z + @lane_length * :math.sin(a)}
+  end
+
+  # (by the creature: 28720 is the veteran's)
+  defp veteran?(ctx), do: Map.get(args(ctx), :difficulty) == "veteran"
+
+  defp phase(id, ctx), do: Encounter.on_signal(:phase, id, ctx)
+
+  # His interrupt armor: none gets through while he is resilient.
+  defp armor(ctx, %{blight: nil, totem: totem}),
+    do: [{:set_interrupt_armor, :self, if(totem == :resilience, do: -1, else: args(ctx).interrupt_armor)}]
+
+  defp armor(_ctx, _s), do: []
+
+  defp players_free, do: [{:remove_aura, :players, @grasp}, {:remove_aura, :players, @shield}]
+  defp buffs_gone, do: for({_kind, {_id, _at, buff}} <- @totems, do: {:remove_aura, :self, buff})
+
+  defp said(nil), do: []
+  defp said(text), do: [{:packet, :players, ServerStoryPanelCustomShow.new(:urgent, text)}]
 end
 
 defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.BlightBomb do
   @moduledoc """
-  Ondu's Blight Bombs (41369 / 70969, Spell4 42442 "PBAE Explosion - Root Phase": 7 m,
-  2.5 s channel): they walk from the entrance to Ondu and explode on the first
-  player within 3 m, or when they reach him (the rooted group stands around him).
+  Ondu's Blight Bombs (41369 / 70969): they run from the entrance to where Ondu casts and explode
+  (42442, 7 m) at the first player within the 5 m of their detection aura (42652). On veteran the
+  explosion takes twice a player's health, but for the one who carries the Blight Shield.
   """
   use BezgelorWorld.Script, creature: [41_369, 70_969]
 
   alias BezgelorWorld.Script.Context
 
   @explosion 42_442
+  @detection 42_652
   @ondu [28_721, 28_720]
-  @touch 3.0
-  @reach 4.0
-  @speed 6.0
-  @poll_ms 400
+  @touch 5.0
+  @speed 4.0
+  @poll_ms 250
 
   @impl true
   def on_add_to_map(ctx) do
-    base = [{:set_flags, :self, %{passive: true}}, {:auto_attack, :self, false}, {:timer, :poll, @poll_ms}]
+    base = [
+      {:set_flags, :self, %{passive: true}},
+      {:auto_attack, :self, false},
+      # (its circle on the ground; the script finds who is in it)
+      {:cast, :self, @detection, :self, visual_only: true, keep_aura_open: true},
+      {:timer, :poll, @poll_ms}
+    ]
 
-    case ondu(ctx) do
-      %{position: position} -> [{:move_to, :self, position, @speed} | base]
+    case Enum.find_value(@ondu, &List.first(Context.creatures(ctx, &1))) do
+      %{position: position} -> base ++ [{:move_to, :self, position, @speed}]
       nil -> base
     end
   end
@@ -413,11 +620,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.BlightBomb do
   def on_timer(:poll, _data, ctx) do
     case Context.owner(ctx) do
       %{position: position, alive?: true} ->
-        near_player = Enum.any?(Context.players_in_range(ctx, position, @touch), & &1.alive?)
-        near_boss = match?(%{position: p} when p != nil, ondu(ctx)) and Context.distance(position, ondu(ctx).position) <= @reach
-
-        if near_player or near_boss,
-          do: [{:cast, :self, @explosion, :self}, {:timer, :gone, 3_000}],
+        if Enum.any?(Context.players_in_range(ctx, position, @touch), & &1.alive?),
+          do: [{:stop, :self}, {:cast, :self, @explosion, :self}, {:timer, :gone, 1_000}],
           else: [{:timer, :poll, @poll_ms}]
 
       _ ->
@@ -427,19 +631,16 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.BlightBomb do
 
   def on_timer(:gone, _data, _ctx), do: [{:despawn, :self}]
   def on_timer(_name, _data, _ctx), do: :ok
-
-  defp ondu(ctx), do: Enum.find_value(@ondu, &List.first(Context.creatures(ctx, &1)))
 end
 
 defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.OnduTotem do
   @moduledoc """
-  Ondu's veteran totems of Life (56813), Resilience (56814) and Fury (56815)
-  (normal-run totems 42486, 42495, 42497 are the same): killing one stops the
-  boss ability it stands for (`totem_down`).
+  Ondu's veteran totems of Life (56813), Resilience (56814) and Fury (56815): killing one ends what it
+  gives him (`totem_down`).
   """
-  use BezgelorWorld.Script, creature: [42_486, 42_495, 42_497, 56_813, 56_814, 56_815]
+  use BezgelorWorld.Script, creature: [56_813, 56_814, 56_815]
 
-  @kinds %{42_486 => :life, 56_813 => :life, 42_495 => :shield, 56_814 => :shield, 42_497 => :fury, 56_815 => :fury}
+  @kinds %{56_813 => :life, 56_814 => :resilience, 56_815 => :fury}
 
   @impl true
   def on_add_to_map(_ctx), do: [{:set_flags, :self, %{passive: true, stationary: true}}, {:auto_attack, :self, false}]
@@ -447,12 +648,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.OnduTotem do
   @impl true
   def on_death(_killer, ctx) do
     case BezgelorWorld.Script.Context.owner(ctx) do
-      %{creature_id: id} ->
-        kind = @kinds[id]
-        for boss <- [28_721, 28_720], do: {:signal, {:creature_id, boss}, "totem_down", %{kind: kind}}
-
-      _ ->
-        :ok
+      %{creature_id: id} -> [{:signal, {:creature_id, 28_720}, "totem_down", %{kind: @kinds[id]}}]
+      _ -> :ok
     end
   end
 end

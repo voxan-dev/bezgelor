@@ -3546,6 +3546,8 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
     # (`keep_cast:` a cast the creature has under way goes on, its facing held)
     skip = if opts[:keep_cast], do: Map.put(skip, :keep_cast, true), else: skip
+    # (`absorb:` its Absorption rows give the players they land on their pool)
+    skip = if opts[:absorb], do: Map.put(skip, :grant_absorb, true), else: skip
 
     parent |> Map.merge(origin) |> Map.merge(at) |> Map.merge(skip)
   end

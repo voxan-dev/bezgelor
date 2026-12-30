@@ -470,6 +470,7 @@ defmodule BezgelorWorld.Spell.Caster do
           optional(:charge_key) => :hold | :toggle,
           optional(:spell4_id) => non_neg_integer(),
           optional(:periodic_origin) => boolean(),
+          optional(:grant_absorb) => boolean(),
           optional(:default_attack) => non_neg_integer() | nil,
           optional(:check_caster_state) => boolean(),
           optional(:refuse_on_global_cooldown) => boolean(),
@@ -2945,6 +2946,7 @@ defmodule BezgelorWorld.Spell.Caster do
           cast_root: Map.get(cast, :activate_root) || cast_id,
           attack: attack(cast, cast_id, unit, now),
           periodic_origin: Map.get(cast, :periodic_origin, false),
+          grant_absorb: Map.get(cast, :grant_absorb, false),
           lethal_crit_group: Map.get(cast, :lethal_crit_group),
           announce_cast_id: if(Map.get(cast, :kind, :single) == :single, do: cast_id),
           go_shift: Map.get(cast, :go_shift, 0),
@@ -5264,6 +5266,8 @@ defmodule BezgelorWorld.Spell.Caster do
       pressed_spell4_id: Map.get(request, :pressed_spell4_id),
       # (what Field Probes' fields cast at their ticks is a periodic's, as when an aura on each unit cast it)
       periodic_origin: probe_field? or Map.get(request, :periodic_origin, false),
+      # true: a creature's Absorption gives the players it lands on their pool (a script's, `absorb: true`).
+      grant_absorb: Map.get(request, :grant_absorb, false),
       lethal_crit_group: lethal_crit_group,
       opener: opener(request, unit, spell4, check_stealth),
       ability_cooldown?: ability_cooldown?(request),
@@ -7183,6 +7187,7 @@ defmodule BezgelorWorld.Spell.Caster do
         cast_root: Map.get(params, :cast_root),
         attack: Map.get(params, :attack),
         periodic_origin: Map.get(params, :periodic_origin, false),
+        grant_absorb: Map.get(params, :grant_absorb, false),
         lethal_stealth_crit: lethal_stealth_crit?(params, spell4),
         forced_crit: Map.get(params, :forced_crit, false),
         opener: Map.get(params, :opener)

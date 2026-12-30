@@ -25436,12 +25436,28 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   (WL32398..32410) are guesses. Each chime goes one of the ten rounds of 16 to 20 m
   the client's Spline2 has in the arena (12097, 12102..12110, derived; which one is a guess),
   Resonance has a 6 s cooldown per chime, and 25 stacks lose challenge 2383.
-- **Ondu's root phases at 66% and 33%: Creeping Blight (25 s) roots every player
-  but one random one (the "Radiating" player with Blight Shield 42656); six Blight
-  Bombs walk in from WL34247, one every 4 s, and explode on the first player within
-  3 m or when they reach him.** Basis: spells derived, the phase [W]; the bomb
-  behaviour, the count and the entrance are ours. Veteran totems stand at three
-  anchors by the pedestals; killing a totem stops its ability.
+- **Ondu casts Creeping Blight (43371, 25 s) at 90, 60 and 30% health**, on both difficulties, once he is free and no
+  sooner than 3 s after the last. Basis: reference, six runs after free-to-play (normal https://youtu.be/4IhmjnZMPHM?t=1205,
+  https://youtu.be/0FZhfBwTlug?t=716; veteran https://youtu.be/GraHN30eqZ8?t=1335, https://youtu.be/nH_xsLjS108?t=1033,
+  https://youtu.be/5E-aCD8zy0k?t=2063, https://youtu.be/QKUUOZbeyQ0?t=510). He casts it at WL33020 and pulls the group to
+  WL35397..35401 (derived); all but one are rooted (42436), that one gets the Blight Shield (42656) 1.3 s into the
+  cast (reference, https://youtu.be/QKUUOZbeyQ0?t=552). Guesses: the one is random, a place goes by the order of the group, he
+  runs back at 10 m/s, and what is left of the bombs vanishes at the end of the cast.
+- **Ondu's Blight Bombs: one a second, 14 a cast, on a random one of seven lanes from 82 m away, at 4 m/s, and they
+  explode on the first player within 5 m.** Basis: the lanes are the archive's 233 sightings (reference), 5 m is the
+  detection aura's circle (42652, derived), about eight stand 6.8 s into a cast (https://youtu.be/QKUUOZbeyQ0?t=557,
+  sped up); the speed, the count and the lane's draw are guesses. On veteran one takes twice the health of whoever has no
+  Blight Shield (row 159074, derived).
+- **Ondu's veteran totems: 5 s after a Creeping Blight one rises for 30 s, then the next at once** (WL33719 Life,
+  33721 Fury, 34247 Resilience). Basis: reference (https://youtu.be/nH_xsLjS108?t=1078, https://youtu.be/5E-aCD8zy0k?t=2118,
+  https://youtu.be/5E-aCD8zy0k?t=2261); none on normal (patch of 2015-09-29). Guesses: the order (random, never the same twice
+  running), and that a totem that is killed takes its buff with it.
+- **Ondu's Plague Splatter is aimed at a random player and Ensnaring Rile at his target** (guess). Splatter's unit stays
+  13.5 s, so that its field burns its 10 s (43316, derived); it takes his difficulty and offensive stats
+  (`helpers_inherit`), without which normal's field, gated by difficulty, never started.
+- **A creature's cast gives players an absorb only when its script asks for it** (`{:apply_aura, ..., absorb: true}`:
+  Ondu's Blight Shield, 500,000, row 98172, derived). Opt-in: every other creature's Absorption stays as it was. Where:
+  `Spell.SupportEffects` (`grant_absorb`). Status: designed.
 - **Rayna's Molten Waves at 64%, 37% (and 30% veteran): she is immune, casts the
   32 s wave; the geysers then take everyone to 10% health (a script, the spell's
   own damage is small); then three wall variants of 20 s each (four on the

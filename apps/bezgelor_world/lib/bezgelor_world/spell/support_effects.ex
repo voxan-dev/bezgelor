@@ -394,7 +394,10 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     {targets, actions, proxies} = acc
     target = t.unit
 
-    if resource_healable?(target, caster_unit) do
+    # (`grant_absorb`: a script has a creature shield a player, though it is their enemy: Ondu's Blight Shield)
+    granted? = Keyword.get(opts, :grant_absorb, false) and Map.get(target, :type) == :player
+
+    if granted? or resource_healable?(target, caster_unit) do
       d = DamageCalculator.heal(caster_unit, target, effect, Keyword.put(opts, :crit, false))
       # The formula's part (the client's formula reads no dataBits for
       # Absorption) plus the flat dataBits01 amount (DamageCalculator.absorb_flat/1),
@@ -407,9 +410,9 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
       duration = Map.get(effect, :durationTime, 0) || 0
 
-      # The zone grants the pool only when the player-cast aura lands.
+      # The zone grants the pool only when the aura of a player's cast, or of one a script asks it for, lands.
       info = %{entry: effect, effect_unique_id: effect_id, time_remaining: if(duration > 0, do: duration, else: -1)}
-      grant = if Map.get(caster_unit, :type) == :player, do: %{absorb: amount}, else: %{}
+      grant = if granted? or Map.get(caster_unit, :type) == :player, do: %{absorb: amount}, else: %{}
       aura = BezgelorWorld.Spell.AuraEffects.aura(effect, effect_id, spell4, caster_unit, grant)
 
       log =

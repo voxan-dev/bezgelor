@@ -109,7 +109,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
 
     test "hazard creatures, spawned creatures, adds and every spawn exist in the client data" do
       for e <- doc()["encounters"] ++ doc()["trash"], enc = script_of(e) do
-        for a <- enc["abilities"], hz = a["hazard"], do: assert({:ok, _} = BezgelorData.Store.get_creature_full(hz["creature"]))
+        for a <- enc["abilities"], hz = a["hazard"], id <- Map.values(creature_map(hz["creature"])), do: assert({:ok, _} = BezgelorData.Store.get_creature_full(id))
 
         for id <- spawned_ids(enc) do
           assert {:ok, _} = BezgelorData.Store.get_creature_full(id), "#{e["id"]} spawns #{id}"
@@ -129,7 +129,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
 
       assert Enum.find(spec_for(@ondu).abilities, &(&1.name == "Plague Smash")).spell4_id == 42_420
       assert Enum.find(spec_for(@ondu_vet).abilities, &(&1.name == "Plague Smash")).spell4_id == 63_384
-      assert Enum.find(spec_for(@ondu_vet).abilities, &(&1.name == "Plague Splatter")).hazard.creature == 56_572
+      assert Enum.find(spec_for(@ondu_vet).abilities, &(&1.name == "Plague Splatter")).hazard.creature == 56_862
+      assert spec_for(@ondu).interrupt_armor == 2 and spec_for(@ondu_vet).interrupt_armor == 3
       assert "Life Weave" in names(spec_for(@ondu_vet)) and "Life Weave" not in names(spec_for(@ondu))
 
       # Rayna: two Molten Waves on normal, a third on veteran (the four-sided walls)
@@ -370,7 +371,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
   defp fight(creature_id, spec, boss_at, player_at, opts \\ []) do
     {module, _} = hd(Registry.lookup(:creature, creature_id))
     extra = Keyword.get(opts, :scripts, [])
-    zone = start_zone(scripts: [{:map, :all, Spawner, nil}, bind(spec, module)] ++ extra)
+    zone = start_zone([scripts: [{:map, :all, Spawner, nil}, bind(spec, module)] ++ extra] ++ Keyword.take(opts, [:instance]))
     player = join(zone, position: player_at, health: Keyword.get(opts, :health, @sturdy))
     level = Keyword.get(opts, :level, 40)
     Instance.scripts(zone, {:signal_maps, :spawn, {creature_id, boss_at, level}})
@@ -554,63 +555,191 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
   # -- Ondu Lifeweaver ----------------------------------------------------------------------------------
 
   describe "Ondu Lifeweaver" do
-    test "Plague Smash and the Plague Splatter hazard (a clover of circles put under a player)" do
-      spec = spec(@ondu, abilities: ["Plague Smash", "Plague Splatter"], first: 150, every: 60_000)
-      {zone, player, _guid} = fight(@ondu, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
+    @spawn_at {4033.02, -773.21, -2560.41}
+    @near {4029.0, -773.21, -2560.41}
+    @cast_at {4007.89, -773.21, -2563.09}
+    @ondu_bosses BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden
+
+    # The boss where he stands on the terrace, with the bombs and totems bound as on a live server.
+    defp ondu_fight(creature_id, abilities, opts \\ []) do
+      # (his spells' rows ask for the instance's difficulty)
+      instance = %{kind: :dungeon, owner: nil, difficulty: if(creature_id == @ondu_vet, do: 1, else: 0), defeated: []}
+      spec = spec(creature_id, [abilities: abilities, stationary: false] ++ opts)
+      scripts = [{:creature, [41_369, 70_969], Module.concat(@ondu_bosses, BlightBomb), nil}, {:creature, [56_813, 56_814, 56_815], Module.concat(@ondu_bosses, OnduTotem), nil}]
+      level = if creature_id == @ondu_vet, do: 50, else: 40
+      fight(creature_id, spec, @spawn_at, @near, scripts: scripts, level: level, instance: instance) |> pull()
+    end
+
+    defp fire(zone, timer, data \\ nil), do: trigger(zone, "Ondu Lifeweaver", :on_timer, [timer, data])
+
+    defp distance({x, _, z}, {a, _, b}), do: :math.sqrt((x - a) ** 2 + (z - b) ** 2)
+
+    test "Plague Splatter is put where a player stands by the unit it summons; Plague Smash is his own cast" do
+      {zone, player, _guid} = ondu_fight(@ondu, ["Plague Smash", "Plague Splatter"], every: 60_000)
       assert eventually(fn -> 42_420 in casts(zone) end, 5_000), "Plague Smash"
-      assert eventually(fn -> creature_count(zone, 56_572, @arena, 30.0) >= 1 end, 4_000), "the clover's hazard creature"
+      assert eventually(fn -> creature_count(zone, 43_233, @near, 30.0) >= 1 end, 4_000), "the clover's unit"
       assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:cast, {:spawned, _}, 42_424, _}}, &1)) end, 4_000)
       assert player_health(zone, player) > 0
     end
 
-    test "the Blight Totem phase at 66%: invulnerable, Creeping Blight, one Radiating player, the rest rooted; bombs come; the phase lifts the roots" do
-      spec = spec(@ondu, abilities: [], first: 150)
-      spec = %{spec | phases: Enum.map(spec.phases, fn p -> %{p | on_enter: Enum.map(p.on_enter, &shorten/1)} end)}
-      bomb_spec = nil
-
-      {zone, a, guid} =
-        fight(@ondu, spec, @arena, {4.0, 0.0, 0.0},
-          scripts: [{:creature, [41_369], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.BlightBomb, bomb_spec}]
-        )
-        |> pull()
-
-      b = join(zone, id: 7_702, position: {-4.0, 0.0, 0.0})
-      health_pct(zone, guid, a, 60)
-      assert state_of(zone, guid).phase == "r1"
-      assert {:error, :invulnerable} = damage(zone, guid, a, 5)
-      assert_action(zone, {:cast, :self, 43_371, _})
-
-      assert eventually(fn -> state_of(zone, guid).radiant in [a, b] end, 3_000), "a radiant player"
-      radiant = state_of(zone, guid).radiant
-      other = if radiant == a, do: b, else: a
-      assert_action(zone, {:apply_aura, ^radiant, 42_656, _})
-      assert_action(zone, {:apply_aura, ^other, 42_436, _})
-      refute Enum.any?(actions(zone), &match?({_, {:apply_aura, ^radiant, 42_436, _}}, &1))
-
-      assert eventually(fn -> creature_count(zone, 41_369, {4070.7, -772.5, -2608.8}, 400.0) >= 1 end, 4_000), "a Blight Bomb comes in"
-      assert eventually(fn -> state_of(zone, guid).phase == "p2" end, 6_000), "the fight resumes"
-      assert_action(zone, {:remove_aura, :players, 42_436})
-      refute state_of(zone, guid).rooted
+    test "Splatter's field burns whoever stays in it, on both difficulties" do
+      for id <- [@ondu, @ondu_vet] do
+        {zone, player, _guid} = ondu_fight(id, ["Plague Splatter"], first: 150, every: 60_000, auto_attack: false)
+        assert eventually(fn -> player_health(zone, player) < @sturdy end, 5_000), "the clover"
+        Process.sleep(700)
+        health = player_health(zone, player)
+        assert eventually(fn -> player_health(zone, player) < health end, 3_000), "the field of #{id}"
+      end
     end
 
-    test "a bomb explodes (Spell4 42442) on the first player it touches" do
-      zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [41_369], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.BlightBomb, nil}])
+    test "Splatter and Smash take turns every 10 s, the Smash 2 s after; both stop for Creeping Blight" do
+      for id <- [@ondu, @ondu_vet] do
+        by_name = Map.new(spec_for(id).abilities, &{&1.name, &1})
+        assert %{first_ms: 3_000, every_ms: 10_000, phases: ["fight", "life"]} = by_name["Plague Splatter"]
+        assert %{first_ms: 5_000, every_ms: 10_000, phases: ["fight", "life"]} = by_name["Plague Smash"]
+        refute Enum.any?(spec_for(id).abilities, &("blight" in &1.phases))
+      end
+
+      assert names(spec_for(@ondu)) == ["Plague Splatter", "Plague Smash"]
+    end
+
+    test "at 90% he runs back and casts Creeping Blight: everyone pulled, one radiant, the rest rooted, nobody interrupts him, and he can be hurt" do
+      {zone, a, guid} = ondu_fight(@ondu, [])
+      b = join(zone, id: 7_702, position: {4029.0, -773.21, -2566.0})
+      health_pct(zone, guid, a, 91)
+      Process.sleep(300)
+      assert state_of(zone, guid).phase == "fight"
+
+      health_pct(zone, guid, a, 89)
+      assert eventually(fn -> state_of(zone, guid).phase == "blight" end, 2_000)
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:cast, :self, 43_371, :self, _}}, &1)) end, 6_000), "Creeping Blight"
+      assert distance(Instance.get_creature(zone, guid).entity.position, @cast_at) < 1.0
+      assert armor_of(zone, guid) == -1
+
+      radiant = eventually(fn -> state_of(zone, guid).radiant end, 3_000)
+      assert radiant in [a, b]
+      other = if radiant == a, do: b, else: a
+      acts = actions(zone)
+      assert Enum.any?(acts, &match?({_, {:apply_aura, ^radiant, 42_656, :self, _}}, &1))
+      assert eventually(fn -> 42_656 in held(zone, radiant) end, 2_000), "the shield lands"
+      assert Enum.any?(acts, &match?({_, {:apply_aura, ^other, 42_436, :self, _}}, &1))
+      refute Enum.any?(acts, &match?({_, {:apply_aura, ^radiant, 42_436, :self, _}}, &1))
+      for p <- [a, b], do: assert(Enum.any?(acts, &match?({_, {:push, ^p, _, _}}, &1)), "pulled to him")
+
+      assert {:ok, :damaged, _} = damage(zone, guid, a, 5)
+
+      fire(zone, :blight_over)
+      assert eventually(fn -> state_of(zone, guid).phase == "fight" end, 2_000)
+      assert armor_of(zone, guid) == 2
+      assert_action(zone, {:remove_aura, :players, 42_436})
+      assert eventually(fn -> creature_count(zone, 41_369, @cast_at, 120.0) == 0 end, 2_000), "no bomb is left"
+      assert state_of(zone, guid).totem == nil
+      assert script_errors(zone) == []
+    end
+
+    test "each of 90, 60 and 30% brings one; two passed at once follow one another" do
+      {zone, a, guid} = ondu_fight(@ondu, [])
+      health_pct(zone, guid, a, 55)
+      assert eventually(fn -> state_of(zone, guid).blights == 1 end, 2_000)
+      health_pct(zone, guid, a, 20)
+      Process.sleep(300)
+      assert state_of(zone, guid).blights == 1
+
+      for n <- [2, 3] do
+        assert eventually(fn -> state_of(zone, guid).blight == :cast end, 6_000)
+        fire(zone, :blight_over)
+        Process.sleep(1_000)
+        assert state_of(zone, guid).blights == n - 1, "no sooner than 3 s after the last"
+        assert eventually(fn -> state_of(zone, guid).blights == n end, 4_000), "Creeping Blight #{n}"
+      end
+
+      assert eventually(fn -> state_of(zone, guid).blight == :cast end, 6_000)
+      fire(zone, :blight_over)
+      Process.sleep(3_600)
+      assert state_of(zone, guid).blights == 3
+      assert state_of(zone, guid).phase == "fight"
+    end
+
+    test "the bombs come on the seven lanes, one a second, and run for him" do
+      {zone, a, guid} = ondu_fight(@ondu, [])
+      health_pct(zone, guid, a, 89)
+      assert eventually(fn -> creature_count(zone, 41_369, @cast_at, 100.0) >= 3 end, 9_000)
+
+      lanes = [-27.7, -18.1, -9.9, 0.1, 8.4, 16.1, 23.5]
+
+      for {_, {:spawn, 41_369, {x, _, z}, _}} <- actions(zone) do
+        degrees = :math.atan2(z + 2563.09, x - 4007.89) * 180 / :math.pi()
+        assert Enum.any?(lanes, &(abs(&1 - degrees) < 0.2)), "#{degrees} is no lane"
+        assert_in_delta distance({x, 0, z}, @cast_at), 82.0, 0.1
+      end
+    end
+
+    test "a bomb explodes (Spell4 42442) on the first player within 5 m, and is gone" do
+      zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [41_369], Module.concat(@ondu_bosses, BlightBomb), nil}])
       _player = join(zone, position: {10.0, 0.0, 10.0})
-      Instance.scripts(zone, {:signal_maps, :spawn, {41_369, {10.5, 0.0, 10.0}, 40}})
+      Instance.scripts(zone, {:signal_maps, :spawn, {41_369, {14.5, 0.0, 10.0}, 40}})
       assert_action(zone, {:cast, :self, 42_442, :self}, 4_000)
       assert eventually(fn -> creature_count(zone, 41_369, {10.0, 0.0, 10.0}, 10.0) == 0 end, 6_000), "the bomb is gone"
     end
 
-    test "veteran: killing a totem stops its ability" do
-      spec = spec(@ondu_vet, abilities: ["Life Weave", "Blight Fury"], first: 150, every: 60_000)
-      {zone, _player, guid} = fight(@ondu_vet, spec, @arena, {4.0, 0.0, 0.0}, level: 50) |> pull()
-      life = Enum.find(spec.abilities, &(&1.name == "Life Weave")).index
-      assert eventually(fn -> 42_828 in casts(zone) end, 4_000), "Life Weave"
-      trigger(zone, "Ondu Lifeweaver", :on_signal, ["totem_down", %{kind: :life}])
-      assert state_of(zone, guid).phase == "1"
-      # the timer of the ability was cancelled: no second Life Weave
-      Process.sleep(200)
-      assert Enum.count(casts(zone), &(&1 == 42_828)) == 1, "index #{life}"
+    test "veteran: a bomb takes the life of a rooted player, and the Blight Shield (500,000) takes it for the radiant one" do
+      {zone, a, guid} = ondu_fight(@ondu_vet, [])
+      b = join(zone, id: 7_702, position: {4029.0, -773.21, -2566.0})
+      # (both in the fight: he would go home when the only one he fights dies)
+      {:ok, _, _} = damage(zone, guid, b, 1)
+      health_pct(zone, guid, a, 89)
+      radiant = eventually(fn -> state_of(zone, guid).radiant end, 8_000)
+      other = if radiant == a, do: b, else: a
+      assert eventually(fn -> Enum.any?(Instance.spell_state(zone, radiant).auras, &(&1[:absorb] == 500_000)) end, 2_000), "the shield"
+
+      health = player_health(zone, radiant)
+      {x, y, z} = elem(Instance.get_entity(zone, other), 1).position
+      Instance.scripts(zone, {:signal_maps, :spawn, {70_969, {x, y, z}, 50}})
+      assert eventually(fn -> player_health(zone, other) == 0 end, 4_000), "the rooted player dies"
+
+      {x, y, z} = elem(Instance.get_entity(zone, radiant), 1).position
+      Instance.scripts(zone, {:signal_maps, :spawn, {70_969, {x, y, z}, 50}})
+      Process.sleep(1_500)
+      assert player_health(zone, radiant) >= health, "the shield takes it"
+      assert script_errors(zone) == []
+    end
+
+    test "veteran: 5 s after a Creeping Blight a totem rises; each kind has its phase, and the next is another" do
+      {zone, a, guid} = ondu_fight(@ondu_vet, [])
+      health_pct(zone, guid, a, 89)
+      assert eventually(fn -> state_of(zone, guid).blight == :cast end, 6_000)
+      fire(zone, :blight_over)
+      assert armor_of(zone, guid) == 3
+      assert state_of(zone, guid).totem == nil
+
+      {last, seen} =
+        Enum.reduce(1..12, {nil, MapSet.new()}, fn n, {last, seen} ->
+          if n == 1, do: fire(zone, :totem), else: fire(zone, :totem_over)
+          s = state_of(zone, guid)
+          assert s.totem in [:life, :fury, :resilience] and s.totem != last
+          assert s.phase == Atom.to_string(s.totem)
+          assert armor_of(zone, guid) == if(s.totem == :resilience, do: -1, else: 3)
+          {id, corner} = %{life: {56_813, {3983.0, -772.6, -2585.0}}, fury: {56_815, {4021.1, -771.5, -2496.4}}, resilience: {56_814, {4070.7, -772.5, -2608.8}}}[s.totem]
+          assert eventually(fn -> creature_count(zone, id, corner, 3.0) == 1 end, 2_000), "#{s.totem} in its corner"
+          {s.totem, MapSet.put(seen, s.totem)}
+        end)
+
+      assert MapSet.size(seen) >= 2 and last
+
+      # killed: what it gave goes with it, and he fights on until the next is due
+      trigger(zone, "Ondu Lifeweaver", :on_signal, ["totem_down", %{kind: last}])
+      assert %{totem: nil, phase: "fight"} = state_of(zone, guid)
+      assert armor_of(zone, guid) == 3
+      assert script_errors(zone) == []
+    end
+
+    test "veteran: what he does while a totem stands: the heal, the snare and swings, Smash after Smash" do
+      in_phase = fn phase -> for a <- spec_for(@ondu_vet).abilities, phase in a.phases, do: a.name end
+      assert in_phase.("fight") == ["Plague Splatter", "Plague Smash"]
+      assert in_phase.("life") == ["Plague Splatter", "Plague Smash", "Life Weave"]
+      assert in_phase.("fury") == ["Ensnaring Rile"]
+      assert in_phase.("resilience") == ["Plague Smash (resilient)"]
+      assert Enum.map(spec_for(@ondu).phases, & &1.id) == ["fight", "blight"]
     end
   end
 
