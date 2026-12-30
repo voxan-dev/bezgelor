@@ -25386,9 +25386,9 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **35 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
   Dareia (13339).** Basis: the ways are derived; the table names no unit, so a way has the kinds whose sightings in the
   Jabbithole archive lie along it (reference). Seven ways with hardly a sighting (13317, 16641, 12437, 12432, 12434,
-  12423, 12425) have the kinds of their surroundings or mirror image: guesses, as are how many walk each way, 3 m/s and
-  the modes (closed ways 2, open ones 8, out and back; retail's captured walkers mostly have these). Way 12426 is
-  left out, nobody was seen on it. Where: `PATROLS` and `BOSS_PATROLS` of `tools/research/swordmaiden_jabbithole.py`,
+  12423, 12426) have the kinds of their surroundings or mirror image: guesses, as are how many walk each way, 3 m/s and
+  the modes (closed ways 2, open ones 8, out and back; retail's captured walkers mostly have these). The Temple's ways
+  12424, 12425, 12427, 12428 and 16773 are left out: nobody walks them in the recordings after free-to-play. Where: `PATROLS` and `BOSS_PATROLS` of `tools/research/swordmaiden_jabbithole.py`,
   a spawn's `spline`. Status: designed.
 - **Challenges: normal has the prisoner (1504), 2212 and, in the Temple, 1503; veteran also
   Deathless (1506) from the start and each boss's own (2383, 2386, 2384, 2385, 2387)
