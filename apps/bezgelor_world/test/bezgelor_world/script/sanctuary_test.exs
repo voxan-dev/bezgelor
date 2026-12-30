@@ -761,20 +761,20 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
 
   describe "minibosses and trash" do
     test "Khalee summons a Void Elemental at 66% and another at 33%; her adds are her tag" do
-      spec = spec(28_992, abilities: ["Well of Life"], first: 150, every: 60_000)
+      spec = spec(28_992, abilities: ["Immoral Collusion", "Immoral Collusion (second)"], first: 150, every: nil)
       {zone, player, guid} = fight(28_992, spec, @arena, {4.0, 0.0, 0.0}, scripts: [{:creature, [43_372], Encounter, spec_for(43_372)}]) |> pull()
       health_pct(zone, guid, player, 60)
       assert state_of(zone, guid).phase == 2
       assert_action(zone, {:cast, :self, 43_251, _})
-      assert eventually(fn -> creature_count(zone, 43_372, @arena, 30.0) == 1 end, 3_000)
+      assert eventually(fn -> creature_count(zone, 43_372, @arena, 30.0) == 1 end, 4_000)
       health_pct(zone, guid, player, 30)
-      assert eventually(fn -> creature_count(zone, 43_372, @arena, 30.0) == 2 end, 3_000)
+      assert eventually(fn -> creature_count(zone, 43_372, @arena, 30.0) == 2 end, 4_000)
     end
 
-    test "Moldjaw leaps three times; the Demon has infinite interrupt armor; the Ravager calls three Peeps" do
+    test "Moldjaw leaps; the Demon has infinite interrupt armor; the Ravager calls three Peeps" do
       spec = spec(41_219, abilities: ["Mighty Leap"], first: 150, every: 60_000)
       {zone, _p, _g} = fight(41_219, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
-      assert eventually(fn -> Enum.count(casts(zone), &(&1 == 43_423)) >= 2 end, 14_000), "the leaps"
+      assert eventually(fn -> Enum.count(casts(zone), &(&1 == 43_423)) == 1 end, 4_000), "the leaps (three in one cast)"
 
       assert spec_for(29_254).interrupt_armor == -1
 

@@ -25401,6 +25401,20 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   12424, 12425, 12427, 12428 and 16773 are left out: nobody walks them in the recordings after free-to-play; nor does anybody
   walk 13340, whose group stands (the tester). Where: `PATROLS` and `BOSS_PATROLS` of `tools/research/swordmaiden_jabbithole.py`,
   a spawn's `spline`. Status: designed.
+- **The blades of Torian's Blade Dance and of Dareia's Wicked Slash fly 30 m in 2 s and strike a player once a throw.**
+  The blades, their angles, reach, time and 2 m are derived (auras 63600 to 63647 and 63792, 63793, 63795 on Creature2
+  54016, sent by the "Move Angle" spells 63599 to 63638). Designed: one strike a throw. All blades start at the
+  miniboss's feet, where the auras' 250 ms tick would strike four times over. Which of the four angles a pulse has is
+  drawn at random. Where: `Scripts.SanctuaryOfTheSwordmaiden.Blades`. Status: designed.
+- **Torian's dashes (43086) go to a random player 5 to 30 m away; with none there he stays.** Basis: derived (his
+  pulses' Spell4AoeTargetConstraints 512). The server finds no unit for such a proxy of a creature, so the script casts
+  them. Where: `Scripts.SanctuaryOfTheSwordmaiden.Torian`. Status: designed.
+- **The minibosses Torian, Khalee, Dareia and Moldjaw keep the times of the recordings after free-to-play**
+  (docs/dungeons/sanctuary-of-the-swordmaiden.md, "Minibosses"): reference. Guesses: the repeat of Khalee's Well of Life
+  and Tainted Radiance on normal (24 s) and of Dareia's Warrior's Charge and Whirlwind (22 s), the times of Dareia and
+  Moldjaw on normal (as on veteran), and whom the aimed abilities pick. Khalee's 84% on veteran is from one run. The
+  Void Elemental leaves 10 s after it came (the duration of the row that summons it, 43251: derived).
+  Where: `encounters` of the instance's JSON. Status: reference and designed.
 - **Challenges: normal has the prisoner (1504), 2212 and, in the Temple, 1503; veteran also
   Deathless (1506) from the start and each boss's own (2383, 2386, 2384, 2385, 2387)
   from the pull; the boss's fall wins it.** Basis: reference (the same runs), except
