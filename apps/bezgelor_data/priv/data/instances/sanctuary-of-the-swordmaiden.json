@@ -10276,10 +10276,11 @@
    "role": "object",
    "objective": 482,
    "quest_checklist_idx": 0,
+   "active_prop_id": 2578485,
    "faction1": 219,
    "faction2": 219,
    "provenance": "reference",
-   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess."
+   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess. Its model shows nothing: it stands for the statue PRP_Relic_Statue_Torine_000 the client's map has there (derived)."
   },
   {
    "id": "ssm-relic-holder-2",
@@ -10296,10 +10297,11 @@
    "role": "object",
    "objective": 482,
    "quest_checklist_idx": 1,
+   "active_prop_id": 2578486,
    "faction1": 219,
    "faction2": 219,
    "provenance": "reference",
-   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess."
+   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess. Its model shows nothing: it stands for the statue PRP_Relic_Statue_Torine_000 the client's map has there (derived)."
   },
   {
    "id": "ssm-relic-holder-3",
@@ -10316,10 +10318,11 @@
    "role": "object",
    "objective": 482,
    "quest_checklist_idx": 2,
+   "active_prop_id": 2578487,
    "faction1": 219,
    "faction2": 219,
    "provenance": "reference",
-   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess."
+   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess. Its model shows nothing: it stands for the statue PRP_Relic_Statue_Torine_000 the client's map has there (derived)."
   },
   {
    "id": "ssm-relic-holder-4",
@@ -10336,10 +10339,11 @@
    "role": "object",
    "objective": 482,
    "quest_checklist_idx": 3,
+   "active_prop_id": 2578488,
    "faction1": 219,
    "faction2": 219,
    "provenance": "reference",
-   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess."
+   "basis": "Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of the four do. The place is its sighting in the retail sightings of the Jabbithole archive (its coordinates table: x, y, z of each sighting in whole metres, the height cut toward zero, so 0.5 m lower here; no rotation). That it faces east, to WorldLocation2 22069 to 22071 before three of them, and which has which checklist entry is a guess. Its model shows nothing: it stands for the statue PRP_Relic_Statue_Torine_000 the client's map has there (derived)."
   },
   {
    "id": "ssm-orb-1-1",
@@ -10976,24 +10980,25 @@
      "phase": 1,
      "rotation": [
       "Impetuous Rend (42008, 160-degree cleave)",
-      "Echo (42027: three 20 m cones moving outward, +Resonance 42019); interrupt",
-      "Torine Chimes (40382) roam; hitting one gives Resonance (+1% damage taken)"
+      "Echo (42027, 2 s cast, three waves outward, +Resonance 42019) about 10 s after the pull; interrupt",
+      "ten Torine Chimes (40382 / 71125) on their rounds; hitting one gives Resonance (+2% damage taken), on normal it also sets off Dissonant Chord; her attacks set them off on both"
      ]
     },
     {
      "phase": 2,
-     "trigger": "75%, 50%, 25%",
+     "trigger": "about 80%, 55%, 25%",
      "rotation": [
-      "Retreat (42116) to the north shrine, Sonic Barrier (42343) immune",
-      "Reverberation (42042) waves from the shrines",
-      "ends with Echo; if not interrupted, group stun and chime detonation (Dissonant Chord 42095)"
+      "Retreat (42116) to the stone at the arena's north edge, Sonic Barrier (42343), immune",
+      "Reverberation (42042) rolls every 3 s from the two crystals and from her",
+      "after 36 s she is back; on veteran Harmonic Call (63439) stuns the group and sets off every chime (Dissonant Chord 42095)"
      ]
     },
     {
-     "phase": "final",
-     "trigger": "after the 3rd chime phase",
+     "phase": 3,
+     "trigger": "after each shrine phase",
      "rotation": [
-      "everything combined"
+      "Phonic Concordance (42011) on a player, then a strike at whom she fights",
+      "Echo about 9 s after she is back"
      ]
     }
    ],
@@ -11002,7 +11007,7 @@
     "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden",
     "provenance": "reference"
    },
-   "notes": "Targets the player with the most Resonance (launch); Reloaded removed the Acoustic Beacon and she uses threat on normal (https://wildstar.fandom.com/wiki/Patch_09/29/2015).",
+   "notes": "Veteran: the Acoustic Beacon marks the player with the most Resonance and she goes for them (https://youtu.be/5E-aCD8zy0k?t=84). Normal: threat, no beacon (https://wildstar.fandom.com/wiki/Patch_09/29/2015).",
    "abilities": [
     {
      "name": "Impetuous Rend",
@@ -11602,8 +11607,8 @@
    ],
    "sources": [],
    "script": {
-    "provenance": "guess",
-    "basis": "Spell4 \"Shallaos - ...\" rows (derived); the phases (75/50/25 retreats, a final phase of everything) and Echo, chimes and Resonance are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden and https://wildstar.fandom.com/wiki/Patch_09/29/2015 (reference); cadence and the enrage are guesses; health comes from the creature formula (final build)",
+    "provenance": "reference",
+    "basis": "Spell4 \"Shallaos - ...\" rows (derived); the order and the times are four runs after free-to-play (reference): https://youtu.be/4IhmjnZMPHM?t=80 (normal), https://youtu.be/GraHN30eqZ8?t=64, https://youtu.be/nH_xsLjS108?t=145 and https://youtu.be/5E-aCD8zy0k?t=82 (veteran); the enrage is a guess; health comes from the creature formula (final build). Chimes, waves, Phonic Concordance, Harmonic Call and the beacon: script Shallaos.",
     "encounter": {
      "tuning": {
       "normal": {
@@ -11616,20 +11621,6 @@
      ],
      "interrupt_armor": 3,
      "on_aggro": [
-      {
-       "spawn": {
-        "normal": 40382,
-        "veteran": 71125
-       },
-       "count": 5,
-       "radius": 14.0,
-       "faction": 1306,
-       "level": {
-        "normal": 40,
-        "veteran": 50
-       },
-       "tag": "chimes"
-      },
       {
        "signal": "map",
        "name": "boss_engaged",
@@ -11645,12 +11636,6 @@
        "data": {
         "boss": "shallaos"
        }
-      },
-      {
-       "despawn": "chimes"
-      },
-      {
-       "despawn": "reverb"
       }
      ],
      "on_death": [
@@ -11660,12 +11645,6 @@
        "data": {
         "boss": "shallaos"
        }
-      },
-      {
-       "despawn": "chimes"
-      },
-      {
-       "despawn": "reverb"
       }
      ],
      "phases": [
@@ -11673,26 +11652,25 @@
        "id": "1",
        "health_below": 100,
        "provenance": "reference",
-       "basis": "Phase 1: cleave and Echo with roaming Torine Chimes (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)"
+       "basis": "From the pull to the first shrine phase (https://youtu.be/4IhmjnZMPHM?t=80)"
       },
       {
        "id": "r1",
-       "health_below": 75,
+       "health_below": 80,
        "provenance": "reference",
-       "basis": "Retreat to the shrine (Retreat 42116) and immune (Sonic Barrier 42343): https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); 31 s is a guess",
+       "basis": "She leaves for the shrine at about 80% (https://youtu.be/4IhmjnZMPHM?t=89, 139 and 191; https://youtu.be/GraHN30eqZ8?t=72 and 114: read off the health shown at the hum, to about 2%) and is back 36 s after the hum (https://youtu.be/4IhmjnZMPHM?t=89 to 125)",
        "on_enter": [
         {
          "flags": {
-          "invulnerable": true,
           "stationary": true
          }
         },
         {
-         "cast": 42116,
-         "target": "self"
+         "signal": "self",
+         "name": "shrine"
         },
         {
-         "set_phase_after": 31000,
+         "set_phase_after": 36000,
          "phase": "p2"
         }
        ]
@@ -11701,7 +11679,7 @@
        "id": "p2",
        "health_below": 0.0,
        "provenance": "reference",
-       "basis": "The fight resumes after the shrine phase, chimes back; its Echo is the reference rotation (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
+       "basis": "Back from the shrine: Phonic Concordance (https://youtu.be/4IhmjnZMPHM?t=125), then the fight as before",
        "on_enter": [
         {
          "flags": {
@@ -11710,42 +11688,28 @@
          }
         },
         {
-         "despawn": "chimes"
-        },
-        {
-         "spawn": {
-          "normal": 40382,
-          "veteran": 71125
-         },
-         "count": 5,
-         "radius": 14.0,
-         "faction": 1306,
-         "level": {
-          "normal": 40,
-          "veteran": 50
-         },
-         "tag": "chimes"
+         "signal": "self",
+         "name": "back"
         }
        ]
       },
       {
        "id": "r2",
-       "health_below": 50,
+       "health_below": 55,
        "provenance": "reference",
-       "basis": "Retreat to the shrine (Retreat 42116) and immune (Sonic Barrier 42343): https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); 31 s is a guess",
+       "basis": "She leaves for the shrine at about 55% (https://youtu.be/4IhmjnZMPHM?t=89, 139 and 191; https://youtu.be/GraHN30eqZ8?t=72 and 114: read off the health shown at the hum, to about 2%) and is back 36 s after the hum (https://youtu.be/4IhmjnZMPHM?t=89 to 125)",
        "on_enter": [
         {
          "flags": {
-          "invulnerable": true,
           "stationary": true
          }
         },
         {
-         "cast": 42116,
-         "target": "self"
+         "signal": "self",
+         "name": "shrine"
         },
         {
-         "set_phase_after": 31000,
+         "set_phase_after": 36000,
          "phase": "p3"
         }
        ]
@@ -11754,7 +11718,7 @@
        "id": "p3",
        "health_below": 0.0,
        "provenance": "reference",
-       "basis": "The fight resumes after the shrine phase, chimes back; its Echo is the reference rotation (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
+       "basis": "Back from the shrine: Phonic Concordance (https://youtu.be/4IhmjnZMPHM?t=125), then the fight as before",
        "on_enter": [
         {
          "flags": {
@@ -11763,21 +11727,8 @@
          }
         },
         {
-         "despawn": "chimes"
-        },
-        {
-         "spawn": {
-          "normal": 40382,
-          "veteran": 71125
-         },
-         "count": 5,
-         "radius": 14.0,
-         "faction": 1306,
-         "level": {
-          "normal": 40,
-          "veteran": 50
-         },
-         "tag": "chimes"
+         "signal": "self",
+         "name": "back"
         }
        ]
       },
@@ -11785,20 +11736,19 @@
        "id": "r3",
        "health_below": 25,
        "provenance": "reference",
-       "basis": "Retreat to the shrine (Retreat 42116) and immune (Sonic Barrier 42343): https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); 31 s is a guess",
+       "basis": "She leaves for the shrine at about 25% (https://youtu.be/4IhmjnZMPHM?t=89, 139 and 191; https://youtu.be/GraHN30eqZ8?t=72 and 114: read off the health shown at the hum, to about 2%) and is back 36 s after the hum (https://youtu.be/4IhmjnZMPHM?t=89 to 125)",
        "on_enter": [
         {
          "flags": {
-          "invulnerable": true,
           "stationary": true
          }
         },
         {
-         "cast": 42116,
-         "target": "self"
+         "signal": "self",
+         "name": "shrine"
         },
         {
-         "set_phase_after": 31000,
+         "set_phase_after": 36000,
          "phase": "p4"
         }
        ]
@@ -11807,7 +11757,7 @@
        "id": "p4",
        "health_below": 0.0,
        "provenance": "reference",
-       "basis": "The fight resumes after the shrine phase, chimes back; its Echo is the reference rotation (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
+       "basis": "Back from the shrine: Phonic Concordance (https://youtu.be/4IhmjnZMPHM?t=125), then the fight as before",
        "on_enter": [
         {
          "flags": {
@@ -11816,21 +11766,8 @@
          }
         },
         {
-         "despawn": "chimes"
-        },
-        {
-         "spawn": {
-          "normal": 40382,
-          "veteran": 71125
-         },
-         "count": 5,
-         "radius": 14.0,
-         "faction": 1306,
-         "level": {
-          "normal": 40,
-          "veteran": 50
-         },
-         "tag": "chimes"
+         "signal": "self",
+         "name": "back"
         }
        ]
       }
@@ -11839,161 +11776,22 @@
       {
        "name": "Echo",
        "spell4_id": 42027,
-       "first_ms": 12000,
+       "first_ms": 10000,
+       "resume_ms": 9000,
        "every_ms": {
         "normal": 32000,
         "veteran": 28000
        },
-       "jitter_ms": 2000,
-       "target": {
-        "normal": "target",
-        "veteran": "random_player"
-       },
+       "jitter_ms": 1000,
+       "target": "target",
        "phases": [
         "1",
         "p2",
-        "p3"
-       ],
-       "provenance": "guess",
-       "basis": "Spell4 42027 \"Echo\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. three 20 m cones moving outward, Disorient 6 s; she targets the player with the most Resonance at launch (https://wildstar.fandom.com/wiki/Patch_09/29/2015 removed the Acoustic Beacon: threat on normal)"
-      },
-      {
-       "name": "Echo",
-       "spell4_id": 42027,
-       "first_ms": 12000,
-       "every_ms": 18000,
-       "jitter_ms": 2000,
-       "target": "random_player",
-       "phases": [
+        "p3",
         "p4"
        ],
-       "provenance": "guess",
-       "basis": "Spell4 42027 \"Echo\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. the final phase combines everything, so Echo comes faster (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)"
-      },
-      {
-       "name": "Sonic Barrier",
-       "spell4_id": 42343,
-       "first_ms": 2000,
-       "every_ms": null,
-       "jitter_ms": 0,
-       "target": "self",
-       "phases": [
-        "r1",
-        "r2",
-        "r3"
-       ],
-       "provenance": "guess",
-       "basis": "Spell4 42343 \"Sonic Barrier\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. circle of 18 m, 3 s cast, knockback; she is immune at the shrine"
-      },
-      {
-       "name": "Reverberation",
-       "spell4_id": null,
-       "first_ms": 7000,
-       "every_ms": 7000,
-       "jitter_ms": 0,
-       "target": "self",
-       "phases": [
-        "r1",
-        "r2",
-        "r3"
-       ],
-       "burst": {
-        "count": 3,
-        "every_ms": 7000
-       },
-       "actions": [
-        {
-         "spawn": 40434,
-         "at": [
-          [
-           4276.6,
-           -800.0,
-           -3820.2
-          ],
-          [
-           4285.6,
-           -800.0,
-           -3833.3
-          ],
-          [
-           4299.3,
-           -800.1,
-           -3844.3
-          ]
-         ],
-         "tag": "reverb",
-         "faction": 1306,
-         "level": {
-          "normal": 40,
-          "veteran": 50
-         }
-        }
-       ],
-       "provenance": "guess",
-       "basis": "No spell of its own: \"Reverberation\" is made of actions only (spawns, a signal); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. the shrines send cone waves (Spell4 42042, 28 m x 60 degrees, 15 s) cast by the Reverberation units (40434, script ReverberationUnit); the positions are unassigned anchors WL32398..32410 (guess)"
-      },
-      {
-       "name": "Reverberation",
-       "spell4_id": null,
-       "first_ms": 20000,
-       "every_ms": 24000,
-       "jitter_ms": 0,
-       "target": "self",
-       "phases": [
-        "p4"
-       ],
-       "actions": [
-        {
-         "spawn": 40434,
-         "at": [
-          [
-           4276.6,
-           -800.0,
-           -3820.2
-          ],
-          [
-           4285.6,
-           -800.0,
-           -3833.3
-          ],
-          [
-           4299.3,
-           -800.1,
-           -3844.3
-          ]
-         ],
-         "tag": "reverb",
-         "faction": 1306,
-         "level": {
-          "normal": 40,
-          "veteran": 50
-         }
-        }
-       ],
-       "provenance": "guess",
-       "basis": "No spell of its own: \"Reverberation\" is made of actions only (spawns, a signal); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. in the final phase the shrines keep sending waves"
-      },
-      {
-       "name": "Echo",
-       "spell4_id": 42027,
-       "first_ms": 25000,
-       "every_ms": null,
-       "jitter_ms": 0,
-       "target": "random_player",
-       "phases": [
-        "r1",
-        "r2",
-        "r3"
-       ],
-       "actions": [
-        {
-         "signal": "self",
-         "name": "finale",
-         "data": {}
-        }
-       ],
-       "provenance": "guess",
-       "basis": "Spell4 42027 \"Echo\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. every retreat ends with an Echo that, if not interrupted, stuns the group and detonates every chime with Dissonant Chord 42095 (script Shallaos: finale)"
+       "provenance": "reference",
+       "basis": "Spell4 42027 \"Echo\" (derived); 10 s after the pull and 9 s after she is back (https://youtu.be/5E-aCD8zy0k?t=93, 143, 194 and 244). That it comes again when a part of the fight lasts longer, and when, is a guess: no run shows it. On veteran her target is the player of the beacon."
       }
      ],
      "enrage": {
@@ -12007,7 +11805,9 @@
        }
       ]
      },
-     "enrage_basis": "No guide names a hard enrage in this dungeon; a soft one is designed so that no fight lasts forever: after 15 minutes on normal / 10 on veteran the boss deals 50% more than its tuned damage (guess; designed-values.md)"
+     "enrage_basis": "No guide names a hard enrage in this dungeon; a soft one is designed so that no fight lasts forever: after 15 minutes on normal / 10 on veteran the boss deals 50% more than its tuned damage (guess; designed-values.md)",
+     "helpers_inherit": true,
+     "combat_prerequisites": true
     },
     "module": "SanctuaryOfTheSwordmaiden.Shallaos"
    },

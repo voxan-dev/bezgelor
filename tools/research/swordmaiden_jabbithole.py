@@ -317,6 +317,7 @@ ORBS = [
 ]
 # The four relic holders of the hub, in a row 7 m apart: their sightings in the archive (x, y, z).
 RELIC_HOLDERS = [(4159.0, -787.0, -3430.0), (4159.0, -787.0, -3438.0), (4159.0, -787.0, -3445.0), (4159.0, -787.0, -3452.0)]
+RELIC_HOLDER_PROPS = [2578485, 2578486, 2578487, 2578488]
 # The Soul Spores (70947) came with free-to-play, after the archive. Retail's lay on open ground, away from the Gorgers
 # (https://youtu.be/5E-aCD8zy0k?t=1041): the first where the tester put it, the others 20 to 24 m from their Gorgers, where
 # the archive saw a creature walk (guess).
@@ -634,10 +635,11 @@ def object_spawns(by_name, gorgers):
         out.append(phased({
             'id': 'ssm-relic-holder-%d' % (i + 1), 'creature_id': {N: 28459}, 'name': 'Torine Spirit-Relic Holder',
             'position': list(p), 'yaw': -90.0, 'role': 'object', 'objective': 482, 'quest_checklist_idx': i,
-            'faction1': 219, 'faction2': 219, 'provenance': 'reference',
+            'active_prop_id': RELIC_HOLDER_PROPS[i], 'faction1': 219, 'faction2': 219, 'provenance': 'reference',
             'basis': 'Creature2 28459, objective 482 (TG3164, derived), a checklist: each holder takes one relic, any three of '
                      'the four do. The place is its sighting in %s. That it faces east, to WorldLocation2 22069 to 22071 '
-                     'before three of them, and which has which checklist entry is a guess.' % ARCHIVE}, HUB))
+                     'before three of them, and which has which checklist entry is a guess. Its model shows nothing: it stands for the '
+                     'statue PRP_Relic_Statue_Torine_000 the client\'s map has there (derived).' % ARCHIVE}, HUB))
     for i, (video, at, (x0, z0, x1, z1), row) in enumerate(ORBS):
         for n, (along, y) in enumerate(row):
             part = along / math.hypot(x1 - x0, z1 - z0)

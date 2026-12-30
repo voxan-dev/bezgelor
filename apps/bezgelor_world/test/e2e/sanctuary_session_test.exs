@@ -7,12 +7,12 @@ defmodule BezgelorWorld.E2E.SanctuarySessionTest do
     * enters with `!instance enter 1271` (the dungeon: the instance's spawns, public event
       166 with the Approach's zealots and Selene's Echo, Selene herself
       not yet);
-    * targets Deadringer Shallaos and pulls him: his script wakes (phase 1), five Torine
+    * targets Deadringer Shallaos and pulls her: her script wakes (phase 1), ten Torine
       Chimes roam, Echo goes through the spell pipeline (ServerSpellStart);
-    * at 75%, 50% and 25% he retreats to the shrine (immune, phases `r1`, `r2`, `r3`),
+    * at 80%, 55% and 25% she retreats to the shrine (immune, phases `r1`, `r2`, `r3`),
       the shrine phase ends by itself and the fight resumes (`p2`, `p3`, `p4`);
-    * he dies: objective 479 succeeds, the relics (481) and the way to the one wing this
-      run drew (614 or 615) open, Ondu (480) not yet, his Torine Spirit-Relic of Blood lies where he fell, the loot (group boss
+    * she dies: objective 479 succeeds, the relics (481) and the way to the one wing this
+      run drew (614 or 615) open, Ondu (480) not yet, his Torine Spirit-Relic of Blood stands by the shrine, the loot (group boss
       tier) is on the floor for the client, and **no lockout** is saved (dungeons have
       none);
     * the game events `instance.entered`, `encounter.phase` and `encounter.defeated`
@@ -163,6 +163,8 @@ defmodule BezgelorWorld.E2E.SanctuarySessionTest do
     state
   end
 
+  # (three shrine phases of 36 s and what lies between them)
+  @tag ownership_timeout: 400_000
   test "enter, pull Shallaos, three shrine phases, the kill, the relic and the loot; no lockout", ctx do
     p = player()
     test = self()
@@ -205,26 +207,26 @@ defmodule BezgelorWorld.E2E.SanctuarySessionTest do
     boss_guid = boss.entity.guid
     assert Instance.get_creature(key, boss_guid).spawn_def.faction1 == 1306
 
-    # The group walks up to him (the instance starts about 360 m away).
+    # The group walks up to her (the instance starts about 360 m away).
     {gx, gy, gz} = boss.entity.position
     Instance.player_moved(key, guid, {gx + 8.0, gy, gz}, {0.0, 0.0, 0.0})
     # (what a client is shown follows its own moves: until it says where it is, it has no Shallaos and hears nothing of her)
     client = TestClient.send_packet(client, :client_entity_command, Wire.move(1, {gx + 8.0, gy, gz}))
     assert eventually(fn -> BezgelorWorld.CreatureViewers.viewers(boss_guid) != [] end), "the client was not shown Shallaos"
 
-    # Pulled: his script wakes, the chimes roam, Echo goes through the spell pipeline.
+    # Pulled: her script wakes, the chimes roam, Echo goes through the spell pipeline.
     client = TestClient.send_packet(client, :client_entity_select, <<boss_guid::little-32>>)
     client = chat(client, "!script damage 3")
     assert eventually(fn -> encounter_state(key, boss_guid).phase == "1" end), "no phase 1"
-    assert eventually(fn -> length(creatures(key, @chime)) == 5 end), "five chimes"
+    assert eventually(fn -> length(creatures(key, @chime)) == 10 end), "ten chimes"
     client = cast_seen(client, @echo)
 
-    # 75%, 50%, 25%: the shrine phase (immune), ending by itself, then the fight resumes.
+    # 80%, 55%, 25%: the shrine phase (immune), ending by itself, then the fight resumes.
     {client, _} =
       Enum.reduce([{25, "r1", "p2"}, {25, "r2", "p3"}, {25, "r3", "p4"}], {client, 0}, fn {pct, shrine, fight}, {client, _} ->
         client = chat(client, "!script damage #{pct}")
         assert eventually(fn -> encounter_state(key, boss_guid).phase == shrine end), "no #{shrine}"
-        assert Instance.get_creature(key, boss_guid).script_flags.invulnerable
+        assert eventually(fn -> Map.get(Instance.get_creature(key, boss_guid).script_flags, :invulnerable) end), "no barrier"
         assert eventually(fn -> encounter_state(key, boss_guid).phase == fight end, 600, 100), "#{fight} after the shrine phase"
         {client, 0}
       end)
