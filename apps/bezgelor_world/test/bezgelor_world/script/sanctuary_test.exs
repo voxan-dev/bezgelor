@@ -370,7 +370,8 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
   defp fight(creature_id, spec, boss_at, player_at, opts \\ []) do
     {module, _} = hd(Registry.lookup(:creature, creature_id))
     extra = Keyword.get(opts, :scripts, [])
-    zone = start_zone(scripts: [{:map, :all, Spawner, nil}, bind(spec, module)] ++ extra)
+    instance = %{kind: :dungeon, owner: nil, difficulty: Keyword.get(opts, :difficulty, 0), defeated: []}
+    zone = start_zone(scripts: [{:map, :all, Spawner, nil}, bind(spec, module)] ++ extra, instance: instance)
     player = join(zone, position: player_at, health: Keyword.get(opts, :health, @sturdy))
     level = Keyword.get(opts, :level, 40)
     Instance.scripts(zone, {:signal_maps, :spawn, {creature_id, boss_at, level}})
@@ -757,6 +758,9 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     end
   end
 
+  defp trap, do: {:creature, [43_822], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.BrambleTrap, nil}
+  defp flamespawn, do: {:creature, [32_199], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Flamespawn, nil}
+
   # -- the minibosses and the trash --------------------------------------------------------------------------
 
   describe "minibosses and trash" do
@@ -771,16 +775,104 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert eventually(fn -> creature_count(zone, 43_372, @arena, 30.0) == 2 end, 3_000)
     end
 
-    test "Moldjaw leaps three times; the Demon has infinite interrupt armor; the Ravager calls three Peeps" do
+    test "Moldjaw leaps three times" do
       spec = spec(41_219, abilities: ["Mighty Leap"], first: 150, every: 60_000)
       {zone, _p, _g} = fight(41_219, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
       assert eventually(fn -> Enum.count(casts(zone), &(&1 == 43_423)) >= 2 end, 14_000), "the leaps"
+    end
 
-      assert spec_for(29_254).interrupt_armor == -1
+    test "the Guardian: Nature's Fury leaves nine Bramble Traps; one holds who touches it, and lets go when it is destroyed" do
+      spec = spec(28_774, abilities: ["Nature's Fury"], first: 150, every: 60_000)
+      {zone, player, guid} = fight(28_774, spec, @arena, {0.0, 0.0, -9.0}, scripts: [trap()]) |> pull()
+      assert spec.interrupt_armor == 2
+      assert eventually(fn -> creature_count(zone, 43_822, @arena, 40.0) == 9 end, 5_000), "nine traps"
 
-      rav = spec(29_198, abilities: ["Call of Darkness"], first: 150, every: 60_000)
-      {zone2, _p2, _g2} = fight(29_198, rav, @arena, {4.0, 0.0, 0.0}) |> pull()
-      assert eventually(fn -> creature_count(zone2, 43_493, @arena, 60.0) == 3 end, 6_000), "three Peeps"
+      traps = creatures_of(zone, 43_822, @arena, 40.0)
+      far = for %{entity: %{position: {x, _, z}}} <- traps, do: :math.sqrt(x * x + z * z)
+      assert Enum.count(far, &(abs(&1 - 15.0) < 0.5)) == 3 and Enum.count(far, &(&1 > 19.5 and &1 < 30.5)) == 6
+
+      refute 43_539 in held(zone, player)
+      [%{entity: trap} | _] = traps
+      :ok = Instance.update_entity(zone, player, &%{&1 | position: trap.position})
+      assert eventually(fn -> 43_539 in held(zone, player) end, 2_000), "encaged"
+      damage(zone, trap.guid, player, trap.max_health)
+      assert eventually(fn -> 43_539 not in held(zone, player) end, 1_500), "free"
+
+      damage(zone, guid, player, @sturdy)
+      assert eventually(fn -> creature_count(zone, 43_822, @arena, 40.0) == 0 end, 2_000), "the traps go with it"
+    end
+
+    test "the Guardian: Taste of Death hits everyone within 35 m every half second and heals it by a part of it" do
+      spec = spec(28_774, abilities: ["Taste of Death"], first: 150, every: 60_000)
+      {zone, near, guid} = fight(28_774, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
+      inside = join(zone, id: 9_102, position: {0.0, 0.0, 30.0})
+      outside = join(zone, id: 9_103, position: {0.0, 0.0, 45.0})
+      health_pct(zone, guid, near, 50)
+      low = Instance.get_creature(zone, guid).entity.health
+
+      assert eventually(fn -> player_health(zone, inside) < @sturdy end, 4_000)
+      once = player_health(zone, inside)
+      assert eventually(fn -> player_health(zone, inside) < once end, 1_500), "again"
+      assert player_health(zone, near) < @sturdy and player_health(zone, outside) == @sturdy
+      assert Instance.get_creature(zone, guid).entity.health > low
+    end
+
+    test "the Demon: infinite interrupt armor; Consuming Flames burns his target every 2 s until the fight ends" do
+      spec = spec(29_254, abilities: ["Consuming Flames"], first: 150, every: 60_000)
+      assert spec.interrupt_armor == -1
+      {zone, tank, guid} = fight(29_254, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
+      other = join(zone, id: 9_102, position: {0.0, 0.0, 10.0})
+      assert eventually(fn -> 63_486 in held(zone, tank) end, 3_000)
+
+      assert eventually(fn -> player_health(zone, tank) < @sturdy end, 3_500)
+      once = player_health(zone, tank)
+      assert eventually(fn -> player_health(zone, tank) < once end, 3_000), "a second tick"
+      assert player_health(zone, other) == @sturdy
+
+      damage(zone, guid, tank, @sturdy)
+      assert eventually(fn -> 63_486 not in held(zone, tank) end, 2_000), "it ends with him"
+    end
+
+    test "the Demon: Conjure Flames calls five Flamespawns, which run at the group and explode" do
+      spec = spec(29_254, abilities: ["Conjure Flames"], first: 150, every: 60_000)
+      {zone, player, _g} = fight(29_254, spec, @arena, {4.0, 0.0, 0.0}, scripts: [flamespawn()]) |> pull()
+      assert eventually(fn -> creature_count(zone, 32_199, @arena, 40.0) == 5 end, 5_000), "five Flamespawns"
+      # 30% of maximum health each
+      assert eventually(fn -> player_health(zone, player) <= 0.75 * @sturdy end, 12_000), "an explosion"
+      assert eventually(fn -> creature_count(zone, 32_199, @arena, 40.0) == 0 end, 8_000), "each burns out as it explodes"
+    end
+
+    test "the Demon on veteran: an Eruption calls five Flamespawns round who stands 25 m or more from him, none for who is near" do
+      spec = spec(29_255, abilities: ["Eruption"], first: 150, every: 60_000)
+      {zone, near, _g} = fight(29_255, spec, @arena, {4.0, 0.0, 0.0}, level: 50, difficulty: 1) |> pull()
+      assert eventually(fn -> player_health(zone, near) < @sturdy end, 5_000), "the burst"
+      Process.sleep(1_500)
+      assert creature_count(zone, 32_199, @arena, 90.0) == 0
+
+      {zone2, _p, _g} = fight(29_255, spec, @arena, {0.0, 0.0, 35.0}, level: 50, difficulty: 1) |> pull()
+      assert eventually(fn -> creature_count(zone2, 32_199, {0.0, 0.0, 35.0}, 30.0) == 5 end, 6_000)
+    end
+
+    test "the Ravager: Call of Darkness brings a Peep with each of its ten pulses" do
+      spec = spec(29_198, abilities: ["Call of Darkness"], first: 150, every: 60_000)
+      {zone, _p, _g} = fight(29_198, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> creature_count(zone, 43_493, @arena, 60.0) in 1..4 end, 5_000), "not all at once"
+      assert eventually(fn -> creature_count(zone, 43_493, @arena, 60.0) == 10 end, 7_000), "ten Peeps"
+    end
+
+    test "the Ravager: Strain Overgrowth falls on everyone near, on veteran too; Ravage cannot be interrupted, the rest can" do
+      spec = spec(29_198, abilities: ["Strain Overgrowth"], first: 1_000, every: 60_000)
+      {zone, one, _g} = fight(29_198, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
+      two = join(zone, id: 9_102, position: {0.0, 0.0, 20.0})
+      three = join(zone, id: 9_103, position: {-20.0, 0.0, 0.0})
+      assert eventually(fn -> Enum.all?([one, two, three], &(player_health(zone, &1) < @sturdy)) end, 9_000)
+
+      ravage = spec(29_199, abilities: ["Ravage"], first: 800, every: 60_000)
+      {zone2, player, guid} = fight(29_199, ravage, @arena, {0.0, 0.0, -5.0}, level: 50, difficulty: 1) |> pull()
+      assert armor_of(zone2, guid) == 3
+      assert eventually(fn -> armor_of(zone2, guid) == -1 end, 3_000), "infinite while it ravages"
+      assert eventually(fn -> 63_422 in held(zone2, player) end, 6_000), "the last blow holds"
+      assert eventually(fn -> armor_of(zone2, guid) == 3 end, 3_000), "and back"
     end
 
     test "trash kits: a Battlemaiden casts Sonic Slash, a Terrorantula bursts into spiderlings" do

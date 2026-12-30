@@ -25393,6 +25393,22 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   drawn wing and that wing's and the approach's doors to the hub; the wing boss's death opens the way to the terrace
   and the terrace's door to the hub; the other wing's ways stay shut. The ids and places are derived; which door opens
   when is a guess after the order of the recorded runs. Status: designed.
+- **The cadence of the Lifeweaver Guardian, the Flame-Crazed Demon and the Elder Moldwood Ravager is that of veteran
+  recordings after free-to-play** (docs/dungeons/sanctuary-of-the-swordmaiden.md, "Guardian, Demon and Ravager": table and
+  links). Basis: reference. Guesses: normal is as veteran, the jitter, Withering Shout after its first cast, the repeat of
+  Conjure Flames, and when Call of Darkness comes (50 s, then every 45 s). Status: designed.
+- **What the three call comes from their own SummonCreature rows** (`..._bosses.ex`, `Summons`): nine Bramble Traps for
+  15 s, five Flamespawns, ten Peeps, one with each pulse. Basis: derived. Guesses: a trap closes at 2 m; a Flamespawn runs
+  at the player nearest to it, explodes from 3.5 m and burns out after 20 s; traps and Flamespawns are gone with their
+  boss; the hold of Ravage (63422) goes with its last blow on veteran. Status: designed.
+- **Consuming Flames (63486) burns the Demon's target every 2 s for as long as he fights** (`@fight_long_dots` in
+  `caster.ex`: 32 s, cast again every 30 s, taken off as the fight ends). Basis: derived (tick 2,000 ms, flag "until
+  removed", persistence prerequisite 903 InCombat); before, it struck once. Opt-in by spell. Status: designed.
+- **The Guardian's Transference heals it by the damage dealt times dataBits05** (`@creature_drains` in `caster.ex`: 43541,
+  43489, 43486, 43487). Basis: derived, as for players; opt-in by spell, other creatures' only deal damage. Status: designed.
+- **Strain Overgrowth (43088, 63426) takes the five nearest within 30 m all round, Burning Rage (43490) up to three before
+  the Demon**, although cast on themselves (`@round_caster_spells`). Basis: derived (their AoE target constraints 256 and
+  612). Status: derived.
 - **34 packs patrol on ways of the client's Spline2 table (worldId 1271), and so do the Lifeweaver Guardian (12413) and
   Dareia (13339).** Basis: the ways are derived; the table names no unit, so a way has the kinds whose sightings in the
   Jabbithole archive lie along it (reference). Seven ways with hardly a sighting (13317, 16641, 12437, 12432, 12434,
