@@ -518,6 +518,8 @@ def minibosses():
         ab('Mesmerize', 43430, 20000, 36000, 'self', extra='a 30 m circle, 3 s cast, stun 5 s: interrupt'),
         ab('Foul Scourge', 43440, 12000, 22000, 'target', extra='five 3 m circles in a row (1 s casts)'),
     ], 2, 'Moldjaw: objective 1366 (' + W + '); his Moment of Opportunity is Splorged! (54408: Vulnerability 10 s, "Strain Mauler MoO - 8s", derived)', oid=1366, extra={'moo_spell': 54408}))
+    # (the Guardian, the Demon and the Ravager were reworked by hand in the JSON after recordings from after
+    # free-to-play; the blocks below are the first draft, and a run of this script would bring it back)
     out.append(mini('guardian', 'Lifeweaver Guardian', nv(28774, 28775), 650000, [
         ab('Taste of Death', 43488, 8000, 18000, 'self', extra='a drain circle (r 35 m telegraph), 8 s channel; "every 15-20 s" (' + W + ')'),
         ab("Nature's Fury", 43489, 14000, 26000, 'random_player', extra='a 10 m circle that leaves a Bramble Trap (43822: Encage 7 s)'),

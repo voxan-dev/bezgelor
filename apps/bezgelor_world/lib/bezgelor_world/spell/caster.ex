@@ -240,9 +240,25 @@ defmodule BezgelorWorld.Spell.Caster do
   # ... and the Bruiser Bot's Blitz ("Blitz damage", tiers 1-9: 5 targets within 5 m of it),
   # and the heal of the Esper's Companion, Companionship 42223 (AoE constraints 789: 360 degrees, 60 m, the
   # 1 ally missing the most health), which its pet casts.
-  @round_caster_spells [40_599, 76_742, 82_381, 77_139, 76_329, 58_767, 51_322, 42_223] ++ Enum.to_list(56_367..56_374)
+  # Sanctuary of the Swordmaiden: the Elder Moldwood Ravager's Strain Overgrowth 43088 / 63426 (AoE constraints 256: 360
+  # degrees, 30 m, the 5 closest: a circle of its proxy under everyone) and the Flame-Crazed Demon's Burning Rage 43490
+  # (612: 120 degrees ahead of him, 40 m, 3 random ones each pulse).
+  @round_caster_spells [40_599, 76_742, 82_381, 77_139, 76_329, 58_767, 51_322, 42_223, 43_088, 63_426, 43_490] ++
+                         Enum.to_list(56_367..56_374)
 
-  # The same for a player's spell: the pulse of the Rage Logic speeders' shield, 35859 (35858 proxies it on the rider
+  # Damage over time that lasts as long as its target fights (persistence prerequisite 903, InCombat; the spell's own
+  # duration is endless), by the ms it runs on without being cast again: the Flame-Crazed Demon's Consuming Flames on the
+  # tank (63486, a tick every 2 s), cast again every 30 s and taken off by his script when the fight ends
+  # (`Scripts.SanctuaryOfTheSwordmaiden.Demon`). Opt-in: every other endless spell keeps its single hit
+  # (`bound_periodic_damage/2`).
+  @fight_long_dots %{63_486 => 32_000}
+
+  # Creature spells whose Transference heals the creature by the damage it deals times dataBits05, as a player's does: the
+  # Lifeweaver Guardian's Taste of Death (43541: half of it, on veteran one and a half times), Nature's Fury (43489:
+  # 30%) and swings (43486, 43487: half). Opt-in: other creatures' Transference only deals its damage.
+  @creature_drains [43_541, 43_489, 43_486, 43_487]
+
+  # As @round_caster_spells, for a player's spell: the pulse of the Rage Logic speeders' shield, 35859 (35858 proxies it on the rider
   # every 0.25 s for 6 s). It has no telegraph, only AoE constraints 263: 90 degrees ahead, 8 m, 10 targets. It hit nobody.
   @pulse_round_player_spells [35_859]
 
@@ -6940,6 +6956,8 @@ defmodule BezgelorWorld.Spell.Caster do
   @doc """
   A damage row of `spell4` as an execution runs it (`run_effect/6` after this).
 
+  A spell of `@fight_long_dots` keeps ticking although its spell is endless: its script takes it off.
+
   A field's periodic damage lasts the field (`AuraEffects.bounded/2`): the Damage and
   Transference rows with a tickTime, no durationTime and flag 0x2 of a spell with a duration
   (519 rows, 81 of player abilities, all of the Aura cast method: Telekinetic Storm 7 s,
@@ -6948,6 +6966,10 @@ defmodule BezgelorWorld.Spell.Caster do
   keeps its single hit rather than tick for good.
   """
   @spec bound_periodic_damage(map(), map()) :: map()
+  def bound_periodic_damage(%{effectType: @effect_damage, tickTime: tick} = effect, %{id: id})
+      when is_map_key(@fight_long_dots, id) and tick > 0,
+      do: Map.put(effect, :durationTime, Map.fetch!(@fight_long_dots, id))
+
   def bound_periodic_damage(effect, spell4) do
     if Map.get(effect, :effectType) in [@effect_damage, @effect_transference] and
          (Map.get(effect, :tickTime) || 0) > 0 and
@@ -9615,7 +9637,7 @@ defmodule BezgelorWorld.Spell.Caster do
           [announce_effect_result(announce_cast_id, effect.id, victim.guid, result) | multi_log(d, cast_data)]
 
         not periodic? and Map.get(effect, :effectType) == @effect_transference ->
-          [transference_log(effect, d, cast_data, caster_unit, dealt) | multi_log(d, cast_data)]
+          [transference_log(effect, d, cast_data, caster_unit, dealt, spell4) | multi_log(d, cast_data)]
 
         periodic? or deferred? or Map.get(effect, :effectType) not in @client_hit_results ->
           log =
@@ -9703,10 +9725,10 @@ defmodule BezgelorWorld.Spell.Caster do
        cc_breaks(victim, dealt)}
   end
 
-  # The Transference entry of a direct hit: the damage and, for a player caster, the heal its hit gives
+  # The Transference entry of a direct hit: the damage and the heal its hit gives its caster
   # (`transfer_heal/5`), capped at the health the caster misses as it struck.
-  defp transference_log(effect, d, cast_data, caster_unit, dealt) do
-    amount = transfer_amount(caster_unit, effect, dealt)
+  defp transference_log(effect, d, cast_data, caster_unit, dealt, spell4) do
+    amount = transfer_amount(caster_unit, effect, dealt, spell4)
 
     missing =
       max((Map.get(caster_unit, :max_health) || 0) - (Map.get(caster_unit, :health) || 0), 0)
@@ -9889,10 +9911,12 @@ defmodule BezgelorWorld.Spell.Caster do
   defp threat(_victim, _caster, _effect, _dealt, _shielded), do: []
 
   defp transfer_heal(caster, effect, dealt, spell4, log? \\ true),
-    do: self_heal(caster, transfer_amount(caster, effect, dealt), spell4, log?)
+    do: self_heal(caster, transfer_amount(caster, effect, dealt, spell4), spell4, log?)
 
-  # What a Transference hit heals its player caster: the damage dealt times dataBits05 (a float, 1.0).
-  defp transfer_amount(%{type: :player}, effect, dealt) when dealt > 0 do
+  # What a Transference hit heals its caster, a player or a creature of @creature_drains: the damage dealt times
+  # dataBits05 (a float, 1.0).
+  defp transfer_amount(%{type: type}, effect, dealt, %{id: id})
+       when dealt > 0 and (type == :player or (type == :creature and id in @creature_drains)) do
     ratio =
       case <<Map.get(effect, :dataBits05, 0) || 0::unsigned-32>> do
         <<f::float-32>> when f > 0 -> f
@@ -9902,7 +9926,7 @@ defmodule BezgelorWorld.Spell.Caster do
     round(dealt * ratio)
   end
 
-  defp transfer_amount(_caster, _effect, _dealt), do: 0
+  defp transfer_amount(_caster, _effect, _dealt, _spell4), do: 0
 
   # A heal of the caster by its own hit (a Transference's drain): `{:heal, guid,
   # amount}` and, when it restores health, the CombatLogHeal a Heal sends
