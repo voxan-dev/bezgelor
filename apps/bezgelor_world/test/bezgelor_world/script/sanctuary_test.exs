@@ -901,6 +901,14 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert Instance.get_creature(zone, guid).entity.health > low
     end
 
+    test "the Guardian: Withering Shout cannot be interrupted" do
+      spec = spec(28_774, abilities: ["Withering Shout"], first: 800, every: 60_000)
+      {zone, _player, guid} = fight(28_774, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
+      assert armor_of(zone, guid) == 2
+      assert eventually(fn -> armor_of(zone, guid) == -1 end, 3_000), "infinite while it shouts"
+      assert eventually(fn -> armor_of(zone, guid) == 2 end, 3_000), "and back"
+    end
+
     test "the Demon: infinite interrupt armor; Consuming Flames burns his target every 2 s until the fight ends" do
       spec = spec(29_254, abilities: ["Consuming Flames"], first: 150, every: 60_000)
       assert spec.interrupt_armor == -1

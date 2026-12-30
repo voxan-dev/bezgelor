@@ -17966,8 +17966,21 @@
        "every_ms": 34000,
        "jitter_ms": 6000,
        "target": "self",
+       "actions": [
+        {
+         "interrupt_armor": -1
+        }
+       ],
+       "after_cast": {
+        "after_ms": 1200,
+        "actions": [
+         {
+          "interrupt_armor": 2
+         }
+        ]
+       },
        "provenance": "guess",
-       "basis": "a 35 m shout: snare for 20 s and healing received halved, none at all on veteran (derived). Seen once, 42 s after the pull (https://youtu.be/5E-aCD8zy0k?t=1946) (reference); its repeat is a guess"
+       "basis": "a 35 m shout: snare for 20 s and healing received halved, none at all on veteran (derived). Seen once, 42 s after the pull (https://youtu.be/5E-aCD8zy0k?t=1946); it cannot be interrupted (patch notes 2015-09-29, \"Withering Shout is no longer interruptable\") (reference); its repeat, and that this shows as infinite interrupt armor for its 1 s cast, are guesses"
       }
      ],
      "ability_gap_ms": 5500
