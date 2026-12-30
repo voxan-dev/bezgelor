@@ -128,12 +128,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
       )
   end
 
-  # The shrine is over: the encounter block has her stand for no more hurt and no more rest.
+  # The shrine is over: the encounter block has her stand for no more hurt and no more rest. She swings again once Phonic
+  # Concordance is over (a community tester: "then she turns to the target and does Rend").
   def on_signal("back", _data, ctx) do
     mechanic("shrine", "over")
 
     [
-      {:auto_attack, :self, [@rend]},
       {:despawn, {:spawned, :stone}},
       say(:back),
       {:timer, :phonic, @phonic_ms}
@@ -190,13 +190,17 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
     end
   end
 
-  # The strike has gone off: she turns to whom she fights.
+  # The strike has gone off: she turns to whom she fights, and swings.
   def on_timer(:phonic_turn, _data, ctx) do
-    with tank when is_integer(tank) <- Context.tank(ctx),
-         %{position: position} <- Context.player(ctx, tank) do
-      [{:face, :self, position}]
+    if state(ctx).phase in [nil | @shrine_phases] do
+      :ok
     else
-      _ -> :ok
+      with tank when is_integer(tank) <- Context.tank(ctx),
+           %{position: position} <- Context.player(ctx, tank) do
+        [{:face, :self, position}, swings()]
+      else
+        _ -> [swings()]
+      end
     end
   end
 
@@ -284,7 +288,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
   defp leap_on(player) when is_integer(player),
     do: [{:cast, :self, @phonic, player}, {:timer, :phonic_turn, @phonic_turn_ms}]
 
-  defp leap_on(_nobody), do: :ok
+  defp leap_on(_nobody), do: [swings()]
+
+  defp swings, do: {:auto_attack, :self, [@rend]}
 
   defp most_resonance(ctx) do
     ctx

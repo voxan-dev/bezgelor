@@ -25,6 +25,7 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
   alias BezgelorWorld.Script.SanctuaryShallaosTest.Spawner
   alias BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden, as: Dungeon
   alias BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.{EchoWave, Reverberation}
+  alias BezgelorWorld.Test.SpellPacketDecode
 
   @normal 28_600
   @veteran 28_599
@@ -389,8 +390,8 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
     trigger(zone, "Deadringer Shallaos", :on_signal, ["back", nil])
     assert eventually(fn -> health(zone, other) < @health end, 3_000), "she did not strike"
     lost = @health - health(zone, other)
-    # (a community tester took about 20,000 of it on veteran)
-    assert_in_delta lost, 20_000, 7_000
+    # (a community tester took about 20,000 of it on veteran; about 18,000 here, half as much again when it is a critical)
+    assert lost in 13_000..29_000
     assert flat(place(zone, boss), {4259.54, 0.0, -3826.19}) < 6.0
 
     assert eventually(
@@ -399,6 +400,50 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
              end,
              10_000
            )
+  end
+
+  test "back from the shrine she swings only once Phonic Concordance is over" do
+    {zone, _boss, _} = pulled(@veteran, &only(&1, []), [{0.0, 4.0}, {0.0, 60.0}])
+    trigger(zone, "Deadringer Shallaos", :on_signal, ["back", nil])
+    assert_action(zone, {:auto_attack, :self, [42_008]}, 3_000)
+
+    order =
+      for {"Deadringer Shallaos", a} <- actions(zone),
+          a in [{:auto_attack, :self, [42_008]}] or match?({:cast, :self, 42_011, _}, a),
+          do: elem(a, 0)
+
+    assert Enum.take(order, -2) == [:cast, :auto_attack]
+  end
+
+  # The client names a hit from the cast it holds: her swing strikes twice, and both read "uses Unknown" in a community
+  # tester's combat log when they came as plain damage entries (type 3) after the cast's Finish.
+  test "her swing's hits are announced with their cast, while the client holds it" do
+    {_zone, _boss, [tank]} = pulled(@veteran, &only(&1, [], true), [{0.0, 4.0}])
+    Process.sleep(6_000)
+    {:messages, messages} = Process.info(self(), :messages)
+
+    {_held, states} =
+      for({:sent, op, bin, _} <- messages, do: {op, bin})
+      |> Enum.reduce({MapSet.new(), []}, fn
+        {:server_spell_start, <<id::little-32, _::binary>>}, {held, states} ->
+          {MapSet.put(held, id), states}
+
+        {:server_spell_finish, <<id::little-32, _::binary>>}, {held, states} ->
+          {MapSet.delete(held, id), states}
+
+        {:server_spell_effect_result_announce, bin}, {held, states} ->
+          a = SpellPacketDecode.effect_result_announce(bin)
+
+          if a.target_id == tank,
+            do: {held, [a.server_unique_id in held | states]},
+            else: {held, states}
+
+        _, acc ->
+          acc
+      end)
+
+    assert length(states) >= 4
+    assert Enum.all?(states)
   end
 
   test "the beacon: on veteran she goes for the player with the most Resonance, on normal by threat" do
