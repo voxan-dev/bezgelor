@@ -323,7 +323,20 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
     assert eventually(fn -> units(zone, @wave) == [] end, round(length / 8 * 1000))
   end
 
-  test "the ways are 14, all in the arena; a volley takes one from each crystal and one from her, to either side in turn" do
+  # The arc of 42042: 20 to 28 m from its centre, 60 degrees (derived).
+  defp swept?(track, {px, pz}) do
+    {{ax, _, az}, {bx, _, bz}} = Reverberation.way(track)
+    long = :math.sqrt((bx - ax) ** 2 + (bz - az) ** 2)
+    {ux, uz} = {(bx - ax) / long, (bz - az) / long}
+
+    Enum.any?(0..trunc(long), fn along ->
+      {dx, dz} = {px - ax - ux * along, pz - az - uz * along}
+      away = :math.sqrt(dx * dx + dz * dz)
+      away >= 20 and away <= 28 and (dx * ux + dz * uz) / away >= :math.cos(:math.pi() / 6)
+    end)
+  end
+
+  test "the ways are 14, all in the arena; a shrine phase takes each of the crystals' once and hers in turn" do
     assert length(Reverberation.tracks()) == 14
     middle = {4260.0, 0.0, -3862.0}
 
@@ -334,7 +347,24 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
       assert flat(from, to) / Reverberation.speed() < 15
     end
 
-    assert List.last(Reverberation.volley(0)) != List.last(Reverberation.volley(1))
+    volleys = Reverberation.volleys()
+    assert Enum.map(volleys, &length/1) == [3, 3, 3, 3, 3, 3]
+
+    assert volleys |> List.flatten() |> Enum.uniq() |> Enum.sort() ==
+             Enum.sort(Reverberation.tracks())
+
+    assert [a, b, a, b, a, b] = Enum.map(volleys, &List.last/1)
+    assert a != b
+  end
+
+  # Patch 2015-02-03 took "an unintended safe zone during Reverberation" out of the arena.
+  test "the waves of a phase leave no place in the arena untouched" do
+    {cx, cz} = {4259.5, -3870.0}
+
+    for x <- -32..32//4, z <- -32..32//4, x * x + z * z <= 32 * 32 do
+      place = {cx + x, cz + z}
+      assert Enum.any?(Reverberation.tracks(), &swept?(&1, place)), "safe at #{inspect(place)}"
+    end
   end
 
   test "veteran: Harmonic Call stuns the group and rings every chime" do
@@ -374,16 +404,29 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
   test "the beacon: on veteran she goes for the player with the most Resonance, on normal by threat" do
     {zone, boss, [tank, other]} = pulled(@veteran, &only(&1, []), [{0.0, 4.0}, {0.0, 20.0}])
     {:ok, :damaged, _} = damage(zone, boss, tank, 5_000)
+    {:ok, :damaged, _} = damage(zone, boss, other, 1)
     chime = spawn_unit(zone, 71_125, {4259.54, -799.45, -3860.0})
-    for _ <- 1..3, do: {:ok, :damaged, _} = damage(zone, chime, other, 10)
-    assert eventually(fn -> script_state(zone, "Deadringer Shallaos").beacon == other end, 2_500)
+
+    # (Resonance lasts while its player fights, which the zone sees a moment after the blow; her first beacon, 1 s after
+    # the pull, may come before or after)
+    for _ <- 1..3 do
+      Process.sleep(550)
+      {:ok, :damaged, _} = damage(zone, chime, other, 500)
+    end
+
+    trigger(zone, "Deadringer Shallaos", :on_timer, [:beacon, nil])
+    assert eventually(fn -> script_state(zone, "Deadringer Shallaos").beacon == other end, 1_000)
     assert eventually(fn -> Instance.get_creature(zone, boss).ai.target_guid == other end, 1_500)
 
-    assert_action(
-      zone,
-      {:packet, :players,
-       %{text_id: 374_734, actors: [%{token: "Beacon"}, %{token: "Stacks", value: 1}]}}
-    )
+    assert Enum.any?(actions(zone), fn
+             {_,
+              {:packet, :players,
+               %{text_id: 374_734, actors: [%{token: "Beacon"}, %{token: "Stacks", value: n}]}}} ->
+               n >= 2
+
+             _ ->
+               false
+           end)
 
     {zone, boss, [tank, _]} = pulled(@normal, &only(&1, []), [{0.0, 4.0}, {0.0, 20.0}])
     Process.sleep(1_500)

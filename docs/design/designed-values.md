@@ -25373,7 +25373,7 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   `routes.holocrypts`). Basis: reference (https://youtu.be/0FZhfBwTlug?t=867: the last orb fades as the tracker goes to 3/3, a
   player writes "both of you jump off again and wait for rez", and who then falls wakes there). Before that, with Ondu
   down, they wake at the terrace's side of the middle (4230, -813.8, -2950; the same run, t=851). Both places are measured
-  from the minimap, about 5 m. The rooms of Shallaos, Skash and Rayna as such places are guesses. Status: designed.
+  from the minimap, about 5 m. The rooms of Shallaos, Skash and Rayna are such places too: patch 2015-09-28 "added new Holocrypts next to Shallaos, Rayna, Ondu, and Skash"; that they wake once the boss is down is a guess. Status: designed.
 - **Who falls between the hub's platforms dies on the way down, at y -870** (`fallen/1`, looked at every 0.5 s). Basis:
   reference (a community tester; a retail player dies twice about 2 s after the step off a platform, https://youtu.be/0FZhfBwTlug?t=833
   and ?t=872; objective 2211 speaks of "falling to their death"). The height is a guess from those 2 s: 50 m under the
@@ -25462,8 +25462,8 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **Shallaos: shrine phases at 80, 55 and 25% health, 36 s each; Reverberation from 9 to 24 s every 3 s, three waves a
   volley; Echo 10 s after the pull, 9 s after each shrine and then every 32 s (normal) or 28 s (veteran).** Basis: four
   runs after free-to-play (dungeon page) and a community tester (ten chimes, the 3 s, the waves' three origins, Phonic
-  Concordance). Guesses: the exact thresholds (read off her health bar), Echo's repeat, the waves' speed (8 m/s) and which
-  of the client's ways (Spline2 12119..12130) a volley takes, the Echo waves' 30 m at 10 m/s, the chimes' pace (3 m/s)
+  Concordance). Guesses: the exact thresholds (read off her health bar), Echo's repeat, the waves' speed (8 m/s) and the
+  order of the client's ways (Spline2 12119..12130; each comes once a phase, so that no place is safe, patch 2015-02-03), the Echo waves' 30 m at 10 m/s, the chimes' pace (3 m/s)
   and that they cannot be killed, whom Phonic Concordance chooses (a random player she does not fight), how long the
   Acoustic Beacon stays on a player. Script `sanctuary_of_the_swordmaiden_shallaos.ex`, test
   `sanctuary_shallaos_test.exs`. 25 stacks of Resonance lose challenge 2383. Status: designed.

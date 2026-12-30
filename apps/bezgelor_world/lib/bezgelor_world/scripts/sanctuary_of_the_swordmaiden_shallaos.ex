@@ -120,7 +120,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
       {:timer, :leap, @leap_ms},
       {:timer, :barrier, @barrier_ms},
       {:timer, :immune, @immune_ms}
-    ] ++ call ++ for({ms, n} <- Enum.with_index(@volleys_ms), do: {:timer, {:volley, n}, ms})
+    ] ++
+      call ++
+      for(
+        {ms, tracks} <- Enum.zip(@volleys_ms, Reverberation.volleys()),
+        do: {:timer, {:volley, tracks}, ms}
+      )
   end
 
   # The shrine is over: the encounter block has her stand for no more hurt and no more rest.
@@ -155,10 +160,10 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
   def on_timer(:immune, _data, ctx),
     do: if(shrine?(ctx), do: [{:set_flags, :self, %{invulnerable: true}}], else: :ok)
 
-  # A wave from each of the two crystals and one from her, the way by lot (guess).
-  def on_timer({:volley, n}, _data, ctx) do
+  # A wave from each of the two crystals and one from her.
+  def on_timer({:volley, tracks}, _data, ctx) do
     if shrine?(ctx) do
-      for track <- Reverberation.volley(n) do
+      for track <- tracks do
         {:spawn, @wave_unit, Reverberation.start(track),
          [tag: :waves, keep_height: true] ++ helper(ctx)}
       end
@@ -508,8 +513,9 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Reverberation do
       crystals (`PRP_Relic_Statue_Torine_001`) and at her, and a community tester saw the waves come from there.
     * **The rhythm**: every 3 s (the tester), from 9 s after the hum until the arena is clear at 31 to 35 s
       (https://youtu.be/GraHN30eqZ8?t=84).
-    * Guesses: the pace (8 m/s, so that the last is over as she comes back), and which ways a volley takes: one from each
-      crystal by lot and one from her, to one side and then the other.
+    * **No place is spared**: six volleys and six ways from each crystal, so each way comes once a phase. A patch took a safe
+      place out of the arena (2015-02-03, "an unintended safe zone during Reverberation"), and with fewer ways some would be.
+    * Guesses: the pace (8 m/s, so that the last is over as she comes back) and the order of the ways (by lot).
   """
   use BezgelorWorld.Script, creature: [40_434]
 
@@ -523,9 +529,17 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Reverberation do
   @from_west Enum.to_list(12_125..12_130)
   @from_her [20_327, 20_329]
 
-  @doc "The ways of the `n`th volley."
-  def volley(n),
-    do: [Enum.random(@from_east), Enum.random(@from_west), Enum.at(@from_her, rem(n, 2))]
+  @doc "The ways of a shrine phase's six volleys, by lot: each of a crystal's six once, her two in turn."
+  def volleys,
+    do:
+      Enum.zip_with(
+        [
+          Enum.shuffle(@from_east),
+          Enum.shuffle(@from_west),
+          Enum.take(Stream.cycle(@from_her), 6)
+        ],
+        & &1
+      )
 
   @doc "All ways."
   def tracks, do: @from_east ++ @from_west ++ @from_her
