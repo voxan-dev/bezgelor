@@ -204,8 +204,9 @@ As built, from five runs after free-to-play ([A](https://youtu.be/4IhmjnZMPHM?t=
   Dissonant Chord (42095, 8 m, 2.5 s) when one of her telegraphs strikes it (the tester), and on normal when a player's does
   ([patch 09/29/2015](https://wildstar.fandom.com/wiki/Patch_09/29/2015)). One chime's chord does not set off another.
 - Rend (42008: 160 degrees, 8 m) is her basic attack. **Echo** (42027, 2 s cast): three arcs that roll outward, disorient on
-  veteran, can be interrupted. On veteran the Acoustic Beacon marks the player with the most Resonance; normal has none
-  (the same patch).
+  veteran, can be interrupted. On veteran Resonance is her threat list: the Acoustic Beacon marks the player with the most, at
+  the pull the tank with one ([2:24](https://youtu.be/nH_xsLjS108?t=144)), and goes over as soon as another has more, in the shrine phase as well
+  ([2:55](https://youtu.be/nH_xsLjS108?t=175), [3:30](https://youtu.be/nH_xsLjS108?t=210)). Normal has no beacon (the same patch).
 - At 80%, 55% and 25% (read off her health bar) she leaps to the north shrine (42116) for 36 s: Sonic Barrier (42343, 18 m),
   then from 9 to 24 s every 3 s Reverberation waves (42042, 8 m deep, about 24 m wide) that roll through the arena from the
   two great crystals and from her. Veteran ends it with Harmonic Call (63439): every chime rings and whoever it reaches is

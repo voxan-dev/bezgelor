@@ -23,9 +23,11 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
       (42104), then turns to them and goes on with Impetuous Rend (https://youtu.be/4IhmjnZMPHM?t=125, 177 and 228: the same
       player three times, whom Rend hits next). On normal she comes down with her back to them, so the strike's cone
       misses (all three, no damage shown); on veteran the tester took 20,000 of it.
-    * **The beacon** (veteran): "... rings out to Shallaos with 1 Resonance!" at the pull and before each Echo
-      (https://youtu.be/5E-aCD8zy0k?t=84 and 144): she goes for the player with the most Resonance. On normal she has gone
-      by threat since 2015-09-29 (https://wildstar.fandom.com/wiki/Patch_09/29/2015).
+    * **The beacon** (veteran): Resonance is her threat list. "You currently have the most Resonance. Shallaos is hunting
+      you down!" (text 375313). At the pull the tank has it with one stack, "... rings out to Shallaos with 1 Resonance!"
+      (https://youtu.be/nH_xsLjS108?t=144); it goes over as soon as another has more, in the shrine phase as well (to a
+      second player with 3, t=175, and back to the first with 7, t=210). On normal she has gone by threat since 2015-09-29
+      (https://wildstar.fandom.com/wiki/Patch_09/29/2015).
     * **Echo** (42027): once it is cast three waves run on from her (`EchoWave`).
   """
   use BezgelorWorld.Script.Encounter
@@ -68,11 +70,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
 
   # After she is back.
   @phonic_ms 200
-  @phonic_land_ms 450
+  @phonic_land_ms 600
   @phonic_turn_ms 1_000
-  @beacon_ms 8_000
   @first_beacon_ms 1_000
-  @beacon_lasts_ms 60_000
+  # How often she looks who has the most Resonance, and how long she keeps to them without another look.
+  @beacon_ms 500
+  @beacon_lasts_ms 3_600_000
   @retry_ms 250
   @reach 120.0
 
@@ -108,7 +111,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
 
     call =
       if veteran?(ctx),
-        do: [{:timer, :harmonic_call, @harmonic_ms}, {:cancel_timer, :beacon}],
+        do: [{:timer, :harmonic_call, @harmonic_ms}],
         else: []
 
     [
@@ -140,7 +143,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
       say(:back),
       {:timer, :phonic, @phonic_ms}
     ] ++
-      if(veteran?(ctx), do: [{:timer, :beacon, @beacon_ms}], else: barrier_gone())
+      if(veteran?(ctx), do: [], else: barrier_gone())
   end
 
   def on_signal(name, data, ctx), do: super(name, data, ctx)
@@ -188,21 +191,25 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
     cond do
       state(ctx).phase in [nil | @shrine_phases] -> :ok
       Encounter.busy?(ctx) -> [{:timer, :phonic, @retry_ms}]
-      true -> leap_on(Context.tank(ctx) || Encounter.resolve_target(:nearest, ctx, @reach), ctx)
+      true -> leap_on(foe(ctx) || Encounter.resolve_target(:nearest, ctx, @reach), ctx)
     end
   end
 
   # (normal: she comes down with her back to whom she leapt on)
   def on_timer({:phonic_land, away}, _data, ctx),
-    do: if(shrine?(ctx), do: :ok, else: [{:face, :self, away}])
+    do:
+      if(shrine?(ctx),
+        do: :ok,
+        else: [{:face, :self, away}, {:cast, :self, @phonic_strike, :self}]
+      )
 
   # The strike has gone off: she turns to whom she fights, and swings.
   def on_timer(:phonic_turn, _data, ctx) do
     if state(ctx).phase in [nil | @shrine_phases] do
       :ok
     else
-      with tank when is_integer(tank) <- Context.tank(ctx),
-           %{position: position} <- Context.player(ctx, tank) do
+      with foe when is_integer(foe) <- foe(ctx),
+           %{position: position} <- Context.player(ctx, foe) do
         [{:face, :self, position}, swings()]
       else
         _ -> [swings()]
@@ -211,29 +218,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
   end
 
   def on_timer(:beacon, _data, ctx) do
-    with false <- state(ctx).phase in [nil | @shrine_phases],
-         %{guid: guid} = player <- most_resonance(ctx) do
-      had = Context.stacks(ctx, guid, Resonance.spell())
-      stack = if had == 0, do: Resonance.gain([guid], ctx), else: []
+    again = {:timer, :beacon, @beacon_ms}
 
-      # "$(Beacon.name) rings out to Shallaos with $c(Stacks) Resonance!"
-      actors = [
-        ServerStoryPanelCustomShow.player_actor(player, "Beacon"),
-        ServerStoryPanelCustomShow.player_actor(player, "Stacks", max(had, 1))
-      ]
-
-      warning =
-        ServerStoryPanelCustomShow.new(:urgent, @beacon_text, duration_ms: 5_000, actors: actors)
-
-      {beacon_gone(ctx) ++
-         stack ++
-         [
-           {:apply_aura, guid, @beacon, :self},
-           {:fixate, :self, guid, @beacon_lasts_ms},
-           {:packet, :players, warning}
-         ], %{state(ctx) | beacon: guid}}
-    else
-      _ -> :ok
+    cond do
+      state(ctx).phase == nil -> :ok
+      player = overtaken(ctx) -> beacon_on(player, again, ctx)
+      true -> [again]
     end
   end
 
@@ -291,9 +281,14 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
        ], %{state(ctx) | beacon: nil}}
   end
 
+  # (normal: the strike is the script's, cast in the moment she has turned her back)
   defp leap_on(player, ctx) when is_integer(player) do
-    [{:cast, :self, @phonic, player}, {:timer, :phonic_turn, @phonic_turn_ms}] ++
-      if(veteran?(ctx), do: [], else: back_to(Context.player(ctx, player), ctx))
+    {opts, land} =
+      if veteran?(ctx),
+        do: {[], []},
+        else: {[skip_proxies: [@phonic_strike]], back_to(Context.player(ctx, player), ctx)}
+
+    [{:cast, :self, @phonic, player, opts}, {:timer, :phonic_turn, @phonic_turn_ms} | land]
   end
 
   defp leap_on(_nobody, _ctx), do: [swings()]
@@ -309,12 +304,54 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
 
   defp swings, do: {:auto_attack, :self, [@rend]}
 
-  defp most_resonance(ctx) do
-    ctx
-    |> Context.players_in_range(Context.owner(ctx).position, @reach)
-    |> Enum.filter(& &1.alive?)
-    |> Enum.shuffle()
-    |> Enum.max_by(&Context.stacks(ctx, &1.guid, Resonance.spell()), fn -> nil end)
+  # Whom she fights: on veteran the player with the beacon, else by threat.
+  defp foe(ctx), do: state(ctx).beacon || Context.tank(ctx)
+
+  # The player she turns to now: the one with the most Resonance, when they have more than the one she hunts or that one
+  # is gone; nil while she keeps to hers. With nobody ahead she takes the tank.
+  defp overtaken(ctx) do
+    players =
+      ctx
+      |> Context.players_in_range(Context.owner(ctx).position, @reach)
+      |> Enum.filter(& &1.alive?)
+
+    hunted =
+      Enum.find(players, &(&1.guid == state(ctx).beacon)) ||
+        Enum.find(players, &(&1.guid == Context.tank(ctx)))
+
+    most = Enum.max_by(players, &resonance(&1, ctx), fn -> nil end)
+
+    cond do
+      most == nil -> nil
+      hunted == nil or resonance(most, ctx) > resonance(hunted, ctx) -> most
+      hunted.guid != state(ctx).beacon -> hunted
+      true -> nil
+    end
+  end
+
+  defp resonance(player, ctx), do: Context.stacks(ctx, player.guid, Resonance.spell())
+
+  defp beacon_on(%{guid: guid} = player, again, ctx) do
+    had = resonance(player, ctx)
+    stack = if had == 0, do: Resonance.gain([guid], ctx), else: []
+
+    # "$(Beacon.name) rings out to Shallaos with $c(Stacks) Resonance!"
+    actors = [
+      ServerStoryPanelCustomShow.player_actor(player, "Beacon"),
+      ServerStoryPanelCustomShow.player_actor(player, "Stacks", max(had, 1))
+    ]
+
+    warning =
+      ServerStoryPanelCustomShow.new(:urgent, @beacon_text, duration_ms: 5_000, actors: actors)
+
+    {beacon_gone(ctx) ++
+       stack ++
+       [
+         {:apply_aura, guid, @beacon, :self, [keep_cast: true]},
+         {:fixate, :self, guid, @beacon_lasts_ms},
+         {:packet, :players, warning},
+         again
+       ], %{state(ctx) | beacon: guid}}
   end
 
   defp beacon_gone(ctx) do

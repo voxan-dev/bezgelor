@@ -272,7 +272,7 @@ defmodule BezgelorWorld.Spell.PropertyModifiers do
   @trailblazing 46_279
 
   # Resonance of the Sanctuary of the Swordmaiden, each stack more damage taken: Shallaos' (42019, +2%) and that of the
-  # chimes before her (54609, +5%). Designed as well: no text of theirs names an amount per stack.
+  # chimes before her (54609, +5%). It "increases damage taken per stack" (https://wildstar.fandom.com/wiki/Patch_09/29/2015).
   @resonance [42_019, 54_609]
 
   defp stacked(%{effect_id: id, modifier: modifier, stacks: stacks})

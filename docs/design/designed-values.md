@@ -25477,13 +25477,15 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   runs after free-to-play (dungeon page) and a community tester (ten chimes, the 3 s, the waves' three origins, Phonic
   Concordance). Guesses: the exact thresholds (read off her health bar), Echo's repeat, the waves' speed (8 m/s) and the
   order of the client's ways (Spline2 12119..12130; each comes once a phase, so that no place is safe, patch 2015-02-03), the Echo waves' 30 m at 10 m/s, the chimes' pace (3 m/s)
-  and that they cannot be killed, how long the Acoustic Beacon stays on a player. Phonic Concordance takes
+  and that they cannot be killed. On veteran she hunts whoever has the most Resonance, whatever the threat; as many as the
+  hunted player are not more, and a taunt still turns her (guesses). Phonic Concordance takes
   whom she fights and does no harm on normal, where she lands with her back to them (reference, three times:
   https://youtu.be/4IhmjnZMPHM?t=125, 177, 228). Script `sanctuary_of_the_swordmaiden_shallaos.ex`, test
   `sanctuary_shallaos_test.exs`. 25 stacks of Resonance lose challenge 2383. Status: designed.
 - **Each stack of Resonance adds its amount: +2% damage taken from Shallaos' (42019), +5% from that of the chimes before
-  her (54609).** The rows give the amount of one stack and stack group 469 lets 100 of them build up (derived); that they add
-  is ours, as for Explorer Trailblazing: no text names an amount per stack (`Spell.PropertyModifiers`). Status: designed.
+  her (54609).** Resonance "increases damage taken per stack" (https://wildstar.fandom.com/wiki/Patch_09/29/2015). The rows give the amount
+  of one stack and stack group 469 lets 100 of them build up (derived); that they add rather than multiply is ours
+  (`Spell.PropertyModifiers`). Status: derived.
 - **The Spirit Relics and the four relic holders of the Sanctuary stand for map props** (relics 2578480, 2578481, 2578482,
   2578484, holders 2578485..2578488). Basis: derived: the units' own model is invisible, the map has the statue at each
   place. Which statue is which follows from the places.

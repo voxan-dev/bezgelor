@@ -480,7 +480,7 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
 
     order =
       for {"Deadringer Shallaos", a} <- actions(zone),
-          a in [{:auto_attack, :self, [42_008]}] or match?({:cast, :self, 42_011, _}, a),
+          a in [{:auto_attack, :self, [42_008]}] or match?({:cast, :self, 42_011, _, _}, a),
           do: elem(a, 0)
 
     assert Enum.take(order, -2) == [:cast, :auto_attack]
@@ -517,32 +517,57 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
     assert Enum.all?(states)
   end
 
-  test "the beacon: on veteran she goes for the player with the most Resonance, on normal by threat" do
+  test "the beacon: on veteran Resonance is her threat list, on normal she goes by threat" do
     {zone, boss, [tank, other]} = pulled(@veteran, &only(&1, []), [{0.0, 4.0}, {0.0, 20.0}])
     {:ok, :damaged, _} = damage(zone, boss, tank, 5_000)
     {:ok, :damaged, _} = damage(zone, boss, other, 1)
     chime = spawn_unit(zone, 71_125, {4259.54, -799.45, -3860.0})
 
-    # (Resonance lasts while its player fights, which the zone sees a moment after the blow; her first beacon, 1 s after
-    # the pull, may come before or after)
-    for _ <- 1..3 do
-      Process.sleep(550)
-      {:ok, :damaged, _} = damage(zone, chime, other, 500)
+    hunted = fn ->
+      {script_state(zone, "Deadringer Shallaos").beacon,
+       Instance.get_creature(zone, boss).ai.target_guid}
     end
 
-    trigger(zone, "Deadringer Shallaos", :on_timer, [:beacon, nil])
-    assert eventually(fn -> script_state(zone, "Deadringer Shallaos").beacon == other end, 1_000)
-    assert eventually(fn -> Instance.get_creature(zone, boss).ai.target_guid == other end, 1_500)
+    warned = fn ->
+      for {_,
+           {:packet, :players,
+            %{text_id: 374_734, actors: [%{token: "Beacon"}, %{token: "Stacks", value: n}]}}} <-
+            actions(zone),
+          do: n
+    end
 
-    assert Enum.any?(actions(zone), fn
-             {_,
-              {:packet, :players,
-               %{text_id: 374_734, actors: [%{token: "Beacon"}, %{token: "Stacks", value: n}]}}} ->
-               n >= 2
+    # (at the pull: the tank, with the one stack it gives)
+    assert eventually(fn -> hunted.() == {tank, tank} end, 3_000)
+    assert warned.() == [1]
 
-             _ ->
-               false
-           end)
+    # as many as the one she hunts are not more; the next stack is, whatever the threat (Percussion can be deflected, and
+    # then gives none)
+    stacks = fn guid ->
+      Enum.find_value(
+        Instance.spell_state(zone, guid).auras,
+        0,
+        &(&1.spell4_id == @resonance && &1.stacks)
+      )
+    end
+
+    gains = fn guid, n ->
+      Enum.any?(1..6, fn _ ->
+        {:ok, :damaged, _} = damage(zone, chime, guid, 500)
+        Process.sleep(600)
+        stacks.(guid) == n
+      end)
+    end
+
+    assert gains.(other, 1)
+    Process.sleep(700)
+    assert hunted.() == {tank, tank}
+    assert gains.(other, 2)
+    assert eventually(fn -> hunted.() == {other, other} end, 1_500)
+    assert warned.() == [1, 2]
+
+    assert gains.(tank, 3)
+    assert eventually(fn -> hunted.() == {tank, tank} end, 1_500)
+    assert warned.() == [1, 2, 3]
 
     {zone, boss, [tank, _]} = pulled(@normal, &only(&1, []), [{0.0, 4.0}, {0.0, 20.0}])
     Process.sleep(1_500)
