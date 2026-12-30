@@ -271,6 +271,10 @@ defmodule BezgelorWorld.Spell.PropertyModifiers do
   # above 1 and a property modifier); `:off` turns it off for the buff too.
   @trailblazing 46_279
 
+  # Resonance of the Sanctuary of the Swordmaiden, each stack more damage taken: Shallaos' (42019, +2%) and that of the
+  # chimes before her (54609, +5%). Designed as well: no text of theirs names an amount per stack.
+  @resonance [42_019, 54_609]
+
   defp stacked(%{effect_id: id, modifier: modifier, stacks: stacks})
        when id in @verified_stack_flats and is_integer(stacks) and stacks > 1,
        do: %{modifier | flat: modifier.flat * stacks}
@@ -298,7 +302,7 @@ defmodule BezgelorWorld.Spell.PropertyModifiers do
   defp stack_scaled?(spell4_id) do
     case Application.get_env(:bezgelor_world, :stack_property_modifiers, :trailblazing) do
       :all -> true
-      :trailblazing -> spell4_id == @trailblazing
+      :trailblazing -> spell4_id == @trailblazing or spell4_id in @resonance
       _ -> false
     end
   end
