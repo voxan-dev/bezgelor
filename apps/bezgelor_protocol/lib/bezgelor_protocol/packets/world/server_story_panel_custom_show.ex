@@ -60,10 +60,10 @@ defmodule BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow do
   @doc """
   A player actor for the token `token` (the name inside `$(...)` before the dot): from a script's view of the player
   (`BezgelorWorld.Script.Context.player/2`: guid, name, level, race, class, faction, path). Gender and title are not in
-  that view and go as 0.
+  that view and go as 0. `value` is the actor's TokenReplacementValue, the number of a counting token (`$c(Stacks)`).
   """
-  @spec player_actor(map(), String.t()) :: map()
-  def player_actor(player, token) do
+  @spec player_actor(map(), String.t(), non_neg_integer()) :: map()
+  def player_actor(player, token, value \\ 0) do
     %{
       unit_id: player.guid,
       name: Map.get(player, :name) || "",
@@ -72,7 +72,8 @@ defmodule BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow do
       class: num(Map.get(player, :class)),
       faction: num(Map.get(player, :faction)),
       path: num(Map.get(player, :path)),
-      token: token
+      token: token,
+      value: value
     }
   end
 
@@ -124,7 +125,7 @@ defmodule BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow do
     |> PacketWriter.write_bits(a.faction, 14)
     |> PacketWriter.write_bits(a.path, 3)
     |> PacketWriter.write_bits(0, 14)
-    |> PacketWriter.write_bits(0, 32)
+    |> PacketWriter.write_bits(Map.get(a, :value, 0), 32)
     |> PacketWriter.write_string(a.token)
   end
 end

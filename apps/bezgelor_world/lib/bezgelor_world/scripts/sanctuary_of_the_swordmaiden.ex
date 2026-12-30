@@ -213,6 +213,14 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     "skash" => {3581.77, -727.21, -3552.24},
     "rayna" => {5042.46, -758.09, -3286.36}
   }
+  # The relics' own model shows nothing (the "InvisibleMan" of the client): what is seen is the statue
+  # `PRP_Relic_Statue_Torine_000` that the map has at each place, once a unit stands for it (derived).
+  @relic_props %{
+    "shallaos" => 2_578_484,
+    "ondu" => 2_578_481,
+    "skash" => 2_578_480,
+    "rayna" => 2_578_482
+  }
   # Teleportation Pads: Creature2 71112..71114 "Wing 02..04" (derived). Each one's activation spell (81569..81571) teleports the
   # player to WorldLocation2 34429, 34430 and 34431, which lie before the vine doors from the Moldwood, the terrace and the
   # Temple into the middle: that is which wing each is (derived), and nobody needs a door opened to go on from there.
@@ -728,7 +736,11 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden do
     {x, y, z} = @relic_at[boss]
 
     relic = [
-      {:spawn, item, {x, y, z}, tag: {:relic, item}, faction: @neutral, level: level(state)},
+      {:spawn, item, {x, y, z},
+       tag: {:relic, item},
+       faction: @neutral,
+       level: level(state),
+       active_prop_id: @relic_props[boss]},
       {:set_flags, {:spawned, {:relic, item}}, %{passive: true, stationary: true}},
       {:auto_attack, {:spawned, {:relic, item}}, false}
     ]

@@ -109,6 +109,15 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       end
     end
 
+    test "each relic holder stands for its statue of the client's map" do
+      holders =
+        for s <- doc()["spawns"],
+            String.starts_with?(s["id"], "ssm-relic-holder-"),
+            do: s["active_prop_id"]
+
+      assert holders == [2_578_485, 2_578_486, 2_578_487, 2_578_488]
+    end
+
     test "hazard creatures, spawned creatures, adds and every spawn exist in the client data" do
       for e <- doc()["encounters"] ++ doc()["trash"], enc = script_of(e) do
         for a <- enc["abilities"], hz = a["hazard"], id <- Map.values(creature_map(hz["creature"])), do: assert({:ok, _} = BezgelorData.Store.get_creature_full(id))
@@ -447,102 +456,20 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
   @arena {0.0, 0.0, 0.0}
   @room {4240.0, -784.0, -3350.0}
 
-  # -- Deadringer Shallaos -----------------------------------------------------------------------------
+  # -- Deadringer Shallaos (her fight: sanctuary_shallaos_test.exs) ------------------------------------------
 
   describe "Deadringer Shallaos" do
-    test "normal: pulled, five chimes roam, Echo goes through the spell pipeline with its three cones; interrupt armor 3" do
-      capture_events()
-      spec = spec(@shallaos, abilities: ["Echo"], first: 150, every: 60_000)
-      chime = spec_for(40_382)
-
-      {zone, player, guid} =
-        fight(@shallaos, spec, @arena, {4.0, 0.0, 0.0}, scripts: [{:creature, [40_382], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Chime, chime}])
-        |> pull()
-
-      assert state_of(zone, guid).phase == "1"
-      assert armor_of(zone, guid) == 3
-      assert eventually(fn -> creature_count(zone, 40_382, @arena) == 5 end, 3_000), "five chimes"
-      assert eventually(fn -> 42_027 in casts(zone) end, 6_000), "Echo: #{inspect(casts(zone))}"
-      await_spell_start(42_027)
-      assert player_health(zone, player) > 0
-    end
-
-    test "a touched chime stacks Resonance on the player and the map script counts it; 25 stacks lose challenge 2383" do
+    test "the map script counts the stacks of Resonance: 25 lose challenge 2383" do
       zone = dungeon_zone(1)
       player = join(zone, position: {500.0, 0.0, 500.0})
       Instance.scripts(zone, {:signal_maps, "boss_engaged", %{"boss" => "shallaos"}})
       assert eventually(fn -> status_of(zone, 2383) == :active end, 3_000)
-
-      # a chime next to the player
-      Instance.scripts(zone, {:signal_maps, :spawn, {40_382, {500.5, 0.0, 500.0}, 40}})
-      assert eventually(fn -> creature_count(zone, 40_382, {500.0, 0.0, 500.0}, 5.0) == 1 end, 3_000)
 
       for _ <- 1..24, do: Instance.scripts(zone, {:signal_maps, "resonance", player})
       assert eventually(fn -> script_state(zone, "SanctuaryOfTheSwordmaiden").resonance == 24 end, 3_000)
       refute lost?(zone, 2383)
       Instance.scripts(zone, {:signal_maps, "resonance", player})
       assert eventually(fn -> lost?(zone, 2383) end, 3_000), "2383 lost at 25 stacks"
-    end
-
-    test "the chime script: contact applies Resonance (42019) with a cooldown, a detonate signal casts Dissonant Chord (42095)" do
-      chime = spec_for(40_382)
-      zone = start_zone(scripts: [{:map, :all, Spawner, nil}, {:map, :all, Dungeon, nil}, {:creature, [40_382], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Chime, chime}])
-      # (the chime roams a ring of 16 m around the arena of WL22123: the test puts it and the player there)
-      at = {4275.5, -799.45, -3886.19}
-      player = join(zone, position: at)
-      Instance.scripts(zone, {:signal_maps, :spawn, {40_382, {4275.8, -799.45, -3886.19}, 40}})
-      assert eventually(fn -> creature_count(zone, 40_382, at, 5.0) == 1 end, 3_000)
-
-      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:apply_aura, ^player, 42_019, _}}, &1)) end, 4_000), "no Resonance"
-      assert eventually(fn -> script_state(zone, "SanctuaryOfTheSwordmaiden").resonance >= 1 end, 3_000)
-      # the cooldown: no second stack within the same second
-      assert Enum.count(actions(zone), &match?({_, {:apply_aura, ^player, 42_019, _}}, &1)) == 1
-
-      trigger(zone, "Chime", :on_signal, ["detonate", nil])
-      assert_action(zone, {:cast, :self, 42_095, :self})
-    end
-
-    test "75%: the shrine phase: immune, Sonic Barrier, Reverberation units, a finale Echo; not interrupted, the chimes detonate; then phase 2" do
-      capture_events(~w(phase mechanic)a)
-      spec = spec(@shallaos, abilities: ["Sonic Barrier", "Reverberation", "Echo"], first: 150, every: 60_000)
-      # the finale Echo is the third Echo ability of the data (phases r1..r3); shorten the interlude
-      spec = %{spec | phases: Enum.map(spec.phases, fn p -> %{p | on_enter: Enum.map(p.on_enter, &shorten/1)} end)}
-      chime = spec_for(40_382)
-
-      {zone, player, guid} =
-        fight(@shallaos, spec, @arena, {4.0, 0.0, 0.0},
-          scripts: [
-            {:creature, [40_382], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Chime, chime},
-            {:creature, [40_434], BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.ReverberationUnit, nil}
-          ]
-        )
-        |> pull()
-
-      health_pct(zone, guid, player, 74)
-      assert state_of(zone, guid).phase == "r1"
-      assert {:error, :invulnerable} = damage(zone, guid, player, 5)
-      assert_action(zone, {:cast, :self, 42_116, _})
-      assert_receive {:encounter_event, :phase, %{phase: "r1", from_phase: "1"}}, 2_000
-      assert eventually(fn -> 42_343 in casts(zone) end, 4_000), "Sonic Barrier"
-      assert eventually(fn -> creature_count(zone, 40_434, {4250.0, -800.0, -3830.0}, 100.0) >= 1 end, 5_000), "a Reverberation unit"
-      assert eventually(fn -> creature_count(zone, 40_382, @arena) == 5 end, 3_000)
-
-      # the finale Echo: the group does not interrupt it, so the chimes detonate and the phase ends
-      trigger(zone, "Deadringer Shallaos", :on_signal, ["finale", %{}])
-      assert_action(zone, {:signal, {:creature_id, 40_382}, "detonate", nil}, 5_000)
-      assert eventually(fn -> state_of(zone, guid).phase == "p2" end, 5_000), "phase 2 after the shrine"
-      assert {:ok, :damaged, _} = damage(zone, guid, player, 5)
-    end
-
-    test "an Echo that is interrupted does not detonate the chimes" do
-      spec = spec(@shallaos, abilities: [], first: 150)
-      {zone, _player, guid} = fight(@shallaos, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
-      trigger(zone, "Deadringer Shallaos", :on_signal, ["finale", %{}])
-      assert state_of(zone, guid).echo_open
-      trigger(zone, "Deadringer Shallaos", :on_interrupted, [[42_027]])
-      refute state_of(zone, guid).echo_open
-      Process.sleep(3_200)
-      refute Enum.any?(actions(zone), &match?({_, {:signal, {:creature_id, 40_382}, "detonate", _}}, &1))
     end
   end
 
@@ -1482,6 +1409,10 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       zone = dungeon_zone()
       Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => "shallaos"}})
       assert eventually(fn -> creature_count(zone, 28_652, {4250.17, -800.76, -3903.15}, 3.0) == 1 end, 3_000), "the Blood relic"
+
+      # (what the client shows of it is the statue the map has there)
+      assert [%{spawn_def: %{active_prop_id: 2_578_484}}] =
+               creatures_of(zone, 28_652, {4250.17, -800.76, -3903.15}, 3.0)
 
       Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => "ondu"}})
       assert eventually(fn -> creature_count(zone, 28_638, {4022.12, -773.05, -2523.4}, 3.0) == 1 end, 3_000), "the Body relic"
