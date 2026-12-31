@@ -340,6 +340,28 @@ defmodule BezgelorWorld.Script.SanctuaryShallaosTest do
     assert script_errors(zone) == []
   end
 
+  test "a threshold passed in a shrine phase brings no second one, the next below does" do
+    {zone, boss, [tank]} = pulled(@veteran, &only(&1, []), [{0.0, 5.0}])
+    to_pct(zone, boss, tank, 79)
+    assert phase(zone) == "r1"
+    to_pct(zone, boss, tank, 50)
+    Process.sleep(100)
+    assert phase(zone) == "r1"
+
+    trigger(zone, "Deadringer Shallaos", :on_timer, [{:enter_phase, "p2"}, nil])
+    assert phase(zone) == "p2"
+    to_pct(zone, boss, tank, 34)
+    # (her Phonic Concordance puts a phase off)
+    Process.sleep(2_500)
+    {:ok, :damaged, _} = damage(zone, boss, tank, 1)
+    Process.sleep(500)
+    assert phase(zone) == "p2"
+    assert Enum.count(actions(zone), &match?({_, {:timer, :leap, _}}, &1)) == 1
+
+    to_pct(zone, boss, tank, 24)
+    assert eventually(fn -> phase(zone) == "r3" end, 4_000)
+  end
+
   test "a shrine that falls due in the middle of a cast waits for its end" do
     {zone, boss, [tank]} = pulled(@normal, &early_echo/1, [{0.0, 5.0}])
     assert eventually(fn -> 42_027 in casts(zone) end, 2_000), "the Echo's bar"
