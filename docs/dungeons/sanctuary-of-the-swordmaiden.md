@@ -210,7 +210,8 @@ As built, from five runs after free-to-play ([A](https://youtu.be/4IhmjnZMPHM?t=
 - At 80%, 55% and 25% (read off her health bar) she leaps to the north shrine (42116) for 36 s: Sonic Barrier (42343, 18 m),
   then from 9 to 24 s every 3 s Reverberation waves (42042, 8 m deep, about 24 m wide) that roll through the arena from the
   two great crystals and from her. Veteran ends it with Harmonic Call (63439): every chime rings and whoever it reaches is
-  stunned.
+  stunned. A threshold passed within a shrine phase brings none of its own (from 79 to 50% in the first, no hum at 55%,
+  [15:58](https://youtu.be/r2ds448xDzY?t=958) to [16:41](https://youtu.be/r2ds448xDzY?t=1001), one run).
 - Back from the shrine: Phonic Concordance (42011, [2:05](https://youtu.be/4IhmjnZMPHM?t=125)): she leaps on the player
   she fights and knocks them down (about 20,000 on veteran, the tester; no damage on normal, where she lands with her back
   to them), then turns to them and goes on with Rend.

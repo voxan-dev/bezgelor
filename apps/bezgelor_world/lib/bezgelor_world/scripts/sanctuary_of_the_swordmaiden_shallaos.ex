@@ -97,10 +97,15 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
     end)
   end
 
-  # A cast or a Moment of Opportunity puts the shrine off until she is free.
+  # A cast or a Moment of Opportunity puts the shrine off until she is free. One shrine phase does not start within another
+  # (`used_up/1`).
   @impl true
   def on_damaged(attacker, amount, ctx) do
-    if Encounter.busy?(ctx), do: [{:timer, :due, @retry_ms}], else: super(attacker, amount, ctx)
+    cond do
+      shrine?(ctx) -> :ok
+      Encounter.busy?(ctx) -> [{:timer, :due, @retry_ms}]
+      true -> super(attacker, amount, ctx)
+    end
   end
 
   # -- the shrine ----------------------------------------------------------------------------------
@@ -138,12 +143,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
   def on_signal("back", _data, ctx) do
     mechanic("shrine", "over")
 
-    [
-      {:despawn, {:spawned, :stone}},
-      say(:back),
-      {:timer, :phonic, @phonic_ms}
-    ] ++
-      if(veteran?(ctx), do: [], else: barrier_gone())
+    {[
+       {:despawn, {:spawned, :stone}},
+       say(:back),
+       {:timer, :phonic, @phonic_ms}
+     ] ++
+       if(veteran?(ctx), do: [], else: barrier_gone()), used_up(ctx)}
   end
 
   def on_signal(name, data, ctx), do: super(name, data, ctx)
@@ -303,6 +308,15 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Shallaos do
   defp back_to(_gone, _ctx), do: []
 
   defp swings, do: {:auto_attack, :self, [@rend]}
+
+  # Her health passed these thresholds before or during the shrine phase that is over: they bring no phase of their own
+  # (from 79 to 50% in one, and no hum at 55%: https://youtu.be/r2ds448xDzY?t=958 to 1001).
+  defp used_up(ctx) do
+    %{entered: entered} = state = state(ctx)
+    pct = Context.owner(ctx).health_pct
+    passed = for p <- args(ctx).phases, p.id in @shrine_phases, pct <= p.health_below, do: p.id
+    %{state | entered: MapSet.union(entered, MapSet.new(passed))}
+  end
 
   # Whom she fights: on veteran the player with the beacon, else by threat.
   defp foe(ctx), do: state(ctx).beacon || Context.tank(ctx)
