@@ -270,8 +270,9 @@ defmodule BezgelorWorld.Script.SanctuaryRaynaTest do
 
   test "a wall burns everyone it passes but for those in its gap, and the pools outside it" do
     for side <- [0, 2] do
-      zone = zone(@rayna, 0, &only(&1, []))
-      spawn_unit(zone, @rayna)
+      # (on veteran: on normal, held at 0.08, a player's shield takes a wall's hit and their health does not show it)
+      zone = zone(@rayna_vet, 1, &only(&1, []))
+      spawn_unit(zone, @rayna_vet)
       {from, to} = MoltenWave.way(side)
       along = fn offset -> if side == 0, do: {0.0, offset}, else: {offset, 0.0} end
       places = [-30.0, -15.0, 0.0, 15.0, 30.0]
