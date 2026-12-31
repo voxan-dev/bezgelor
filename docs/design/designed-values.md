@@ -25511,13 +25511,15 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **A creature's cast gives players an absorb only when its script asks for it** (`{:apply_aura, ..., absorb: true}`:
   Ondu's Blight Shield, 500,000, row 98172, derived). Opt-in: every other creature's Absorption stays as it was. Where:
   `Spell.SupportEffects` (`grant_absorb`). Status: designed.
-- **Rayna Darkspeaker as three veteran runs after free-to-play show her**: a round of Flame Leash, Raging Lava and
-  Smoldering; Molten Waves at 70% and 40% (one 32 s cast each, she cannot be hurt); the burndown from the end of the
+- **Rayna Darkspeaker as three veteran runs after free-to-play and one on Prime show her**: a round of Flame Leash,
+  then five Raging Lavas or Smoldering; Molten Waves at 70% and 40%, once the round under way is over (one 32 s cast each,
+  she cannot be hurt); no interrupt (derived: override property 44 = -1); the burndown from the end of the
   second wave, a wall every 11 s. Basis: reference for thresholds, order and cadence (https://youtu.be/nH_xsLjS108?t=593,
-  https://youtu.be/QKUUOZbeyQ0?t=347, https://youtu.be/QKUUOZbeyQ0?t=393, https://youtu.be/GraHN30eqZ8?t=1000);
+  https://youtu.be/QKUUOZbeyQ0?t=347, https://youtu.be/QKUUOZbeyQ0?t=393, https://youtu.be/GraHN30eqZ8?t=1000, https://youtu.be/r2ds448xDzY?t=1281);
   derived for what a cast does and when (SpellPhase of 42184 / 42236: geysers at 0 s, a wall every 4 s from 5 s to
-  25 s), the mover 40769, its two splines 16622 and 19299 and the wall variants with their green strips. Guesses: how
-  many Raging Lavas a round has (drawn, 0 to 5; the runs have 4, 5, 1, 4, 0 and 0), a round's repeat after 45 s (30 s
+  25 s), the mover 40769, its two splines 16622 and 19299 and the wall variants with their green strips. Guesses:
+  even odds between lava and Smoldering (eight rounds seen: six with lava, two with Smoldering),
+  that a destroyed leash ends the lava, a round's repeat after 45 s (30 s
   on veteran; no phase of the runs is that long), whom she aims at, 9 m/s for a wall (about 1 m/s exact), which of the
   room's four ends belongs to which signal of the veteran burndown (the back of the room for the first), which line goes
   with a wave's start, the six columns of fire 13 m round her before the pull, and everything on normal beyond its own

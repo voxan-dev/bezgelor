@@ -160,6 +160,52 @@ defmodule BezgelorWorld.Script.SanctuaryRaynaTest do
     assert script_errors(zone) == []
   end
 
+  # A round, begun by hand, that goes on as `kind` (it is drawn: again until it does).
+  defp round_of(kind) do
+    zone = zone(@rayna_vet, 1, &only(&1, []))
+    player = join(zone, 1, {12.0, 0.0}, 100_000_000)
+    boss = spawn_unit(zone, @rayna_vet)
+    {:ok, :damaged, _} = damage(zone, boss, player, 1)
+    trigger(zone, "Rayna Darkspeaker", :on_signal, ["leash", nil])
+    begun = System.monotonic_time(:millisecond)
+    came = eventually(fn -> cond do 42_059 in casts(zone) -> :lava; 63_319 in casts(zone) -> :smoldering; true -> nil end end, 3_000)
+    if came == kind, do: {zone, boss, player, begun}, else: round_of(kind)
+  end
+
+  defp wave_after(zone, begun) do
+    assert eventually(fn -> phase(zone) == "m1" end, 14_000)
+    System.monotonic_time(:millisecond) - begun
+  end
+
+  test "a wave that falls due in a round waits for its end: the leash's 11 s, or the pools; the first wave comes first" do
+    {zone, boss, player, begun} = round_of(:lava)
+    to_pct(zone, boss, player, 35)
+    assert_in_delta wave_after(zone, begun), 11_000, 500
+    assert Enum.count(casts(zone), &(&1 == 42_059)) == 5
+    refute 63_319 in casts(zone)
+    assert script_errors(zone) == []
+
+    {zone, boss, player, begun} = round_of(:smoldering)
+    to_pct(zone, boss, player, 60)
+    assert_in_delta wave_after(zone, begun), 7_500, 500
+    refute 42_059 in casts(zone)
+    assert script_errors(zone) == []
+  end
+
+  test "a leash destroyed ends the lava, and the wave that is due comes" do
+    {zone, boss, player, begun} = round_of(:lava)
+    to_pct(zone, boss, player, 60)
+    [leash] = units(zone, @leash)
+    assert {:ok, _, _} = damage(zone, leash.entity.guid, player, 100_000_000)
+    assert wave_after(zone, begun) < 5_000
+    assert Enum.count(casts(zone), &(&1 == 42_059)) <= 2
+    assert script_errors(zone) == []
+  end
+
+  test "she cannot be interrupted" do
+    for id <- [@rayna, @rayna_vet], do: assert(spec_for(id).interrupt_armor == -1)
+  end
+
   test "Smoldering leaves a pool under one player on normal, under three on veteran" do
     for {boss_id, difficulty, spell, pools} <- [{@rayna, 0, 42_322, 1}, {@rayna_vet, 1, 63_319, 3}] do
       zone = zone(boss_id, difficulty, &only(&1, []))

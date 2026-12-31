@@ -14187,12 +14187,12 @@
     {
      "phase": 1,
      "rotation": [
-      "Flame Leash (40458) holds one player, Raging Lava (42059) every 2 s while it burns, then Smoldering: a lava pool under 3 players (1 on normal)"
+      "Flame Leash (40458) holds one player; then either Raging Lava (42059) five times, every 2 s while it burns, or Smoldering: a lava pool under 3 players (1 on normal)"
      ]
     },
     {
      "phase": "transition",
-     "trigger": "70% and 40% health",
+     "trigger": "70% and 40% health, once the round under way is over",
      "rotation": [
       "Molten Wave (42184, 42236; one 32 s cast): she cannot be hurt, the geysers take everyone to near death, then six fire walls 4 s apart (mover 40769), each with one gap marked green"
      ]
@@ -14205,9 +14205,10 @@
     }
    ],
    "interrupt_armor": {
-    "normal": 2,
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden",
-    "provenance": "reference"
+    "normal": -1,
+    "veteran": -1,
+    "basis": "Creature2OverrideProperties 44 = -1 on 28733 and 28732: she cannot be interrupted; the lock in her target frame at https://youtu.be/r2ds448xDzY?t=1286. The wiki's 2 is of an older version",
+    "provenance": "derived"
    },
    "abilities": [
     {
@@ -15315,7 +15316,7 @@
    "sources": [],
    "script": {
     "provenance": "guess",
-    "basis": "Three veteran runs after free-to-play (https://youtu.be/nH_xsLjS108?t=574, https://youtu.be/GraHN30eqZ8?t=899, https://youtu.be/QKUUOZbeyQ0?t=329: reference) for thresholds, order and cadence; the Spell4 \"e486 - Rayna - ...\" rows and their SpellPhase delays, splines 16622 and 19299 (derived); the repeat of a round, which no run is long enough to show, and everything on normal beyond its own spell rows are guesses; health comes from the creature formula (final build)",
+    "basis": "Three veteran runs after free-to-play (https://youtu.be/nH_xsLjS108?t=574, https://youtu.be/GraHN30eqZ8?t=899, https://youtu.be/QKUUOZbeyQ0?t=329: reference) and one on Prime (https://youtu.be/r2ds448xDzY?t=1271) for thresholds, order and cadence; the Spell4 \"e486 - Rayna - ...\" rows and their SpellPhase delays, splines 16622 and 19299 (derived); the repeat of a round, which no run is long enough to show, and everything on normal beyond its own spell rows are guesses; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
@@ -15326,7 +15327,7 @@
      "auto_attack": [
       42051
      ],
-     "interrupt_armor": 2,
+     "interrupt_armor": -1,
      "on_aggro": [
       {
        "signal": "map",
@@ -15365,7 +15366,7 @@
        "id": "m1",
        "health_below": 70,
        "provenance": "reference",
-       "basis": "Molten Wave (Spell4 42184, one 32 s cast: derived) at 70% health: https://youtu.be/QKUUOZbeyQ0?t=347 (1.06 M of 1.52 M) and https://youtu.be/QKUUOZbeyQ0?t=393 (595 k); the same in the bar at https://youtu.be/nH_xsLjS108?t=593 and https://youtu.be/nH_xsLjS108?t=643",
+       "basis": "Molten Wave (Spell4 42184, one 32 s cast: derived) at 70% health: https://youtu.be/QKUUOZbeyQ0?t=347 (1.06 M of 1.52 M) and https://youtu.be/QKUUOZbeyQ0?t=393 (595 k); the same in the bar at https://youtu.be/nH_xsLjS108?t=593 and https://youtu.be/nH_xsLjS108?t=643; a round under way ends first (https://youtu.be/r2ds448xDzY?t=1281 to 1288: script)",
        "on_enter": [
         {
          "flags": {
@@ -15411,7 +15412,7 @@
        "id": "m2",
        "health_below": 40,
        "provenance": "reference",
-       "basis": "Molten Wave (Spell4 42236, one 32 s cast: derived) at 40% health: https://youtu.be/QKUUOZbeyQ0?t=347 (1.06 M of 1.52 M) and https://youtu.be/QKUUOZbeyQ0?t=393 (595 k); the same in the bar at https://youtu.be/nH_xsLjS108?t=593 and https://youtu.be/nH_xsLjS108?t=643",
+       "basis": "Molten Wave (Spell4 42236, one 32 s cast: derived) at 40% health: https://youtu.be/QKUUOZbeyQ0?t=347 (1.06 M of 1.52 M) and https://youtu.be/QKUUOZbeyQ0?t=393 (595 k); the same in the bar at https://youtu.be/nH_xsLjS108?t=593 and https://youtu.be/nH_xsLjS108?t=643; a round under way ends first (https://youtu.be/r2ds448xDzY?t=1281 to 1288: script)",
        "on_enter": [
         {
          "flags": {
@@ -15478,7 +15479,7 @@
         "p2"
        ],
        "provenance": "reference",
-       "basis": "6 to 7 s after the pull and 4 to 6 s after the first wave (https://youtu.be/nH_xsLjS108?t=581 and 631, https://youtu.be/GraHN30eqZ8?t=907 and 953, https://youtu.be/QKUUOZbeyQ0?t=336 and 378); the repeat is a guess (no phase lasts that long in the runs), longer on normal, where the patch of 2015-09-29 made it rarer. The script (`Rayna`) casts the round it begins: Raging Lava 42059 and Smoldering 42322 / 63319"
+       "basis": "6 to 7 s after the pull and 4 to 6 s after the first wave (https://youtu.be/nH_xsLjS108?t=581 and 631, https://youtu.be/GraHN30eqZ8?t=907 and 953, https://youtu.be/QKUUOZbeyQ0?t=336 and 378); the repeat is a guess (no phase lasts that long in the runs), longer on normal, where the patch of 2015-09-29 made it rarer. The script (`Rayna`) casts the round it begins: Raging Lava 42059 or Smoldering 42322 / 63319"
       },
       {
        "name": "Molten Wave",
