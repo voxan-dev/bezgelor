@@ -188,8 +188,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
   @lanes [-27.7, -18.1, -9.9, 0.1, 8.4, 16.1, 23.5]
   @lane_length 82.0
   @bomb_first_ms 1_000
-  @bomb_every_ms 1_000
-  @bombs_per_blight 14
+  @bomb_every_ms 650
+  @bombs_per_blight 24
 
   @totem_after_ms 5_000
   @totem_ms 30_000
