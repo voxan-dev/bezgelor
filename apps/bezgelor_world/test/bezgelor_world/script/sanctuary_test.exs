@@ -583,7 +583,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert state_of(zone, guid).phase == "fight"
     end
 
-    test "the bombs come on the seven lanes, one a second, and run for him" do
+    test "the bombs come on the seven lanes, one every 650 ms, and run for him" do
       {zone, a, guid} = ondu_fight(@ondu, [])
       health_pct(zone, guid, a, 89)
       assert eventually(fn -> creature_count(zone, 41_369, @cast_at, 100.0) >= 3 end, 9_000)

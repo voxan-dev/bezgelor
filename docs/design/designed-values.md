@@ -25496,10 +25496,12 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   WL35397..35401 (derived); all but one are rooted (42436), that one gets the Blight Shield (42656) 1.3 s into the
   cast (reference, https://youtu.be/QKUUOZbeyQ0?t=552). Guesses: the one is random, a place goes by the order of the group, he
   runs back at 10 m/s, and what is left of the bombs vanishes at the end of the cast.
-- **Ondu's Blight Bombs: one a second, 14 a cast, on a random one of seven lanes from 82 m away, at 4 m/s, and they
-  explode on the first player within 5 m.** Basis: the lanes are the archive's 233 sightings (reference), 5 m is the
-  detection aura's circle (42652, derived), about eight stand 6.8 s into a cast (https://youtu.be/QKUUOZbeyQ0?t=557,
-  sped up); the speed, the count and the lane's draw are guesses. On veteran one takes twice the health of whoever has no
+- **Ondu's Blight Bombs: one every 650 ms, 24 a cast, on a random one of seven lanes from 82 m away, at 4 m/s,
+  and they explode on the first player within 5 m.** Basis: the lanes are the archive's 233 sightings (reference), 5 m is the
+  detection aura's circle (42652, derived), some 17 or 18 stand 11 to 13 s into a cast (https://youtu.be/r2ds448xDzY?t=1701),
+  the first explode about 14 s in (https://youtu.be/r2ds448xDzY?t=1703), and more still come 20 s in
+  (https://youtu.be/r2ds448xDzY?t=1709): the rate is worked out from that, the speed fits it; the count of 24 (the last
+  one 16 s in) and the lane's draw are guesses. On veteran one takes twice the health of whoever has no
   Blight Shield (row 159074, derived).
 - **Ondu's veteran totems: 5 s after a Creeping Blight one rises for 30 s, then the next at once** (WL33719 Life,
   33721 Fury, 34247 Resilience). Basis: reference (https://youtu.be/nH_xsLjS108?t=1078, https://youtu.be/5E-aCD8zy0k?t=2118,
