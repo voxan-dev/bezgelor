@@ -25506,7 +25506,7 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **Ondu's veteran totems: 5 s after a Creeping Blight one rises for 30 s, then the next at once** (WL33719 Life,
   33721 Fury, 34247 Resilience). Basis: reference (https://youtu.be/nH_xsLjS108?t=1078, https://youtu.be/5E-aCD8zy0k?t=2118,
   https://youtu.be/5E-aCD8zy0k?t=2261); none on normal (patch of 2015-09-29). Guesses: the order (random, never the same twice
-  running), and that a totem that is killed takes its buff with it.
+  running, also across a Creeping Blight), and that a totem that is killed takes its buff with it.
 - **Ondu's Plague Splatter is aimed at a random player, Ensnaring Rile at anyone but his target** (guess; alone with him,
   nobody gets it). Rile is a 45% snare for 30 s (63329, derived), which would end the kiting Blight Fury asks for, and the
   tank of a recorded run keeps ahead of him at full health after it (https://youtu.be/5E-aCD8zy0k?t=2290). Splatter's unit stays

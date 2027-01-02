@@ -205,7 +205,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
   @radiates 403_673
   @becomes %{fury: 382_512, resilience: 393_789}
 
-  @idle %{radiant: nil, blights: 0, due: false, blight: nil, blight_ended: nil, bombs: 0, totem: nil}
+  @idle %{radiant: nil, blights: 0, due: false, blight: nil, blight_ended: nil, bombs: 0, totem: nil, last_totem: nil}
 
   @impl true
   def on_load(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[], Map.merge(state(ctx), @idle)} end)
@@ -315,11 +315,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
     |> Encounter.chain(ctx, &due/1)
   end
 
-  def on_timer(:totem, previous, ctx) do
+  # (never the same twice running, a Creeping Blight between the two or not)
+  def on_timer(:totem, _data, ctx) do
     s = state(ctx)
 
     if s.phase != nil and s.blight == nil do
-      kind = Enum.random(List.delete(@kinds, previous))
+      kind = Enum.random(List.delete(@kinds, s.last_totem))
       {id, corner, buff} = @totems[kind]
 
       rises = [
@@ -328,7 +329,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
         {:timer, :totem_over, @totem_ms}
       ]
 
-      s = %{s | totem: kind}
+      s = %{s | totem: kind, last_totem: kind}
       Encounter.chain({rises ++ said(@becomes[kind]) ++ armor(ctx, s), s}, ctx, &phase(Atom.to_string(kind), &1))
     end
   end
@@ -342,7 +343,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
       s.phase == nil -> :ok
       # (during a Creeping Blight none follows: the next comes after it)
       s.blight -> {gone, left}
-      true -> {gone ++ armor(ctx, left), left} |> Encounter.chain(ctx, &on_timer(:totem, s.totem, &1))
+      true -> {gone ++ armor(ctx, left), left} |> Encounter.chain(ctx, &on_timer(:totem, nil, &1))
     end
   end
 

@@ -672,6 +672,20 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert script_errors(zone) == []
     end
 
+    test "veteran: the totem after the next Creeping Blight is another than the one before it" do
+      {zone, a, guid} = ondu_fight(@ondu_vet, [])
+      health_pct(zone, guid, a, 89)
+      assert eventually(fn -> state_of(zone, guid).blight == :cast end, 6_000)
+
+      Enum.reduce(1..12, nil, fn _, last ->
+        fire(zone, :blight_over)
+        fire(zone, :totem)
+        totem = state_of(zone, guid).totem
+        assert totem != nil and totem != last
+        totem
+      end)
+    end
+
     test "veteran: Ensnaring Rile slows somebody else than the one he runs after, and nobody when that one is alone" do
       for alone? <- [true, false] do
         {zone, a, guid} = ondu_fight(@ondu_vet, ["Ensnaring Rile"], first: 300, every: 500, auto_attack: false)
