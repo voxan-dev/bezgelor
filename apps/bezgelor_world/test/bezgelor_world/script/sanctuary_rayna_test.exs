@@ -245,6 +245,19 @@ defmodule BezgelorWorld.Script.SanctuaryRaynaTest do
     assert script_errors(zone) == []
   end
 
+  test "in a wave she does not give up a player who cannot hurt her and is out of her reach" do
+    zone = zone(@rayna_vet, 1, &only(&1, ["Molten Wave"], 20_000))
+    player = join(zone, 1, {-20.0, 0.0}, 100_000_000)
+    boss = spawn_unit(zone, @rayna_vet)
+    to_pct(zone, boss, player, 69)
+    assert eventually(fn -> phase(zone) == "m1" end, 1_000)
+    {x, y, z} = @at
+    Instance.player_moved(zone, player, {x - 125.0, y, z}, {0.0, 0.0, 0.0})
+    Process.sleep(12_000)
+    assert phase(zone) == "m1"
+    assert script_errors(zone) == []
+  end
+
   test "a wave sends six walls, 4 s apart, from the back of the room" do
     zone = zone(@rayna, 0, &only(&1, []))
     player = join(zone, 1, {-20.0, 40.0}, 100_000_000)

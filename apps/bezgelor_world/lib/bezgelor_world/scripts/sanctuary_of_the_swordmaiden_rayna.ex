@@ -123,6 +123,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Rayna do
     })
 
     [
+      # (no `cast_range`: standing still and not to be hurt, she would give up whom she cannot see for 10 s, and go home)
+      {:set_flags, :self, %{cast_range: nil}},
       say(:wave_start),
       {:timer, :rumble, @rumble_ms}
       | for({ms, n} <- Enum.with_index(@walls_ms), do: {:timer, {:wall, n}, ms, 0})
