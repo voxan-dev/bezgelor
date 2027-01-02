@@ -12723,26 +12723,26 @@
        "every_ms": 10000,
        "resume_ms": 5000,
        "jitter_ms": 300,
-       "target": "target",
+       "target": "random_player",
        "phases": [
         "fight",
         "life"
        ],
        "provenance": "reference",
-       "basis": "About 2 s after each Plague Splatter (https://youtu.be/5E-aCD8zy0k?t=2067, https://youtu.be/5E-aCD8zy0k?t=2077; reference); one line 6 m x 60 m, on veteran three (63384, https://youtu.be/5E-aCD8zy0k?t=2112), knockdown (derived)"
+       "basis": "About 2 s after each Plague Splatter (https://youtu.be/5E-aCD8zy0k?t=2067, https://youtu.be/5E-aCD8zy0k?t=2077; reference); one line 6 m x 60 m, on veteran three (63384, https://youtu.be/5E-aCD8zy0k?t=2112), knockdown (derived); at a random player: he turns from the tank to somebody else for it (https://youtu.be/5E-aCD8zy0k?t=2077, https://youtu.be/5E-aCD8zy0k?t=2212)"
       },
       {
        "name": "Plague Smash (resilient)",
        "spell4_id": 63384,
        "first_ms": 2000,
        "every_ms": 2500,
-       "target": "target",
+       "target": "random_player",
        "phases": [
         "resilience"
        ],
        "difficulty": "veteran",
        "provenance": "reference",
-       "basis": "\"The yellow buff now causes him to spam Plague Smash instead of Plague Splatter\" (https://wildstar.fandom.com/wiki/Patch_09/29/2015); one every 2.5 s or so (https://youtu.be/nH_xsLjS108?t=1078, https://youtu.be/5E-aCD8zy0k?t=2207)"
+       "basis": "\"The yellow buff now causes him to spam Plague Smash instead of Plague Splatter\" (https://wildstar.fandom.com/wiki/Patch_09/29/2015); one every 2.5 s or so (https://youtu.be/nH_xsLjS108?t=1078, https://youtu.be/5E-aCD8zy0k?t=2207); at a random player: he turns from the tank to somebody else for it (https://youtu.be/5E-aCD8zy0k?t=2077, https://youtu.be/5E-aCD8zy0k?t=2212)"
       },
       {
        "name": "Life Weave",

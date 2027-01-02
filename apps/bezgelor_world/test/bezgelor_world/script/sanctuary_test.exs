@@ -551,6 +551,21 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       end
     end
 
+    test "Plague Smash is for a random player: one behind him, whom he does not run after, is hit too" do
+      for {id, phase, name} <- [{@ondu, "fight", "Plague Smash"}, {@ondu_vet, "resilience", "Plague Smash (resilient)"}] do
+        {zone, a, guid} = ondu_fight(id, [name], first: 300, every: 1_700, auto_attack: false)
+        b = join(zone, id: 7_704, position: {4039.0, -773.21, -2560.41})
+        {:ok, _, _} = damage(zone, guid, b, 1)
+        {:ok, _, _} = damage(zone, guid, a, 50_000)
+        if phase != "fight", do: trigger(zone, "Ondu Lifeweaver", :on_signal, [:phase, phase])
+        before = player_health(zone, b)
+
+        aimed = fn -> for {_, c} when elem(c, 0) == :cast and elem(c, 2) in [42_420, 63_384] <- actions(zone), uniq: true, do: elem(c, 3) end
+        assert eventually(fn -> Enum.sort(aimed.()) == Enum.sort([a, b]) end, 30_000), "#{id}: #{inspect(aimed.())}"
+        assert eventually(fn -> player_health(zone, b) < before end, 30_000), "#{id}: the one behind him"
+      end
+    end
+
     test "at 90% he runs back and casts Creeping Blight: everyone pulled, one radiant, the rest rooted, nobody interrupts him, and he can be hurt" do
       {zone, a, guid} = ondu_fight(@ondu, [])
       b = join(zone, id: 7_702, position: {4029.0, -773.21, -2566.0})
