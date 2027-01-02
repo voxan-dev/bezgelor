@@ -14187,7 +14187,7 @@
     {
      "phase": 1,
      "rotation": [
-      "Flame Leash (40458) holds one player; then either Raging Lava (42059) five times, every 2 s while it burns, or Smoldering: a lava pool under 3 players (1 on normal)"
+      "Flame Leash (40458) holds one player every 20 s, and Raging Lava (42059) is thrown at them every 2 s while it does; Smoldering every 14 s: a lava pool under 3 players (1 on normal)"
      ]
     },
     {
@@ -15316,7 +15316,7 @@
    "sources": [],
    "script": {
     "provenance": "guess",
-    "basis": "Three veteran runs after free-to-play (https://youtu.be/nH_xsLjS108?t=574, https://youtu.be/GraHN30eqZ8?t=899, https://youtu.be/QKUUOZbeyQ0?t=329: reference) and one on Prime (https://youtu.be/r2ds448xDzY?t=1271) for thresholds, order and cadence; the Spell4 \"e486 - Rayna - ...\" rows and their SpellPhase delays, splines 16622 and 19299 (derived); the repeat of a round, which no run is long enough to show, and everything on normal beyond its own spell rows are guesses; health comes from the creature formula (final build)",
+    "basis": "Five veteran runs after free-to-play (https://youtu.be/nH_xsLjS108?t=574, https://youtu.be/GraHN30eqZ8?t=899, https://youtu.be/QKUUOZbeyQ0?t=329, https://youtu.be/pr6-p_lVSws?t=7, https://youtu.be/hDjkV07tGBU?t=31: reference) and one on Prime (https://youtu.be/r2ds448xDzY?t=1271) for thresholds, order and cadence; the Spell4 \"e486 - Rayna - ...\" rows and their SpellPhase delays, splines 16622 and 19299 (derived); normal after a run of June 2014 (https://youtu.be/C1xT_STOemE?t=5: reference) and the patch of 2015-09-29: the same fight with one pool, its leash as often as on veteran (guess); health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
@@ -15459,13 +15459,10 @@
       {
        "name": "Flame Leash",
        "spell4_id": null,
-       "first_ms": 6500,
+       "first_ms": 7000,
        "resume_ms": 5000,
-       "every_ms": {
-        "normal": 45000,
-        "veteran": 30000
-       },
-       "jitter_ms": 500,
+       "every_ms": 20000,
+       "jitter_ms": 1500,
        "target": "self",
        "actions": [
         {
@@ -15479,7 +15476,29 @@
         "p2"
        ],
        "provenance": "reference",
-       "basis": "6 to 7 s after the pull and 4 to 6 s after the first wave (https://youtu.be/nH_xsLjS108?t=581 and 631, https://youtu.be/GraHN30eqZ8?t=907 and 953, https://youtu.be/QKUUOZbeyQ0?t=336 and 378); the repeat is a guess (no phase lasts that long in the runs), longer on normal, where the patch of 2015-09-29 made it rarer. The script (`Rayna`) casts the round it begins: Raging Lava 42059 or Smoldering 42322 / 63319"
+       "basis": "6 to 9 s after the pull and 4 to 7 s after the first wave (https://youtu.be/nH_xsLjS108?t=581 and 631, https://youtu.be/GraHN30eqZ8?t=907 and 953, https://youtu.be/QKUUOZbeyQ0?t=336 and 378, https://youtu.be/hDjkV07tGBU?t=39 and 110), then every 20 s (https://youtu.be/hDjkV07tGBU?t=59, https://youtu.be/pr6-p_lVSws?t=90 and 110; 24 s from 22 to 46). On normal it came every 8 to 13 s in June 2014 (https://youtu.be/C1xT_STOemE?t=14, 27, 72 and 80); the patch of 2015-09-29 made it less frequent there, to what is not said: as on veteran is a guess. The script (`Rayna`) throws the Raging Lava 42059 that goes with it"
+      },
+      {
+       "name": "Smoldering",
+       "spell4_id": null,
+       "first_ms": 7000,
+       "resume_ms": 15000,
+       "every_ms": 14000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "actions": [
+        {
+         "signal": "self",
+         "name": "smoldering",
+         "data": {}
+        }
+       ],
+       "phases": [
+        "1",
+        "p2"
+       ],
+       "provenance": "reference",
+       "basis": "Her lines and the debuff 5 to 7 s after the pull, then every 14 s (https://youtu.be/pr6-p_lVSws?t=14, 28 and 43; pools at 19, 33 and 47), in the second phase after the leash's lava (https://youtu.be/pr6-p_lVSws?t=100 and 120); on normal before the first leash too (https://youtu.be/C1xT_STOemE?t=13); to about 3 s. Due amid the lava, it waits for its end (script)"
       },
       {
        "name": "Molten Wave",

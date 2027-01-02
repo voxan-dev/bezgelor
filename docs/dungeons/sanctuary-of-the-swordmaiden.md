@@ -347,13 +347,16 @@ As built, from five runs after free-to-play ([A](https://youtu.be/4IhmjnZMPHM?t=
 
 - 28733 / 28732 (derived). She cannot be interrupted: override property 44 is -1 on both (derived; the lock in her target
   frame, [Prime](https://youtu.be/r2ds448xDzY?t=1286)). [W]'s interrupt armor of 2 is older.
-- Order and times from three veteran runs after free-to-play (reference): [A](https://youtu.be/nH_xsLjS108?t=574),
-  [B](https://youtu.be/GraHN30eqZ8?t=899), [C](https://youtu.be/QKUUOZbeyQ0?t=329).
+- Order and times from five veteran runs after free-to-play (reference): [A](https://youtu.be/nH_xsLjS108?t=574),
+  [B](https://youtu.be/GraHN30eqZ8?t=899), [C](https://youtu.be/QKUUOZbeyQ0?t=329), and two long ones,
+  [G](https://youtu.be/pr6-p_lVSws?t=7) and [H](https://youtu.be/hDjkV07tGBU?t=31). Normal is the same with one pool
+  ([June 2014](https://youtu.be/C1xT_STOemE?t=5)).
 - Before the pull columns of fire (54633) burn round her and she throws lava at them ([A](https://youtu.be/nH_xsLjS108?t=560)).
-- A round, 6 s after the pull and 5 s after the first wave: **Flame Leash** (unit 40458 where the player stands, tether
-  42087 of 10 m, fire 42091 of 5 m; destroy it to be free), then either **Raging Lava** (42059) five times, every 2 s
-  while it burns ([Prime](https://youtu.be/r2ds448xDzY?t=1278)), or **Smoldering** (42322 on 1 player, 63319 on 3 on
-  veteran; [B](https://youtu.be/GraHN30eqZ8?t=908)), which leaves a Lava Pool (40943) under each.
+- **Flame Leash** about 7 s after the pull and 5 s after the first wave, then every 20 s ([H](https://youtu.be/hDjkV07tGBU?t=39)
+  at 39 and 59): a unit (40458) where the player stands, tether 42087 of 10 m, fire 42091 of 5 m; destroy it to be free.
+  While it holds them **Raging Lava** (42059) every 2 s, five times at most ([Prime](https://youtu.be/r2ds448xDzY?t=1278)).
+- **Smoldering** (42322 on 1 player, 63319 on 3 on veteran) about 7 s after the pull, then every 14 s, never amid the lava
+  ([G](https://youtu.be/pr6-p_lVSws?t=14) at 14, 28 and 43): a Lava Pool (40943) stays under each.
 - **Molten Wave** at 70% (42184) and 40% (42236), once the round under way is over
   ([Prime](https://youtu.be/r2ds448xDzY?t=1281): 70% at 21:21, the wave at 21:28), 32 s, she cannot be hurt: the Flame Geysers (42349, 42125) leave
   everyone about a tenth of their health; from 5 s on six walls (mover 40769 on spline 16622) cross the room from the

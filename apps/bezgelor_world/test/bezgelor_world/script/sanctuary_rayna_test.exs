@@ -160,16 +160,16 @@ defmodule BezgelorWorld.Script.SanctuaryRaynaTest do
     assert script_errors(zone) == []
   end
 
-  # A round, begun by hand, that goes on as `kind` (it is drawn: again until it does).
-  defp round_of(kind) do
+  # A round, begun by hand.
+  defp round_begun do
     zone = zone(@rayna_vet, 1, &only(&1, []))
     player = join(zone, 1, {12.0, 0.0}, 100_000_000)
     boss = spawn_unit(zone, @rayna_vet)
     {:ok, :damaged, _} = damage(zone, boss, player, 1)
     trigger(zone, "Rayna Darkspeaker", :on_signal, ["leash", nil])
     begun = System.monotonic_time(:millisecond)
-    came = eventually(fn -> cond do 42_059 in casts(zone) -> :lava; 63_319 in casts(zone) -> :smoldering; true -> nil end end, 3_000)
-    if came == kind, do: {zone, boss, player, begun}, else: round_of(kind)
+    assert eventually(fn -> 42_059 in casts(zone) end, 3_000), "lava at the leashed player"
+    {zone, boss, player, begun}
   end
 
   defp wave_after(zone, begun) do
@@ -177,29 +177,40 @@ defmodule BezgelorWorld.Script.SanctuaryRaynaTest do
     System.monotonic_time(:millisecond) - begun
   end
 
-  test "a wave that falls due in a round waits for its end: the leash's 11 s, or the pools; the first wave comes first" do
-    {zone, boss, player, begun} = round_of(:lava)
+  defp lavas(zone), do: Enum.count(casts(zone), &(&1 == 42_059))
+
+  test "a wave that falls due in a round waits for its end, 11 s after the leash; the first wave comes first" do
+    {zone, boss, player, begun} = round_begun()
     to_pct(zone, boss, player, 35)
     assert_in_delta wave_after(zone, begun), 11_000, 500
-    assert Enum.count(casts(zone), &(&1 == 42_059)) == 5
-    refute 63_319 in casts(zone)
+    assert lavas(zone) == 5
     assert script_errors(zone) == []
+  end
 
-    {zone, boss, player, begun} = round_of(:smoldering)
-    to_pct(zone, boss, player, 60)
-    assert_in_delta wave_after(zone, begun), 7_500, 500
-    refute 42_059 in casts(zone)
+  test "Smoldering that falls due amid the lava comes once the round is over" do
+    {zone, _boss, _player, begun} = round_begun()
+    trigger(zone, "Rayna Darkspeaker", :on_signal, ["smoldering", nil])
+    assert eventually(fn -> 63_319 in casts(zone) end, 14_000)
+    assert_in_delta System.monotonic_time(:millisecond) - begun, 11_000, 500
+    assert lavas(zone) == 5
     assert script_errors(zone) == []
   end
 
   test "a leash destroyed ends the lava, and the wave that is due comes" do
-    {zone, boss, player, begun} = round_of(:lava)
+    {zone, boss, player, begun} = round_begun()
     to_pct(zone, boss, player, 60)
     [leash] = units(zone, @leash)
     assert {:ok, _, _} = damage(zone, leash.entity.guid, player, 100_000_000)
     assert wave_after(zone, begun) < 5_000
-    assert Enum.count(casts(zone), &(&1 == 42_059)) <= 2
+    assert lavas(zone) <= 2
     assert script_errors(zone) == []
+  end
+
+  test "a leash every 20 s and Smoldering every 14 s, on both difficulties" do
+    for id <- [@rayna, @rayna_vet] do
+      every = for a <- spec_for(id).abilities, "1" in a.phases, a.name in ["Flame Leash", "Smoldering"], do: {a.name, a.every_ms}
+      assert Enum.sort(every) == [{"Flame Leash", 20_000}, {"Smoldering", 14_000}]
+    end
   end
 
   test "she cannot be interrupted" do

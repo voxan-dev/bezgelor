@@ -4,15 +4,20 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Rayna do
 
   ## Evidence
 
-  Three veteran runs after free-to-play, second by second (reference): https://youtu.be/nH_xsLjS108?t=574 (pull),
-  https://youtu.be/GraHN30eqZ8?t=899 and https://youtu.be/QKUUOZbeyQ0?t=329, and one on Prime
-  (https://youtu.be/r2ds448xDzY?t=1271). The client's tables name every spell "e486 - Rayna - ..." and time what a cast
+  Five veteran runs after free-to-play, second by second (reference): https://youtu.be/nH_xsLjS108?t=574 (pull),
+  https://youtu.be/GraHN30eqZ8?t=899, https://youtu.be/QKUUOZbeyQ0?t=329, and two long ones that show what repeats,
+  https://youtu.be/pr6-p_lVSws?t=7 and https://youtu.be/hDjkV07tGBU?t=31; one on Prime
+  (https://youtu.be/r2ds448xDzY?t=1271); on normal, where there is none after it, one of June 2014
+  (https://youtu.be/C1xT_STOemE?t=5). The client's tables name every spell "e486 - Rayna - ..." and time what a cast
   does (SpellPhase, derived).
 
-    * **A round** (phases `1` and `p2`): a Flame Leash, then one of two: Raging Lava every 2 s, 5 times, while the leash
-      holds (https://youtu.be/r2ds448xDzY?t=1278, https://youtu.be/nH_xsLjS108?t=583), or Smoldering
-      (https://youtu.be/GraHN30eqZ8?t=908 and 955, where the leash burns and no lava comes). No round shows both. That a
-      destroyed leash ends the lava, and even odds between the two, are guesses.
+    * **A round** (phases `1` and `p2`): a Flame Leash every 20 s, and while it holds its player Raging Lava at them every
+      2 s, 5 times at most (https://youtu.be/r2ds448xDzY?t=1278, https://youtu.be/nH_xsLjS108?t=583). The leash destroyed,
+      the lava ends (https://youtu.be/hDjkV07tGBU?t=39: two casts, the fire out at 44; https://youtu.be/pr6-p_lVSws?t=22).
+      That it ends for a player who frees themselves too is a guess: at https://youtu.be/GraHN30eqZ8?t=908 and 955 the
+      leash burns on and no lava comes.
+    * **Smoldering** has its own clock, every 14 s (https://youtu.be/pr6-p_lVSws?t=28 and 43); what falls due amid the
+      lava comes right after it (https://youtu.be/pr6-p_lVSws?t=100 and 120).
     * **The round first**: a wave that is due waits until the round is over. On Prime her health passed 70% at
       https://youtu.be/r2ds448xDzY?t=1281, amid the lava, and the wave came at 1288, 11 s after the leash; in the
       veteran runs no wave comes sooner than 8 s after one.
@@ -45,10 +50,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Rayna do
   @lava_first_ms 1_500
   @lava_every_ms 2_000
   @lava_casts 5
-  # The round is over as the leash burns out, or a second after Smoldering's pools have come.
+  # The round is over as the leash burns out.
   @lava_round_ms 11_000
-  @smoldering_ms 1_500
-  @pools_out_ms 1_000
   @pool 40_943
   @mover 40_769
   @smoldering %{0 => {42_322, 1, 4_000}, 1 => {63_319, 3, 5_000}}
@@ -60,7 +63,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Rayna do
   @walls_ms for n <- 0..5, do: @rumble_ms + n * 4_000
   @burndown_wall_ms %{"normal" => 1_500, "veteran" => 1_000}
 
-  # Her lines (LocalizedText in the order of the table, heard in the runs above; which belongs to a wave's start is a guess)
+  # Her lines (LocalizedText in the order of the table, heard in the runs above, in chat at https://youtu.be/pr6-p_lVSws?t=66)
   @says %{
     leash: 560_302..560_306,
     smoldering: 560_307..560_311,
@@ -103,7 +106,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Rayna do
            {:timer, :tie, 50, guid},
            panel(@leash_text),
            say(:leash)
-         ] ++ then_comes(Enum.random([:lava, :smoldering]), guid, ctx),
+         ] ++ lava(guid),
          Map.put(state(ctx), :in_round, true)}
 
       [] ->
@@ -111,7 +114,11 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Rayna do
     end
   end
 
-  def on_signal("smoldering", _data, ctx), do: smolder(ctx)
+  # (due amid the lava, it waits for the round's end)
+  def on_signal("smoldering", _data, ctx) do
+    s = state(ctx)
+    if Map.get(s, :in_round, false), do: {[], Map.put(s, :smoldering_due, true)}, else: smolder(ctx)
+  end
 
   # A Molten Wave's cast has begun. Its walls all come from one side: both waves send the same signal (13702).
   def on_signal("wave", _data, _ctx) do
@@ -169,11 +176,12 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Rayna do
     end
   end
 
-  # (a leash destroyed has no one to throw at any more: the round is over)
+  # (a leash destroyed, or its player free of it: no one to throw at any more, the round is over)
   def on_timer({:leash_lava, _n}, player, ctx) do
     with true <- state(ctx).phase in @rounds,
          true <- Enum.any?(Context.spawned(ctx, :leash), &match?(%{alive?: true}, Context.creature(ctx, &1))),
-         %{alive?: true} <- Context.player(ctx, player) do
+         %{alive?: true} <- Context.player(ctx, player),
+         true <- Context.has_aura?(ctx, player, @leash_spell) do
       [{:cast, :self, @lava, player}]
     else
       _ -> round_over(ctx)
@@ -184,9 +192,6 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Rayna do
 
   def on_timer(:rumble, _data, _ctx), do: [panel(@rumble_text)]
   def on_timer({:wall, _n}, side, ctx), do: wall(side, ctx)
-
-  def on_timer(:smoldering, _data, ctx),
-    do: if(state(ctx).phase in @rounds, do: smolder(ctx), else: :ok)
 
   # The debuff has run out: a pool where its player stands, unless a wave has begun (its geysers took the debuff).
   def on_timer({:pool, player}, _data, ctx) do
@@ -239,25 +244,28 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Rayna do
       {:remove_aura, :players, @leash_spell}
     ]
 
-  defp then_comes(:lava, player, _ctx) do
+  defp lava(player) do
     for(
       n <- 0..(@lava_casts - 1),
       do: {:timer, {:leash_lava, n}, @lava_first_ms + n * @lava_every_ms, player}
     ) ++ [{:timer, :round_over, @lava_round_ms}]
   end
 
-  defp then_comes(:smoldering, _player, ctx) do
-    {_spell, _count, ms} = smoldering(ctx)
-    [{:timer, :smoldering, @smoldering_ms}, {:timer, :round_over, @smoldering_ms + ms + @pools_out_ms}]
-  end
-
-  # The wave her health has called for meanwhile begins now.
+  # The wave her health has called for meanwhile begins now, or else the Smoldering that has fallen due.
   defp round_over(ctx) do
     s = state(ctx)
-    due = if Map.get(s, :in_round, false), do: wave_due(ctx)
+    in_round? = Map.get(s, :in_round, false)
+    due = if in_round?, do: wave_due(ctx)
+
+    next =
+      cond do
+        due -> [{:timer, {:enter_phase, due}, 0}]
+        in_round? and Map.get(s, :smoldering_due, false) and s.phase in @rounds -> smolder(ctx)
+        true -> []
+      end
 
     {[{:cancel_timer, :round_over} | for(n <- 0..(@lava_casts - 1), do: {:cancel_timer, {:leash_lava, n}})] ++
-       if(due, do: [{:timer, {:enter_phase, due}, 0}], else: []), Map.put(s, :in_round, false)}
+       next, Map.merge(s, %{in_round: false, smoldering_due: false})}
   end
 
   # The next wave, if her health has reached its threshold.
@@ -301,7 +309,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Rayna do
 
     case pick(ctx, count) do
       [] ->
-        :ok
+        []
 
       players ->
         [

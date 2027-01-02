@@ -25515,19 +25515,22 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
 - **A creature's cast gives players an absorb only when its script asks for it** (`{:apply_aura, ..., absorb: true}`:
   Ondu's Blight Shield, 500,000, row 98172, derived). Opt-in: every other creature's Absorption stays as it was. Where:
   `Spell.SupportEffects` (`grant_absorb`). Status: designed.
-- **Rayna Darkspeaker as three veteran runs after free-to-play and one on Prime show her**: a round of Flame Leash,
-  then five Raging Lavas or Smoldering; Molten Waves at 70% and 40%, once the round under way is over (one 32 s cast each,
-  she cannot be hurt); no interrupt (derived: override property 44 = -1); the burndown from the end of the
-  second wave, a wall every 11 s. Basis: reference for thresholds, order and cadence (https://youtu.be/nH_xsLjS108?t=593,
-  https://youtu.be/QKUUOZbeyQ0?t=347, https://youtu.be/QKUUOZbeyQ0?t=393, https://youtu.be/GraHN30eqZ8?t=1000, https://youtu.be/r2ds448xDzY?t=1281);
-  derived for what a cast does and when (SpellPhase of 42184 / 42236: geysers at 0 s, a wall every 4 s from 5 s to
-  25 s), the mover 40769, its two splines 16622 and 19299 and the wall variants with their green strips. Guesses:
-  even odds between lava and Smoldering (eight rounds seen: six with lava, two with Smoldering),
-  that a destroyed leash ends the lava, a round's repeat after 45 s (30 s
-  on veteran; no phase of the runs is that long), whom she aims at, 9 m/s for a wall (about 1 m/s exact), which of the
-  room's four ends belongs to which signal of the veteran burndown (the back of the room for the first), which line goes
-  with a wave's start, the six columns of fire 13 m round her before the pull, and everything on normal beyond its own
-  spell rows: no run of it after free-to-play was found. Where: the encounter `rayna`,
+- **Rayna Darkspeaker as five veteran runs after free-to-play and one on Prime show her**: a Flame Leash every 20 s with up
+  to five Raging Lavas while it holds its player, Smoldering every 14 s on a clock of its own (due amid the lava, it waits
+  for its end); Molten Waves at 70% and 40%, once the leash's round is over (one 32 s cast each, she cannot be hurt); no
+  interrupt (derived: override property 44 = -1); the burndown from the end of the second wave, a wall every 11 s, no leash.
+  Basis: reference for thresholds, order and cadence (https://youtu.be/nH_xsLjS108?t=593,
+  https://youtu.be/QKUUOZbeyQ0?t=347, https://youtu.be/QKUUOZbeyQ0?t=393, https://youtu.be/GraHN30eqZ8?t=1000,
+  https://youtu.be/r2ds448xDzY?t=1281; the leash's 20 s https://youtu.be/hDjkV07tGBU?t=39 and 59,
+  https://youtu.be/pr6-p_lVSws?t=90 and 110; Smoldering's 14 s https://youtu.be/pr6-p_lVSws?t=14, 28 and 43; a destroyed leash
+  ends the lava https://youtu.be/hDjkV07tGBU?t=44); derived for what a cast does and when (SpellPhase of 42184 / 42236:
+  geysers at 0 s, a wall every 4 s from 5 s to 25 s), the mover 40769, its two splines 16622 and 19299 and the wall variants
+  with their green strips. **Normal** is the same fight with one pool: so a run of June 2014 shows it
+  (https://youtu.be/C1xT_STOemE?t=5), no leash in its burndown either; none after free-to-play was found. Guesses: normal's
+  leash as often as veteran's (it came every 8 to 13 s in 2014, and the patch of 2015-09-29 only says "less frequently"),
+  that a player who breaks free of the leash ends the lava, whom she aims at, 9 m/s for a wall (about 1 m/s exact), which
+  of the room's four ends belongs to which signal of the veteran burndown (the back of the room for the first), and the six
+  columns of fire 13 m round her before the pull. Where: the encounter `rayna`,
   `Scripts.SanctuaryOfTheSwordmaiden.Rayna`, `FlameLeash`, `LavaPool`, `MoltenWave`. Status: designed.
 - **The areas of Rayna's fire walls are read as full widths** (TelegraphDamage 7681, 7682 and 7684 to 7691, shape 2):
   so read they meet edge to edge and leave one gap of 14 m round the green strip; as half widths, which the server

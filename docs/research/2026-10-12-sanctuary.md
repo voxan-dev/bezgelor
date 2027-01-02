@@ -25,7 +25,7 @@ checklist below are brought up to it, the rest is the first pass.
 | Deadringer Shallaos | 2 | the shrine places, chime roaming and the Phonic Concordance pull are guesses/not built; no hard numbers for health |
 | Ondu Lifeweaver | 2 | the bombs' role and the totem pedestal places are ours; Blighted Ground is the Splatter clover |
 | Moldwood Overlord Skash | 2 | Tentacle Wrath's infinite armor is not modelled (one armor value); the veteran Revolver's use is a guess |
-| Rayna Darkspeaker | 2 | everything on normal beyond its spell rows, a round's repeat and the sides of the veteran burndown are guesses; 1503 (Totem of Flame) fails when the totems' Righteous Fire (43610) hits a player before Rayna is down |
+| Rayna Darkspeaker | 2 | how often the leash comes on normal and the sides of the veteran burndown are guesses; 1503 (Totem of Flame) fails when the totems' Righteous Fire (43610) hits a player before Rayna is down |
 | Spiritmother Selene | 2 | thresholds, durations and her armor are guesses; the light zones are 2 moving circles, Blackout is cast around her |
 | Seven minibosses (Torian, Khalee, Dareia, Moldjaw, Guardian, Demon, Ravager) | 2 | Blade Dance's blade auras, the Demon's summon (c32199) and Khalee's Tainted Radiance armor are not modelled |
 | The Spiritual Revival (event 202) | 2 | wave places, the 50 s limit of a wave and the Echo's damage are guesses |
