@@ -12769,13 +12769,13 @@
        "first_ms": 5000,
        "every_ms": 16000,
        "jitter_ms": 500,
-       "target": "target",
+       "target": "random_other",
        "phases": [
         "fury"
        ],
        "difficulty": "veteran",
        "provenance": "reference",
-       "basis": "Twice in the 30 s of a Totem of Fury, some 16 s apart (https://youtu.be/5E-aCD8zy0k?t=2266, https://youtu.be/5E-aCD8zy0k?t=2282); the spell is \"Fury Debuff - Snare\", 30 s (derived); that it is aimed at his target is a guess"
+       "basis": "Twice in the 30 s of a Totem of Fury, some 16 s apart (https://youtu.be/5E-aCD8zy0k?t=2266, https://youtu.be/5E-aCD8zy0k?t=2282); the spell is \"Fury Debuff - Snare\", 30 s (derived); that it is aimed at anyone but his target is a guess: a 45% snare for 30 s would end the kiting, and the tank of that run keeps ahead of him at full health after both casts (https://youtu.be/5E-aCD8zy0k?t=2290)"
       }
      ],
      "enrage": {

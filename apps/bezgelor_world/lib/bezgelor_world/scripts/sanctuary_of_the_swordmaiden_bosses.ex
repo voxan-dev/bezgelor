@@ -148,7 +148,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
 
     * `life` (56813): Life Weave (42828, 5 s, heals 25%), to be interrupted;
     * `fury` (56815): Blight Fury (42827, slow at first and twice the damage), nothing but swings and
-      Ensnaring Rile (63329);
+      Ensnaring Rile (63329), which slows somebody other than the one he runs after;
     * `resilience` (56814): Vitara's Resilience (42829, no interrupt), Plague Smash after Plague Smash.
 
   A totem that is killed takes what it gave with it (script OnduTotem sends `totem_down`). Normal has none:
@@ -179,6 +179,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
   @gap_ms 3_000
   @retry_ms 250
   @run_speed 10.0
+  @rile 63_329
   @reach 100.0
   @cast_ms 25_000
   @pull_ms 1_000
@@ -342,6 +343,14 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
       # (during a Creeping Blight none follows: the next comes after it)
       s.blight -> {gone, left}
       true -> {gone ++ armor(ctx, left), left} |> Encounter.chain(ctx, &on_timer(:totem, s.totem, &1))
+    end
+  end
+
+  # Ensnaring Rile is for anyone but the one who runs from him: alone with him, nobody gets it.
+  def on_timer({:ability, index} = timer, data, ctx) do
+    case Enum.at(args(ctx).abilities, index) do
+      %{spell4_id: @rile} = rile -> if length(group(ctx) || []) > 1, do: super(timer, data, ctx), else: [{:timer, timer, rile.every_ms}]
+      _ -> super(timer, data, ctx)
     end
   end
 

@@ -672,6 +672,26 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert script_errors(zone) == []
     end
 
+    test "veteran: Ensnaring Rile slows somebody else than the one he runs after, and nobody when that one is alone" do
+      for alone? <- [true, false] do
+        {zone, a, guid} = ondu_fight(@ondu_vet, ["Ensnaring Rile"], first: 300, every: 500, auto_attack: false)
+        b = unless alone?, do: join(zone, id: 7_703, position: {4029.0, -773.21, -2566.0})
+        if b, do: {:ok, _, _} = damage(zone, guid, b, 1)
+        {:ok, _, _} = damage(zone, guid, a, 50_000)
+        trigger(zone, "Ondu Lifeweaver", :on_signal, [:phase, "fury"])
+        rile = fn -> for {_, c} when elem(c, 0) == :cast and elem(c, 2) == 63_329 <- actions(zone), do: elem(c, 3) end
+
+        if alone? do
+          Process.sleep(2_000)
+          assert rile.() == []
+          assert state_of(zone, guid).phase == "fury"
+        else
+          assert eventually(fn -> rile.() != [] end, 4_000), "Ensnaring Rile"
+          assert Enum.uniq(rile.()) == [b]
+        end
+      end
+    end
+
     test "veteran: what he does while a totem stands: the heal, the snare and swings, Smash after Smash" do
       in_phase = fn phase -> for a <- spec_for(@ondu_vet).abilities, phase in a.phases, do: a.name end
       assert in_phase.("fight") == ["Plague Splatter", "Plague Smash"]
