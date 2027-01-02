@@ -45,7 +45,16 @@ defmodule BezgelorCore.Telegraph do
   # nobody could survive the wave (derived). Other spells of several squares side by side look the same (Tugga's Magma
   # Totem 36005, Logic's Destructible Prison 51745); the rest keep NexusForever's half sizes until each is checked
   # (designed, opt-in).
-  @full_size_squares [7681, 7682, 7684, 7685, 7686, 7687, 7688, 7689, 7690, 7691]
+  #   3393: Ondu Lifeweaver's Plague Smash (42420, normal), 6 x 60 placed 33.5 m ahead of him: read as full sizes it runs
+  #   from 3.5 m to 63.5 m before him, as the client draws it; read as half sizes it began 26.5 m behind his back and was
+  #   twice as wide as drawn (a community tester's client, derived).
+  @full_size_squares [3393, 7681, 7682, 7684, 7685, 7686, 7687, 7688, 7689, 7690, 7691]
+
+  # Rectangle rows (shape 7) whose param00 is the full width (their length is measured from where they are placed).
+  #   9514 to 9516: the three lines of Ondu's veteran Plague Smash (63384), 6 x 60 like the normal one (derived: three
+  #   bars 3 wide and 4.5 m apart, Proto Hazard's 4467 to 4469, fill their 12 m field to the edge only as full widths).
+  #   The rest keep NexusForever's half width until each is checked (designed, opt-in).
+  @full_width_rectangles [9514, 9515, 9516]
 
   defstruct [:telegraph_damage, :position, :yaw, caster_hit_radius: 0.0, caster_is_player: true]
 
@@ -229,7 +238,7 @@ defmodule BezgelorCore.Telegraph do
   defp inside_box?(t, shape, {_px, py, _pz} = position, hit_radius) do
     td = t.telegraph_damage
     scale = if Map.get(td, :id) in @full_size_squares, do: 0.5, else: 1.0
-    width = param(td, :param00) * scale
+    width = param(td, :param00) * if(Map.get(td, :id) in @full_width_rectangles, do: 0.5, else: scale)
     height = param(td, :param01)
     length = param(td, :param02) * scale
     {_tx, ty, _tz} = t.position

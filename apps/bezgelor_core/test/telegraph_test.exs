@@ -210,4 +210,32 @@ defmodule BezgelorCore.TelegraphTest do
       end
     end
   end
+
+  describe "Ondu's Plague Smash is as wide as the client draws it" do
+    @smash %{id: 3393, damageShapeEnum: 2, param00: 6.0, param01: 10.0, param02: 60.0, zPositionOffset: 33.5}
+
+    test "normal: 6 m wide, from 3.5 m before him, nothing behind him" do
+      # (a cast of a community tester's run: at 6 m from the middle the player was hit)
+      ondu = {4040.21, -773.20, -2548.29}
+      t = Telegraph.new(@smash, ondu, 3.03, caster_is_player: false)
+      refute Telegraph.inside?(t, {4045.71, -773.20, -2542.47}, 1.0)
+
+      t = Telegraph.new(@smash, {0.0, 0.0, 0.0}, 0.0, caster_is_player: false)
+      for {x, z, hit?} <- [{0.0, -10.0, true}, {2.9, -10.0, true}, {-2.9, -62.0, true}, {3.7, -10.0, false}, {-3.7, -10.0, false}, {0.0, -2.5, false}, {0.0, 10.0, false}, {0.0, -65.0, false}],
+          do: assert(Telegraph.inside?(t, {x, 0.0, z}, 1.0) == hit?, "#{x}, #{z}")
+    end
+
+    test "veteran: three lines of the same width" do
+      for {id, offset, degrees} <- [{9514, 0.0, 0.0}, {9515, 5.0, 60.0}, {9516, 5.0, 300.0}] do
+        td = %{id: id, damageShapeEnum: 7, param00: 6.0, param01: 20.0, param02: 60.0, zPositionOffset: offset, rotationDegrees: degrees}
+        t = Telegraph.new(td, {0.0, 0.0, 0.0}, 0.0, caster_is_player: false)
+        {x0, _, z0} = t.position
+        at = fn along, across -> {x0 - along * :math.sin(t.yaw) - across * :math.cos(t.yaw), 0.0, z0 - along * :math.cos(t.yaw) + across * :math.sin(t.yaw)} end
+        for side <- [-1, 1] do
+          assert Telegraph.inside?(t, at.(30.0, side * 2.9), 1.0)
+          refute Telegraph.inside?(t, at.(30.0, side * 3.7), 1.0)
+        end
+      end
+    end
+  end
 end

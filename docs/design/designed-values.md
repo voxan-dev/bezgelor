@@ -25507,7 +25507,9 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   33721 Fury, 34247 Resilience). Basis: reference (https://youtu.be/nH_xsLjS108?t=1078, https://youtu.be/5E-aCD8zy0k?t=2118,
   https://youtu.be/5E-aCD8zy0k?t=2261); none on normal (patch of 2015-09-29). Guesses: the order (random, never the same twice
   running), and that a totem that is killed takes its buff with it.
-- **Ondu's Plague Splatter is aimed at a random player and Ensnaring Rile at his target** (guess). Splatter's unit stays
+- **Ondu's Plague Splatter is aimed at a random player, Ensnaring Rile at anyone but his target** (guess; alone with him,
+  nobody gets it). Rile is a 45% snare for 30 s (63329, derived), which would end the kiting Blight Fury asks for, and the
+  tank of a recorded run keeps ahead of him at full health after it (https://youtu.be/5E-aCD8zy0k?t=2290). Splatter's unit stays
   13.5 s, so that its field burns its 10 s (43316, derived); it takes his difficulty and offensive stats
   (`helpers_inherit`), without which normal's field, gated by difficulty, never started.
 - **A creature's cast gives players an absorb only when its script asks for it** (`{:apply_aura, ..., absorb: true}`:
@@ -25531,6 +25533,11 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   so read they meet edge to edge and leave one gap of 14 m round the green strip; as half widths, which the server
   reads for every other square, they cover it. Basis: derived. Where: `BezgelorCore.Telegraph` `@full_size_squares`.
   Status: opt-in; Tugga's Magma Totem 36005 and Logic's Destructible Prison 51745 point the same way and wait for a check.
+- **Ondu's Plague Smash is 6 m wide, not 12** (TelegraphDamage 3393, shape 2, full sizes; 9514 to 9516, shape 7, full
+  widths). Basis: derived: 3393 is 60 m long and placed 33.5 m ahead, so as full sizes it begins 3.5 m before him, where
+  the client draws it (a community tester's client); players 5 to 6 m beside its middle were hit though they stood
+  outside it. The veteran's three lines have the same 6 x 60. Where: `BezgelorCore.Telegraph` `@full_size_squares`,
+  `@full_width_rectangles`. Status: opt-in.
 - **The geysers' two damage rows ask for the player's health** (prerequisites 22677 and 22678: type 80, at least 5000
   points, and 40, at least 25%): 12.5% a hit above, a small hit below, so 13 hits leave about a tenth. Basis: derived
   that type 80 is health in points (its values, its pairing with type 40). Where: `Spell.Prerequisite`
