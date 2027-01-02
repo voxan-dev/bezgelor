@@ -560,6 +560,17 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert script_errors(zone) == []
     end
 
+    test "he goes on with a Creeping Blight while the radiant player is out at the bombs, 70 m away, hitting nothing for 12 s" do
+      {zone, a, guid} = ondu_fight(@ondu, ["Plague Smash"])
+      health_pct(zone, guid, a, 89)
+      assert eventually(fn -> state_of(zone, guid).radiant == a end, 9_000)
+
+      Instance.player_moved(zone, a, {4075.1, -773.21, -2543.69}, {0.0, 0.0, 0.0})
+      Process.sleep(12_000)
+      assert state_of(zone, guid).blight == :cast
+      assert Instance.get_creature(zone, guid).ai.state == :combat
+    end
+
     test "each of 90, 60 and 30% brings one; two passed at once follow one another" do
       {zone, a, guid} = ondu_fight(@ondu, [])
       health_pct(zone, guid, a, 55)

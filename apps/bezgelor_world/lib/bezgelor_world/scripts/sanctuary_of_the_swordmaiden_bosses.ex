@@ -375,7 +375,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
     # (held as in a cast, so that he runs there and not after his target)
     {[
        {:cancel_timer, :totem},
-       {:set_flags, :self, %{stationary: true}},
+       # (no `cast_range`: standing still, he would give up the radiant player who is out at the bombs, and go home)
+       {:set_flags, :self, %{stationary: true, cast_range: nil}},
        {:auto_attack, :self, false},
        {:hold, :self, ms + 200},
        {:move_to, :self, @totem_spot, @run_speed},
