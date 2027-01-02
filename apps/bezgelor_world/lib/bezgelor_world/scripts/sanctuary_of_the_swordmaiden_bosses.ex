@@ -180,6 +180,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
   @retry_ms 250
   @run_speed 10.0
   @rile 63_329
+  @smash_after_ms 2_000
   @reach 100.0
   @cast_ms 25_000
   @pull_ms 1_000
@@ -205,7 +206,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
   @radiates 403_673
   @becomes %{fury: 382_512, resilience: 393_789}
 
-  @idle %{radiant: nil, blights: 0, due: false, blight: nil, blight_ended: nil, bombs: 0, totem: nil, last_totem: nil}
+  @idle %{radiant: nil, blights: 0, due: false, blight: nil, blight_ended: nil, bombs: 0, totem: nil, last_totem: nil, smash: false}
 
   @impl true
   def on_load(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[], Map.merge(state(ctx), @idle)} end)
@@ -329,7 +330,8 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
         {:timer, :totem_over, @totem_ms}
       ]
 
-      s = %{s | totem: kind, last_totem: kind}
+      # (a Smash still owed goes on with a Totem of Life alone: the others stop Splatter and Smash)
+      s = %{s | totem: kind, last_totem: kind, smash: s.smash and kind == :life}
       Encounter.chain({rises ++ said(@becomes[kind]) ++ armor(ctx, s), s}, ctx, &phase(Atom.to_string(kind), &1))
     end
   end
@@ -350,8 +352,23 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
   # Ensnaring Rile is for anyone but the one who runs from him: alone with him, nobody gets it.
   def on_timer({:ability, index} = timer, data, ctx) do
     case Enum.at(args(ctx).abilities, index) do
-      %{spell4_id: @rile} = rile -> if length(group(ctx) || []) > 1, do: super(timer, data, ctx), else: [{:timer, timer, rile.every_ms}]
-      _ -> super(timer, data, ctx)
+      %{spell4_id: @rile} = rile ->
+        if length(group(ctx) || []) > 1, do: super(timer, data, ctx), else: [{:timer, timer, rile.every_ms}]
+
+      # Plague Smash comes 2 s after each Plague Splatter, by the Splatter that was cast and not by a clock of its own:
+      # a Life Weave that held both up let them go at once.
+      %{name: "Plague Splatter"} ->
+        super(timer, data, ctx) |> Encounter.chain(ctx, &if(free?(ctx), do: smash_due(&1), else: :ok))
+
+      %{name: "Plague Smash"} ->
+        cond do
+          not state(ctx).smash and splatters?(ctx) -> :ok
+          free?(ctx) -> super(timer, data, ctx) |> Encounter.chain(ctx, &{[], %{state(&1) | smash: false}})
+          true -> super(timer, data, ctx)
+        end
+
+      _ ->
+        super(timer, data, ctx)
     end
   end
 
@@ -375,6 +392,17 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
       else: :ok
   end
 
+  defp free?(ctx), do: state(ctx).phase != nil and not Encounter.busy?(ctx)
+
+  defp splatters?(ctx), do: Enum.any?(args(ctx).abilities, &(&1.name == "Plague Splatter"))
+
+  defp smash_due(ctx) do
+    case Enum.find(args(ctx).abilities, &(&1.name == "Plague Smash")) do
+      nil -> :ok
+      smash -> {[{:timer, {:ability, smash.index}, @smash_after_ms}], %{state(ctx) | smash: true}}
+    end
+  end
+
   defp too_soon?(%{blight_ended: nil}, _ctx), do: false
   defp too_soon?(%{blight_ended: at}, ctx), do: now(ctx) - at < @gap_ms
 
@@ -392,7 +420,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Ondu do
        {:move_to, :self, @totem_spot, @run_speed},
        {:timer, :channel, ms + 100}
      ],
-     %{s | due: false, blight: :running, blights: s.blights + 1}}
+     %{s | due: false, blight: :running, blights: s.blights + 1, smash: false}}
   end
 
   defp group(ctx), do: ctx |> Context.players_in_range(Context.owner(ctx).position, @reach) |> Enum.filter(& &1.alive?)

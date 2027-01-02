@@ -25533,6 +25533,9 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   so read they meet edge to edge and leave one gap of 14 m round the green strip; as half widths, which the server
   reads for every other square, they cover it. Basis: derived. Where: `BezgelorCore.Telegraph` `@full_size_squares`.
   Status: opt-in; Tugga's Magma Totem 36005 and Logic's Destructible Prison 51745 point the same way and wait for a check.
+- **Ondu's Plague Smash follows each Plague Splatter by 2 s**, by the Splatter that was cast and not by a clock of its own.
+  Basis: reference (https://youtu.be/5E-aCD8zy0k?t=2067, https://youtu.be/5E-aCD8zy0k?t=2077). When a Life Weave (5 s) holds
+  the Splatter up, the Smash waits with it. Status: designed.
 - **Ondu's Plague Smash is 6 m wide, not 12** (TelegraphDamage 3393, shape 2, full sizes; 9514 to 9516, shape 7, full
   widths). Basis: derived: 3393 is 60 m long and placed 33.5 m ahead, so as full sizes it begins 3.5 m before him, where
   the client draws it (a community tester's client); players 5 to 6 m beside its middle were hit though they stood

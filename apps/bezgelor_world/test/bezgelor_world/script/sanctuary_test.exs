@@ -526,6 +526,31 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert names(spec_for(@ondu)) == ["Plague Splatter", "Plague Smash"]
     end
 
+    test "veteran: a Life Weave that holds Splatter and Smash up does not let them go at once: the Smash 2 s after the Splatter" do
+      {zone, a, guid} = ondu_fight(@ondu_vet, ["Plague Splatter", "Plague Smash", "Life Weave"], first: 1_000, every: 7_000)
+      {:ok, _, _} = damage(zone, guid, a, 50_000)
+      trigger(zone, "Ondu Lifeweaver", :on_signal, [:phase, "life"])
+
+      seen = fn -> for {_, c} when elem(c, 0) == :cast and elem(c, 2) in [63_324, 63_384] <- actions(zone), do: elem(c, 2) end
+
+      # (every 10 ms: when the count of either grows)
+      {_, times} =
+        Enum.reduce(1..1_600, {[], []}, fn _, {before, times} ->
+          Process.sleep(10)
+          now = seen.()
+          new = now -- before
+          {now, times ++ Enum.map(new, &{&1, System.monotonic_time(:millisecond)})}
+        end)
+
+      assert [_, _ | _] = smashes = for({63_384, at} <- times, do: at)
+
+      for at <- smashes do
+        splatter = times |> Enum.filter(&match?({63_324, t} when t <= at, &1)) |> List.last()
+        assert splatter, "a Smash before any Splatter: #{inspect(times)}"
+        assert at - elem(splatter, 1) >= 1_900, inspect(times)
+      end
+    end
+
     test "at 90% he runs back and casts Creeping Blight: everyone pulled, one radiant, the rest rooted, nobody interrupts him, and he can be hurt" do
       {zone, a, guid} = ondu_fight(@ondu, [])
       b = join(zone, id: 7_702, position: {4029.0, -773.21, -2566.0})
